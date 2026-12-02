@@ -46,12 +46,36 @@ class _OnlyGitHub(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(current: str) -> list:
-    req = urllib.request.Request(API, headers={"User-Agent": f"FilmCrafter/{current}", "Accept": "application/vnd.github+json"})
+def _get(url: str, current: str):
+    req = urllib.request.Request(url, headers={"User-Agent": f"FilmCrafter/{current}", "Accept": "application/vnd.github+json"})
     opener = urllib.request.build_opener(_OnlyGitHub)
     with opener.open(req, timeout=TIMEOUT) as r:
-        data = json.loads(r.read(MAX_BYTES + 1)[:MAX_BYTES].decode("utf-8", "replace"))
-    return data if isinstance(data, list) else []
+        return json.loads(r.read(MAX_BYTES + 1)[:MAX_BYTES].decode("utf-8", "replace"))
+
+
+def fetch(current: str) -> list:
+    data = _get(API, current)
+    if isinstance(data, list) and data:
+        return data
+    return _by_tag(current)
+
+
+def _by_tag(current: str) -> list:
+    """GitHub's release list has been seen to come back empty while a release is published and can be asked for by its tag. So: the newer version tags, newest first, each asked for its release."""
+    cur = parse_version(current)
+    tags = _get(f"https://api.github.com/repos/{REPO}/tags?per_page=100", current)
+    names = [str(t.get("name")) for t in tags if isinstance(t, dict)] if isinstance(tags, list) else []
+    newer = sorted((n for n in names if VERSION.match(n) and cur and parse_version(n) > cur), key=parse_version, reverse=True)
+    for name in newer[:3]:
+        try:
+            r = _get(f"https://api.github.com/repos/{REPO}/releases/tags/{name}", current)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                continue                      # a tag without a release
+            raise
+        if isinstance(r, dict) and not r.get("draft"):
+            return [r]
+    return []
 
 
 def _clean(text, n: int) -> str:
