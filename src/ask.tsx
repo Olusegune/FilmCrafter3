@@ -9,13 +9,13 @@ import { modalStack } from "./Sheet";
  */
 export function Dialog({ message, ok, danger, done }: { message: string; ok: string; danger: boolean; done: (v: boolean) => void }) {
   const [title, ...rest] = message.split("\n\n");
-  const okRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const id = Symbol("ask");
     const before = document.activeElement as HTMLElement | null;
     modalStack.push(id, root.current);    // a question asked from inside a sheet: Escape answers the question, not the sheet under it
-    okRef.current?.focus();
+    cancelRef.current?.focus();            // a stray Enter or Space must never buy or remove anything
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" && modalStack.isTop(id)) { e.preventDefault(); done(false); } };
     window.addEventListener("keydown", k);
     return () => {
@@ -33,8 +33,8 @@ export function Dialog({ message, ok, danger, done }: { message: string; ok: str
           {rest.map((p, i) => <p key={i}>{p.split("\n").map((l, k) => <span key={k}>{l}<br /></span>)}</p>)}
         </div>
         <div className="ask-actions">
-          <button className="btn ghost" onClick={() => done(false)}>Cancel</button>
-          <button ref={okRef} className={`btn ${danger ? "danger" : "primary"}`} onClick={() => done(true)}>{ok}</button>
+          <button ref={cancelRef} className="btn ghost" onClick={() => done(false)}>Cancel</button>
+          <button className={`btn ${danger ? "danger" : "primary"}`} onClick={() => done(true)}>{ok}</button>
         </div>
       </div>
     </div>
