@@ -16,6 +16,15 @@ export function BackupsSheet({ dir, filmDir = null, onClose, onRestored }: { dir
   const [err, setErr] = useState("");
   useEffect(() => { if (dir) api.backups<{ backups: Backup[] }>(dir, "backups").then((r) => setList(r.backups)).catch((e) => setErr(errorText(e))); }, [dir]);
   useEffect(() => { if (filmDir) api.filmBackup<{ backups: NonNullable<typeof records> }>(filmDir, "list").then((r) => setRecords(r.backups)).catch((e) => setErr(errorText(e))); }, [filmDir]);
+  const [label, setLabel] = useState("");
+  const savePoint = async () => {
+    if (!filmDir || !label.trim()) return;
+    setBusy("point"); setErr("");
+    try {
+      await api.filmBackup(filmDir, "make", `point:${label.trim().slice(0, 80)}`);
+      setRecords((await api.filmBackup<{ backups: NonNullable<typeof records> }>(filmDir, "list")).backups); setLabel("");
+    } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
+  };
   const restoreRecords = async (b: { name: string; at: number }) => {
     if (!filmDir || !await ask(`Put the film's records back to how they were on ${new Date(b.at * 1000).toLocaleString()}? (script versions, cast, voices and notes.) The records as they are now are backed up first, so you can undo this. Pictures, video and audio are never touched, and the record of what voice generation has used is kept as it is.`)) return;
     setBusy(b.name); setErr("");
@@ -35,12 +44,16 @@ export function BackupsSheet({ dir, filmDir = null, onClose, onRestored }: { dir
         {filmDir && <>
           <h3 className="bk-h">The film's records</h3>
           <p className="dim">Script versions, cast, voices and notes. Made when the film opens and whenever they change.</p>
+          <form className="bk-point" onSubmit={(e) => { e.preventDefault(); void savePoint(); }}>
+            <input className="text-input" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder="Name this moment, e.g. before the new ending" aria-label="Name of the restore point" />
+            <button className="btn sm" type="submit" disabled={!!busy || !label.trim()}>{busy === "point" ? "Saving…" : "Save a restore point"}</button>
+          </form>
           {records === null && !err && <p className="dim"><span className="spin sm" /> Loading…</p>}
           {records?.length === 0 && <p className="dim">No backups of the film's records yet.</p>}
           <ul className="bk-list">
             {records?.map((b) => (
               <li key={b.name}>
-                <span><b>{b.damaged ? "Damaged backup" : new Date(b.at * 1000).toLocaleString()}</b> <span className="dim">· {b.damaged ? "can't be used" : `${REASON[b.reason] ?? (b.reason === "open" ? "When opened" : b.reason)} · ${b.files} files`}</span></span>
+                <span><b>{b.damaged ? "Damaged backup" : new Date(b.at * 1000).toLocaleString()}</b> <span className="dim">· {b.damaged ? "can't be used" : `${b.reason.startsWith("point:") ? `★ ${b.reason.slice(6)}` : REASON[b.reason] ?? (b.reason === "open" ? "When opened" : b.reason)} · ${b.files} files`}</span></span>
                 <button className="btn ghost sm" disabled={!!busy || b.damaged} onClick={() => restoreRecords(b)}>{busy === b.name ? "Restoring…" : "Restore"}</button>
               </li>))}
           </ul>

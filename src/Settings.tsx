@@ -1,4 +1,6 @@
 import { UpdateRow } from "./Updates";
+import { highContrast, setHighContrast } from "./comfort";
+import { ProblemReport } from "./ProblemReport";
 import { Sheet } from "./Sheet";
 import { ModelsRow } from "./ModelsRow";
 import { useEffect, useState } from "react";
@@ -44,6 +46,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
                    onSave={async (id, key) => { await api.setKey(id, key); await refresh(); }}
                    onRemove={async (id) => { await api.deleteKey(id); await refresh(); }} />
         <InterfaceSize />
+        <Contrast />
         <BrainPanel openaiKey={status.openai} anthropicKey={!!status.anthropic} openrouterKey={!!status.openrouter} googleKey={!!status.google} />
         <ComfyPanel />
         <ProviderOverview keys={status} />
@@ -51,6 +54,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
         <LocalModelsPanel />
         <UpdateRow />
         <ModelsRow />
+        <ProblemReport />
     </Sheet>
   );
 }
@@ -398,6 +402,15 @@ export function planningDefault(current: string, models: string[], vision: strin
 }
 
 /** Interface size for large screens and TVs. */
+function Contrast() {
+  const [on, setOn] = useState(highContrast());
+  return (
+    <div className="field">
+      <label className="ov-check"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setHighContrast(e.target.checked); }} /> Higher contrast <span className="dim">brighter small text and stronger edges</span></label>
+    </div>
+  );
+}
+
 function InterfaceSize() {
   const [v, setV] = useState(savedScale());
   const [now, setNow] = useState<number | null>(null);

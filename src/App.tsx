@@ -9,6 +9,7 @@ import { Settings } from "./Settings";
 import { HelpSheet } from "./Help";
 import { BackupsSheet } from "./Backups";
 import { EngineSetup } from "./EngineSetup";
+import { AppPalette } from "./AppPalette";
 import { FilmView } from "./FilmView";
 import { filmDirOfDoc, filmDirOfRender, isProducerPackage, isRenderDir } from "./filmPaths";
 import { NewFilm } from "./NewFilm";
@@ -130,6 +131,16 @@ export default function App() {
       {view.name === "film" && <FilmView key={`${view.dir}|${view.stage ?? ""}`} dir={view.dir} initialStage={view.stage} onHome={() => setView({ name: "home" })} onSettings={() => setSettings(true)} onStudio={(rd, sheet) => { setStudioSheet(sheet ?? null); void openProject(rd); }} />}
       {view.name === "studio" && <Studio project={view.project} startSheet={studioSheet} onStartSheetShown={() => setStudioSheet(null)} onHome={() => backFrom(view.project.dir)} onFilm={(st) => backFrom(view.project.dir, st)}
                                          onSettings={() => setSettings(true)} onReload={() => openProject(view.project.dir)} />}
+      <AppPalette active={view.name !== "studio" && !settings && !creating && !help && !restoring} commands={[
+        ...(view.name === "film" ? ([["story", "Story"], ["cast", "Cast & World"], ["shots", "Shots"], ["studio", "Studio"]] as const).map(([id, name]) => (
+          { id: `go-${id}`, label: `Go to ${name}`, hint: "This film", run: () => setView({ name: "film", dir: view.dir, stage: id }) })) : []),
+        ...(view.name === "film" ? [{ id: "restore", label: "Restore points and backups", hint: "This film", run: () => setRestoring(true) }, { id: "home", label: "Go Home", run: () => setView({ name: "home" }) }] : []),
+        { id: "new", label: "New film", hint: "From a screenplay, a logline or a treatment", run: () => setCreating({}) },
+        { id: "idea", label: "New film from an idea", run: () => setCreating({ kind: "idea" }) },
+        { id: "open", label: "Open project…", run: () => void chooseProject() },
+        { id: "settings", label: "Settings and connections", hint: "Keys, interface size, contrast, updates", run: () => setSettings(true) },
+        { id: "help", label: "Documentation", keys: "F1", run: () => setHelp(true) },
+      ]} />
       {settings && <Settings onClose={() => setSettings(false)} onHelp={() => { setSettings(false); setHelp(true); }} />}
       {help && <HelpSheet onClose={() => setHelp(false)} />}
       {restoring && (current || filmDir) && <BackupsSheet dir={current?.dir ?? null} filmDir={filmDir} onClose={() => setRestoring(false)}

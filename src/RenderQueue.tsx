@@ -1,5 +1,6 @@
 import { EmptyArt } from "./WorkspaceArtwork";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { tellWhenAway } from "./attention";
 import { Sheet } from "./Sheet";
 import { api, errorText, type Job, type Shot } from "./api";
 import * as I from "./icons";
@@ -21,6 +22,8 @@ export function useNow(ticking: boolean): number {
 export function useQueue(jobs: Job[]): QueueSummary {
   const active = jobs.some((j) => j.state === "queued" || j.state === "submitting" || j.state === "submitted");
   const now = useNow(active);
+  const was = useRef(active);
+  useEffect(() => { if (was.current && !active) tellWhenAway("Renders finished"); was.current = active; }, [active]);
   return queueSummary(jobs, now);
 }
 

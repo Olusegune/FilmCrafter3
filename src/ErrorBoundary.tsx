@@ -1,11 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { noteProblem } from "./problemLog";
 
 /** A screen that crashes never leaves a blank window: the project on disk is untouched (every change is saved as it happens,
  *  and backups exist), so offer to reload or go back Home, and show the details for a bug report. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
-  componentDidCatch(error: Error, info: ErrorInfo) { console.error("FilmCrafter crashed:", error, info.componentStack); }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error("FilmCrafter crashed:", error, info.componentStack); noteProblem(`A screen crashed: ${error.name}: ${error.message}\n${error.stack ?? ""}`); }
   render() {
     const e = this.state.error;
     if (!e) return this.props.children;
