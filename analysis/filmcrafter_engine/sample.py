@@ -42,9 +42,10 @@ A small boat bumps the steps. Mara sets the lamp down.
 SKIES = {"EVENING": ((58, 44, 82), (214, 122, 86)), "NIGHT": ((8, 14, 32), (30, 52, 86)), "DAWN": ((70, 96, 138), (242, 188, 140))}
 
 
-def sketch(path: str, heading: str, shot_id: str, n: int) -> None:
-    """A storyboard sketch: a sky for the time of day, a horizon, figures and the lamp, marked as a sample."""
-    from PIL import Image, ImageDraw, ImageFont
+def sketch(path: str, heading: str, n: int, people: int = 2) -> None:
+    """A storyboard sketch: a sky for the time of day, a horizon, one figure for each person in the shot and the lamp.
+    No lettering: the sketch is sent to picture models as a framing reference, and they copy any words on it into the picture."""
+    from PIL import Image, ImageDraw
     w, h = 1280, 720
     top, low = next((v for k, v in SKIES.items() if k in heading.upper()), SKIES["NIGHT"])
     im = Image.new("RGB", (w, h))
@@ -55,20 +56,14 @@ def sketch(path: str, heading: str, shot_id: str, n: int) -> None:
     d.rectangle([0, int(h * 0.68), w, h], fill=(14, 18, 28))
     x = 300 + (n * 173) % 520
     for i, (dx, tall) in enumerate(((0, 270), (230, 310))):
-        if i and n % 3 == 0:
-            continue                                   # some shots are on one person
+        if i >= people:
+            continue
         cx = x + dx
         d.ellipse([cx - 42, h * 0.68 - tall, cx + 42, h * 0.68 - tall + 84], fill=(9, 11, 18))
         d.rounded_rectangle([cx - 62, h * 0.68 - tall + 76, cx + 62, h * 0.68 + 30], radius=44, fill=(9, 11, 18))
     lx, ly = x + 96, int(h * 0.50)
     for r, c in ((60, (120, 86, 48)), (34, (214, 156, 74)), (15, (255, 226, 160))):
         d.ellipse([lx - r, ly - r, lx + r, ly + r], fill=c)
-    try:
-        font = ImageFont.truetype("arial.ttf", 30)
-    except OSError:
-        font = ImageFont.load_default()
-    d.text((40, 34), f"SAMPLE SKETCH · {shot_id}", font=font, fill=(244, 247, 250))
-    d.text((40, h - 70), heading, font=font, fill=(214, 222, 234))
     im.save(path)
 
 
@@ -91,7 +86,7 @@ def create(root: str) -> dict:
             heading = scenes[min(max(number, 1), len(scenes)) - 1]
             for stage in ("storyboard", "keyframe"):
                 pic = os.path.join(tmp, f"{n:02d}-{stage}.png")
-                sketch(pic, heading, s["id"], n)
+                sketch(pic, heading, n, len(s.get("characters") or []))
                 make.import_media(d, s["id"], stage, pic)
     return {"dir": d, "shots": len(made)}
 

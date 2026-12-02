@@ -13,7 +13,7 @@ Open **AI Agent** in Studio when you want FilmCrafter to coordinate production. 
 
 The **First-scene proof** deliberately makes one scene before the whole film. It shows the selected image/video routes, shot count, missing media and estimated cloud cost. If both visual routes use your running ComfyUI workflows, **Make first scene locally** can continue from keyframes to video automatically and resume after restarting the app. Any cloud route opens Manual Studio for the live price and one-use confirmation. **Prepare sound & graphics** saves dialogue, score and SFX requirements and creates suggested titles as disabled drafts. Paid audio retains its own price and rights confirmation. Once the visuals are complete, **Build local preview** exports that scene through the existing mix and overlay pipeline. Later scenes remain untouched until you approve the proof.
 - **Without any key** you can still write and structure a whole film (story, cast, shots), bring your own pictures and videos, edit the timeline and export, all free.
-- **Money.** Pictures and video are billed by the provider. FilmCrafter shows the price of every generation before it starts, and the Plan & budget sheet (Settings) sets a limit.
+- **Money.** Pictures and video are billed by the provider. FilmCrafter shows the price of every generation before it starts, and the Plan & budget sheet (Settings) sets a limit. If the picture check is on and finds a serious fault in a new picture, that picture is made once more automatically and billed again; the check itself, when it runs on a paid AI brain, is billed by that service.
 - **Where films live.** Each film is a folder in `Documents\FilmCrafter` that you can open, copy and back up like any other. To move a whole film to another computer, use **File > Save a Copy as One File (.filmpack)…** (from any screen of the film): one file with the story, cast, shots, your recordings and every picture and video made. Opening a `.filmpack` (double-click it, or File > Open Film…) unpacks it as a new film beside your others and never overwrites one. Saved files show the FilmCrafter film icon.
 
 ## The steps of a film
@@ -90,7 +90,7 @@ If your story is not a screenplay yet (an idea, a synopsis, a treatment or an ou
 
 Open **Cast & World** along the top. The first time, FilmCrafter fills it from your story (the speaking characters and the places); **Add from the story** brings in anything new later and never changes what you wrote.
 
-![Characters: pictures, traits, wardrobe, and related states](img/film/cast.png)
+![Characters: pictures, details, shape, wardrobe and states](img/film/cast.png)
 
 - **Characters, Places, Props**: each is one entry with **states** (Sarah at 8, at 28, at 70; the kitchen by day and by night). Bring your own artwork (the first picture is the master); it is copied into the film and the original is left alone. Places have a layout (doors, windows, landmarks, where actors can stand and the camera can go) so a set doesn't change between shots.
 - **A set for a place (optional)**: a set is a version of a place the camera can move around in, so it looks the same from every shot. Open a place (Cast > Places) and, under its pictures, choose how to make it: **From this place's pictures** (one press, no 3D needed) or **From a 3D model** (a .glb/.gltf file, a Blender .blend file, or **Build it in Blender**: a blank file opens in Blender, you build and save, then press **Bring it back from Blender**). **Look from the camera** shows what the set gives; **Plan the shots** opens DirectorCam on it; **Edit the set** opens the full set builder. Blender is optional and is never installed or changed by FilmCrafter.
@@ -100,11 +100,33 @@ Open **Cast & World** along the top. The first time, FilmCrafter fills it from y
 
 - **Rules & style**: the visual style, the rules of the world, and how the film is made (cinematography, lighting, movement, sound).
 
-![Rules and style: six kinds of film, a look within one, an optional genre feel, and the twelve principles of animation](img/film/bible.png)
+![Rules and style: the kind of film, a look chosen by its picture, and an optional genre feel](img/film/bible.png)
+
+Rules & style is saved with its **Save** button. If you look at another tab or screen first, your unsaved changes are still there when you come back (until you close the app); **Discard changes** goes back to what is saved.
+
+### Pictures, outfits and props
+
+- **Pictures** must be real PNG, JPG or WebP files, up to 25 MB. An empty, damaged or renamed file is refused with its name, and the others you chose are still added. The first picture of an entry is its master; use the list under each picture to say what it shows, **replace** to swap it, **remove** to take it off (the file stays in the film folder).
+- **Wardrobe**: the outfit marked *worn* is the one written into prompts. **wear this** changes which one; **remove** takes an outfit off the list.
+
+![Wardrobe: the worn outfit is the one written into prompts](img/cast-wardrobe.png)
+
+- **Props**: **What it looks like** is written into the prompts of the shots that name the prop. **Notes** are for you. Pictures of a prop go to the shots that name it, or to every shot if none does.
+
+![A prop: its pictures, what it looks like, your notes and its states](img/cast-props.png)
+
+### Renaming, taking out and getting back
+
+- **Renaming** a character, place or prop keeps its link to the shots already written: they go on using the old name in their words, and still get the entry's pictures, description and shape. **Add from the story** does not add the old name again.
+- **Take out** removes an entry from the Bible, and its pictures stop being sent with your shots from the next time you open Make. **Put it back**, shown straight afterwards, brings it back as it was. The pictures always stay in the film folder.
+
+![After taking something out, Put it back brings it back](img/cast-putback.png)
 
 ### A character's shape
 
 Under **Characters**, open **Body & face shape** to make someone longer, wider, bigger-headed or exaggerate one feature. Press a preset (they stack, each at subtle, strong or extreme), take a whole character type, or move the measurements. The figure beside it is a diagram of the target, not a picture of your character.
+
+![Body and face shape: presets with strengths, and a diagram of the target](img/cast-shape.png)
 
 It is saved on the character and added in words to the prompts of their shots from the next time you open Make. Pictures already made are not changed, nothing is made or paid for by choosing a shape, and models follow words about shape only loosely: check the first picture before making video. The presets are the same ones Production One uses.
 
@@ -398,6 +420,8 @@ The film workspace is the story-first front door. For everything PULSEFRAME's st
 Because the studio began as a music-video tool, a few music-first parts are hidden on a film, and the odd label may still read that way. A few tools still speak in song terms; they are being turned into film terms one by one.
 
 ## The look library
+
+![The look library: each look with an example picture](img/looks.png)
 
 Every look the app offers, by kind of film. Pick the kind, then the look, in **Cast & World > Rules & style > Visual style**; the genre feels are added on top of any look. The same looks are in the Studio's **Looks** button (left rail). This list is written from the app's own data.
 

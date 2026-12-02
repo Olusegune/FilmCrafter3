@@ -180,12 +180,12 @@ const bibleView = { sound_style: { sound: { philosophy: "Quiet and close, like b
   philosophy: { visual: "Muted, lived-in.", cinematography: "Mostly locked-off, slow pushes.", lighting: "Motivated, low key, practical lamps.", acting: "Restraint: the feeling shows in the eyes.", colour: "Teal shadows, amber practicals.", continuity: "Sarah's coat is torn after scene 2." },
   style: { lane: "painterly animation", notes: "", traits: "Oil paint texture, soft edges, visible brush marks.", references: ["Quiet domestic painting", "Overcast seaside light"] },
   characters: [
-    { id: "c_sarah", name: "Sarah", role: "Lead", age: "28", physical: "Tall, grey eyes, dark hair tied back", relationships: "John's partner", arc: "From waiting to leaving", voice: "Low, careful", notes: "", wardrobe: [{ id: "w1", name: "Red coat", notes: "Wool, torn pocket" }],
+    { id: "c_sarah", name: "Sarah", role: "Lead", age: "28", physical: "Tall, grey eyes, dark hair tied back", relationships: "John's partner", arc: "From waiting to leaving", voice: "Low, careful", notes: "", wardrobe: [{ id: "w1", name: "Red coat", notes: "Wool, torn pocket" }, { id: "w2", name: "Grey dress", notes: "For the platform" }],
       states: [{ id: "s1", label: "Default", notes: "" }, { id: "s2", label: "Age 8", notes: "Hair in plaits", age: "8", wardrobe: "" }], media: [{ path: "s1.png", kind: "master", label: "Master" }, { path: "s2.png", kind: "front", label: "Front view" }], scenes: [1, 2], source: "story", shape: { schema: 1, words: "very long legs", profile: { preset: "natural", traits: [{ id: "long-legs", level: 2, set: {} }], controls: { legLength: { value: 4.8, source: "override" }, heightInHeads: { value: 9.1, source: "override" } } } } },
     { id: "c_john", name: "John", role: "", age: "", physical: "", relationships: "", arc: "", voice: "", notes: "", wardrobe: [], states: [{ id: "s1", label: "Default", notes: "" }], media: [{ path: "s3.png", kind: "master", label: "Master" }], scenes: [1, 2], source: "story" }],
   environments: [{ id: "e_kitchen", name: "Kitchen", description: "A narrow family kitchen", notes: "", spatial: spatialEmpty, states: [{ id: "s1", label: "Morning", notes: "" }, { id: "s2", label: "Night", notes: "" }], media: [{ path: "s4.png", kind: "master", label: "Master" }], scenes: [1], source: "story" },
     { id: "e_platform", name: "Platform", description: "", notes: "", spatial: { ...spatialEmpty, doors: "", windows: "", landmarks: "", furniture: "" }, states: [{ id: "s1", label: "Night", notes: "" }], media: [], scenes: [2], source: "story" }],
-  props: [{ id: "p_the-letter", name: "The letter", notes: "Cream envelope", states: [{ id: "s1", label: "Default", notes: "" }], media: [], scenes: [], source: "manual" }],
+  props: [{ id: "p_the-letter", name: "The letter", description: "A cream envelope, softened at the corners, sealed with dark red wax", notes: "Make a real one for reference", states: [{ id: "s1", label: "Default", notes: "" }, { id: "s2", label: "Opened", notes: "The seal broken" }], media: [{ path: "s5.png", kind: "master", label: "Master" }], scenes: [], source: "manual" }],
   lanes: ["photoreal cinematic", "photoreal CGI", "feature 3D", "stylized 3D", "graphic 3D", "low-poly 3D", "hand-drawn 2D", "2D animation", "painterly animation", "anime-inspired", "graphic comic-inspired animation", "stop motion", "clay", "miniature", "mixed media", "experimental animation"],
   families: [{ id: "photoreal", name: "Photorealistic", blurb: "Looks like it was filmed: real light, real skin, real places.", lanes: ["photoreal cinematic", "photoreal CGI"] },
     { id: "3d", name: "3D animation", blurb: "Computer-made characters and worlds, from storybook to cel-shaded.", lanes: ["feature 3D", "stylized 3D", "graphic 3D", "low-poly 3D"] },
@@ -406,7 +406,13 @@ mockIPC((cmd, a) => {
     case "key_status": if (new URLSearchParams(location.search).get("nokeys")) return { openai: false, fal: false, kie: false, google: false, elevenlabs: false };
       return { openai: true, fal: true, kie: true, google: false, elevenlabs: false, midjourney: false, byteplus: false };
     case "engine_status": return { ready: true, gpu: false, dev: true, python: "" };
-    case "film_bible": return bibleView;
+    case "film_bible": {
+      if (x.action !== "remove") return bibleView;
+      const gone = (x.data as { id: string }).id;
+      const keep = <T extends { id: string }>(l: T[]) => l.filter((e) => e.id !== gone);
+      const left = { ...bibleView, characters: keep(bibleView.characters), environments: keep(bibleView.environments), props: keep(bibleView.props) };
+      return { ...left, counts: { characters: left.characters.length, environments: left.environments.length, props: left.props.length, characters_with_pictures: left.characters.length } };
+    }
     case "model_registry": return x.action === "in_use" ? { models: [], warnings: [] } : x.action === "refresh" ? { results: { elevenlabs: { ok: true, models: 6 }, kie: { ok: false, error: "no network" } }, kept: "Anything that could not be refreshed keeps what it had." }
       : { models: 32, providers: { elevenlabs: { refreshed: now - 86400, stale: false, last_error: null }, kie: { refreshed: null, stale: true, last_error: null }, openrouter: { refreshed: null, stale: true, last_error: null } }, note: "" };
     case "film_outdated": return { takes: [{ shot: "S01-03", take: "v1", kind: "voice_changed", why: "The voice was replaced after this take was made, so the mouth may not match it.", speakers: ["Lila"], kept: false, options: ["lipsync_pass", "new_take"], note: "" }], cues: [], film: null, unchecked_takes: 2, clean: false };

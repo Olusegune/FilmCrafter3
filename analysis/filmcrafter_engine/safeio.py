@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import time
 import uuid
 from contextlib import contextmanager
@@ -181,6 +182,19 @@ def locked(path: str, timeout: float = 15.0):
 
 
 # ---------------------------------------------------------------- writing
+
+def copy_whole(src: str, dst: str) -> None:
+    """Copy a file so that `dst` is either the whole file or not there at all (a full disk or a closed app never leaves half a picture behind)."""
+    tmp = f"{dst}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    try:
+        shutil.copyfile(src, tmp)
+        _replace(tmp, dst)
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
 
 def _replace(src: str, dst: str) -> None:
     """os.replace, retried briefly: Windows refuses while another process has the target open for a moment."""

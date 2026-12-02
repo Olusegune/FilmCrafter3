@@ -5,6 +5,7 @@ import os
 import pytest
 
 from filmcrafter_engine import bible, story
+from tests.pictures import JPG, PNG
 
 SCRIPT = """INT. KITCHEN - MORNING
 
@@ -126,7 +127,7 @@ def test_bringing_a_picture_copies_it_in_and_leaves_the_original(film, tmp_path)
     bible.seed(film)
     sid = next(c["id"] for c in bible.view(film)["characters"] if c["name"] == "Sarah")
     pic = tmp_path / "sarah front.png"
-    pic.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 20)
+    pic.write_bytes(PNG)
     r = bible.add_media(film, "character", sid, str(pic), "Front view", "front")
     m = next(c for c in r["characters"] if c["id"] == sid)["media"][0]
     assert m["kind"] == "front" and m["path"].startswith(f"cast/{sid}/") and os.path.isfile(os.path.join(film, m["path"]))
@@ -144,7 +145,7 @@ def test_bringing_a_picture_copies_it_in_and_leaves_the_original(film, tmp_path)
 def test_a_picture_can_be_replaced_in_place_renamed_and_retyped_and_nothing_is_deleted(film, tmp_path):
     bible.seed(film)
     sid = next(c["id"] for c in bible.view(film)["characters"] if c["name"] == "Sarah")
-    png = b"PNG-test-bytes" + b"0" * 20
+    png = PNG
     a, b2, c = (tmp_path / n for n in ("a.png", "b.png", "c.png"))
     for f, tag in ((a, b"A"), (b2, b"B"), (c, b"C")):
         f.write_bytes(png + tag)
