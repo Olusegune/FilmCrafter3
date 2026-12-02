@@ -118,16 +118,43 @@ def _visual(c: dict) -> str:
     return (f"{what}{' ' if what and not what.endswith(('.', '!', '?')) else ''}{('People: ' + who + '.') if who else ''}{place}{(' Props: ' + things + '.') if things else ''}{say}{clause}").strip()
 
 
+def _aliases(bible: dict, cons: list[dict]) -> dict[str, list[str]]:
+    """The other names each Bible entry goes by in the shots: names it had before, and the name a shot linked to it still uses. A name another entry has now is never one of them."""
+    out: dict[str, list[str]] = {}
+    for key, used in (("characters", lambda c: [(x.get("character_id"), x.get("name")) for x in c.get("characters") or []]),
+                      ("environments", lambda c: [((c.get("environment") or {}).get("id"), (c.get("environment") or {}).get("name"))]),
+                      ("props", lambda c: [(x.get("prop_id"), x.get("name")) for x in c.get("props") or []])):
+        taken = {e["name"].lower() for e in bible[key]}
+        linked: dict[str, list[str]] = {}
+        for c in cons:
+            for iid, name in used(c):
+                if iid and name:
+                    linked.setdefault(iid, []).append(name)
+        for e in bible[key]:
+            seen: dict[str, str] = {}
+            for name in [*e.get("former", []), *linked.get(e["id"], [])]:
+                if name.lower() != e["name"].lower() and name.lower() not in taken:
+                    seen.setdefault(name.lower(), name)
+            if seen:
+                out[e["id"]] = list(seen.values())
+    return out
+
+
+def _goes_by(entry: dict, aliases: dict, name: str) -> bool:
+    return (name or "").lower() in [n.lower() for n in (entry["name"], *aliases.get(entry["id"], []))]
+
+
 def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
     style = bible["style"]
     meta = {"VISUAL STYLE": ". ".join(x for x in (style.get("lane"), style.get("traits"), "; ".join(style.get("references", []))) if x),
             "WORLD": bible["rules"].get("world", ""), "TONE": bible["rules"].get("tone", "")}
+    aliases = _aliases(bible, cons)
     chars = []
     for ch in bible["characters"]:
         wardrobe = ch["wardrobe"][0] if ch["wardrobe"] else None
         appearance = ". ".join(x for x in (ch.get("physical"), (f"Wearing: {wardrobe['name']} {wardrobe['notes']}".strip() if wardrobe else "")) if x)
         shape = str((ch.get("shape") or {}).get("words") or "")
-        chars.append({"name": ch["name"], "appearance": appearance, "role": ch.get("role", ""), **({"shape": shape} if shape else {})})
+        chars.append({"name": ch["name"], "appearance": appearance, "role": ch.get("role", ""), **({"shape": shape} if shape else {}), **({"aliases": aliases[ch["id"]]} if ch["id"] in aliases else {})})
     scenes: dict[int, dict] = {}
     t = 0.0
     for c in cons:
@@ -135,7 +162,7 @@ def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
         dur = float(c["generation"].get("duration") or 3.0)
         cam = c["camera"]
         env = c["environment"].get("name", "")
-        bible_env = next((e for e in bible["environments"] if e["id"] == c["environment"].get("id")), None)
+        bible_env = next((e for e in bible["environments"] if e["id"] == c["environment"].get("id")), None) or next((e for e in bible["environments"] if _goes_by(e, aliases, env)), None)
         shot = {"id": c["id"], "scene": c["scene"], "number": c["index"], "start": round(t, 2), "end": round(t + dur, 2),
                 "beats": [_visual(c)], "visual_prompt": _visual(c), "performers": [x["name"].title() if x["name"].isupper() else x["name"] for x in c["characters"]],
                 "framing": ", ".join(x for x in (cam["framing"].capitalize() if cam["framing"] else "", (cam["angle"] + " angle") if cam["angle"] and cam["angle"] != "eye level" else "", cam["position"]) if x),
@@ -144,6 +171,13 @@ def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
                 "environment": ". ".join(x for x in (env, (bible_env or {}).get("description", "")) if x),
                 "lighting": c["lighting"]["description"], "acting_beats": _beats_text(c), "source_shots": [c["id"]],
                 "continuity_notes": [x for x in (c["continuity"], ("Starts: " + c["opening_state"]) if c["opening_state"] else "", ("Ends: " + c["closing_state"]) if c["closing_state"] else "", c["blocking"], _plan_words(c)) if x]}
+        described = []
+        for x in c.get("props") or []:
+            p = next((p for p in bible["props"] if p["id"] == x.get("prop_id")), None) or next((p for p in bible["props"] if _goes_by(p, aliases, x.get("name", ""))), None)
+            if p and p.get("description"):
+                described.append(f"{x.get('name') or p['name']}: {' '.join(p['description'].split())[:300].rstrip('.')}")
+        if described:
+            shot["prop_details"] = described
         sc["shots"].append(shot)
         t += dur
         sc["end"] = round(t, 2)
@@ -188,6 +222,12 @@ def sync(d: str) -> dict:
     refs = os.path.join(rd, "assets", "refs")
     os.makedirs(refs, exist_ok=True)
     made = 0
+    aliases = _aliases(bible, cons)
+    # an entry taken out of the Bible, or left with no pictures, stops being sent to the models
+    current = {"fc-" + it["id"] for key in ("characters", "environments", "props") for it in bible[key] if it["media"]}
+    for old in [str(i.get("id", "")) for i in library.load(rd)[1].get("items", [])]:
+        if old.startswith(("fc-c_", "fc-e_", "fc-p_")) and old not in current:
+            library.delete(rd, old)
     for kind, key, lkind in (("character", "characters", "character"), ("environment", "environments", "set"), ("prop", "props", "prop")):
         for it in bible[key]:
             files = []
@@ -196,15 +236,15 @@ def sync(d: str) -> dict:
                 if os.path.isfile(src):
                     dst = os.path.join(refs, f"{file_part(it['id'], 40)}-{file_name(os.path.basename(mm['path']), 48)}")
                     if not os.path.exists(dst):
-                        shutil.copyfile(src, dst)
+                        safeio.copy_whole(src, dst)
                     files.append("assets/refs/" + os.path.basename(dst))
             if not files:
                 continue
             name = it["name"].title() if it["name"].isupper() else it["name"]
-            library.upsert(rd, {"id": "fc-" + it["id"], "kind": lkind, "name": name, "files": files, "notes": (it.get("physical") or it.get("description") or it.get("notes") or "")[:300]})
+            library.upsert(rd, {"id": "fc-" + it["id"], "kind": lkind, "name": name, "files": files, "notes": (it.get("physical") or it.get("description") or it.get("notes") or "")[:300], "aliases": aliases.get(it["id"], [])})
             made += 1
             if kind == "prop":                                       # a prop goes to the shots that name it; a prop no shot names stays everywhere, as before
-                users = [c["id"] for c in cons if any((x.get("prop_id") == it["id"]) or (x.get("name") or "").lower() == it["name"].lower() for x in c.get("props") or [])]
+                users = [c["id"] for c in cons if any((x.get("prop_id") == it["id"]) or _goes_by(it, aliases, x.get("name", "")) for x in c.get("props") or [])]
                 if users:
                     library.assign(rd, "project", None, "fc-" + it["id"], False)
                     for sid in users:
@@ -234,7 +274,7 @@ def _moment_references(d: str, rd: str, bible: dict, cons: list[dict], refs: str
         cands = SM.moment_candidates(ch["media"])
         if not cands:
             continue
-        users = [c for c in cons if any((x.get("character_id") == ch["id"]) or (x.get("name") or "").lower() == ch["name"].lower() for x in c.get("characters") or [])]
+        users = [c for c in cons if any((x.get("character_id") == ch["id"]) or (x.get("name") or "").lower() in [n.lower() for n in (ch["name"], *ch.get("former", []))] for x in c.get("characters") or [])]
         made_ids: dict[str, str] = {}
         for c in users:
             for cand in SM.pick_for_shot(cands, SM.shot_text(c)):

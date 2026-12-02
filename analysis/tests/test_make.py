@@ -5,6 +5,7 @@ import os
 import pytest
 
 from filmcrafter_engine import bible, make, shots, story
+from tests.pictures import JPG, PNG
 
 SCRIPT = """INT. KITCHEN - MORNING
 
@@ -31,7 +32,7 @@ def film(tmp_path):
     bible.seed(d)
     bible.update_rules(d, {"style": {"lane": "painterly animation", "traits": "Oil paint texture"}, "rules": {"world": "A rainy town"}})
     pic = tmp_path / "sarah.png"
-    pic.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 30)
+    pic.write_bytes(PNG)
     bible.add_media(d, "character", "c_sarah", str(pic), "Master", "master")
     shots.breakdown(d)
     shots.set_fields(d, "S01-02", {"performance": {"emotional_intention": "Held-back dread", "beats": [{"character": "Sarah", "what": "Holds the cup tightly", "hiding": "That she packed", "start": "Hopeful", "end": "Resolve"}]},

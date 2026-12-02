@@ -5,6 +5,7 @@ import os
 import pytest
 
 from filmcrafter_engine import bible, filmcheck, shots, story
+from tests.pictures import PNG
 
 SCRIPT = """INT. KITCHEN - MORNING
 
@@ -42,7 +43,7 @@ def test_a_person_with_no_pictures_may_drift(film):
 
 def test_the_finding_goes_away_when_the_picture_is_added(film, tmp_path):
     pic = tmp_path / "p.png"
-    pic.write_bytes(b"\x89PNG\r\n\x1a\n")
+    pic.write_bytes(PNG)
     for cid in ("c_sarah", "c_john"):
         bible.add_media(film, "character", cid, str(pic))
     assert not [x for x in filmcheck.run(film)["findings"] if x["kind"] == "identity"]

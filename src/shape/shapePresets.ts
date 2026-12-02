@@ -178,15 +178,23 @@ export const clearTraits = (p: ProportionProfile): ProportionProfile => traitsOf
 /** Changes how strongly a preset on the character is applied. */
 export const setTraitLevel = (p: ProportionProfile, id: string, level: Level): ProportionProfile => (hasTrait(p, id) ? applyTrait(p, id, level) : p)
 
+/** A preset's words at a strength. Words that already carry "very" take the strength in its place ("extremely long legs", not "extremely very long legs"), and it goes inside an article. */
+const graded = (level: Level, words: string): string => {
+  const how = MODIFIER[level]
+  if (!how) return words
+  const bare = words.replace(/^(an? )?(very )?/, '')
+  return /^an? /.test(words) ? `${how === 'extremely' ? 'an' : 'a'} ${how} ${bare}` : `${how} ${bare}`
+}
+
 /** The words for the model: what the presets on the character say, each with its strength. Empty when none are on. */
 export function traitWords(p: ProportionProfile): string[] {
-  return traitsOf(p).flatMap((t) => { const preset = presetById(t.id); return preset ? [[MODIFIER[t.level], preset.words].filter(Boolean).join(' ')] : [] })
+  return traitsOf(p).flatMap((t) => { const preset = presetById(t.id); return preset ? [graded(t.level, preset.words)] : [] })
 }
 
 /** The words of the face and feature presets only (ears, nose, eyes, lips, brow): who the character is, as opposed to the body, which a change of age or action legitimately changes. */
 export function featureWords(p: ProportionProfile | undefined): string[] {
   if (!p) return []
-  return traitsOf(p).flatMap((t) => { const preset = presetById(t.id); return preset && preset.group === 'feature' ? [[MODIFIER[t.level], preset.words].filter(Boolean).join(' ')] : [] })
+  return traitsOf(p).flatMap((t) => { const preset = presetById(t.id); return preset && preset.group === 'feature' ? [graded(t.level, preset.words)] : [] })
 }
 
 /** A short stable text of what is on, for the fingerprint, so a change of presets marks earlier pictures as made with other proportions. */

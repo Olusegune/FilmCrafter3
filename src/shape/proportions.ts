@@ -401,7 +401,10 @@ export function describe(p: ProportionProfile | undefined): string {
   /** "long", "very long" or "extremely long" by how far past its threshold a control is. */
   const grade = (delta: number, threshold: number, word: string): string => {
     const m = Math.abs(delta) / threshold
-    return m >= 3 ? `extremely ${word}` : m >= 1.8 ? `very ${word}` : word
+    if (m < 1.8) return word
+    const noun = word.replace(/^an? /, '')                                     // "a long nose" grades as "a very long nose", never "very a long nose"
+    const how = m >= 3 ? 'extremely' : 'very'
+    return noun === word ? `${how} ${word}` : `${how === 'very' ? 'a' : 'an'} ${how} ${noun}`
   }
   const pair = (id: ControlId, threshold: number, more: string, less: string) => {
     const delta = d(id)

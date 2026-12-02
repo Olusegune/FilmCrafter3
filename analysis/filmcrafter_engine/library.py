@@ -21,6 +21,7 @@ import sys
 import time
 import uuid
 
+from . import safeio
 from .shothistory import tracked
 
 KINDS = ["character", "set", "prop", "wardrobe", "lighting", "style", "video", "audio"]
@@ -48,16 +49,7 @@ def _read(path: str, default):
 
 
 def _write(path: str, data) -> None:
-    tmp = path + f".{os.getpid()}.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    for i in range(40):  # Windows: the target may be open in another process for a moment
-        try:
-            os.replace(tmp, path)
-            return
-        except PermissionError:
-            time.sleep(0.05 * (i + 1) if i < 10 else 0.5)
-    os.replace(tmp, path)
+    safeio.write_json(path, data)
 
 
 def media_kind(path: str) -> str:
@@ -131,7 +123,7 @@ def _mark_sheets(lib: dict) -> bool:
 
 
 def load(d: str) -> tuple[dict, dict]:
-    p = _read(os.path.join(d, "project.json"), {})
+    p = safeio.read_json(os.path.join(d, "project.json"), {})          # a damaged project is never taken for an empty one: it would be saved back as one
     had = isinstance(p.get("library"), dict)
     lib = migrate(p)
     fixed = _mark_sheets(lib)
@@ -163,8 +155,9 @@ def shot_items(lib: dict, shot: dict, scene_number) -> list[dict]:
     removed = set((sh or {}).get("remove") or []) | set((sc or {}).get("remove") or [])
     # performers bring their own character reference
     performers = [n.lower() for n in shot.get("performers") or []]
+    spoken = {str(n).lower(): n for n in shot.get("performers") or []}
     for it in lib.get("items", []):
-        if it["kind"] == "character" and not it.get("sheet") and it["name"].lower() in performers \
+        if it["kind"] == "character" and not it.get("sheet") and any(n.lower() in performers for n in [it["name"], *it.get("aliases", [])]) \
                 and it["id"] not in ids and it["id"] not in removed:
             ids.append(it["id"])
             source[it["id"]] = "performer"
@@ -176,6 +169,8 @@ def shot_items(lib: dict, shot: dict, scene_number) -> list[dict]:
         source["sheet_characters"] = "performer"
     if has_own:
         chosen = [c for c in chosen if not c.get("sheet") or c["kind"] != "character"]
+    # someone renamed since the shot was written goes by the name the shot uses, so the reference and the words are about the same person
+    chosen = [c if c["name"].lower() in spoken else {**c, "name": next((spoken[n.lower()] for n in c.get("aliases", []) if n.lower() in spoken), c["name"])} for c in chosen]
     chosen.sort(key=lambda c: PRIORITY.get(c["kind"], 9))
     return [{**c, "from": source.get(c["id"], "project")} for c in chosen]
 
@@ -255,66 +250,78 @@ def save_library(d: str, p: dict, lib: dict) -> dict:
     return lib
 
 
+def _change(d: str, change) -> dict:
+    """One change to the library, read and written as a single step so that two changes at once both stay."""
+    def run(p):
+        lib = migrate(p)
+        _mark_sheets(lib)
+        sync_legacy(p, lib)
+        change(lib)
+        p["library"] = lib
+        return p
+    return safeio.update_json(os.path.join(d, "project.json"), run, {})["library"]
+
+
 def upsert(d: str, item: dict) -> dict:
-    p, lib = load(d)
     if item.get("kind") not in KINDS:
         raise SystemExit("Choose what kind of reference this is.")
     if not (item.get("name") or "").strip():
         raise SystemExit("Give the reference a name.")
-    item = {k: item.get(k) for k in ("id", "kind", "name", "files", "notes") if item.get(k) is not None}
+    item = {k: item.get(k) for k in ("id", "kind", "name", "files", "notes", "aliases") if item.get(k) is not None}
     item["name"] = item["name"].strip()
     item["files"] = [f for f in item.get("files") or [] if os.path.exists(os.path.join(d, f))]
-    existing = next((i for i in lib["items"] if i["id"] == item.get("id")), None)
-    if existing:
-        existing.update(item)
-    else:
-        item["id"] = item.get("id") or uuid.uuid4().hex[:10]
-        lib["items"].append(item)
-        if item["kind"] != "character":  # characters join shots they perform in; everything else starts project-wide
-            lib["assign"].setdefault("project", []).append(item["id"])
-    return save_library(d, p, lib)
+    def change(lib):
+        existing = next((i for i in lib["items"] if i["id"] == item.get("id")), None)
+        if existing:
+            existing.update(item)
+        else:
+            item["id"] = item.get("id") or uuid.uuid4().hex[:10]
+            lib["items"].append(item)
+            if item["kind"] != "character":  # characters join shots they perform in; everything else starts project-wide
+                lib["assign"].setdefault("project", []).append(item["id"])
+    return _change(d, change)
 
 
 def delete(d: str, item_id: str) -> dict:
-    p, lib = load(d)
-    lib["items"] = [i for i in lib["items"] if i["id"] != item_id]
-    a = lib["assign"]
-    a["project"] = [i for i in a.get("project", []) if i != item_id]
-    for scope in ("scenes", "shots"):
-        for ch in (a.get(scope) or {}).values():
-            for k in ("add", "remove"):
-                ch[k] = [i for i in ch.get(k, []) if i != item_id]
-    return save_library(d, p, lib)
+    def change(lib):
+        lib["items"] = [i for i in lib["items"] if i["id"] != item_id]
+        a = lib["assign"]
+        a["project"] = [i for i in a.get("project", []) if i != item_id]
+        for scope in ("scenes", "shots"):
+            for ch in (a.get(scope) or {}).values():
+                for k in ("add", "remove"):
+                    ch[k] = [i for i in ch.get(k, []) if i != item_id]
+    return _change(d, change)
 
 
 def assign(d: str, scope: str, key: str | None, item_id: str, on: bool) -> dict:
     """Turn a reference on or off at project, scene or shot level (scene/shot record overrides)."""
-    p, lib = load(d)
-    a = lib["assign"]
-    if scope == "project":
-        ids = a.setdefault("project", [])
-        if on and item_id not in ids:
-            ids.append(item_id)
-        if not on and item_id in ids:
-            ids.remove(item_id)
-    else:
-        ch = a.setdefault(scope + "s", {}).setdefault(str(key), {"add": [], "remove": []})
-        add, rem = ch.setdefault("add", []), ch.setdefault("remove", [])
-        for lst in (add, rem):
-            if item_id in lst:
-                lst.remove(item_id)
-        (add if on else rem).append(item_id)
-    return save_library(d, p, lib)
+    def change(lib):
+        a = lib["assign"]
+        if scope == "project":
+            ids = a.setdefault("project", [])
+            if on and item_id not in ids:
+                ids.append(item_id)
+            if not on and item_id in ids:
+                ids.remove(item_id)
+        else:
+            ch = a.setdefault(scope + "s", {}).setdefault(str(key), {"add": [], "remove": []})
+            add, rem = ch.setdefault("add", []), ch.setdefault("remove", [])
+            for lst in (add, rem):
+                if item_id in lst:
+                    lst.remove(item_id)
+            (add if on else rem).append(item_id)
+    return _change(d, change)
 
 
 def reset(d: str, scope: str, key: str, item_id: str) -> dict:
     """Drop a scene/shot override so the item inherits again."""
-    p, lib = load(d)
-    ch = (lib["assign"].get(scope + "s") or {}).get(str(key))
-    if ch:
-        for k in ("add", "remove"):
-            ch[k] = [i for i in ch.get(k, []) if i != item_id]
-    return save_library(d, p, lib)
+    def change(lib):
+        ch = (lib["assign"].get(scope + "s") or {}).get(str(key))
+        if ch:
+            for k in ("add", "remove"):
+                ch[k] = [i for i in ch.get(k, []) if i != item_id]
+    return _change(d, change)
 
 
 # ---------------------------------------------------------------- versions and status
@@ -325,14 +332,11 @@ def _plan(d: str) -> tuple[str, dict]:
 
 
 def shot_state(d: str) -> dict:
-    return _read(os.path.join(d, "shots.json"), {})
+    return safeio.read_json(os.path.join(d, "shots.json"), {})         # approvals and locks: damage is reported, never read as "none"
 
 
 def set_shot(d: str, shot_id: str, **kw) -> dict:
-    s = shot_state(d)
-    s.setdefault(shot_id, {}).update(kw)
-    _write(os.path.join(d, "shots.json"), s)
-    return s[shot_id]
+    return safeio.update_json(os.path.join(d, "shots.json"), lambda s: s.setdefault(shot_id, {}).update(kw), {})[shot_id]
 
 
 def _plan_shot_ids(d: str) -> list[str]:
@@ -406,10 +410,9 @@ def approve_keyframes(d: str, shots: list[str] | None = None) -> dict:
     """Approve the newest keyframe for every shot that has none yet. Never replaces an approved keyframe."""
     plan_name, _ = _plan(d)
     todo = pending_keyframes(d, shots)
-    path = os.path.join(d, "keyframes.json")
-    kf = _read(path, {}) or {}
-    kf.setdefault(plan_name, {}).update({sid: "project:" + rel for sid, rel in todo.items()})
-    _write(path, kf)
+    def change(kf):
+        kf.setdefault(plan_name, {}).update({sid: "project:" + rel for sid, rel in todo.items()})
+    safeio.update_json(os.path.join(d, "keyframes.json"), change, {})
     return {"approved": sorted(todo)}
 
 

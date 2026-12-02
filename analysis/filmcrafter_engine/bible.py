@@ -14,10 +14,10 @@ The Bible is seeded from the story (speaking characters and places) and then bel
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
-import shutil
 import sys
 import time
 
@@ -52,7 +52,8 @@ IDENTITY_FIELDS = ("language", "pitch_range", "vocal_weight", "texture", "breath
 CHARACTER_FIELDS = ("name", "role", "age", "physical", "relationships", "arc", "voice", "notes")
 SPATIAL_FIELDS = ("entrances", "exits", "doors", "windows", "landmarks", "furniture", "blocking", "camera_zones", "lighting", "day_night")
 ENV_FIELDS = ("name", "description", "notes")
-PROP_FIELDS = ("name", "notes")
+PROP_FIELDS = ("name", "description", "notes")       # description is what it looks like and goes into prompts; notes are the person's own
+KEEP_FORMER = 20               # earlier names of an entry, so shots written under one still find it
 LIMIT = 4000
 SHAPE_WORDS_LIMIT = 1800        # a character's shape as it goes into prompts
 SHAPE_PROFILE_LIMIT = 24000     # the numbers and presets behind those words, kept for the screen
@@ -109,21 +110,46 @@ def load(d: str) -> dict:
     return b
 
 
+def _edit(fn):
+    """One change to the Bible at a time. Every change is read, altered and written back by its own engine process, so two that overlap (a field saved as a picture is added)
+    would each write over the other's work."""
+    @functools.wraps(fn)
+    def run(d, *args, **kwargs):
+        _film(d)
+        with safeio.locked(os.path.join(d, "bible", "edit")):
+            return fn(d, *args, **kwargs)
+    return run
+
+
 def _save(d: str, b: dict, before: dict | None) -> dict:
-    """Write the Bible, keeping a copy of what it was."""
+    """Write the Bible, keeping a copy of what it was. A change that changes nothing makes no new revision, so the history keeps real earlier states."""
+    if before is not None and b == before:
+        return b
     if before is not None and before.get("rev", 0) > 0:
         hist = os.path.join(d, "bible", "history")
         os.makedirs(hist, exist_ok=True)
         _write(os.path.join(hist, f"rev{before['rev']:04d}.json"), before)
-        for old in sorted(os.listdir(hist))[:-KEEP_HISTORY]:
-            try:
-                os.remove(os.path.join(hist, old))
-            except OSError:
-                pass
+        for _, old in _history(d)[:-KEEP_HISTORY]:
+            for f in (old, old + ".bak"):
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
     b["rev"] = int(b.get("rev", 0)) + 1
     b["updated"] = int(time.time())
     _write(_path(d), b)
     return b
+
+
+def _history(d: str) -> list[tuple[int, str]]:
+    """The earlier copies of the Bible, oldest first: (revision, path)."""
+    hist = os.path.join(d, "bible", "history")
+    try:
+        names = os.listdir(hist)
+    except OSError:
+        return []
+    found = [(re.fullmatch(r"rev(\d+)\.json", n), n) for n in names]
+    return sorted((int(m.group(1)), os.path.join(hist, n)) for m, n in found if m)
 
 
 def _id(kind: str, name: str, taken: set[str]) -> str:
@@ -143,6 +169,7 @@ def _find(b: dict, kind: str, id_: str) -> dict:
 
 # ---------------------------------------------------------------- seeding from the story
 
+@_edit
 def seed(d: str) -> dict:
     """Add the story's speaking characters and places that the Bible does not have yet. Existing entries are never changed or removed."""
     from . import story
@@ -153,6 +180,10 @@ def seed(d: str) -> dict:
     before = json.loads(json.dumps(b))
     names = {c["name"].lower(): c for c in b["characters"]}
     envs = {e["name"].lower(): e for e in b["environments"]}
+    for table, key in ((names, "characters"), (envs, "environments")):    # an entry the person renamed is still the story's: it is not added again under its old name
+        for entry in b[key]:
+            for old in entry.get("former", []):
+                table.setdefault(old.lower(), entry)
     added = {"characters": 0, "environments": 0}
     taken_c = {c["id"] for c in b["characters"]}
     taken_e = {e["id"] for e in b["environments"]}
@@ -188,6 +219,7 @@ def seed(d: str) -> dict:
 
 # ---------------------------------------------------------------- editing
 
+@_edit
 def update_rules(d: str, data: dict) -> dict:
     b = load(d)
     before = json.loads(json.dumps(b))
@@ -198,11 +230,14 @@ def update_rules(d: str, data: dict) -> dict:
     st = data.get("style") or {}
     if "lane" in st:
         lane = _text(st["lane"], 80)
-        if lane and lane not in STYLE_LANES:
+        looks = {v.get("name") for v in AP.styles().values()}
+        if lane == b["style"].get("lane", "") or (lane in looks and lane not in STYLE_LANES):
+            pass                                          # the screen sending back what is saved, or the name of an exact look (which `look` decides): nothing to change
+        elif lane and lane not in STYLE_LANES:
             raise SystemExit("Choose one of the listed visual styles.")
-        if lane != b["style"].get("lane"):
+        else:
             b["style"].pop("look", None)               # a newer choice of the broad lane replaces an exact look chosen before
-        b["style"]["lane"] = lane
+            b["style"]["lane"] = lane
     if "look" in st:                                    # the exact look, one of styles.json (not a genre layer)
         lid = _text(st["look"], 60)
         known = AP.styles().get(lid)
@@ -238,6 +273,7 @@ def update_rules(d: str, data: dict) -> dict:
     return view(d)
 
 
+@_edit
 def update_sound_style(d: str, data: dict) -> dict:
     """The film's sound and music style. Only the known fields are taken, each trimmed; nothing else in the Bible changes."""
     b = load(d)
@@ -253,6 +289,7 @@ def update_sound_style(d: str, data: dict) -> dict:
     return view(d)
 
 
+@_edit
 def set_voice_profile(d: str, id_: str, data: dict) -> dict:
     """What a character's voice should be like (description, age range, accent, timbre, pace, emotional range, delivery, notes) and whether the voice chosen for them is approved.
     Approving is only ever the person's own act; nothing here chooses, changes or generates a voice."""
@@ -271,6 +308,7 @@ def set_voice_profile(d: str, id_: str, data: dict) -> dict:
     return {**view(d), "id": cur["id"]}
 
 
+@_edit
 def upsert(d: str, kind: str, item: dict) -> dict:
     """Make or change a character, environment or prop. Only the known fields are taken, each trimmed and limited."""
     if kind not in KINDS:
@@ -294,9 +332,13 @@ def upsert(d: str, kind: str, item: dict) -> dict:
         else:
             cur.update({k: "" for k in PROP_FIELDS} | {"states": [{"id": "s1", "label": "Default", "notes": ""}]})
         lst.append(cur)
+    old_name = cur.get("name", "") if iid else ""
     for k in fields:
         if k in item:
             cur[k] = _text(item[k], 80 if k == "name" else LIMIT)
+    if old_name and cur.get("name") and cur["name"].lower() != old_name.lower():
+        former = [n for n in cur.get("former", []) if n.lower() not in (old_name.lower(), cur["name"].lower())]
+        cur["former"] = (former + [old_name])[-KEEP_FORMER:]
     if kind == "environment" and isinstance(item.get("spatial"), dict):
         for k in SPATIAL_FIELDS:
             if k in item["spatial"]:
@@ -307,6 +349,7 @@ def upsert(d: str, kind: str, item: dict) -> dict:
     return {**view(d), "id": cur["id"]}
 
 
+@_edit
 def set_shape(d: str, id_: str, data: dict) -> dict:
     """A character's body and face shape. `profile` is what the screen edits (kept as given, only checked for size); `words` is what goes into the prompts.
     No words means a natural shape: the character is then saved without one, and prompts are what they were before."""
@@ -329,6 +372,7 @@ def set_shape(d: str, id_: str, data: dict) -> dict:
     return {**view(d), "id": cur["id"]}
 
 
+@_edit
 def remove(d: str, kind: str, id_: str) -> dict:
     """Take an entry out of the Bible. The Bible as it was is kept in the history, and the entry's pictures stay on disk."""
     if kind not in KINDS:
@@ -341,6 +385,30 @@ def remove(d: str, kind: str, id_: str) -> dict:
     return view(d)
 
 
+@_edit
+def put_back(d: str, kind: str, id_: str) -> dict:
+    """Bring back an entry that was taken out, as it was, from the newest earlier copy of the Bible that has it."""
+    if kind not in KINDS:
+        raise SystemExit("Choose character, environment or prop.")
+    b = load(d)
+    before = json.loads(json.dumps(b))
+    iid = check_id(id_, kind)
+    lst = b[LISTKEY[kind]]
+    if any(x["id"] == iid for x in lst):
+        return {**view(d), "id": iid}
+    for _, path in reversed(_history(d)):
+        try:
+            old = safeio.read_json(path, {}) or {}
+        except SystemExit:
+            continue                                      # one damaged copy: an older one will do
+        found = next(((n, x) for n, x in enumerate(old.get(LISTKEY[kind], [])) if x.get("id") == iid), None)
+        if found:
+            lst.insert(min(found[0], len(lst)), found[1])
+            _save(d, b, before)
+            return {**view(d), "id": iid}
+    raise SystemExit(f"There is no earlier copy of that {kind} to bring back.")
+
+
 def _state_id(states: list[dict]) -> str:
     n = 1
     ids = {s["id"] for s in states}
@@ -349,6 +417,7 @@ def _state_id(states: list[dict]) -> str:
     return f"s{n}"
 
 
+@_edit
 def add_state(d: str, kind: str, id_: str, label: str, notes: str = "", wardrobe: str = "", age: str = "") -> dict:
     """A related state of the same thing: the character at another age or in another outfit, the place by night, the prop broken. It stays the same canonical entry."""
     if kind not in KINDS:
@@ -370,6 +439,7 @@ def add_state(d: str, kind: str, id_: str, label: str, notes: str = "", wardrobe
     return {**view(d), "state": st["id"]}
 
 
+@_edit
 def remove_state(d: str, kind: str, id_: str, state: str) -> dict:
     b = load(d)
     before = json.loads(json.dumps(b))
@@ -381,6 +451,7 @@ def remove_state(d: str, kind: str, id_: str, state: str) -> dict:
     return view(d)
 
 
+@_edit
 def add_wardrobe(d: str, id_: str, name: str, notes: str = "") -> dict:
     b = load(d)
     before = json.loads(json.dumps(b))
@@ -397,6 +468,31 @@ def add_wardrobe(d: str, id_: str, name: str, notes: str = "") -> dict:
     return view(d)
 
 
+@_edit
+def remove_wardrobe(d: str, id_: str, outfit: str) -> dict:
+    b = load(d)
+    before = json.loads(json.dumps(b))
+    ch = _find(b, "character", check_id(id_, "character"))
+    ch["wardrobe"] = [w for w in ch["wardrobe"] if w["id"] != outfit]
+    _save(d, b, before)
+    return view(d)
+
+
+@_edit
+def wear(d: str, id_: str, outfit: str) -> dict:
+    """Which outfit the character is in: the first one in the list is the one written into prompts."""
+    b = load(d)
+    before = json.loads(json.dumps(b))
+    ch = _find(b, "character", check_id(id_, "character"))
+    hit = next((w for w in ch["wardrobe"] if w["id"] == outfit), None)
+    if hit is None:
+        raise SystemExit("That outfit isn't on this character.")
+    ch["wardrobe"] = [hit] + [w for w in ch["wardrobe"] if w is not hit]
+    _save(d, b, before)
+    return view(d)
+
+
+@_edit
 def add_media(d: str, kind: str, id_: str, file: str, label: str = "reference", media_kind: str = "reference") -> dict:
     """Bring a picture for a character, place or prop. It is copied into the film untouched; the original stays where it is."""
     if kind not in KINDS:
@@ -404,34 +500,39 @@ def add_media(d: str, kind: str, id_: str, file: str, label: str = "reference", 
     b = load(d)
     before = json.loads(json.dumps(b))
     it = _find(b, kind, check_id(id_, kind))
-    src = os.path.abspath(str(file or ""))
-    if not src.lower().endswith(IMAGE_EXT) or not os.path.isfile(src):
-        raise SystemExit("Choose a PNG, JPG or WebP picture.")
-    if os.path.getsize(src) > MAX_IMAGE_BYTES:
-        raise SystemExit("That picture is larger than 25 MB.")
     media_kind = media_kind if media_kind in MEDIA_KINDS else "reference"
-    folder = os.path.join(d, FOLDER[kind], it["id"])
-    os.makedirs(folder, exist_ok=True)
-    base, ext = os.path.splitext(os.path.basename(src))
-    name = f"{file_part(base, 50)}{ext.lower()}"
-    out, n = os.path.join(folder, name), 2
-    while os.path.exists(out):
-        out = os.path.join(folder, f"{file_part(base, 50)}-{n}{ext.lower()}")
-        n += 1
-    shutil.copyfile(src, out)
-    rel = os.path.relpath(out, d).replace(os.sep, "/")
+    rel = _copy_in(d, kind, it, file)
     it["media"].append({"path": rel, "kind": media_kind, "label": _text(label, 80) or media_kind})
     _save(d, b, before)
     return view(d)
 
 
+def _check_picture(src: str) -> None:
+    """A picture that can really be opened. One that is empty, cut off or something else renamed would only fail later, in front of a model that is being paid."""
+    if not src.lower().endswith(IMAGE_EXT) or not os.path.isfile(src):
+        raise SystemExit("Choose a PNG, JPG or WebP picture.")
+    size = os.path.getsize(src)
+    if size > MAX_IMAGE_BYTES:
+        raise SystemExit("That picture is larger than 25 MB.")
+    try:
+        from PIL import Image
+    except ImportError:                                   # no picture library: the size check is all that can be done
+        if not size:
+            raise SystemExit("That picture file is empty.")
+        return
+    try:
+        with Image.open(src) as im:
+            if im.format not in ("PNG", "JPEG", "WEBP", "MPO"):
+                raise ValueError(im.format)
+            im.load()
+    except Exception:
+        raise SystemExit("That picture can't be opened: it is empty, damaged, or not really a PNG, JPG or WebP. Save it again and choose the new file.")
+
+
 def _copy_in(d: str, kind: str, it: dict, file: str) -> str:
     """Copy a picture the person chose into the entry's folder (never over another file) and return its path inside the film."""
     src = os.path.abspath(str(file or ""))
-    if not src.lower().endswith(IMAGE_EXT) or not os.path.isfile(src):
-        raise SystemExit("Choose a PNG, JPG or WebP picture.")
-    if os.path.getsize(src) > MAX_IMAGE_BYTES:
-        raise SystemExit("That picture is larger than 25 MB.")
+    _check_picture(src)
     folder = os.path.join(d, FOLDER[kind], it["id"])
     os.makedirs(folder, exist_ok=True)
     base, ext = os.path.splitext(os.path.basename(src))
@@ -440,10 +541,11 @@ def _copy_in(d: str, kind: str, it: dict, file: str) -> str:
     while os.path.exists(out):
         out = os.path.join(folder, f"{file_part(base, 50)}-{n}{ext.lower()}")
         n += 1
-    shutil.copyfile(src, out)
+    safeio.copy_whole(src, out)
     return os.path.relpath(out, d).replace(os.sep, "/")
 
 
+@_edit
 def replace_media(d: str, kind: str, id_: str, path: str, file: str, label: str | None = None, media_kind: str | None = None) -> dict:
     """Swap one picture for another, in the same place in the list and with the same label and kind unless told otherwise. The old picture's file stays in the film folder (nothing is deleted)."""
     if kind not in KINDS:
@@ -461,6 +563,7 @@ def replace_media(d: str, kind: str, id_: str, path: str, file: str, label: str 
     return view(d)
 
 
+@_edit
 def update_media(d: str, kind: str, id_: str, path: str, label: str | None = None, media_kind: str | None = None) -> dict:
     """Change what a picture is called, or what it shows (master, front, side, expression...). Only the note is changed: the file is not touched."""
     if kind not in KINDS:
@@ -481,6 +584,7 @@ def update_media(d: str, kind: str, id_: str, path: str, label: str | None = Non
     return view(d)
 
 
+@_edit
 def remove_media(d: str, kind: str, id_: str, path: str) -> dict:
     """Take a picture off the entry. The file stays in the film folder."""
     b = load(d)
@@ -525,7 +629,7 @@ def view(d: str) -> dict:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-bible")
-    ap.add_argument("action", choices=["get", "seed", "update_rules", "update_sound_style", "set_voice_profile", "upsert", "set_shape", "remove", "add_state", "remove_state", "add_wardrobe", "add_media", "replace_media", "update_media", "remove_media"])
+    ap.add_argument("action", choices=["get", "seed", "update_rules", "update_sound_style", "set_voice_profile", "upsert", "set_shape", "remove", "add_state", "remove_state", "add_wardrobe", "remove_wardrobe", "wear", "put_back", "add_media", "replace_media", "update_media", "remove_media"])
     ap.add_argument("target")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
@@ -554,6 +658,12 @@ def main(argv: list[str]) -> int:
             res = remove_state(d, x.get("kind", ""), x.get("id", ""), x.get("state", ""))
         elif a.action == "add_wardrobe":
             res = add_wardrobe(d, x.get("id", ""), x.get("name", ""), x.get("notes", ""))
+        elif a.action == "remove_wardrobe":
+            res = remove_wardrobe(d, x.get("id", ""), x.get("outfit", ""))
+        elif a.action == "wear":
+            res = wear(d, x.get("id", ""), x.get("outfit", ""))
+        elif a.action == "put_back":
+            res = put_back(d, x.get("kind", ""), x.get("id", ""))
         elif a.action == "add_media":
             res = add_media(d, x.get("kind", ""), x.get("id", ""), x.get("file", ""), x.get("label", "reference"), x.get("media_kind", "reference"))
         elif a.action == "replace_media":

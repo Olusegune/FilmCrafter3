@@ -1360,7 +1360,8 @@
       "avoid": "3D rendered characters, painted or illustrated backgrounds",
       "family": "hybrid",
       "figures": "people are flat hand-drawn 2D characters with ink contours and cel colour",
-      "figures_avoid": "photographic skin, 3D rendered or volumetric characters"
+      "figures_avoid": "photographic skin, 3D rendered or volumetric characters",
+      "mixed": true
     }
   ]
 }

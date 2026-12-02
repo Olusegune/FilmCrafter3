@@ -391,7 +391,7 @@ export const api = {
   assist: <T = AssistResult>(action: "estimate" | "suggest", target: string, data: Record<string, unknown>) => invoke<T>("film_assist", { action, target, data }),
   interchange: (target: string) => invoke<InterchangeResult>("film_interchange", { target }),
   filmCheck: <T = ContinuityView>(action: "check" | "decide" | "apply", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_check", { action, target, data }),
-  bible: <T = BibleView>(action: "get" | "seed" | "update_rules" | "update_sound_style" | "set_voice_profile" | "upsert" | "set_shape" | "remove" | "add_state" | "remove_state" | "add_wardrobe" | "add_media" | "replace_media" | "update_media" | "remove_media", target: string, data: Record<string, unknown> = {}) =>
+  bible: <T = BibleView>(action: "get" | "seed" | "update_rules" | "update_sound_style" | "set_voice_profile" | "upsert" | "set_shape" | "remove" | "remove_wardrobe" | "wear" | "put_back" | "add_state" | "remove_state" | "add_wardrobe" | "add_media" | "replace_media" | "update_media" | "remove_media", target: string, data: Record<string, unknown> = {}) =>
     invoke<T>("film_bible", { action, target, data }),
   film: <T = FilmStatus>(action: "create" | "status" | "preview" | "read_file" | "add_version" | "set_current" | "lock" | "as_is" | "rec_set" | "set_mode" | "set_aspect" | "reread", target: string | null, data: Record<string, unknown> = {}) =>
     invoke<T>("film", { action, target, data }),
@@ -749,7 +749,7 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   shape?: { schema: 1; profile: unknown; words: string };
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type BibleEnvironment = { id: string; name: string; description: string; notes: string; spatial: Record<string, string>; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
-export type BibleProp = { id: string; name: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
+export type BibleProp = { id: string; name: string; description?: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type SoundStyle = { sound: Record<string, string>; music: Record<string, string> };
 export type BibleView = { sound_style: SoundStyle; rev: number; updated: number; rules: Record<string, string>; philosophy: Record<string, string>; style: { lane: string; notes: string; traits: string; references: string[]; principles?: string[]; look?: string; genre?: string };
   characters: BibleCharacter[]; environments: BibleEnvironment[]; props: BibleProp[]; lanes: string[];

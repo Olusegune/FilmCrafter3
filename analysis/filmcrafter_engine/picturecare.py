@@ -22,6 +22,7 @@ WARM_ON_PURPOSE = re.compile(r"golden hour|golden[- ]hour|magic hour|sunset|sunr
                              r"amber|sepia|vintage|nostalg|golden light|golden glow|incandescent|bonfire|sodium", re.I)
 
 COLOUR_LINE = ("Natural, true-to-life colour with a neutral white balance: whites look white and skin shows its real tone, with no yellow, orange, sepia or golden cast over the picture. ")
+DRAWN_COLOUR_LINE = ("Neutral white balance: whites look white, with no yellow, orange, sepia or golden cast over the picture. ")
 SKIN_LINE = ("People have natural skin with visible pores, fine lines and small imperfections, never smooth, waxy, plastic or airbrushed. ")
 CLEAN_LINE = ("The image is clean and sharp with fine natural detail: no digital noise, heavy grain, smearing or over-sharpening. ")
 # the background: fine repeating patterns (a chain-link fence, mesh, brick, leaves, grass) are what image models smear, so they are kept soft or simple
@@ -57,12 +58,13 @@ def wants_warm(shot: dict, project: dict | None = None, look_prompt: str = "") -
     return bool(WARM_ON_PURPOSE.search(_text(shot) + " " + str(look_prompt or "")))
 
 
-def guard(shot: dict, project: dict, look_prompt: str = "") -> dict | None:
+def guard(shot: dict, project: dict, look_prompt: str = "", drawn: bool = False) -> dict | None:
     """The picture-care line for this shot ({"text", "priority"}), or None when it is switched off for the film."""
     if not enabled(project):
         return None
     people = bool(shot.get("performers"))
-    parts = ([] if wants_warm(shot, project, look_prompt) else [COLOUR_LINE]) + ([SKIN_LINE] if people else []) + [CLEAN_LINE, PATTERN_LINE]
+    colour = DRAWN_COLOUR_LINE if drawn else COLOUR_LINE                    # drawn, modelled or sculpted people have the skin their look gives them, so nothing is asked about it
+    parts = ([] if wants_warm(shot, project, look_prompt) else [colour]) + ([SKIN_LINE] if people and not drawn else []) + [CLEAN_LINE, PATTERN_LINE]
     soft = soft_background(shot)
     if soft:
         parts.append(SOFT_LINE)
@@ -79,12 +81,12 @@ def soft_background(shot: dict) -> bool:
     return not re.search(r"deep focus|everything in focus|sharp background", _text(shot), re.I)
 
 
-def negative(base: str, shot: dict, project: dict, look_prompt: str = "") -> str:
+def negative(base: str, shot: dict, project: dict, look_prompt: str = "", drawn: bool = False) -> str:
     """The negative prompt with the picture-care words added (not repeated, and the colour words left out for a shot that is warm on purpose)."""
-    g = guard(shot, project, look_prompt)
+    g = guard(shot, project, look_prompt, drawn)
     if not g:
         return base
-    terms = ([] if g["warm_kept"] else NEG_COLOUR) + (NEG_SKIN if shot.get("performers") else []) + NEG_CLEAN + NEG_BACKGROUND
+    terms = ([] if g["warm_kept"] else NEG_COLOUR) + (NEG_SKIN if shot.get("performers") and not drawn else []) + NEG_CLEAN + NEG_BACKGROUND
     have = {t.strip().lower() for t in base.split(",")}
     extra = [t for t in terms if t.lower() not in have]
     return ", ".join(x for x in (base, ", ".join(extra)) if x)

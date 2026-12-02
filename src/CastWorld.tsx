@@ -5,6 +5,7 @@ import { AssistSheet, askForHelp } from "./AssistSheet";
 import { ask } from "./ask";
 import { askText } from "./askText";
 import { PrincipleIcon } from "./principleIcons";
+import { draftOf, isUnsaved, keptDrafts, mergeDraft, type RulesDraft } from "./rulesDraft";
 import { SoundMusic } from "./SoundMusic";
 import * as I from "./icons";
 import { LookThumb } from "./Looks";
@@ -53,7 +54,21 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
   };
 
   const apply = (v: BibleView) => setB(v);
-  const run = useCallback(async (fn: () => Promise<BibleView>) => { setErr(""); try { const v = await fn(); setB(v); return v; } catch (e) { setErr(errorText(e)); return null; } }, []);
+  // Changes go to the engine one after another, in the order they were made, so an older answer never lands on top of a newer one.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const run = useCallback((fn: () => Promise<BibleView>) => {
+    setErr("");
+    const next = queue.current.then(async () => { try { const v = await fn(); setB(v); return v; } catch (e) { setErr(errorText(e)); return null; } });
+    queue.current = next;
+    return next;
+  }, []);
+  const [takenOut, setTakenOut] = useState<{ kind: Kind; id: string; name: string } | null>(null);
+  const putBack = async () => {
+    const was = takenOut;
+    if (!was) return;
+    const v = await run(() => api.bible("put_back", dir, { kind: was.kind, id: was.id }));
+    if (v) { setTakenOut(null); setTab(was.kind); setSel(was.id); }
+  };
   useEffect(() => {
     // The first time, fill the Bible from the story. Seeding only adds, so doing it again is always safe.
     void run(async () => {
@@ -96,10 +111,11 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
         <button className="btn ghost sm" onClick={refresh} title="Add anything new from the story. Nothing you wrote is changed.">Add from the story</button>
       </div>
       {note && <p className="cw-note" role="status">{note} <button className="link" onClick={() => setNote("")}>OK</button></p>}
+      {takenOut && <p className="cw-note" role="status">“{takenOut.name}” was taken out. <button className="link" onClick={() => void putBack()}>Put it back</button> <button className="link" onClick={() => setTakenOut(null)}>OK</button></p>}
       {b.need.length > 0 && tab === "bible" && <ul className="cw-need">{b.need.map((n) => <li key={n}>{n}</li>)}</ul>}
       {err && <p className="error-text" role="alert">{err}</p>}
 
-      {tab === "sound" ? <SoundMusic dir={dir} b={b} run={run} /> : tab === "bible" ? <RulesStyle b={b} onSave={(d) => run(() => api.bible("update_rules", dir, d))} helping={helping === "world:null"} onHelp={() => help("world", null, "your world and style")} /> : (
+      {tab === "sound" ? <SoundMusic dir={dir} b={b} run={run} /> : tab === "bible" ? <RulesStyle key={dir} dir={dir} b={b} onSave={(d) => run(() => api.bible("update_rules", dir, d))} helping={helping === "world:null"} onHelp={() => help("world", null, "your world and style")} /> : (
         <div className="cw-body">
           <div className="cw-column">
           {list.length > 4 && <input type="search" className="text-input cw-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder={`Search ${label(tab).toLowerCase()}`} aria-label={`Search ${label(tab).toLowerCase()}`} />}
@@ -114,7 +130,7 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
             <li><button className="add" onClick={add}>+ Add {tab === "environment" ? "a place" : tab === "prop" ? "a prop" : "a character"}</button></li>
           </ul>
           </div>
-          {cur ? <Editor key={cur.id} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} />
+          {cur ? <Editor key={cur.id} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} onTakenOut={() => { setTakenOut({ kind: tab as Kind, id: cur.id, name: cur.name }); setSel(null); }} />
             : <EmptyArt key={tab} id={tab === "environment" ? "fc-places" : tab === "prop" ? "fc-props" : "fc-characters"} size={160} className="cw-empty"><p className="dim">{tab === "character" ? "No characters yet. They appear from the story, or add one." : tab === "environment" ? "No places yet." : "No props yet. Add anything that must look the same every time it appears."}</p></EmptyArt>}
         </div>)}
       </div>
@@ -128,18 +144,28 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
 }
 
 /** The world's rules, the philosophy that guides every shot, and the visual style. */
-function RulesStyle({ b, onSave, onHelp, helping }: { b: BibleView; onSave: (d: Record<string, unknown>) => void; onHelp: () => void; helping: boolean }) {
-  const [rules, setRules] = useState(b.rules);
-  const [phil, setPhil] = useState(b.philosophy);
-  const base = (({ principles: _p, ...rest }) => rest)(b.style);                       // the saved style without the principles, which are kept apart
-  const [style, setStyle] = useState(base);
-  const [fam, setFam] = useState(b.family);                                                                      // the kind of film: photorealistic, 3D, 2D, hybrid, crafts or art
-  const [look, setLook] = useState(b.look);                                                                      // the exact look, one of the library
-  const [genre, setGenre] = useState(b.genre);                                                                   // an optional genre feel layered on top
-  const [princ, setPrinc] = useState<string[]>(b.principles_on);
-  const [custom, setCustom] = useState(b.principles_custom);
+function RulesStyle({ dir, b, onSave, onHelp, helping }: { dir: string; b: BibleView; onSave: (d: Record<string, unknown>) => Promise<BibleView | null>; onHelp: () => void; helping: boolean }) {
+  const [d, setD] = useState<RulesDraft>(() => { const kept = keptDrafts.get(dir); return kept ? mergeDraft(kept.mine, kept.was, draftOf(b)) : draftOf(b); });
+  const seen = useRef(b);
+  useEffect(() => {
+    if (seen.current === b) return;
+    const was = draftOf(seen.current);
+    seen.current = b;
+    setD((m) => mergeDraft(m, was, draftOf(b)));
+  }, [b]);
+  const dirty = isUnsaved(d, b);
+  useEffect(() => { if (dirty) keptDrafts.set(dir, { mine: d, was: draftOf(seen.current) }); else keptDrafts.delete(dir); });
+  const { rules, phil, style, fam, look, genre, princ, custom } = d;                  // fam: the kind of film; look: the exact one; genre: an optional feel on top
+  const put = <K extends keyof RulesDraft>(k: K) => (v: RulesDraft[K] | ((old: RulesDraft[K]) => RulesDraft[K])) => setD((m) => ({ ...m, [k]: typeof v === "function" ? (v as (old: RulesDraft[K]) => RulesDraft[K])(m[k]) : v }));
+  const setRules = put("rules"), setPhil = put("phil"), setStyle = put("style"), setFam = put("fam"), setLook = put("look"), setGenre = put("genre"), setPrinc = put("princ"), setCustom = put("custom");
   const sending = custom ? princ : null;
-  const dirty = JSON.stringify([rules, phil, style, sending, look, genre]) !== JSON.stringify([b.rules, b.philosophy, base, b.principles_custom ? b.principles_on : null, b.look, b.genre]);
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    const v = await onSave({ rules, philosophy: phil, style: { ...style, look, genre, references: style.references.map((r) => r.trim()).filter(Boolean), principles: sending } });
+    setSaving(false);
+    if (v) { keptDrafts.delete(dir); seen.current = v; setD({ ...draftOf(v), fam }); }          // shown as it was saved (the engine trims blank space)
+  };
   const looks = b.families.find((f) => f.id === fam)?.looks ?? [];
   const picked = b.families.flatMap((f) => f.looks).find((l) => l.id === look);
   const toggle = (id: string) => { setCustom(true); setPrinc((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
@@ -181,14 +207,15 @@ function RulesStyle({ b, onSave, onHelp, helping }: { b: BibleView; onSave: (d: 
         <h2>How the film is made</h2>
         <div className="cw-grid2">{PHILOSOPHY.map(([k, name]) => <label key={k} className="field"><span>{name}</span><textarea className="text-input" rows={2} value={phil[k] ?? ""} onChange={(e) => setPhil({ ...phil, [k]: e.target.value })} /></label>)}</div>
       </section>
-      <div className="cw-save"><span className="dim">{dirty ? "Unsaved changes" : `Saved · revision ${b.rev}`}</span>
-        <button className="btn primary" disabled={!dirty} onClick={() => onSave({ rules, philosophy: phil, style: { ...style, look, genre, references: style.references.map((r) => r.trim()).filter(Boolean), principles: sending } })}>Save</button></div>
+      <div className="cw-save"><span className="dim">{saving ? "Saving…" : dirty ? "Unsaved changes" : `Saved · revision ${b.rev}`}</span>
+        {dirty && !saving && <button className="link" onClick={() => { keptDrafts.delete(dir); setD(draftOf(b)); }}>Discard changes</button>}
+        <button className="btn primary" disabled={!dirty || saving} onClick={() => void save()}>Save</button></div>
     </div>
   );
 }
 
 /** One character, place or prop: its words, its related states, and its pictures. */
-function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick }: { onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
+function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick, onTakenOut }: { onTakenOut: () => void; onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -198,17 +225,33 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
     el?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const [gone, setGone] = useState<string[]>([]);
+  const [bad, setBad] = useState<string[]>([]);                                       // pictures that could not be added, each with why
   const val = (k: string) => draft[k] ?? ((item as unknown as Record<string, string>)[k] ?? "");
   const spatial = (k: string) => draft[`sp:${k}`] ?? ((item as BibleEnvironment).spatial?.[k] ?? "");
-  const commit = (k: string) => {
-    if (draft[k] === undefined) return;
-    void run(() => api.bible("upsert", dir, { kind, item: { id: item.id, [k]: draft[k] } })).then(() => setDraft(({ [k]: _x, ...rest }) => rest));
+  const sent = useRef<Record<string, string>>({});
+  const change = (key: string, value: string) => (key.startsWith("sp:") ? { spatial: { [key.slice(3)]: value } } : { [key]: value });
+  /** Save one field. What was typed stays on screen until the engine says it has it: a save that fails loses nothing and is tried again on the next leave. */
+  const commit = (key: string) => {
+    const value = draft[key];
+    if (value === undefined) return;
+    const forget = () => setDraft((now) => { if (now[key] !== value) return now; const { [key]: _x, ...rest } = now; return rest; });
+    if (key === "name" && !value.trim()) { forget(); return; }                        // an emptied name goes back to what it was
+    sent.current[key] = value;
+    void run(() => api.bible("upsert", dir, { kind, item: { id: item.id, ...change(key, value) } })).then((v) => { if (v) forget(); else delete sent.current[key]; });
   };
-  const commitSpatial = (k: string) => {
-    const key = `sp:${k}`;
-    if (draft[key] === undefined) return;
-    void run(() => api.bible("upsert", dir, { kind, item: { id: item.id, spatial: { [k]: draft[key] } } })).then(() => setDraft(({ [key]: _x, ...rest }) => rest));
+  const commitSpatial = (k: string) => commit(`sp:${k}`);
+  // Leaving this entry without leaving the field first (a shortcut, another screen) still saves what was typed.
+  const unsent = useRef(draft);
+  unsent.current = draft;
+  const leaving = useRef(() => {});
+  leaving.current = () => {
+    for (const [key, value] of Object.entries(unsent.current)) {
+      if (sent.current[key] === value || (key === "name" && !value.trim())) continue;
+      sent.current[key] = value;
+      void run(() => api.bible("upsert", dir, { kind, item: { id: item.id, ...change(key, value) } }));
+    }
   };
+  useEffect(() => () => leaving.current(), []);
   const field = (k: string, name: string, multi: boolean) => (
     <label className="field" key={k}><span>{name}</span>
       {multi ? <textarea className="text-input" rows={2} value={val(k)} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} onBlur={() => commit(k)} />
@@ -217,7 +260,19 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
   const addPicture = async () => {
     const f = await open({ multiple: true, filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });
     const files = typeof f === "string" ? [f] : Array.isArray(f) ? f : [];
-    for (const file of files) await run(() => api.bible("add_media", dir, { kind, id: item.id, file, label: "Reference", media_kind: item.media.length ? "reference" : "master" }));
+    if (!files.length) return;
+    let bad: string[] = [];
+    await run(async () => {
+      let view: BibleView | null = null;
+      bad = [];
+      let first = !item.media.length;                                                // only the first picture of an empty entry is its master
+      for (const file of files) {
+        try { view = await api.bible("add_media", dir, { kind, id: item.id, file, label: "Reference", media_kind: first ? "master" : "reference" }); first = false; }
+        catch (e) { bad.push(`${file.split(/[\\/]/).pop()}: ${errorText(e)}`); }
+      }
+      return view ?? (await api.bible("get", dir));
+    });
+    setBad(bad);
   };
   const replacePicture = async (path: string) => {
     const f = await open({ multiple: false, filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });
@@ -227,7 +282,10 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
     const name = await askText("Name the state", kind === "character" ? "e.g. Age 8, Injured, In the red coat" : kind === "environment" ? "e.g. Night, Wrecked" : "e.g. Broken");
     if (name) await run(() => api.bible("add_state", dir, { kind, id: item.id, label: name }));
   };
-  const remove = async () => { if (await ask(`Take “${item.name}” out of the Bible?\n\nThe Bible as it is now is kept in its history, and the pictures stay in the film folder.`, { ok: "Take out" })) await run(() => api.bible("remove", dir, { kind, id: item.id })); };
+  const remove = async () => {
+    if (!(await ask(`Take “${item.name}” out of the Bible?\n\nIts pictures stop being sent with your shots. They stay in the film folder, and you can put it back.`, { ok: "Take out" }))) return;
+    if (await run(() => api.bible("remove", dir, { kind, id: item.id }))) onTakenOut();
+  };
 
   return (
     <div className="cw-edit" ref={root}>
@@ -254,6 +312,7 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
           <button className="cw-addpic" onClick={addPicture}>+ Add pictures…</button>
         </div>
         {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={item.media.map((m) => ({ src: api.mediaUrl(`${dir}/${m.path}`), title: `${item.name} · ${m.label}`, note: m.kind === "master" ? "Master sheet" : m.kind }))} />}
+        {bad.length > 0 && <div className="error-text" role="alert">{bad.length === 1 ? "A picture wasn't added." : `${bad.length} pictures weren't added.`}<ul>{bad.map((x) => <li key={x}>{x}</li>)}</ul></div>}
         {item.media.length === 0 && <p className="dim">{kind === "character" ? "Bring your own artwork or reference sheets: front, three-quarter, side, back, expressions. The first one is the master." : "Bring a picture so every shot can match it."}</p>}
       </section>
 
@@ -265,10 +324,12 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
         <details className="cw-spatial" open={SPATIAL.some(([k]) => spatial(k))}><summary>Layout, so the place doesn't change between shots</summary>
           <div className="cw-grid2">{SPATIAL.map(([k, n]) => <label className="field" key={k}><span>{n}</span>
             <textarea className="text-input" rows={2} value={spatial(k)} onChange={(e) => setDraft({ ...draft, [`sp:${k}`]: e.target.value })} onBlur={() => commitSpatial(k)} /></label>)}</div></details></>}
-      {kind === "prop" && field("notes", "Notes", true)}
+      {kind === "prop" && <><div className="cw-hinted">{field("description", "What it looks like", true)}<p className="dim">Written into the prompts of the shots that name this prop, so it looks the same each time.</p></div>{field("notes", "Notes", true)}</>}
 
       {kind === "character" && <section className="cw-wardrobe"><h3>Wardrobe</h3>
-        {(item as BibleCharacter).wardrobe.length === 0 ? <p className="dim">No outfits yet.</p> : <ul>{(item as BibleCharacter).wardrobe.map((w) => <li key={w.id}><b>{w.name}</b> <span className="dim">{w.notes}</span></li>)}</ul>}
+        {(item as BibleCharacter).wardrobe.length === 0 ? <p className="dim">No outfits yet.</p> : <ul>{(item as BibleCharacter).wardrobe.map((w, i) => <li key={w.id}><b>{w.name}</b> <span className="dim">{w.notes}</span>
+          {i === 0 ? <span className="dim"> · worn: written into prompts</span> : <button className="link" aria-label={`Wear ${w.name}`} onClick={() => void run(() => api.bible("wear", dir, { id: item.id, outfit: w.id }))}>wear this</button>}
+          <button className="link" aria-label={`Remove the outfit ${w.name}`} onClick={() => void run(() => api.bible("remove_wardrobe", dir, { id: item.id, outfit: w.id }))}>remove</button></li>)}</ul>}
         <button className="btn ghost sm" onClick={async () => { const n = await askText("Name the outfit", "e.g. Red coat"); if (n) await run(() => api.bible("add_wardrobe", dir, { id: item.id, name: n })); }}>+ Add an outfit</button></section>}
 
       <section className="cw-states"><h3>States <span className="dim">the same {kind === "environment" ? "place" : kind} at another time or in another condition</span></h3>

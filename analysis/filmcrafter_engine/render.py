@@ -887,7 +887,8 @@ def default_play(n) -> str:
 
 
 def _character(plan: dict, name: str) -> dict:
-    return next((c for c in plan.get("characters", []) if c.get("name", "").lower() == name.lower()), {})
+    people = plan.get("characters", [])
+    return next((c for c in people if c.get("name", "").lower() == name.lower()), None) or next((c for c in people if name.lower() in [a.lower() for a in c.get("aliases", [])]), {})
 
 
 def acting_direction(shot: dict, plan: dict, play: str | None = None) -> str:
@@ -1126,11 +1127,12 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     full = restyle and not keep_cast
     look_name = look["prompt"].split(":")[0].rstrip(".")
     fig = fig_avoid = ""
+    mixed = bool(styles().get(look["id"], {}).get("mixed"))      # a look that is two kinds of picture on purpose (drawn people in a photographed place)
     if full:     # how the people themselves are built in this look (faceted, clay, pixels...): the reference pictures show them smooth, and a model follows a picture before words
         _s = styles().get(look["id"], {})
         fig = _s.get("figures") or "their skin, hair, clothes and faces carry exactly the same surface and shading treatment as the set around them, with nothing smoother, glossier or more detailed than the rest"
         fig_avoid = _s.get("figures_avoid") or ""
-        look = {**look, "avoid": ", ".join(x for x in (look.get("avoid"), fig_avoid, "the characters drawn in a different style from the rest of the picture") if x)}
+        look = {**look, "avoid": ", ".join(x for x in (look.get("avoid"), fig_avoid, "" if mixed else "the characters drawn in a different style from the rest of the picture") if x)}
     from . import styleguard as SG   # a stylised look is kept: words that ask for a photograph, from elsewhere in the prompt, are reworded (see styleguard.py)
     style = SG.sanitize(plan.get("meta", {}).get("VISUAL STYLE", ""), project, look["id"])
     blocks: list[tuple[int, str]] = []  # (priority, text); lowest priority is dropped first if too long
@@ -1157,7 +1159,11 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     elif not only and look["id"] not in ("auto", "custom"):          # a video model weighs its opening words most too: name the look first
         body = f"{look['prompt'].split(':')[0].rstrip('.')}. " + body
     blocks.append((10, body.strip()))
-    if full:
+    if full and mixed:
+        blocks.append((10, f"Two kinds of picture in one frame, on purpose: {look_name}. Only the people are drawn: {fig.rstrip('.')}. Everything else (the place, ground, water, sky, objects and light) "
+                           "is live-action photography with real material detail. THIS IS THE MOST IMPORTANT RULE OF THE SHOT: IF THE BACKGROUND LOOKS DRAWN OR PAINTED, THE SHOT IS WRONG. "
+                           "From the reference pictures take only who the people are and what the place contains: not their lighting, colour grade, depth of field, framing or rendering."))
+    elif full:
         blocks.append((10, f"Whole-picture style, no exceptions: {look_name}. Everything in the frame is drawn this way, the characters' bodies, faces, hair and clothes included, not only the set and the background. "
                            "THIS IS THE MOST IMPORTANT RULE OF THE SHOT: IF THE CHARACTERS LOOK LIKE THEY BELONG TO A DIFFERENT STYLE FROM THE BACKGROUND, THE SHOT IS WRONG. "
                            "From the reference pictures take only who the people are and what the place contains: not their lighting, colour grade, depth of field, framing or rendering."))
@@ -1175,6 +1181,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
         if shapes:     # chosen by the person in Cast & World: it has to win over the natural proportions the reference pictures show
             blocks.append((9, SG.sanitize("Character shape, deliberate stylisation and not a mistake. " + " ".join(shapes)
                                           + " Where a reference picture shows other proportions, take who the person is from it (face, hair, colours, outfit) and the proportions from this text.", project, look["id"])))
+    if shot.get("prop_details") and not only:     # what the filmmaker wrote the thing looks like, in Cast & World
+        blocks.append((7, SG.sanitize("Props, looking the same every time: " + "; ".join(shot["prop_details"]) + ".", project, look["id"])))
     from .performance import direction as perf_direction
     perf = perf_direction(project, shot, video="duration" in roles)
     acting = acting_direction(shot, plan, perf and perf["play"])
@@ -1307,7 +1315,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     if g and not only:
         blocks.append((g["priority"], g["text"]))
     from . import picturecare as PC        # natural skin, neutral colour, a clean image (and a warm look left alone): the habits of AI pictures, asked against in plain words
-    pcare = PC.guard(shot, project, look.get("prompt", ""))
+    drawn = styles().get(look["id"], {}).get("family") not in (None, "photoreal", "auto")        # drawn, modelled or sculpted people: skin pores would fight the look
+    pcare = PC.guard(shot, project, look.get("prompt", ""), drawn)
     if pcare and not only:
         blocks.append((pcare["priority"], pcare["text"]))
     from . import composition as COMP      # where people sit in the frame: thirds, headroom, look room (left out when a storyboard panel sets the composition)
@@ -1413,7 +1422,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     if project.get("quality") == "max" and "bitrate_mode" in fields and "high" in (fields["bitrate_mode"].get("enum") or []):
         payload["bitrate_mode"] = "high"
     if "negative_prompt" in roles and (look["avoid"] or ANAT.guard(shot) or PC.enabled(project)):
-        payload[roles["negative_prompt"]] = PC.negative(ANAT.negative(f"{look['avoid']}, text, subtitles, watermark" if look["avoid"] else "text, subtitles, watermark", shot), shot, project, look.get("prompt", ""))
+        payload[roles["negative_prompt"]] = PC.negative(ANAT.negative(f"{look['avoid']}, text, subtitles, watermark" if look["avoid"] else "text, subtitles, watermark", shot), shot, project, look.get("prompt", ""),
+                                                  styles().get(look["id"], {}).get("family") not in (None, "photoreal", "auto"))
     if "audio" in roles:   # the song is the master audio track (PRD §3), unless the model speaks this scene's lines itself
         payload[roles["audio"]] = bool(native)
     for k, v in (overrides or {}).items():  # Director Mode pins always win

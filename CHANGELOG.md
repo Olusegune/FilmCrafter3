@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.60.1 (2026-12-02)
+
+Reliability pass over Cast & World, looks and props.
+
+Fixed:
+- After an exact look had been saved, saving **Rules & style** again could fail with "Choose one of the listed visual styles".
+- Changes that overlapped (several quick edits, or a field saved while pictures were being added) could silently overwrite each other.
+- Renaming a character, place or prop lost its link to shots already written: no pictures, description or shape reached them.
+- Pictures of something taken out of the Bible, or whose pictures had been removed, were still sent to the models.
+- Empty, damaged or wrongly named picture files were accepted. They are now refused by name.
+- Unsaved Rules & style changes were lost on switching tabs, and a suggestion from the writing helper did not appear on that screen until it was reopened.
+- A field that failed to save went back to its old text; what you typed now stays.
+- Adding several pictures to an empty entry marked every one as its master, and only the last problem was reported.
+- A damaged render library, approval or keyframe file could be read as empty and saved over.
+- In the look picker, the buttons could sit below the bottom of the window.
+- **Drawn characters in a live-action world** could come out drawn all over: the picture was also told to be in one style from edge to edge. Only the people are now drawn.
+- Drawn, modelled and sculpted looks were also asked for photographic skin pores.
+- The sample film's storyboard sketches carried captions and spare figures that picture models copied into the picture.
+- The confirmation before making pictures now says that a picture the check finds seriously faulty is made once more and billed again.
+- Body shape words sent to the models could double up ("extremely very long legs", "extremely a long nose").
+
+Added:
+- **Put it back** after taking an entry out.
+- Wardrobe: choose which outfit is worn, or remove one.
+- Props: **What it looks like**, written into the prompts of the shots that name the prop.
+- **Discard changes** on Rules & style.
+
 ## 0.60.0 (2026-12-02)
 
 - **Body & face shape for characters** (Cast & World > Characters): longer, wider, bigger-headed or one exaggerated feature, with presets at three strengths, character types, sliders, a figure diagram and undo. Reused from Production One. It changes the words in prompts only; nothing is made or paid for.

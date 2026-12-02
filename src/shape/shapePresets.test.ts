@@ -181,3 +181,13 @@ describe('hand-set controls and presets', () => {
     expect(handSet(q)).toEqual(['handSize'])
   })
 })
+
+describe('the strength of a preset in words', () => {
+  it('never doubles the strength or puts it before an article', () => {
+    for (const preset of shapePresets) for (const level of LEVELS) {
+      const words = describeProfile(applyTrait(createProfile('c'), preset.id, level))
+      expect(words, `${preset.id} at ${level}`).not.toMatch(/(extremely|slightly|very) (very|a|an) /)
+    }
+  })
+})
+
