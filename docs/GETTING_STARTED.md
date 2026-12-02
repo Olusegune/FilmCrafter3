@@ -432,6 +432,16 @@ Every look the app offers, by kind of film. Pick the kind, then the look, in **C
 | **Puppet-style 3D** | Digital characters that move with the charm of physical puppets. |
 | **Gothic stylized 3D** | Angular figures, dark-fantasy architecture and theatrical lighting. |
 | **Stop-motion-look CGI** | Digital animation with stepped poses and simulated handmade materials. |
+| **Painterly cinematic 3D** | Dimensional 3D forms finished with visible hand-painted brushwork and bold shadow shapes. |
+| **Expressive feature-animation 3D** | Warm, richly lit 3D with groomed hair, tactile fabrics and faces that read clearly. |
+| **Graphic pop-action 3D** | Stylised 3D with flat graphic accents, sculpted hair shapes and electric magenta and blue light. |
+| **Coloured matte sculpture** | Everything sculpted in soft matte clay colours: ivory, slate blue, sage and terracotta. |
+| **Monochrome ivory sculpture** | One warm ivory material throughout, shaped only by light and shadow. |
+| **Glazed ceramic** | Hand-shaped fired clay with pooled glazes in cobalt, cream and celadon. |
+| **Porcelain miniature** | Fine white porcelain with restrained blue underglaze decoration. |
+| **Carved stone** | Pale limestone and marble with tool marks, lit from the side. |
+| **Carved wood** | Walnut and maple carving with continuous grain and visible chisel facets. |
+| **Patinated bronze** | Cast bronze with dark metal, restrained verdigris and rubbed highlights. |
 
 ### 2D animation
 
@@ -484,6 +494,7 @@ Every look the app offers, by kind of film. Pick the kind, then the look, in **C
 | **Texture-animated CGI** | 3D surfaces where hand-drawn marks and paint textures keep moving. |
 | **Mixed frame-rate animation** | Different subjects animated at different frame rates for rhythm. |
 | **Graphic-novel cinematic** | Illustrated cinematic sequences with dramatic shadows. |
+| **Drawn characters in a live-action world** | Clean hand-drawn characters placed into real locations, matched in light and shadow. |
 
 ### Hands-on crafts
 

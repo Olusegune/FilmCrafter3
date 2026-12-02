@@ -1240,6 +1240,127 @@
       "prompt": "Biblical epic feel: ancient desert and village settings, hand-woven linen and wool, oil lamps and golden-hour light, vast reverent landscapes and dignified unhurried staging.",
       "avoid": "modern objects, irreverent comedy, sci-fi elements",
       "family": "genre"
+    },
+    {
+      "id": "painterly-cinematic-3d",
+      "name": "Painterly cinematic 3D",
+      "group": "3D",
+      "description": "Dimensional 3D forms finished with visible hand-painted brushwork and bold shadow shapes.",
+      "prompt": "Painterly cinematic 3D: dimensional modelled 3D forms finished with visible hand-painted brush textures, graphic planes of shadow, dramatic teal and copper light, deep atmosphere and oil-painted backgrounds.",
+      "avoid": "smooth plastic CGI surfaces, flat 2D line art, photorealism",
+      "family": "3d",
+      "figures": "people are modelled in 3D and painted by hand: visible brush strokes on skin, hair and clothes, shadows laid in as clear flat planes",
+      "figures_avoid": "smooth plastic skin, photographic skin pores, flat cel colouring"
+    },
+    {
+      "id": "expressive-feature-3d",
+      "name": "Expressive feature-animation 3D",
+      "group": "3D",
+      "description": "Warm, richly lit 3D with groomed hair, tactile fabrics and faces that read clearly.",
+      "prompt": "Expressive feature-animation 3D: a polished 3D animated film with carefully groomed hair, tactile woven fabrics, warm cinematic global illumination, richly art-directed sets and faces lit so every feeling reads.",
+      "avoid": "photorealistic humans, flat 2D shading, low-poly models",
+      "family": "3d",
+      "figures": "people are polished 3D animated characters: soft translucent skin shading, groomed hair, tactile fabric",
+      "figures_avoid": "photographic skin, drawn outlines, hard faceted surfaces"
+    },
+    {
+      "id": "graphic-pop-action-3d",
+      "name": "Graphic pop-action 3D",
+      "group": "3D",
+      "description": "Stylised 3D with flat graphic accents, sculpted hair shapes and electric magenta and blue light.",
+      "prompt": "Graphic pop-action 3D: stylised 3D with flat 2D graphic accents, crisp sculpted hair masses, hard-edged shadow shapes, bold magenta and electric-blue rim light and a high-energy, fashion-conscious finish.",
+      "avoid": "muted naturalistic colour, photorealism, soft realistic shading",
+      "family": "3d",
+      "figures": "people are stylised 3D with a graphic finish: crisp sculpted hair masses, hard-edged shadow shapes, coloured rim light, drawn accent lines",
+      "figures_avoid": "photographic skin, fine realistic hair strands, flat muted lighting"
+    },
+    {
+      "id": "sculpture-colored-matte",
+      "name": "Coloured matte sculpture",
+      "group": "Sculpted materials",
+      "description": "Everything sculpted in soft matte clay colours: ivory, slate blue, sage and terracotta.",
+      "prompt": "Coloured matte sculpture: everything in the frame is sculpted from fine-grained matte ceramic clay in warm ivory, slate blue, sage and terracotta, with softly finished edges and gentle studio light.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are matte clay sculptures: sculpted eyes, hair and clothing in fine-grained coloured matte material",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "sculpture-ivory",
+      "name": "Monochrome ivory sculpture",
+      "group": "Sculpted materials",
+      "description": "One warm ivory material throughout, shaped only by light and shadow.",
+      "prompt": "Monochrome ivory sculpture: everything in the frame is one warm ivory matte sculpting material with no other colours, forms told apart only by soft neutral light and shadow.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are ivory sculptures: fully sculpted eyes, hair and clothing, one warm ivory material with no coloured details",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "sculpture-ceramic",
+      "name": "Glazed ceramic",
+      "group": "Sculpted materials",
+      "description": "Hand-shaped fired clay with pooled glazes in cobalt, cream and celadon.",
+      "prompt": "Glazed ceramic: everything in the frame is hand-shaped fired ceramic with glossy cobalt, cream and celadon glazes, glaze pooling, kiln speckles and soft controlled highlights.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are glazed ceramic figures: sculpted faces, hair and clothing under pooled, speckled glaze with soft highlights",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "sculpture-porcelain",
+      "name": "Porcelain miniature",
+      "group": "Sculpted materials",
+      "description": "Fine white porcelain with restrained blue underglaze decoration.",
+      "prompt": "Porcelain miniature: everything in the frame is fine, slightly translucent white porcelain with restrained blue underglaze decoration, delicate craftsmanship and gentle studio light.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are white porcelain figures: softly modelled faces and hair, folded porcelain clothing, restrained blue underglaze, no skin colour",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "sculpture-stone",
+      "name": "Carved stone",
+      "group": "Sculpted materials",
+      "description": "Pale limestone and marble with tool marks, lit from the side.",
+      "prompt": "Carved stone: everything in the frame is carved from pale limestone and marble with subtle tool marks and stone grain, soft side light revealing the relief.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are carved stone: readable sculpted faces, hair and clothing in pale stone with tool marks and grain, no skin colour",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "sculpture-wood",
+      "name": "Carved wood",
+      "group": "Sculpted materials",
+      "description": "Walnut and maple carving with continuous grain and visible chisel facets.",
+      "prompt": "Carved wood: everything in the frame is carved from warm walnut and pale maple, continuous wood grain wrapping the forms and delicate chisel facets.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are carved wooden figures: sculpted eyes, hair and clothing with wood grain and chisel facets",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "sculpture-bronze",
+      "name": "Patinated bronze",
+      "group": "Sculpted materials",
+      "description": "Cast bronze with dark metal, restrained verdigris and rubbed highlights.",
+      "prompt": "Patinated bronze: everything in the frame is cast bronze, dark brown metal with restrained verdigris and rubbed highlights, fine sculptural modelling under neutral cinematic light.",
+      "avoid": "ball joints, bare mannequin bodies, living human skin, photographic people",
+      "family": "3d",
+      "figures": "people are cast bronze figures: sculpted faces, hair and clothing in patinated metal, no skin colour",
+      "figures_avoid": "living skin, real hair strands, real woven fabric, ball joints, mannequin heads without faces"
+    },
+    {
+      "id": "paper-characters-real-world",
+      "name": "Drawn characters in a live-action world",
+      "group": "Hybrid 2D/3D",
+      "description": "Clean hand-drawn characters placed into real locations, matched in light and shadow.",
+      "prompt": "Drawn characters in a live-action world: clean hand-drawn 2D characters composited into photographed real locations, with matching perspective, light direction and contact shadows; the characters keep flat cel colour and expressive ink contours while the surroundings keep photographic material detail.",
+      "avoid": "3D rendered characters, painted or illustrated backgrounds",
+      "family": "hybrid",
+      "figures": "people are flat hand-drawn 2D characters with ink contours and cel colour",
+      "figures_avoid": "photographic skin, 3D rendered or volumetric characters"
     }
   ]
 }

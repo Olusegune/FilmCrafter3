@@ -7,6 +7,7 @@ import { askText } from "./askText";
 import { PrincipleIcon } from "./principleIcons";
 import { SoundMusic } from "./SoundMusic";
 import * as I from "./icons";
+import { LookThumb } from "./Looks";
 import { PlaceSet } from "./PlaceSet";
 import { PictureViewer } from "./PictureViewer";
 import { EmptyArt } from "./WorkspaceArtwork";
@@ -151,14 +152,14 @@ function RulesStyle({ b, onSave, onHelp, helping }: { b: BibleView; onSave: (d: 
         <div className="cw-fams" role="radiogroup" aria-label="Kind of film">
           {b.families.map((f) => <button key={f.id} role="radio" aria-checked={fam === f.id} className={`cw-fam fam-${f.id} ${fam === f.id ? "on" : ""}`} onClick={() => setFam(f.id)}><b>{f.name}</b><span>{f.blurb}</span></button>)}
         </div>
-        {fam && <div className="cw-lanes" role="radiogroup" aria-label="Look">
-          {looks.map((l) => <button key={l.id} role="radio" aria-checked={look === l.id} className={look === l.id ? "on" : ""} title={l.description} onClick={() => { setLook(l.id); if (!custom) setPrinc(b.principles.filter((p) => p.default).map((p) => p.id)); }}>{l.name}</button>)}
+        {fam && <div className="cw-looks" role="radiogroup" aria-label="Look">
+          {looks.map((l) => <button key={l.id} role="radio" aria-checked={look === l.id} className={look === l.id ? "on" : ""} title={l.description} onClick={() => { setLook(l.id); if (!custom) setPrinc(b.principles.filter((p) => p.default).map((p) => p.id)); }}><LookThumb id={l.id} /><span>{l.name}</span></button>)}
         </div>}
-        {picked && <p className="cw-picked"><b>{picked.name}.</b> {picked.description} <span className="dim">Its look is written into every picture and video prompt, and kept strong against anything that pulls the other way.</span></p>}
+        {picked && <div className="cw-picked"><LookThumb key={picked.id} id={picked.id} /><p><b>{picked.name}.</b> {picked.description} <span className="dim">Its look is written into every picture and video prompt, and kept strong against anything that pulls the other way. The picture is an example of the treatment, not of your film, and a still can't show movement.</span></p></div>}
         <div className="cw-genre"><span className="dim">Genre feel, optional, layered on top of the look</span>
-          <div className="cw-lanes" role="radiogroup" aria-label="Genre feel">
-            <button role="radio" aria-checked={!genre} className={!genre ? "on" : ""} onClick={() => setGenre("")}>None</button>
-            {b.genres.map((g) => <button key={g.id} role="radio" aria-checked={genre === g.id} className={genre === g.id ? "on" : ""} title={g.description} onClick={() => setGenre(g.id)}>{g.name}</button>)}
+          <div className="cw-looks genres" role="radiogroup" aria-label="Genre feel">
+            <button role="radio" aria-checked={!genre} className={!genre ? "on none" : "none"} onClick={() => setGenre("")}><span>None</span></button>
+            {b.genres.map((g) => <button key={g.id} role="radio" aria-checked={genre === g.id} className={genre === g.id ? "on" : ""} title={g.description} onClick={() => setGenre(g.id)}><LookThumb id={g.id} /><span>{g.name}</span></button>)}
           </div></div>
         <details className="cw-principles" open={fam !== "photoreal" && !!fam}>
           <summary>Animation principles <span className="dim">{custom ? `${princ.length} of 12 on` : "the style's own choice"}</span></summary>

@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 
 REAL_LOOKS = {"photoreal-cgi", "live-action"}      # these ask for real-looking pictures: nothing is rewritten (every look of the photoreal family counts: see real_looks())
-UNSURE_LOOKS = {"auto", "custom", ""}               # "match the references": the references decide, so nothing is rewritten
+UNSURE_LOOKS = {"auto", "custom", "", "paper-characters-real-world"}   # "match the references", or a look that is half photographed on purpose: nothing is rewritten and no "not a photograph" lock is added
 
 # words that ask for a photograph, and what to say instead ("" drops the word)
 REALIST = [
