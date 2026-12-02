@@ -1287,3 +1287,35 @@
 .ss-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
 .ss-table th { text-align: left; font-weight: 600; color: var(--muted, #9aa3b2); padding: 4px 8px; border-bottom: 1px solid var(--line); }
 .ss-table td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+
+/* Cast & World lays itself out by the room it has (the side rails take some of the window), not by the window itself */
+.cw-frame { container: cw / inline-size; min-width: 0; }
+.cw-head { min-width: 0; flex-wrap: wrap; }
+.cw-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.cw-tabs::-webkit-scrollbar { display: none; }
+.cw-tabs button { flex: none; white-space: nowrap; }
+.cw-title { flex-wrap: wrap; row-gap: 8px; }
+.cw-name { min-width: 0; max-width: 100%; }
+.cw-jump { position: sticky; top: calc(var(--sp-6, 28px) * -1); z-index: 3; display: flex; gap: 6px; flex: none; overflow-x: auto; margin: -10px calc(var(--sp-4, 16px) * -1); padding: 10px var(--sp-4, 16px); background: rgba(13, 15, 20, 0.94); scrollbar-width: none; }
+.cw-jump button { flex: none; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--hair); background: none; color: var(--text-quiet, #8b97a7); font-size: 12px; cursor: pointer; }
+.cw-jump button:hover { color: var(--frost); border-color: var(--gold); }
+.cw-edit > * { scroll-margin-top: 48px; flex-shrink: 0; }
+.cw-list .shaped { font-size: 10.5px; color: var(--gold); }
+.cw-list li { flex: none; }
+@container cw (max-width: 960px) {
+  .cw-body { flex: none; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4, 16px); }
+  .cw-column { min-width: 0; }
+  .cw-column .cw-list { flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+  .cw-list li { flex: 0 0 auto; max-width: min(250px, 80%); scroll-snap-align: start; }
+  .cw-list button { height: 100%; white-space: nowrap; }
+  .cw-list .dim { display: none; }
+  .cw-edit { overflow: visible; padding: var(--sp-4, 16px); }
+  .cw-jump { top: calc(var(--sp-4, 16px) * -1); }
+  .cw-fams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container cw (max-width: 430px) {
+  .cw-fams { grid-template-columns: minmax(0, 1fr); }
+  .cw-media figure, .cw-media img, .cw-addpic { width: 128px; }
+  .cw-media img, .cw-addpic { height: 128px; }
+  .cw-helprow { flex-direction: column; align-items: flex-start; }
+}

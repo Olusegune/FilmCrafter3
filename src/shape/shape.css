@@ -1,0 +1,53 @@
+/* Body & face shape on a character (ShapeSection.tsx). The screen lays itself out by the room the editor has, not by the window. */
+.sh { border: 1px solid var(--hairline, rgba(244, 247, 250, 0.12)); border-radius: 14px; background: var(--surface, rgba(244, 247, 250, 0.03)); container-type: inline-size; flex: none; }
+.sh > summary { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 13px 16px; cursor: pointer; }
+.sh > summary h3 { margin: 0; }
+.sh-body { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 20px; padding: 4px 16px 16px; align-items: start; }
+.sh-figure { position: sticky; top: 44px; display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 12px; }
+.sh-figure p { margin: 0; }
+.sh-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh-warn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: var(--warning, #f0c36a); }
+.sh-warn li { display: flex; gap: 6px; }
+.sh-warn svg { flex: none; margin-top: 2px; }
+.sh-controls { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sh-controls h4 { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; }
+.sh-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+.sh-bar input { flex: 1 1 200px; min-width: 0; }
+.sh-levels { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid var(--hairline, rgba(244, 247, 250, 0.14)); }
+.sh .sh-levels button, .sh .sh-bar .sh-levels button { border: 0; background: none; color: var(--text-quiet, #8b97a7); border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer; }
+.sh .sh-levels button[aria-pressed="true"] { background: rgba(100, 183, 255, 0.18); color: var(--frost); }
+.sh-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sh-head h4 { margin: 0; }
+.sh-on { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sh-on li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+.sh-on b { flex: 1; min-width: 8ch; font-weight: 500; }
+.sh-icon { display: block; border-radius: 10px; object-fit: contain; flex: none; }
+.sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sh-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--hairline, rgba(244, 247, 250, 0.12)); background: none; color: var(--frost); font-size: 11.5px; text-align: center; cursor: pointer; }
+.sh-card:hover { background: var(--surface-hover, rgba(244, 247, 250, 0.07)); }
+.sh-card[aria-pressed="true"] { border-color: var(--signal, #64b7ff); box-shadow: 0 0 0 1px var(--signal, #64b7ff) inset; background: rgba(100, 183, 255, 0.14); }
+.sh-start { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.sh-start select { width: auto; }
+.sh-sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 12px 20px; margin: 8px 0; }
+.sh-slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; align-content: start; }
+.sh-slider input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--signal, #64b7ff); }
+.sh-slider .link { grid-column: 1 / -1; justify-self: start; font-size: 11.5px; }
+.sh-words summary { cursor: pointer; font-size: 12.5px; color: var(--text-quiet, #8b97a7); }
+.sh-words p { font-size: 12.5px; line-height: 1.55; margin: 8px 0 0; }
+@container (max-width: 560px) {
+  .sh-body { grid-template-columns: 1fr; }
+  .sh-figure { position: static; }
+  .sh-figure .prop-svg { max-height: 300px; }
+}
+
+/* The figure: drawn only from the numbers (Mannequin.tsx) */
+.prop-svg { width: 100%; max-height: 52vh; border-radius: 12px; background: rgba(127, 127, 127, 0.08); }
+.prop-svg .mq-skin { fill: url(#mq-limb); stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.8; }
+.prop-svg .mq-body { fill: url(#mq-body); stroke: url(#mq-body); filter: drop-shadow(0 6px 10px rgba(30, 40, 100, 0.4)); }
+.prop-svg .mq-shoe { fill: #4a5bc0; stroke: rgba(255, 255, 255, 0.3); stroke-width: 0.8; }
+.prop-svg .mq-eye { fill: #0d1017; }
+.prop-svg .mq-mark { stroke: rgba(13, 16, 23, 0.55); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.prop-svg .mq-joint { fill: rgba(255, 255, 255, 0.22); stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.8; }
+.prop-svg .prop-floor { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; }
+.prop-svg .prop-ghost * { fill: none !important; stroke: rgba(255, 255, 255, 0.5) !important; stroke-width: 1.1 !important; stroke-dasharray: 4 3; filter: none !important; }
+.prop-svg polygon.mq-skin, .prop-svg polygon.mq-body { stroke-linejoin: round; }

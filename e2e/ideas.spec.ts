@@ -19,7 +19,7 @@ test.describe("a film's own picture on Home", () => {
     await home(page);
     const withPic = page.getByRole("button", { name: "Continue Last Train" });
     await expect(withPic.locator("img.hm-cardpic")).toBeVisible();
-    expect(await withPic.locator("img.hm-cardpic").evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => withPic.locator("img.hm-cardpic").evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);          // lazy: it may still be on its way
     const without = page.getByRole("button", { name: "Continue The Lighthouse Keeper" });
     await expect(without.locator(".mini-strip")).toBeVisible();
     await expect(without.locator("img")).toHaveCount(0);

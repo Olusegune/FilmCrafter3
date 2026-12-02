@@ -126,7 +126,8 @@ def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
     for ch in bible["characters"]:
         wardrobe = ch["wardrobe"][0] if ch["wardrobe"] else None
         appearance = ". ".join(x for x in (ch.get("physical"), (f"Wearing: {wardrobe['name']} {wardrobe['notes']}".strip() if wardrobe else "")) if x)
-        chars.append({"name": ch["name"], "appearance": appearance, "role": ch.get("role", "")})
+        shape = str((ch.get("shape") or {}).get("words") or "")
+        chars.append({"name": ch["name"], "appearance": appearance, "role": ch.get("role", ""), **({"shape": shape} if shape else {})})
     scenes: dict[int, dict] = {}
     t = 0.0
     for c in cons:

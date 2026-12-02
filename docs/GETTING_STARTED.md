@@ -102,6 +102,12 @@ Open **Cast & World** along the top. The first time, FilmCrafter fills it from y
 
 ![Rules and style: six kinds of film, a look within one, an optional genre feel, and the twelve principles of animation](img/film/bible.png)
 
+### A character's shape
+
+Under **Characters**, open **Body & face shape** to make someone longer, wider, bigger-headed or exaggerate one feature. Press a preset (they stack, each at subtle, strong or extreme), take a whole character type, or move the measurements. The figure beside it is a diagram of the target, not a picture of your character.
+
+It is saved on the character and added in words to the prompts of their shots from the next time you open Make. Pictures already made are not changed, nothing is made or paid for by choosing a shape, and models follow words about shape only loosely: check the first picture before making video. The presets are the same ones Production One uses.
+
 ### Choosing the look
 
 **Where to find them:** open **Cast & World**, then **Rules & style**; **Visual style** is the first thing on the page. (The Studio's **Looks** button on the left rail opens the same library for the whole film.) The full list, with what each look is, is in *The look library* below.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AssistKind, type BibleCharacter, type BibleEnvironment, type BibleProp, type BibleView } from "./api";
 import { AssistSheet, askForHelp } from "./AssistSheet";
@@ -8,6 +8,7 @@ import { PrincipleIcon } from "./principleIcons";
 import { SoundMusic } from "./SoundMusic";
 import * as I from "./icons";
 import { LookThumb } from "./Looks";
+import { ShapeSection } from "./shape/ShapeSection";
 import { PlaceSet } from "./PlaceSet";
 import { PictureViewer } from "./PictureViewer";
 import { EmptyArt } from "./WorkspaceArtwork";
@@ -108,7 +109,7 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
               const pic = x.media[0]?.path;
               return <li key={x.id}><button className={cur?.id === x.id ? "on" : ""} onClick={() => setSel(x.id)}>
                 <span className="thumb" style={pic ? { backgroundImage: `url("${api.mediaUrl(`${dir}/${pic}`)}")` } : undefined}>{!pic && <I.ImageIcon size={14} />}</span>
-                <span className="nm">{x.name}</span>{x.states.length > 1 && <span className="dim">{x.states.length} states</span>}</button></li>;
+                <span className="nm">{x.name}</span>{tab === "character" && (x as BibleCharacter).shape && <span className="shaped">shaped</span>}{x.states.length > 1 && <span className="dim">{x.states.length} states</span>}</button></li>;
             })}
             <li><button className="add" onClick={add}>+ Add {tab === "environment" ? "a place" : tab === "prop" ? "a prop" : "a character"}</button></li>
           </ul>
@@ -190,6 +191,12 @@ function RulesStyle({ b, onSave, onHelp, helping }: { b: BibleView; onSave: (d: 
 function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick }: { onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const jump = (part: string) => {
+    const el = root.current?.querySelector<HTMLElement>(`.${part}`);
+    if (el instanceof HTMLDetailsElement) el.open = true;
+    el?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const [gone, setGone] = useState<string[]>([]);
   const val = (k: string) => draft[k] ?? ((item as unknown as Record<string, string>)[k] ?? "");
   const spatial = (k: string) => draft[`sp:${k}`] ?? ((item as BibleEnvironment).spatial?.[k] ?? "");
@@ -223,11 +230,15 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
   const remove = async () => { if (await ask(`Take “${item.name}” out of the Bible?\n\nThe Bible as it is now is kept in its history, and the pictures stay in the film folder.`, { ok: "Take out" })) await run(() => api.bible("remove", dir, { kind, id: item.id })); };
 
   return (
-    <div className="cw-edit">
+    <div className="cw-edit" ref={root}>
       <div className="cw-title"><input className="cw-name" value={val("name")} aria-label="Name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} onBlur={() => commit("name")} />
         <span className="dim">{item.scenes.length ? `In scene${item.scenes.length === 1 ? "" : "s"} ${item.scenes.join(", ")}` : item.source === "story" ? "From the story" : "Added by you"}</span>
         <div style={{ flex: 1 }} /><button className="btn ghost sm" onClick={onHelp} disabled={helping} title="Optional: the writing helper suggests details from your story. You choose what to use."><I.Sparkle size={13} /> {helping ? "Writing…" : "Help me write"}</button>
         <button className="link" onClick={remove}>Take out</button></div>
+
+      {kind === "character" && <nav className="cw-jump" aria-label={`Parts of ${item.name}`}>
+        {([["cw-pics", "Pictures"], ["cw-fields", "Details"], ["sh", "Shape"], ["cw-wardrobe", "Wardrobe"], ["cw-states", "States"]] as const).map(([c, n]) => <button key={c} type="button" onClick={() => jump(c)}>{n}</button>)}
+      </nav>}
 
       <section className="cw-pics">
         <h3>Pictures</h3>
@@ -248,6 +259,7 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
 
       {kind === "environment" && <PlaceSet dir={dir} place={item.id} name={item.name} pictures={item.media.length} onOpenSet={onOpenSet} onPlan={onPlan} onCheck={onCheck} onReconstruct={onReconstruct} refresh={tick} />}
       {kind === "character" && <div className="cw-fields">{CHAR_FIELDS.map(([k, n, m]) => field(k, n, m))}</div>}
+      {kind === "character" && <ShapeSection id={item.id} name={item.name} saved={(item as BibleCharacter).shape?.profile} onSave={(s) => void run(() => api.bible("set_shape", dir, { id: item.id, ...s }))} />}
       {kind === "environment" && <>
         {field("description", "What it is", true)}{field("notes", "Notes", true)}
         <details className="cw-spatial" open={SPATIAL.some(([k]) => spatial(k))}><summary>Layout, so the place doesn't change between shots</summary>
