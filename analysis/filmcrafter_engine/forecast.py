@@ -14,21 +14,29 @@ import sys
 
 from . import make, render, router
 
-TIERS = [("cheap", "Lowest cost", "flux-klein", "vidu-turbo"),
-         ("balanced", "Balanced", "seedream", "hailuo"),
-         ("best", "Best quality", "gpt-image", "seedance")]
+# per level, the model families that would do, in order of preference
+TIERS = [("cheap", "Lowest cost", ["flux-klein", "seedream-flash", "nano-banana", "qwen-edit"], ["vidu-turbo", "hailuo-fast", "wan-turbo", "pixverse", "hailuo"]),
+         ("balanced", "Balanced", ["seedream", "nano-banana", "qwen-edit"], ["hailuo", "wan", "kling"]),
+         ("best", "Best quality", ["gpt-image", "seedream-pro", "nano-banana"], ["seedance", "veo", "kling"])]
 
 
-def _carrier(family: str) -> tuple[str, str]:
-    """The provider you have a key for, else the family's first one (prices can be worked out without a key)."""
-    fam = router.FAMILIES[family]
-    carriers = [p for p in router.PROVIDER_ORDER if p in fam]
-    p = next((p for p in carriers if router.available(p)), carriers[0])
-    return p, fam[p]
+def _choose(families: list[str], cheapest: bool) -> tuple[str, str, str]:
+    """(family, provider, model): only providers you have a key for count. The lowest level takes the cheapest of them that has a known price; the others take the first with a known price.
+    With no key for any, the first family's first provider is named so the screen can say which key would price it."""
+    from .routing import shot_price
+    mine = [(f, p, router.FAMILIES[f][p]) for f in families for p in router.PROVIDER_ORDER if p in router.FAMILIES[f] and p != "comfyui" and router.available(p)]
+    if not mine:
+        f = families[0]
+        p = next(p for p in router.PROVIDER_ORDER if p in router.FAMILIES[f])
+        return f, p, router.FAMILIES[f][p]
+    priced = [(price, i, m) for i, m in enumerate(mine) if (price := shot_price(m[1], m[2])) is not None]
+    if not priced:
+        return mine[0]
+    return min(priced)[2] if cheapest else priced[0][2]
 
 
-def _price(rd: str, ids: list[str], family: str, kind: str) -> dict:
-    provider, model = _carrier(family)
+def _price(rd: str, ids: list[str], families: list[str], kind: str, cheapest: bool) -> dict:
+    family, provider, model = _choose(families, cheapest)
     out = {"label": router.FAMILIES[family]["label"], "provider": router.PROVIDER_NAMES[provider], "shots": len(ids), "usd": 0.0, "unknown": 0, "connected": router.available(provider)}
     if not ids:
         return out
@@ -59,7 +67,7 @@ def forecast(d: str) -> dict:
     need_video = [s["id"] for s in st["shots"] if not any(t["ok"] for t in s["video"]["takes"])]
     tiers = []
     for key, name, image, video in TIERS:
-        pictures, clips = _price(rd, need_kf, image, "image"), _price(rd, need_video, video, "video")
+        pictures, clips = _price(rd, need_kf, image, "image", key == "cheap"), _price(rd, need_video, video, "video", key == "cheap")
         known = [x["usd"] for x in (pictures, clips) if x["usd"] is not None]
         unknown = pictures["unknown"] + clips["unknown"]
         tiers.append({"id": key, "name": name, "pictures": pictures, "video": clips, "usd": round(sum(known), 2) if known else None, "unknown": unknown})

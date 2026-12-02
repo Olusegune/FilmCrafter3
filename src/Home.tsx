@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
-import { api, type ProjectSummary } from "./api";
+import { api, errorText, type ProjectSummary } from "./api";
 import { Gear, Mark, Sparkle } from "./icons";
 import * as I from "./icons";
 import { Cta } from "./Dock";
 import { WorkspaceArtwork } from "./WorkspaceArtwork";
 import { SetupList } from "./SetupList";
+
+const SAMPLE_TITLE = "The Last Lamp (sample)";
 import { ask } from "./ask";
 import { UpdatePill } from "./Updates";
 import { isStoryFile, STORY_EXT } from "./storyView";
@@ -40,6 +42,14 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
   const [gallery, setGallery] = useState(false);
   const [pick, setPick] = useState<HomePreset | null>(null);
   const [welcome, setWelcome] = useState(false);
+  const [sampling, setSampling] = useState(false);
+  const [sampleError, setSampleError] = useState("");
+  const sample = projects.find((p) => p.title === SAMPLE_TITLE)?.dir ?? null;
+  const openSample = async () => {                                   // a free film made on this computer, to try the screens with
+    if (sample) return onOpen(sample);
+    setSampling(true); setSampleError("");
+    try { onOpen((await api.sampleFilm()).dir); } catch (e) { setSampleError(errorText(e)); } finally { setSampling(false); }
+  };
   const reloadList = () => { api.listProjects().then((p) => { setProjects(p); setLoaded(true); }).catch(() => { setProjects([]); setLoaded(true); }); api.hiddenCount().then(setHiddenN).catch(() => {}); };
   useEffect(reloadList, []);
   const recent = async (action: "remove" | "clear" | "restore", dir: string | null = null) => { await api.recents(action, dir).catch(() => {}); reloadList(); };
@@ -87,7 +97,8 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
         <header className="hm-head">
           <p className="hm-eyebrow">Your creative studio</p>
           <h1>What will you create today?</h1>
-          <p className="dim">From first idea to finished film. Choose how you would like to begin. <button type="button" className="link" onClick={() => setWelcome(true)}>Help me choose</button></p>
+          <p className="dim">From first idea to finished film. Choose how you would like to begin. <button type="button" className="link" onClick={() => setWelcome(true)}>Help me choose</button>{" · "}<button type="button" className="link" disabled={sampling} onClick={() => void openSample()}>{sampling ? "Setting up the sample film…" : sample ? "Open the sample film" : "Try the sample film"}</button></p>
+          {sampleError && <p className="error-text" role="alert">{sampleError}</p>}
         </header>
 
         <section className="hm-starts" aria-label="Start a film">
@@ -112,7 +123,7 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
           </div>
         </section>
 
-        <SetupList films={films.length} loaded={loaded} sample={projects.find((p) => p.title === "The Last Lamp (sample)")?.dir ?? null} onSample={onOpen} onSettings={onSettings} onNewFilm={() => onNewFilm()} />
+        <SetupList films={films.length} loaded={loaded} sample={sample} onSample={onOpen} onSettings={onSettings} onNewFilm={() => onNewFilm()} />
 
         <FeaturedPresets onPick={setPick} onAll={() => setGallery(true)} />
 

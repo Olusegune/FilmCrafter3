@@ -25,3 +25,14 @@ def test_an_unpriced_model_is_counted_not_guessed(tmp_path, monkeypatch):
     monkeypatch.setattr(render, "estimate", lambda *a, **k: (_ for _ in ()).throw(SystemExit("no price")))
     tier = forecast.forecast(d)["tiers"][1]
     assert tier["video"]["usd"] is None and tier["unknown"] > 0
+
+
+def test_only_providers_you_have_are_used_and_the_lowest_level_is_the_cheapest_known(monkeypatch):
+    from filmcrafter_engine import router, routing
+    monkeypatch.setattr(router, "available", lambda p: p == "kie")
+    prices = {router.FAMILIES["hailuo-fast"]["kie"]: 0.15, router.FAMILIES["pixverse"]["kie"]: 0.14, router.FAMILIES["wan"]["kie"]: 0.35}
+    monkeypatch.setattr(routing, "shot_price", lambda p, m: prices.get(m))
+    assert forecast._choose(["vidu-turbo", "hailuo-fast", "pixverse"], True)[:2] == ("pixverse", "kie")
+    assert forecast._choose(["hailuo", "wan"], False)[:2] == ("wan", "kie"), "a model with a known price before one without"
+    monkeypatch.setattr(router, "available", lambda p: False)
+    assert forecast._choose(["vidu-turbo"], True)[:2] == ("vidu-turbo", "fal")

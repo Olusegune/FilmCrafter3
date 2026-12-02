@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.59.1 (2026-12-02)
+
+Found by running 0.59.0 with real Kie renders.
+
+- **The price box** before making pictures or video now shows a Kie model's price (going by what it cost before) and names the provider that will bill you.
+- **Cost forecast:** only uses models from providers you have a key for; "Lowest cost" takes the cheapest of them with a known price instead of showing nothing.
+- **Sample film:** can be started or opened from the top of Home at any time.
+- The forecast button on the picture and video steps is above the shots instead of below them.
+
 ## 0.59.0 (2026-12-02)
 
 - **First ten minutes.** A **sample film** that needs no keys and spends nothing (a short scene with plainly labelled sketches, set up the same way as your own films), and a **Getting started** list on Home: try the sample, connect a model, test the connection (sign-in and balance only), start your own. It goes away when done, or when hidden. The start-up screen is shorter.

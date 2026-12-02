@@ -13,6 +13,16 @@ export function shotPrice(est: Estimate | null, fallback: string): string {
   return fallback;
 }
 
+const PROVIDERS: Record<string, string> = { kie: "Kie.ai", fal: "fal.ai", google: "Google", openai: "OpenAI", byteplus: "BytePlus", comfyui: "your ComfyUI" };
+export const providerName = (id: string): string => PROVIDERS[id] ?? id;
+
+/** The price line of "make these?": `est` is for one picture or take of each chosen shot, `times` how many of each. Kie publishes no list price, so its figure is what the model cost before. */
+export function batchPrice(est: Estimate | null, times: number): string {
+  if (est?.usd != null) return `about $${(est.usd * times).toFixed(2)}`;
+  if (est?.kie_credits_est) return `about ${Math.round(est.kie_credits_est * times)} Kie credits${est.kie_usd_est != null ? ` (about $${(est.kie_usd_est * times).toFixed(2)})` : ""}, going by what this model cost before`;
+  return "a price isn't known for this model yet, so it can't be shown";
+}
+
 /** "1.7 s", "4 s": a shot's length for the line that names it. */
 export const shotLength = (start: number, end: number): string => {
   const s = Math.max(0, end - start);
