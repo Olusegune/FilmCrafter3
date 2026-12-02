@@ -10,6 +10,7 @@ import { VoiceoverSheet } from "./VoiceoverSheet";
 import { CostForecast } from "./CostForecast";
 import { FirstLook } from "./FirstLook";
 import { tellWhenAway } from "./attention";
+import { batchPrice, providerName } from "./price";
 import { VoiceChip } from "./VoiceChip";
 import { useVoiceDrop } from "./VoiceDrop";
 import type { VoiceStatus } from "./api";
@@ -106,12 +107,12 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
       if (!pick?.provider || !pick.model) { setErr(pick?.reason || "Choose a model first: open Settings, then Plan & budget."); return; }
       const n = stage === "video" ? 1 : variants;
       const est = await api.renderEstimate(rd, ids, pick.provider, pick.model, kind).catch(() => null);
-      const each = est?.usd != null ? est.usd : null;
-      const price = each != null ? `about $${(each * n).toFixed(2)}` : "a price isn't published for this model, so it can't be shown";
+      const price = batchPrice(est, n);
+      const who = providerName(pick.provider);
       const what = `${ids.length} ${NOUN[stage]}${ids.length === 1 ? "" : "s"}${stage === "video" ? "" : `, ${n} to choose from each`}`;
       const bad = stage === "video" ? ids.filter((id) => flagFor(id)?.state === "fail") : [];
       const warn = bad.length ? `\n\nHeads up: the picture for ${bad.join(", ")} was flagged for hands, body or face. The video will inherit it. Consider a new picture first.` : "";
-      if (!await ask(`Make ${what} with ${pick.label || pick.model}?${warn}\n\nPrice: ${price}.\nThis is billed by the provider and can't be undone. Nothing is made until you press Make.`, { ok: "Make" })) return;
+      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: "Make" })) return;
       setBusy("make");
       const made = await api.queueRender(rd, ids, pick.provider, pick.model, stage === "video" ? {} : { _variants: n }, [], kind);
       if (stage !== "video") {
@@ -173,13 +174,12 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
             title="One AI look at each chosen picture for wrong hands, bodies and faces, before any video is made from it. About two cents each.">{busy === "check" ? "Checking…" : `Check hands & faces${hc?.shots.length ? ` (${hc.shots.length})` : ""}`}</button>}
           <span className="mk-sum num">{st.counts[stage]} of {st.counts.shots} done</span><span className="dim">Each one shows its price first. Locked and chosen work is never replaced.</span>
         </div>
+        <CostForecast dir={dir} />
         <div className="mk-grid">{st.shots.map((s) => <Card key={s.id} dir={dir} rd={rd} stage={stage} s={s} busy={!!busy}
           onMake={(n) => generate(stage, [s.id], n)} onBring={() => bring(s.id, stage)}
           onChoose={(job) => call("choose", () => api.make("choose", dir, { shot: s.id, stage, job }))}
           flag={flagFor(s.id)}
           onLock={async (on) => { const f = flagFor(s.id); if (on && stage === "keyframe" && f?.state === "fail" && !await ask(`The check found a problem in this picture: ${f.detail || "hands, body or face look wrong"}.\n\nLock it anyway?`, { ok: "Lock anyway" })) return; await call("lock", () => api.make("lock", dir, { shot: s.id, stage, on })); }} />)}</div></>}
-
-      {stage && <CostForecast dir={dir} />}
 
       {tab === "deliver" && <div className="mk-deliver">
         <div className="mk-ready" role="status">
