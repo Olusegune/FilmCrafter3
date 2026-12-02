@@ -590,6 +590,13 @@ KNOWN_END = {"bytedance/seedance-2", "bytedance/seedance-2-fast", "bytedance/see
              "hailuo/02-image-to-video-pro", "kling/v2-1-pro", "kling/v2-5-turbo-image-to-video-pro", "wan/3-0-video", "minimax-h3/image-to-video"}
 
 
+def motion_price(d: str, provider: str, model: str) -> dict:
+    """What is known about a motion model's price before it is used. Kie.ai publishes none, so this is what takes with the same model cost before, or nothing. Free: reads the project only."""
+    from . import render
+    credits = render.kie_credits_for(render.Store(d).jobs, model) if provider == "kie" else None
+    return {"credits": credits}
+
+
 def queue_motion(d: str, shot_id: str, provider: str, model: str) -> list[dict]:
     from . import render
     st = state(d, shot_id)
@@ -601,14 +608,14 @@ def queue_motion(d: str, shot_id: str, provider: str, model: str) -> list[dict]:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-compose")
-    ap.add_argument("action", choices=["state", "set_motion", "clear_motion", "models", "queue_motion", "library_list", "library_add", "library_rename", "library_remove", "library_restore", "library_use", "library_tag", "library_export", "library_import", "prompt_set", "prompt_write", "prompt_lint", "prompt_recipes", "prompt_preview"])
+    ap.add_argument("action", choices=["state", "set_motion", "clear_motion", "models", "motion_price", "queue_motion", "library_list", "library_add", "library_rename", "library_remove", "library_restore", "library_use", "library_tag", "library_export", "library_import", "prompt_set", "prompt_write", "prompt_lint", "prompt_recipes", "prompt_preview"])
     ap.add_argument("project")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
     x = json.loads(a.data)
     try:
         res = state(a.project, x["shot"]) if a.action == "state" else set_motion(a.project, x["shot"], x) if a.action == "set_motion" else \
-            clear_motion(a.project, x["shot"]) if a.action == "clear_motion" else models(a.project, x.get("provider", "kie"), bool(x.get("refresh"))) if a.action == "models" else \
+            clear_motion(a.project, x["shot"]) if a.action == "clear_motion" else motion_price(a.project, x.get("provider", "kie"), x.get("model", "")) if a.action == "motion_price" else models(a.project, x.get("provider", "kie"), bool(x.get("refresh"))) if a.action == "models" else \
             lib_list() if a.action == "library_list" else (lib_add_from_shot(a.project, x["shot"], x.get("name")) if x.get("shot") and not x.get("path") else lib_add(x.get("path", ""), x.get("name"))) if a.action == "library_add" else \
             lib_rename(x.get("id", ""), x.get("name", "")) if a.action == "library_rename" else lib_tag(x.get("id", ""), x.get("tags")) if a.action == "library_tag" else \
             lib_export(x.get("path", ""), x.get("ids")) if a.action == "library_export" else lib_import(x.get("path", "")) if a.action == "library_import" else lib_remove(x.get("id", "")) if a.action == "library_remove" else lib_restore(x.get("id", "")) if a.action == "library_restore" else lib_use(a.project, x["shot"], x.get("id", "")) if a.action == "library_use" else \

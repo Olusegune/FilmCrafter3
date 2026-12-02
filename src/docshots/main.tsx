@@ -85,6 +85,7 @@ import "../polish.css";
 import "../film.css";
 import "../corners.css";
 import "../ui-system.css";            // after everything: one set of controls, one focus ring
+import "../refine.css";
 
 const DIR = "/src/docshots/img";
 (window as unknown as { __PF_MOCK__: boolean }).__PF_MOCK__ = true;
@@ -332,7 +333,7 @@ mockIPC((cmd, a) => {
       findings: [{ level: "fix", shot: "S01-03", scene: 1, what: "S01-03 lasts 3.0 s but its dialogue needs about 5.8 s.", why: "People speak at about 2.5 words a second, with a breath either side; a shorter shot means the voice is cut off or hurried.", tip: "Lengthen the shot to 5.8 s, or cut the line." }, { level: "note", shot: "S02-01", scene: 2, what: "Scene 2 does not open on a wide shot.", why: "A wide first shot tells the audience where they are.", tip: "Make the first shot wide or establishing." }], counts: { fix: 1, look: 0, note: 1 }, note: "Advice only." };
     case "film_composition": return x.action === "set" ? { in_prompt: true } : { size: "close", shot: "S01-02", in_prompt: true, horizon: null, grid: [0.333, 0.667], text: "", points: [{ name: "Sarah", x: 0.333, y: 0.333 }],
       lines: [{ text: "The eyes sit on the upper third line, with just enough headroom.", why: "A close-up is about the eyes." }, { text: "Leave look room on the right, in front of the face.", why: "Space in front of a face lets the thought go somewhere." }] };
-    case "confirm_spend": return "docshot-token";
+    case "confirm_spend": case "confirm_action": return "docshot-token";
     case "plugin:dialog|open": return ["C:/boards/storyboard"];
     case "library": if (x.action === "library") return { items: [
         { id: "c1", kind: "character", name: "Sege", files: ["s1.png", "s2.png"], notes: "Mid-thirties, linen shirt, bracelet", sheet: true }, { id: "c2", kind: "character", name: "Amara", files: ["s3.png"], sheet: true },
@@ -846,7 +847,7 @@ const scenes: Record<string, () => ReactNode> = {
       camera: { framing: "over the shoulder", angle: "low", lens: "portrait (50mm)", movement: "locked off", focus: "shallow", why: "Low and close keeps us with Sarah's silence." }, lighting: { description: "Low window light from the left", why: "Morning light is soft and slow." } }} />,
   shotvoice: () => <div style={{ width: "min(1240px, 100vw)", height: 780, display: "flex", background: "#090b0f" }}><ShotLab dir="f1" /></div>,
   shots: () => <div style={{ width: "min(1240px, 100vw)", height: 780, display: "flex", background: "#090b0f" }}><ShotLab dir="f1" /></div>,
-  cast: () => <div style={{ width: "min(1200px, 100vw)", height: Number(q.get("h")) || 760, display: "flex", background: "#090b0f" }}><CastWorld dir="f1" /></div>,
+  cast: () => <div style={{ width: "min(1200px, 100vw)", height: Number(q.get("h")) || 760, display: "flex", background: "#090b0f" }}><CastWorld dir={DIR} /></div>,
   film: () => <FilmView dir="f1" onHome={noop} onSettings={noop} />,
   color: () => <ColorStudioSheet dir={DIR} onClose={noop} />,
   smarteditor: () => <SmartEditorSheet dir={DIR} onClose={noop} />,

@@ -1,3 +1,4 @@
+import { EmptyArt } from "./WorkspaceArtwork";
 import { useEffect, useMemo, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, fmtTime, type Job, type KeyStatus, type Shot } from "./api";
@@ -150,7 +151,7 @@ export function ReviewSheet({ dir, shots, jobs = [], inUse = {}, keys, onSelect,
 
         <QueueBanner q={queue} onOpen={() => onQueue?.()} />
         {flagged.length === 0 && upgrades.length === 0 ? (
-          <div className="review-empty"><I.Check size={20} /> {rendered.length ? "Every take looks usable." : queue.active ? "Nothing has finished yet. Takes show up here as they do." : "Nothing rendered yet."}</div>
+          <EmptyArt id={rendered.length ? "fc-empty-review-clear" : "fc-empty-no-shots"} size={128}><div className="review-empty"><I.Check size={20} /> {rendered.length ? "Every take looks usable." : queue.active ? "Nothing has finished yet. Takes show up here as they do." : "Nothing rendered yet."}</div></EmptyArt>
         ) : <>
           <div className="rv-tabs" role="tablist">
             {([...(upgrades.length ? [["new", "New versions", upgrades.length] as const] : []), ["major", "Needs attention", major.length], ["minor", "Minor", minor.length], ["all", "All flagged", flagged.length]] as const).map(([k, l, n]) => (

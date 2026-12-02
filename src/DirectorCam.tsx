@@ -1,3 +1,4 @@
+import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type DcAdvice, type DcCaps, type DcClip, type DcDraft, type DcMove, type DcPackage, type DcPath, type DcPlan, type DcPlans, type DcPlaced, type DcPreview, type WlList, type WlSet } from "./api";
@@ -75,6 +76,7 @@ export function DirectorCam({ dir, onClose, initialSet }: { dir: string; onClose
       <div className="sm-row"><select className="text-input" aria-label="Set" value={setId} onChange={(e) => void openSet(e.target.value)}><option value="">{sets.sets.length ? "Choose a set…" : "No sets yet: make one in Sets"}</option>{sets.sets.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
         {set && <select className="text-input" aria-label="Plan" value={plan?.id ?? ""} onChange={(e) => void openPlan(e.target.value)}><option value="">{plans.length ? "Open a saved plan…" : "No saved plans"}</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.approved}/{p.shots} approved</option>)}</select>}</div>
 
+      {!set && <EmptyArt id="fc-directorcam"><p className="dim">Choose a set above to plan a beat on it.</p></EmptyArt>}
       {set && !plan && <section aria-label="Plan a beat">
         <label className="field"><span>The story beat <span className="dim">name the people and things as the set does</span></span>
           <textarea className="text-input" rows={3} aria-label="Story beat" value={beat} maxLength={600} onChange={(e) => setBeat(e.target.value)} placeholder="The girl enters the market, sees the oranges, and rushes to help the vendor." /></label>

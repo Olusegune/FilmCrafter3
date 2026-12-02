@@ -14,9 +14,9 @@ use tauri::{AppHandle, Emitter, Manager};
 const KEY_SERVICE: &str = "filmcrafter";
 
 // ---- S-01: the spend confirmation -------------------------------------------------------------------------------------------------------
-// A billable batch is queued only with a token that the confirmation sheet's Confirm button obtained from `confirm_spend`. A token is
-// random, single-use, short-lived and bound to one batch (project folder, provider, kind and the shots, sorted), so it cannot be reused
-// for a different or bigger batch. It does not prove a human clicked (the UI is trusted code), but a screen that forgets to ask is
+// Billable work is queued only with a token obtained after the confirmation sheet's Confirm button: `confirm_spend` for a render batch, `confirm_action` for the other paid
+// queues (PAID_ACTIONS). A token is random, single-use, short-lived and bound to exactly what was confirmed (project folder, provider, kind, shots, model, settings, source take and
+// fix notes; or the command, action and its data), so it cannot be reused for a different, bigger or dearer request. It does not prove a human clicked (the UI is trusted code), but a screen that forgets to ask is
 // refused here instead of charging, and a stray `invoke("queue_render")` cannot spend.
 const SPEND_TTL: std::time::Duration = std::time::Duration::from_secs(120);
 const SPEND_MAX_OPEN: usize = 64;
@@ -51,11 +51,20 @@ impl SpendLedger {
 
 static SPEND: std::sync::Mutex<SpendLedger> = std::sync::Mutex::new(SpendLedger { open: Vec::new() });
 
-/// The batch a token is bound to. The shots are sorted, so the order a screen lists them in does not matter.
-fn spend_key(dir: &str, provider: &str, kind: &str, shots: &[String]) -> String {
+/// The batch a token is bound to: everything that decides what is made and what it costs. The shots are sorted, so the order a screen lists them in does not matter.
+#[allow(clippy::too_many_arguments)]
+fn spend_key(dir: &str, provider: &str, kind: &str, shots: &[String], model: Option<&str>, overrides: &Value, fix_notes: &[String], source_job: Option<&str>) -> String {
     let mut s: Vec<&str> = shots.iter().map(String::as_str).collect();
     s.sort_unstable();
-    json!([dir, provider, kind, s]).to_string()
+    json!(["render", dir, provider, kind, s, model.unwrap_or(""), overrides, fix_notes, source_job.unwrap_or("")]).to_string()
+}
+
+/// The paid queues that do not go through `queue_render`.
+const PAID_ACTIONS: [(&str, &str); 6] = [("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
+                                         ("hand_fix", "queue"), ("refgen", "queue")];
+
+fn action_key(dir: &str, command: &str, action: &str, data: &Value) -> String {
+    json!(["action", dir, command, action, data]).to_string()
 }
 
 /// Local ComfyUI renders cost nothing, so they need no confirmation.
@@ -63,37 +72,60 @@ fn spend_free(provider: &str) -> bool {
     provider == "comfyui"
 }
 
-fn new_spend_token() -> Result<String, String> {
+fn new_token() -> Result<String, String> {
     let mut b = [0u8; 16];
     getrandom::fill(&mut b).map_err(|_| "The computer could not make a safe random number, so nothing was queued.".to_string())?;
     Ok(b.iter().map(|x| format!("{x:02x}")).collect())
 }
 
-fn redeem_spend(token: Option<&str>, dir: &str, provider: &str, kind: &str, shots: &[String]) -> Result<(), String> {
-    if spend_free(provider) {
-        return Ok(());
-    }
-    let key = spend_key(dir, provider, kind, shots);
-    let ok = token.map(|t| SPEND.lock().map(|mut l| l.redeem(t, &key, std::time::Instant::now())).unwrap_or(false)).unwrap_or(false);
+fn mint_spend(key: String) -> Result<String, String> {
+    let token = new_token()?;
+    let mut l = SPEND.lock().map_err(|_| "Could not record the confirmation.".to_string())?;
+    Ok(l.mint(token, key, std::time::Instant::now()))
+}
+
+fn redeem_spend(token: Option<&str>, key: &str) -> Result<(), String> {
+    let ok = token.map(|t| SPEND.lock().map(|mut l| l.redeem(t, key, std::time::Instant::now())).unwrap_or(false)).unwrap_or(false);
     if ok {
         Ok(())
     } else {
-        Err("This render was not confirmed, or the confirmation ran out or was for a different batch. Nothing was queued: open the render sheet, check the price and confirm again.".into())
+        Err("This render was not confirmed, or the confirmation ran out or was for something different. Nothing was queued: check the price and confirm again.".into())
     }
+}
+
+/// Refuses a paid action that was not confirmed. Anything not in PAID_ACTIONS passes, as does work sent to the local ComfyUI.
+fn require_spend(token: Option<&str>, dir: &str, command: &str, action: &str, data: &Value) -> Result<(), String> {
+    if !PAID_ACTIONS.contains(&(command, action)) || data["provider"].as_str().is_some_and(spend_free) {
+        return Ok(());
+    }
+    redeem_spend(token, &action_key(dir, command, action, data))
 }
 
 /// Called by a confirmation sheet's Confirm button, just before it queues the batch it showed the price of. Returns a one-use token
 /// (empty for free ComfyUI work) that `queue_render` (and applying an agent's render request) requires.
 #[tauri::command]
-fn confirm_spend(dir: String, shots: Vec<String>, provider: String, kind: Option<String>) -> Result<String, String> {
+#[allow(clippy::too_many_arguments)]         // everything the token is bound to
+fn confirm_spend(dir: String, shots: Vec<String>, provider: String, kind: Option<String>, model: Option<String>, overrides: Value,
+                 fix_notes: Option<Vec<String>>, source_job: Option<String>) -> Result<String, String> {
     let dir = project_dir(&dir)?.to_string_lossy().to_string();
     if spend_free(&provider) {
         return Ok(String::new());
     }
-    let key = spend_key(&dir, &provider, &kind.unwrap_or_else(|| "video".into()), &shots);
-    let token = new_spend_token()?;
-    let mut l = SPEND.lock().map_err(|_| "Could not record the confirmation.".to_string())?;
-    Ok(l.mint(token, key, std::time::Instant::now()))
+    mint_spend(spend_key(&dir, &provider, &kind.unwrap_or_else(|| "video".into()), &shots, model.as_deref(), &overrides,
+                         &fix_notes.unwrap_or_default(), source_job.as_deref()))
+}
+
+/// The same for the other paid queues: a one-use token for exactly this command, action and data.
+#[tauri::command]
+fn confirm_action(dir: String, command: String, action: String, data: Value) -> Result<String, String> {
+    if !PAID_ACTIONS.contains(&(command.as_str(), action.as_str())) {
+        return Err("Unknown paid action.".into());
+    }
+    let dir = project_dir(&dir)?.to_string_lossy().to_string();
+    if data["provider"].as_str().is_some_and(spend_free) {
+        return Ok(String::new());
+    }
+    mint_spend(action_key(&dir, &command, &action, &data))
 }
 
 const PROVIDERS: [&str; 8] = ["openai", "anthropic", "fal", "kie", "google", "elevenlabs", "openrouter", "byteplus"];
@@ -220,9 +252,42 @@ fn write_json(path: &Path, v: &Value) -> Result<(), String> {
     fs::rename(&tmp, path).map_err(err)
 }
 
+/// Keep the exact bytes of a damaged record beside it as `<name>.corrupt-<time>` (as filmcrafter_engine/safeio.py does). An identical copy is not made twice, and none is ever overwritten.
+fn preserve_copy(path: &Path, raw: &[u8]) -> Option<PathBuf> {
+    let prefix = format!("{}.corrupt-", path.file_name()?.to_string_lossy());
+    for e in fs::read_dir(path.parent()?).ok()?.flatten() {
+        if e.file_name().to_string_lossy().starts_with(&prefix) && fs::read(e.path()).is_ok_and(|b| b == raw) {
+            return Some(e.path());
+        }
+    }
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let copy = path.with_file_name(format!("{prefix}{stamp}"));
+    let mut f = fs::OpenOptions::new().write(true).create_new(true).open(&copy).ok()?;
+    std::io::Write::write_all(&mut f, raw).ok()?;
+    Some(copy)
+}
+
+/// A record that is about to be changed. `None` only when the file does not exist. A file that cannot be read, or is not a JSON object, is an error: treating it as empty
+/// would let the next save replace the filmmaker's work with almost nothing. The damaged file is left where it is, with a copy beside it.
+fn read_record(path: &Path) -> Result<Option<Value>, String> {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let raw = match fs::read(path) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("{name} could not be read, so nothing was changed: {e}")),
+    };
+    match serde_json::from_slice::<Value>(&raw) {
+        Ok(v) if v.is_object() => Ok(Some(v)),
+        _ => {
+            let kept = preserve_copy(path, &raw).and_then(|c| c.file_name().map(|n| format!(" A copy was kept as {}.", n.to_string_lossy()))).unwrap_or_default();
+            Err(format!("{name} is damaged, so nothing was changed.{kept} Restore it from a backup, then try again."))
+        }
+    }
+}
+
 fn update_project(dir: &Path, patch: Value) -> Result<(), String> {
     let path = dir.join("project.json");
-    let mut p = read_json(&path).unwrap_or_else(|| json!({}));
+    let mut p = read_record(&path)?.ok_or("project.json is missing, so nothing was changed.")?;
     if let (Some(obj), Some(add)) = (p.as_object_mut(), patch.as_object()) {
         for (k, v) in add {
             obj.insert(k.clone(), v.clone());
@@ -236,11 +301,41 @@ fn run_engine(app: &AppHandle, job: &str, args: &[String], envs: &[(&str, String
     run_engine_result(app, job, args, envs).map(|_| ())
 }
 
+/// Windows refuses a command line over about 32,000 characters, and a screenplay is far longer. Above this size the engine's arguments travel in a file instead (read by
+/// filmcrafter_engine/__init__.py). The limit is well under half of Windows' own, because quoting can double what is passed.
+const ARGS_INLINE_MAX: usize = 8_000;
+const ARGS_FILE_ENV: &str = "FILMCRAFTER_ARGS_FILE";
+
+/// The temporary file holding long arguments; removed when the engine job is over (the engine also removes it as soon as it has read it).
+struct ArgsFile(PathBuf);
+
+impl Drop for ArgsFile {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+/// For `-m <module> <rest...>` with long `<rest>`: what to put on the command line, and the file that holds the rest. Short commands are passed as they are.
+fn engine_args(args: &[String], dir: &Path) -> Result<(Vec<String>, Option<ArgsFile>), String> {
+    if args.len() < 2 || args[0] != "-m" || args.iter().map(|a| a.len() + 1).sum::<usize>() <= ARGS_INLINE_MAX {
+        return Ok((args.to_vec(), None));
+    }
+    let path = dir.join(format!("filmcrafter-args-{}.json", new_token()?));
+    let file = ArgsFile(path.clone());
+    fs::write(&path, serde_json::to_vec(&args[2..]).map_err(err)?).map_err(|e| format!("Could not hand the work to the engine: {e}"))?;
+    Ok((args[..2].to_vec(), Some(file)))
+}
+
 /// Like run_engine, but returns the `data` of the engine's final `{"event":"result"}` line.
 fn run_engine_result(app: &AppHandle, job: &str, args: &[String], envs: &[(&str, String)]) -> Result<Value, String> {
     init_engine(app);
+    let (line_args, args_file) = engine_args(args, &std::env::temp_dir())?;
     let mut cmd = Command::new(engine_python());
-    cmd.args(args)
+    cmd.env_remove(ARGS_FILE_ENV);
+    if let Some(f) = &args_file {
+        cmd.env(ARGS_FILE_ENV, &f.0);
+    }
+    cmd.args(&line_args)
         .current_dir(engine_dir())
         .env("PYTHONPATH", engine_dir())
         .env("PYTHONIOENCODING", "utf-8")
@@ -790,7 +885,11 @@ async fn queue_render(app: AppHandle, dir: String, shots: Vec<String>, provider:
         return Err(format!("Add your {} key in Settings first.", provider_name(&provider)));
     }
     let dir = project_dir(&dir)?.to_string_lossy().to_string();
-    redeem_spend(spend_token.as_deref(), &dir, &provider, kind.as_deref().unwrap_or("video"), &shots)?;
+    if !spend_free(&provider) {
+        let key = spend_key(&dir, &provider, kind.as_deref().unwrap_or("video"), &shots, model.as_deref(), &overrides,
+                            fix_notes.as_deref().unwrap_or_default(), source_job.as_deref());
+        redeem_spend(spend_token.as_deref(), &key)?;
+    }
     let app2 = app.clone();
     let d2 = dir.clone();
     let made = tauri::async_runtime::spawn_blocking(move || {
@@ -1163,8 +1262,8 @@ async fn comfy_setup(app: AppHandle, action: String, data: Option<Value>) -> Res
 /// Compose a shot (filmcrafter_engine.compose): state | set_motion | clear_motion | models | queue_motion. Everything except queue_motion is free and local; queue_motion adds a billable
 /// take through the same path as every other render (key check, budget, price shown first by the screen) and starts the renderer.
 #[tauri::command]
-async fn compose(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
-    const ACTIONS: [&str; 19] = ["state", "set_motion", "clear_motion", "models", "queue_motion", "library_list", "library_add", "library_rename", "library_remove", "library_restore", "library_use", "library_tag", "library_export", "library_import","prompt_set", "prompt_write", "prompt_lint", "prompt_recipes", "prompt_preview"];
+async fn compose(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
+    const ACTIONS: [&str; 20] = ["state", "set_motion", "clear_motion", "models", "motion_price", "queue_motion", "library_list", "library_add", "library_rename", "library_remove", "library_restore", "library_use", "library_tag", "library_export", "library_import","prompt_set", "prompt_write", "prompt_lint", "prompt_recipes", "prompt_preview"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
@@ -1176,6 +1275,7 @@ async fn compose(app: AppHandle, dir: String, action: String, data: Value) -> Re
         }
     }
     let d = project_dir(&dir)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "compose", &action, &data)?;
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.compose".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
     let app2 = app.clone();
     let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "compose", &args, &[])).await.map_err(err)??;
@@ -1189,11 +1289,12 @@ async fn compose(app: AppHandle, dir: String, action: String, data: Value) -> Re
 /// `queue` makes 1 to 3 versions of a crop of the marked part through the same path as every other render (key check, mode, budget) and starts the renderer. The result waits as a new keyframe: nothing
 /// replaces the approved one until it is used (keyframe_set swap_apply, one undoable step).
 #[tauri::command]
-async fn hand_fix(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
+async fn hand_fix(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
     if !["plan", "queue", "locate"].contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
     let d = project_dir(&dir)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "hand_fix", &action, &data)?;
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.handfix".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
     let app2 = app.clone();
     let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "hand_fix", &args, &provider_env())).await.map_err(err)??;
@@ -1207,12 +1308,13 @@ async fn hand_fix(app: AppHandle, dir: String, action: String, data: Value) -> R
 /// check_run sends each picture to the AI brain's vision model (a few cents each, shown first by the screen); remake_run and remodel_run queue new pictures through the same path as every other
 /// render (key check, mode, budget) and start the renderer; nothing replaces an approved keyframe until swap_apply, which is one undoable step.
 #[tauri::command]
-async fn keyframe_set(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
+async fn keyframe_set(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
     const ACTIONS: [&str; 8] = ["check_plan", "check_run", "remake_plan", "remake_run", "remodel_plan", "remodel_run", "swap_status", "swap_apply"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
     let d = project_dir(&dir)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "keyframe_set", &action, &data)?;
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.keyframeset".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
     let app2 = app.clone();
     let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "keyframe_set", &args, &provider_env())).await.map_err(err)??;
@@ -1225,7 +1327,7 @@ async fn keyframe_set(app: AppHandle, dir: String, action: String, data: Value) 
 /// Retry a failed render on a cheaper, proven model (filmcrafter_engine.retrycheap): options | retry. `options` is free and sends nothing; `retry` queues the shot again through the same path as
 /// every other render (key check, mode, budget) and starts the renderer. The screen shows the price and asks first.
 #[tauri::command]
-async fn retry_cheaper(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
+async fn retry_cheaper(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
     if !["options", "retry"].contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
@@ -1236,6 +1338,7 @@ async fn retry_cheaper(app: AppHandle, dir: String, action: String, data: Value)
         }
     }
     let d = project_dir(&dir)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "retry_cheaper", &action, &data)?;
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.retrycheap".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
     let app2 = app.clone();
     let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "retry_cheaper", &args, &provider_env())).await.map_err(err)??;
@@ -2194,12 +2297,13 @@ async fn fonts(app: AppHandle, dir: String, action: String, data: Value) -> Resu
 /// Pictures made from the specs of references that have none (filmcrafter_engine.refgen): candidates | estimate | queue | use | discard |
 /// status. `queue` needs the price confirmed on screen first; the render runner then sends the jobs like any other image job.
 #[tauri::command]
-async fn refgen(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
+async fn refgen(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
     const ACTIONS: [&str; 8] = ["candidates", "estimate", "queue", "use", "discard", "status", "cards", "own"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
     let d = project_dir(&dir)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "refgen", &action, &data)?;
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.refgen".into(), action.clone(), d, "--data".into(), data.to_string()];
     let app2 = app.clone();
     let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "refgen", &args, &provider_env())).await.map_err(err)??;
@@ -2482,7 +2586,7 @@ fn import_reference(dir: String, path: String) -> Result<Value, String> {
 fn set_keyframe(dir: String, plan: String, shot: String, image: Option<String>) -> Result<(), String> {
     let d = project_dir(&dir)?;
     let path = d.join("keyframes.json");
-    let mut kf = read_json(&path).unwrap_or_else(|| json!({}));
+    let mut kf = read_record(&path)?.unwrap_or_else(|| json!({}));
     if !kf[&plan].is_object() {
         kf[&plan] = json!({});
     }
@@ -2769,7 +2873,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
-            queue_render, confirm_spend, resolve_job, export_project, list_styles, set_look, app_ready, render_estimate,
+            queue_render, confirm_spend, confirm_action, resolve_job, export_project, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
@@ -2838,10 +2942,14 @@ mod tests {
         use std::time::{Duration, Instant};
         let t0 = Instant::now();
         let shots = vec!["s2".to_string(), "s1".to_string()];
-        let key = spend_key("D:/p", "fal", "video", &shots);
-        assert_eq!(key, spend_key("D:/p", "fal", "video", &["s1".to_string(), "s2".to_string()]), "order does not matter");
-        for other in [spend_key("D:/q", "fal", "video", &shots), spend_key("D:/p", "kie", "video", &shots), spend_key("D:/p", "fal", "image", &shots),
-                      spend_key("D:/p", "fal", "video", &["s1".to_string()]), spend_key("D:/p", "fal", "video", &["s1".to_string(), "s2".to_string(), "s3".to_string()])] {
+        let k = |dir: &str, provider: &str, kind: &str, shots: &[String]| spend_key(dir, provider, kind, shots, Some("cheap"), &json!({"duration": 5}), &[], None);
+        let key = k("D:/p", "fal", "video", &shots);
+        assert_eq!(key, k("D:/p", "fal", "video", &["s1".to_string(), "s2".to_string()]), "order does not matter");
+        let full = |model: Option<&str>, o: Value, notes: &[String], src: Option<&str>| spend_key("D:/p", "fal", "video", &shots, model, &o, notes, src);
+        for other in [k("D:/q", "fal", "video", &shots), k("D:/p", "kie", "video", &shots), k("D:/p", "fal", "image", &shots),
+                      k("D:/p", "fal", "video", &["s1".to_string()]), k("D:/p", "fal", "video", &["s1".to_string(), "s2".to_string(), "s3".to_string()]),
+                      full(Some("dear"), json!({"duration": 5}), &[], None), full(None, json!({"duration": 5}), &[], None), full(Some("cheap"), json!({"duration": 15}), &[], None),
+                      full(Some("cheap"), json!({"duration": 5}), &["again".to_string()], None), full(Some("cheap"), json!({"duration": 5}), &[], Some("job1"))] {
             let mut l = SpendLedger::default();
             l.mint("tok".into(), key.clone(), t0);
             assert!(!l.redeem("tok", &other, t0), "a token for one batch must not pay for another");
@@ -2874,12 +2982,12 @@ mod tests {
         assert_eq!(provider_name("byteplus"), "BytePlus");
         assert_eq!(provider_name("kie"), "Kie.ai");
         assert_eq!(provider_name("something else"), "provider");
-        assert!(redeem_spend(None, "d", "byteplus", "image", &["s1".into()]).is_err(), "no token, no spending");
+        assert!(!spend_free("byteplus"));
     }
 
     #[test]
     fn tokens_are_random_hex_and_only_comfyui_is_exempt() {
-        let (a, b) = (new_spend_token().unwrap(), new_spend_token().unwrap());
+        let (a, b) = (new_token().unwrap(), new_token().unwrap());
         assert_eq!(a.len(), 32);
         assert!(a.chars().all(|c| c.is_ascii_hexdigit()));
         assert_ne!(a, b);
@@ -2887,13 +2995,68 @@ mod tests {
         for p in ["fal", "kie", "google", "openai", "byteplus", "own", ""] {
             assert!(!spend_free(p), "{p}");
         }
-        assert!(redeem_spend(None, "d", "comfyui", "video", &[]).is_ok());
-        assert!(redeem_spend(None, "d", "fal", "video", &["s1".into()]).is_err(), "no token, no spending");
-        assert!(redeem_spend(Some("bogus"), "d", "kie", "image", &["s1".into()]).is_err());
-        let key = spend_key("d", "fal", "video", &["s1".to_string()]);
-        SPEND.lock().unwrap().mint("good-token".into(), key, std::time::Instant::now());
-        assert!(redeem_spend(Some("good-token"), "d", "fal", "video", &["s1".into()]).is_ok());
-        assert!(redeem_spend(Some("good-token"), "d", "fal", "video", &["s1".into()]).is_err(), "single use");
+        assert!(redeem_spend(None, "k").is_err(), "no token, no spending");
+        assert!(redeem_spend(Some("bogus"), "k").is_err());
+        let good = mint_spend("k".into()).unwrap();
+        assert!(redeem_spend(Some(&good), "k").is_ok());
+        assert!(redeem_spend(Some(&good), "k").is_err(), "single use");
+    }
+
+    #[test]
+    fn every_other_paid_queue_needs_its_own_confirmation() {
+        for (command, action) in PAID_ACTIONS {
+            let data = json!({"provider": "kie", "model": "cheap", "shot": "S01-01"});
+            assert!(require_spend(None, "d", command, action, &data).is_err(), "{command} {action}: no token, nothing queued");
+            let t = mint_spend(action_key("d", command, action, &data)).unwrap();
+            let dearer = json!({"provider": "kie", "model": "dear", "shot": "S01-01"});
+            assert!(require_spend(Some(&t), "d", command, action, &dearer).is_err(), "{command} {action}: a different request");
+            let t = mint_spend(action_key("d", command, action, &data)).unwrap();
+            assert!(require_spend(Some(&t), "d", command, action, &data).is_ok());
+            assert!(require_spend(None, "d", command, action, &json!({"provider": "comfyui"})).is_ok(), "local work is free");
+        }
+        assert!(require_spend(None, "d", "refgen", "estimate", &json!({"provider": "kie"})).is_ok(), "looking is free");
+    }
+
+    #[test]
+    fn long_arguments_travel_in_a_file_that_is_removed_afterwards() {
+        let dir = std::env::temp_dir();
+        let short: Vec<String> = ["-m", "filmcrafter_engine.story", "preview", "."].map(String::from).to_vec();
+        let (line, file) = engine_args(&short, &dir).unwrap();
+        assert!(line == short && file.is_none());
+        let mut long = short.clone();
+        long.extend(["--data".to_string(), "x".repeat(200_000)]);
+        let (line, file) = engine_args(&long, &dir).unwrap();
+        assert_eq!(line, long[..2].to_vec());
+        let path = file.as_ref().unwrap().0.clone();
+        assert_eq!(serde_json::from_slice::<Vec<String>>(&fs::read(&path).unwrap()).unwrap(), long[2..].to_vec());
+        drop(file);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn a_damaged_record_is_never_written_over() {
+        let d = std::env::temp_dir().join(format!("fc-damaged-{}", new_token().unwrap()));
+        fs::create_dir_all(&d).unwrap();
+        let dir = d.to_string_lossy().to_string();
+        assert!(update_project(&d, json!({"saved": 1})).is_err(), "a missing project file is not made up");
+        for bad in ["{\"title\": \"Half a fi", "", "[1, 2]"] {
+            fs::write(d.join("project.json"), bad).unwrap();
+            let e = save_project(dir.clone()).unwrap_err();
+            assert!(e.contains("damaged") && e.contains(".corrupt-"), "{e}");
+            assert!(save_project(dir.clone()).is_err());
+            assert_eq!(fs::read_to_string(d.join("project.json")).unwrap(), bad, "left exactly as it was");
+        }
+        let copies = fs::read_dir(&d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("project.json.corrupt-")).count();
+        assert_eq!(copies, 3, "one copy per different damage, none repeated");
+        fs::write(d.join("project.json"), "{\"title\": \"Film\"}").unwrap();
+        fs::write(d.join("keyframes.json"), "{oops").unwrap();
+        assert!(set_keyframe(dir.clone(), "production".into(), "S1".into(), Some("project:a.png".into())).is_err());
+        assert_eq!(fs::read_to_string(d.join("keyframes.json")).unwrap(), "{oops");
+        fs::remove_file(d.join("keyframes.json")).unwrap();
+        set_keyframe(dir.clone(), "production".into(), "S1".into(), Some("project:a.png".into())).unwrap();
+        save_project(dir).unwrap();
+        assert_eq!(read_json(&d.join("project.json")).unwrap()["title"], "Film");
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.58.0 (2026-12-02)
+
+- **The same look, refined.** A faint ambient light on the home, story and cast screens, glass sheets with a lit edge, a softer glow where you are in the rail, quieter text links, thin scrollbars, a light that crosses the main button when you reach for it. Nothing moved, pictures and video are never tinted, and motion stops when the system asks for less.
+- **Artwork.** Sculpture art on the two ways to begin, the welcome sheet, set making, Agent Studio's first page and empty screens. Never in toolbars, the rail, the timeline or warnings. It ships inside the app, so it works offline.
+- **Cast & World.** Reference pictures are shown whole instead of cropped; press one to see it large (Fit or Actual size, arrows for the others). A picture that cannot be shown says so. Long lists can be searched.
+- Fixed: a finished step in the rail showed a blank blue dot instead of a tick.
+- Fixed: at the smallest window width (1100) the Studio's top bar pushed the inspector off the screen.
+- Fixed: Director Mode showed a More button in the rail that did nothing.
+- Fixed: if the engine could not be checked at start-up it was treated as ready. The app now says it could not be checked and offers to check again.
+- Fixed: on Windows, a story or screenplay over about 30,000 characters could not be previewed, created or saved as a new version. Long commands now reach the engine through a temporary file.
+- Fixed: a damaged `project.json` or `keyframes.json` could be replaced by an almost empty one on the next save. The app now refuses, leaves the file as it is and keeps a copy beside it.
+- Spending: a render confirmation is now tied to the model, settings, fix notes and source take; motion takes, keyframe remakes, cheaper retries, hand fixes and reference pictures need a one-use confirmation too.
+- Motion takes show what earlier takes with the same model cost, when that is known.
+
 ## 0.57.0 (2026-11-07)
 
 - **Fidelity and finishing for clips made from a set (free, local).** In DirectorCam, after **Make a clip of this shot**, a **Finish this clip** section runs the last stretch of the pipeline as one run: read and measure the clip (three frames through the Fidelity analyser: sharpness, noise, compression blocks), count the set's continuity findings, calm flicker if it is noticeable (measured before and after; kept only if measurably calmer), optionally **enhance every frame** with the local Fidelity enhancer at a strength you choose, make the delivery copy with a finishing look (none, clean, film grain) and a profile (web, master, ProRes, H.265, small), and **check the delivered file** (it plays; same length, frame count and picture size; the codec the profile promises; sound kept; plays before it is all downloaded). Each stage shows what it did and how many seconds it took.

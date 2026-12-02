@@ -7,7 +7,7 @@ FilmCrafter is a sibling of PULSEFRAME (music-first AI directing). It started fr
 ## What it does
 
 Screenplay or idea -> Production Bible, Cast and World -> shots with Shot Contracts -> pictures -> video -> continuity check -> soundtrack -> export or hand-off to an editor.
-Your story is kept exactly as given; suggestions never edit it. Every generation shows its price and waits for a yes. Chosen and locked work is never replaced.
+Your story is kept exactly as given; suggestions never edit it. Every generation shows its price and waits for a yes (where a provider publishes no price in advance, as for some Kie.ai motion takes, it says so and shows what is known). Chosen and locked work is never replaced.
 
 - **Agent Studio:** a guided production workspace for a story, preferences, budget and explicit milestone approvals. It shares one project with Manual Studio, includes a restart-safe approval/failure inbox and focused revision impact previews, and can isolate a first-scene proof across picture, dialogue, score, SFX, graphics, mix and preview. Local ComfyUI visuals can run automatically; cloud and audio generation retain their live cost, rights and confirmation gates. See `docs/AGENT_STUDIO.md`.
 - **Director style (optional):** select camera, lens, lighting, colour, pace and performance traits from a worldwide filmmaker library, or clear the choice. Only craft traits—not a filmmaker's name—reach generation prompts, and the choice never changes the story or the project's visual look.

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type PlaceSetStatus } from "./api";
+import { WorkspaceArtwork } from "./WorkspaceArtwork";
 
 const MODE_LABEL = { pictures: "From pictures", model: "From a 3D model", blender: "Made in Blender", reconstructed: "Draft from a picture (AI)" } as const;
 
@@ -29,7 +30,7 @@ export function PlaceSet({ dir, place, name, pictures, onOpenSet, onPlan, onChec
     <section className="cw-set" aria-label="Set for this place">
       <h3>Set <span className="dim">optional: a version of this place the camera can move around in, so it looks the same from every shot</span></h3>
       {!st ? <p className="dim">{err || "Looking…"}</p> : !s ? <>
-        <p className="dim">{st.next}</p>
+        <div className="cw-set-intro"><WorkspaceArtwork id="fc-sets" size={96} /><p className="dim">{st.next}</p></div>
         <div className="cw-set-ways">
           <div className="cw-set-way" aria-label="From pictures">
             <b>From this place's pictures</b><span className="dim">The easy way. Your pictures stand in a set. No 3D needed.</span>

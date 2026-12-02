@@ -23,6 +23,32 @@ if _os.name == "nt":
     _os.replace = _replace_with_retry
 
 
+def _load_long_arguments():
+    """Windows refuses a command line over about 32,000 characters, and a screenplay is far longer. For long commands the app runs `python -m filmcrafter_engine.<module>` with the
+    rest of the arguments in a JSON file named by FILMCRAFTER_ARGS_FILE. The name is taken out of the environment and the file removed at once, so nothing the engine starts sees them."""
+    path = _os.environ.pop("FILMCRAFTER_ARGS_FILE", None)
+    if not path:
+        return
+    import json as _json
+    import sys as _sys
+    try:
+        with open(path, encoding="utf-8") as f:
+            args = _json.load(f)
+        if not (isinstance(args, list) and all(isinstance(a, str) for a in args)):
+            raise ValueError("not a list of arguments")
+    except (OSError, ValueError) as e:
+        print(_json.dumps({"event": "error", "message": f"The engine could not read what it was asked to do ({type(e).__name__}). Nothing was changed; try again."}), flush=True)
+        _sys.exit(1)
+    try:
+        _os.remove(path)
+    except OSError:
+        pass
+    _sys.argv[1:] = args
+
+
+_load_long_arguments()
+
+
 def _friendly_crash(exc_type, exc, tb):
     """Any engine command that dies on something unexpected reports ONE readable line the app can show, and keeps the full trace on stderr."""
     import json as _json
