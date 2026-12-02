@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.60.0 (unreleased)
+## 0.60.0 (2026-12-02)
 
 - **Body & face shape for characters** (Cast & World > Characters): longer, wider, bigger-headed or one exaggerated feature, with presets at three strengths, character types, sliders, a figure diagram and undo. Reused from Production One. It changes the words in prompts only; nothing is made or paid for.
 - **Cast & World fits narrow windows:** the list becomes a strip, tabs scroll, and a character has quick jumps to each part.
