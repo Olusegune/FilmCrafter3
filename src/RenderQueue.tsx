@@ -1,3 +1,4 @@
+import { EmptyArt } from "./WorkspaceArtwork";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type Job, type Shot } from "./api";
@@ -104,7 +105,7 @@ export function RenderQueueSheet({ dir, jobs, shots, onJob, onShow, onReview, on
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>
         </div>
-        {empty && <div className="review-empty">No renders yet. Queue some from a shot, or press “Render all”.</div>}
+        {empty && <EmptyArt id="fc-empty-no-shots" size={128}><div className="review-empty">No renders yet. Queue some from a shot, or press “Render all”.</div></EmptyArt>}
         <div className="queue-list">
           {groups.map(([title, rows]) => rows.length > 0 && (
             <section key={title}>

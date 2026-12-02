@@ -8,6 +8,8 @@ import { PrincipleIcon } from "./principleIcons";
 import { SoundMusic } from "./SoundMusic";
 import * as I from "./icons";
 import { PlaceSet } from "./PlaceSet";
+import { PictureViewer } from "./PictureViewer";
+import { EmptyArt } from "./WorkspaceArtwork";
 import { SetBuilder } from "./SetBuilder";
 import { DirectorCam } from "./DirectorCam";
 import { Reconstruct } from "./Reconstruct";
@@ -36,6 +38,7 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
   const [sel, setSel] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const [note, setNote] = useState("");
+  const [find, setFind] = useState("");
   const [helping, setHelping] = useState("");
   const [setView, setSetView] = useState<{ kind: "set" | "plan" | "continuity"; id: string } | null>(null);
   const [recon, setRecon] = useState<{ id: string; name: string } | null>(null);
@@ -65,6 +68,8 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
   if (!b) return <div className="cw"><div className="film-load dim">{err || "Opening the Bible…"}</div></div>;
   const list: Entry[] = tab === "character" ? b.characters : tab === "environment" ? b.environments : tab === "prop" ? b.props : [];
   const cur = list.find((x) => x.id === sel) ?? list[0] ?? null;
+  const wanted = find.trim().toLowerCase();
+  const found = wanted ? list.filter((x) => x.name.toLowerCase().includes(wanted)) : list;
 
   const refresh = async () => {
     const s = await run(() => api.bible("seed", dir));
@@ -82,7 +87,7 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
       <div className="cw-frame">
       <div className="cw-head">
         <div className="cw-tabs" role="tablist">
-          {TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => { setTab(t.id); setSel(null); }}>
+          {TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => { setTab(t.id); setSel(null); setFind(""); }}>
             {t.label}{t.id !== "bible" && t.id !== "sound" && <span className="dim"> {t.id === "character" ? b.counts.characters : t.id === "environment" ? b.counts.environments : b.counts.props}</span>}</button>)}
         </div>
         <div style={{ flex: 1 }} />
@@ -94,8 +99,11 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
 
       {tab === "sound" ? <SoundMusic dir={dir} b={b} run={run} /> : tab === "bible" ? <RulesStyle b={b} onSave={(d) => run(() => api.bible("update_rules", dir, d))} helping={helping === "world:null"} onHelp={() => help("world", null, "your world and style")} /> : (
         <div className="cw-body">
+          <div className="cw-column">
+          {list.length > 4 && <input type="search" className="text-input cw-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder={`Search ${label(tab).toLowerCase()}`} aria-label={`Search ${label(tab).toLowerCase()}`} />}
           <ul className="cw-list" aria-label={label(tab)}>
-            {list.map((x) => {
+            {wanted && !found.length && <li className="dim cw-none">Nothing called “{find.trim()}”.</li>}
+            {found.map((x) => {
               const pic = x.media[0]?.path;
               return <li key={x.id}><button className={cur?.id === x.id ? "on" : ""} onClick={() => setSel(x.id)}>
                 <span className="thumb" style={pic ? { backgroundImage: `url("${api.mediaUrl(`${dir}/${pic}`)}")` } : undefined}>{!pic && <I.ImageIcon size={14} />}</span>
@@ -103,8 +111,9 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
             })}
             <li><button className="add" onClick={add}>+ Add {tab === "environment" ? "a place" : tab === "prop" ? "a prop" : "a character"}</button></li>
           </ul>
+          </div>
           {cur ? <Editor key={cur.id} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} />
-            : <p className="dim cw-empty">{tab === "character" ? "No characters yet. They appear from the story, or add one." : tab === "environment" ? "No places yet." : "No props yet. Add anything that must look the same every time it appears."}</p>}
+            : <EmptyArt key={tab} id={tab === "environment" ? "fc-places" : tab === "prop" ? "fc-props" : "fc-characters"} size={160} className="cw-empty"><p className="dim">{tab === "character" ? "No characters yet. They appear from the story, or add one." : tab === "environment" ? "No places yet." : "No props yet. Add anything that must look the same every time it appears."}</p></EmptyArt>}
         </div>)}
       </div>
       {setView?.kind === "set" && <SetBuilder dir={dir} openSet={setView.id} onClose={() => setSetView(null)} />}
@@ -179,6 +188,8 @@ function RulesStyle({ b, onSave, onHelp, helping }: { b: BibleView; onSave: (d: 
 /** One character, place or prop: its words, its related states, and its pictures. */
 function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick }: { onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [viewing, setViewing] = useState<number | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
   const val = (k: string) => draft[k] ?? ((item as unknown as Record<string, string>)[k] ?? "");
   const spatial = (k: string) => draft[`sp:${k}`] ?? ((item as BibleEnvironment).spatial?.[k] ?? "");
   const commit = (k: string) => {
@@ -202,7 +213,7 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
   };
   const replacePicture = async (path: string) => {
     const f = await open({ multiple: false, filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp"] }] });
-    if (typeof f === "string") await run(() => api.bible("replace_media", dir, { kind, id: item.id, path, file: f }));
+    if (typeof f === "string") { await run(() => api.bible("replace_media", dir, { kind, id: item.id, path, file: f })); setGone((g) => g.filter((x) => x !== path)); }
   };
   const addState = async () => {
     const name = await askText("Name the state", kind === "character" ? "e.g. Age 8, Injured, In the red coat" : kind === "environment" ? "e.g. Night, Wrecked" : "e.g. Broken");
@@ -220,14 +231,17 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
       <section className="cw-pics">
         <h3>Pictures</h3>
         <div className="cw-media">
-          {item.media.map((m) => (
-            <figure key={m.path}><img src={api.mediaUrl(`${dir}/${m.path}`)} alt={m.label} />
+          {item.media.map((m, i) => (
+            <figure key={m.path}>{gone.includes(m.path)
+              ? <div className="cw-gone" role="img" aria-label={`${m.label}: the picture can't be shown`}><I.ImageIcon size={18} /><span>This picture can't be shown. Use replace to choose it again.</span></div>
+              : <button type="button" className="cw-pic" onClick={() => setViewing(i)} title="See the whole picture, large"><img src={api.mediaUrl(`${dir}/${m.path}`)} alt={m.label} onError={() => setGone((g) => [...g, m.path])} /></button>}
               <figcaption><select className="cw-pickind" aria-label="What this picture shows" value={m.kind} onChange={(e) => void run(() => api.bible("update_media", dir, { kind, id: item.id, path: m.path, media_kind: e.target.value }))}>
                   {media.map((k) => <option key={k} value={k}>{k === "master" ? "Master sheet" : k}</option>)}</select>
                 <button className="link" onClick={() => void replacePicture(m.path)} title="Choose another picture to take its place">replace</button>
                 <button className="link" onClick={() => run(() => api.bible("remove_media", dir, { kind, id: item.id, path: m.path }))}>remove</button></figcaption></figure>))}
           <button className="cw-addpic" onClick={addPicture}>+ Add pictures…</button>
         </div>
+        {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={item.media.map((m) => ({ src: api.mediaUrl(`${dir}/${m.path}`), title: `${item.name} · ${m.label}`, note: m.kind === "master" ? "Master sheet" : m.kind }))} />}
         {item.media.length === 0 && <p className="dim">{kind === "character" ? "Bring your own artwork or reference sheets: front, three-quarter, side, back, expressions. The first one is the master." : "Bring a picture so every shot can match it."}</p>}
       </section>
 

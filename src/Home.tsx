@@ -5,6 +5,7 @@ import { api, type ProjectSummary } from "./api";
 import { Gear, Mark, Sparkle } from "./icons";
 import * as I from "./icons";
 import { Cta } from "./Dock";
+import { WorkspaceArtwork } from "./WorkspaceArtwork";
 import { ask } from "./ask";
 import { UpdatePill } from "./Updates";
 import { isStoryFile, STORY_EXT } from "./storyView";
@@ -89,7 +90,8 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
         </header>
 
         <section className="hm-starts" aria-label="Start a film">
-          <div className={`hm-start ${over ? "over" : ""}`}>
+          <div className={`hm-start art ${over ? "over" : ""}`}>
+            <WorkspaceArtwork id="fc-story" size={120} />
             <I.Script size={20} aria-hidden="true" />
             <h2>Start from a story</h2>
             <p>Drop a screenplay anywhere on this screen, write an idea, or choose a file. Your story is kept exactly as it is.</p>
@@ -100,7 +102,8 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
             </div>
             <p className="hint" role="status">{hint || "Fountain, text, Markdown, PDF or Word"}</p>
           </div>
-          <div className="hm-start">
+          <div className="hm-start art">
+            <WorkspaceArtwork id="fc-visual-direction" size={120} />
             <I.Wand size={20} aria-hidden="true" />
             <h2>Create from a preset</h2>
             <p>Micro-dramas, shorts, animation, documentaries and storybook looks, set up for you. Nothing is made or charged until you choose.</p>

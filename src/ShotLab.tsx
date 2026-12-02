@@ -1,3 +1,4 @@
+import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
 import { SoundCut } from "./SoundCut";
 import { PacingSheet } from "./PacingSheet";
@@ -124,7 +125,7 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
         <div className="sl-listhead"><h2>Shots <span className="dim">{v.shots.length}{v.seconds ? ` · ${clock(v.seconds)}` : ""}</span></h2>
           <button className="btn ghost sm" onClick={() => act("break", () => api.shots("breakdown", dir), (r) => r.made?.[0] ?? sel)} disabled={!!busy}
                   title="Draft shots for any scene that has none. Shots you have edited are never changed.">{v.shots.length ? "Break down new scenes" : "Break down the story"}</button></div>
-        {v.shots.length === 0 && <p className="dim sl-empty">No shots yet. <b>Break down the story</b> drafts the shots for every scene, like a director's first pass. You change anything you like.</p>}
+        {v.shots.length === 0 && <EmptyArt id="fc-shots" className="sl-empty"><p className="dim">No shots yet. <b>Break down the story</b> drafts the shots for every scene, like a director's first pass. You change anything you like.</p></EmptyArt>}
         {scenes.map((n) => (
           <section key={n} className="sl-scene"><h3>Scene {n} <span className="dim">{clock(v.scenes.find((x) => x.number === n)?.seconds ?? 0)}</span></h3>
             <ol>{v.shots.filter((s) => s.scene === n).map((s) => (

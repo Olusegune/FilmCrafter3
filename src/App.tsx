@@ -35,7 +35,10 @@ export default function App() {
   const [help, setHelp] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [engine, setEngine] = useState<{ ready: boolean; gpu: boolean } | null>(null);
-  useEffect(() => { api.engineStatus().then(setEngine).catch(() => setEngine({ ready: true, gpu: false })); }, []);
+  const [engineUnknown, setEngineUnknown] = useState("");
+  // A check that fails is not a check that passed: the app stays usable, and says the engine's state is unknown, with a way to ask again.
+  const checkEngine = useCallback(() => { setEngineUnknown(""); api.engineStatus().then(setEngine).catch((e) => setEngineUnknown(errorText(e))); }, []);
+  useEffect(checkEngine, [checkEngine]);
   const say = useCallback((t: string) => { setToast(t); setTimeout(() => setToast(""), 1800); }, []);
 
   // First paint is done: swap the splash window for this one.
@@ -122,6 +125,8 @@ export default function App() {
                                                                      onSettings={() => setSettings(true)} onHelp={() => setHelp(true)} />}
       {creating && <NewFilm file={creating.file} kind={creating.kind} preset={creating.preset} onClose={() => setCreating(null)} onCreated={(d) => { setCreating(null); openProject(d); }} />}
       {toast && <div className="toast glass mini" role="status">{toast}</div>}
+      {engineUnknown && !error && <div className="toast glass" role="alert"><div className="t">The engine could not be checked</div>
+        <div className="s">{engineUnknown}</div><div style={{ textAlign: "right", marginTop: 10, display: "flex", gap: 8, justifyContent: "flex-end" }}><button className="btn" onClick={() => setEngineUnknown("")}>Dismiss</button><button className="btn primary" onClick={checkEngine}>Check again</button></div></div>}
       {view.name === "film" && <FilmView key={`${view.dir}|${view.stage ?? ""}`} dir={view.dir} initialStage={view.stage} onHome={() => setView({ name: "home" })} onSettings={() => setSettings(true)} onStudio={(rd, sheet) => { setStudioSheet(sheet ?? null); void openProject(rd); }} />}
       {view.name === "studio" && <Studio project={view.project} startSheet={studioSheet} onStartSheetShown={() => setStudioSheet(null)} onHome={() => backFrom(view.project.dir)} onFilm={(st) => backFrom(view.project.dir, st)}
                                          onSettings={() => setSettings(true)} onReload={() => openProject(view.project.dir)} />}

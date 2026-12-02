@@ -62,7 +62,7 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
         </button>))}
       <div className="rail-sep" role="separator" />
       {TOOLS.filter((t) => !t.more).map(tool)}
-      <button data-k="more" className="rail-more" aria-expanded={shownMore} onClick={toggle} title="The tools a first film does not need: Supervisor, Acting, Continuity, Layers, Lighting, Presets, Color, Colour match, Clean up, Sets, DirectorCam and Cutouts."><I.Sliders /><span>{shownMore ? "Fewer" : "More"}</span></button>
+      {!alwaysMore && <button data-k="more" className="rail-more" aria-expanded={shownMore} onClick={toggle} title="The tools a first film does not need: Supervisor, Acting, Continuity, Layers, Lighting, Presets, Color, Colour match, Clean up, Sets, DirectorCam and Cutouts."><I.Sliders /><span>{shownMore ? "Fewer" : "More"}</span></button>}
       {shownMore && <><div className="rail-sep" role="separator" />{TOOLS.filter((t) => t.more).map(tool)}</>}
       <div className="spacer" />
       {onSettings && <button data-k="settings" onClick={onSettings} title="Settings"><I.Gear /><span>Settings</span></button>}

@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "./WorkspaceArtwork";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AgentImpact, type AgentStudioState, type DirectorStyle, type LoadedProject } from "./api";
@@ -81,6 +82,7 @@ export function AgentStudio({ project, onManual, onHome, rail }: { project: Load
     </header>
     {!hasPlan && state.analysis?.status !== "proposed" ? <main className="agent-intake">
       <section>
+        <WorkspaceArtwork id="fc-agent" size={104} />
         <p className="eyebrow">New production</p><h1>What should FilmCrafter make?</h1>
         <p className="agent-lead">Paste a story or describe the film. You will approve the plan before any production work begins.</p>
         <label htmlFor="agent-story">Story or idea</label>

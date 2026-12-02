@@ -85,6 +85,7 @@ import "../polish.css";
 import "../film.css";
 import "../corners.css";
 import "../ui-system.css";            // after everything: one set of controls, one focus ring
+import "../refine.css";
 
 const DIR = "/src/docshots/img";
 (window as unknown as { __PF_MOCK__: boolean }).__PF_MOCK__ = true;
@@ -846,7 +847,7 @@ const scenes: Record<string, () => ReactNode> = {
       camera: { framing: "over the shoulder", angle: "low", lens: "portrait (50mm)", movement: "locked off", focus: "shallow", why: "Low and close keeps us with Sarah's silence." }, lighting: { description: "Low window light from the left", why: "Morning light is soft and slow." } }} />,
   shotvoice: () => <div style={{ width: "min(1240px, 100vw)", height: 780, display: "flex", background: "#090b0f" }}><ShotLab dir="f1" /></div>,
   shots: () => <div style={{ width: "min(1240px, 100vw)", height: 780, display: "flex", background: "#090b0f" }}><ShotLab dir="f1" /></div>,
-  cast: () => <div style={{ width: "min(1200px, 100vw)", height: Number(q.get("h")) || 760, display: "flex", background: "#090b0f" }}><CastWorld dir="f1" /></div>,
+  cast: () => <div style={{ width: "min(1200px, 100vw)", height: Number(q.get("h")) || 760, display: "flex", background: "#090b0f" }}><CastWorld dir={DIR} /></div>,
   film: () => <FilmView dir="f1" onHome={noop} onSettings={noop} />,
   color: () => <ColorStudioSheet dir={DIR} onClose={noop} />,
   smarteditor: () => <SmartEditorSheet dir={DIR} onClose={noop} />,

@@ -1,0 +1,120 @@
+/* Refinement layer, loaded last. It keeps FilmCrafter's look and adds depth and life to it: a little ambient light, lit edges on what is chosen, glass on what floats,
+   and motion that answers the hand. It never tints pictures or video, moves no layout, and every animation here stops under prefers-reduced-motion (at the end). */
+:root {
+  --fx-accent: var(--ignite, #ffa62b);
+  --fx-cool: var(--signal, #64b7ff);
+  --fx-edge: rgba(255, 255, 255, 0.07);
+  --fx-lift: 0 14px 34px -18px rgba(0, 0, 0, 0.85);
+  --fx-glow: 0 0 0 1px rgba(255, 166, 43, 0.28), 0 10px 34px -14px rgba(255, 166, 43, 0.45);
+  --fx-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ambient light: two very faint sources behind the page screens (never behind the viewer or the timeline) */
+.home, .cw, .film-main {
+  background-image: radial-gradient(900px 460px at 12% -8%, rgba(100, 183, 255, 0.075), transparent 70%), radial-gradient(760px 420px at 96% 0%, rgba(255, 166, 43, 0.06), transparent 70%);
+  background-attachment: local;
+}
+
+/* text links: calm until you reach for them */
+button.link, .link { text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: color .15s var(--fx-ease), text-decoration-color .15s var(--fx-ease); }
+button.link:hover:not(:disabled), .link:hover:not(:disabled) { text-decoration-color: currentColor; }
+
+/* selection glows softly in the accent; typing has its own light */
+::selection { background: rgba(255, 166, 43, 0.32); }
+input.text-input, textarea.text-input, select { transition: border-color .15s var(--fx-ease), box-shadow .2s var(--fx-ease); }
+input.text-input:hover:not(:disabled):not(:focus), textarea.text-input:hover:not(:disabled):not(:focus) { border-color: rgba(244, 247, 250, 0.22); }
+input.text-input:focus, textarea.text-input:focus { border-color: rgba(255, 166, 43, 0.6); box-shadow: 0 0 0 3px rgba(255, 166, 43, 0.12); }
+
+/* thin scrollbars that stay out of the way */
+* { scrollbar-width: thin; scrollbar-color: rgba(244, 247, 250, 0.16) transparent; }
+.rail { scrollbar-width: none; }
+
+/* floating things are glass with a lit top edge */
+.sheet.glass, .palette.glass, .toast.glass {
+  border-color: var(--fx-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 30px 80px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.overlay { backdrop-filter: blur(6px) saturate(1.15); }
+
+/* the one main action catches the light as you approach it */
+.btn.primary:not(:disabled), .btn.hero:not(:disabled) { position: relative; overflow: hidden; isolation: isolate; }
+.btn.primary:not(:disabled)::after, .btn.hero:not(:disabled)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+}
+.btn.primary:not(:disabled):hover::after, .btn.hero:not(:disabled):hover::after { transform: translateX(120%); transition: transform .65s var(--fx-ease); }
+
+/* cards lift toward you */
+.hm-cardpic, .mini-strip { transition: filter .25s var(--fx-ease); }
+button:hover > .hm-cardpic { filter: brightness(1.08) saturate(1.06); }
+.cw-list button:hover { box-shadow: var(--fx-lift); }
+.cw-list button.on { box-shadow: var(--fx-glow); }
+
+/* the rail: where you are is lit */
+.rail button { transition: background .18s var(--fx-ease), color .18s var(--fx-ease), box-shadow .25s var(--fx-ease); }
+.rail button.active { background: linear-gradient(90deg, rgba(255, 166, 43, 0.14), rgba(255, 166, 43, 0.02)); box-shadow: inset 2px 0 0 var(--fx-accent), 0 0 22px -10px rgba(255, 166, 43, 0.7); }
+/* a step that is done wears a small tick (the tick itself was drawn in the same blue as its dot, so it showed as a plain blue blob) */
+.film-rail .rail-tick { top: 3px; right: 9px; width: 13px; height: 13px; background: #57c98c; box-shadow: 0 0 0 2px var(--carbon, #101318); }
+.film-rail button .rail-tick svg, .film-rail button.done .rail-tick svg { color: #06140d; opacity: 1; filter: none; }
+.film-rail .rail-next { box-shadow: 0 0 0 0 rgba(255, 181, 46, 0.6); animation: fx-beacon 2.4s var(--fx-ease) infinite; }
+@keyframes fx-beacon { 0% { box-shadow: 0 0 0 0 rgba(255, 181, 46, 0.55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(255, 181, 46, 0); } }
+
+/* a screen arrives rather than appears (opacity only: nothing that is positioned inside it moves) */
+.cw-body, .cw-rules, .home .hm-body { animation: fx-arrive .28s var(--fx-ease) backwards; }
+@keyframes fx-arrive { from { opacity: 0; } to { opacity: 1; } }
+
+/* Cast & World: whole pictures, never cut, and one press to see them large */
+.cw-media img { object-fit: contain; }
+.cw-pic { display: block; padding: 0; border: 1px solid var(--fx-edge); background: #0b0d11; cursor: zoom-in; border-radius: 6px !important; overflow: hidden; transition: border-color .18s var(--fx-ease), box-shadow .25s var(--fx-ease); }
+.cw-pic:hover { border-color: rgba(255, 166, 43, 0.55); box-shadow: var(--fx-glow); }
+.cw-pic img { transition: transform .35s var(--fx-ease); }
+.cw-pic:hover img { transform: scale(1.025); }
+.cw-gone { width: 150px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; text-align: center; font-size: 11.5px; line-height: 1.4;
+  color: var(--text-quiet, #8b97a7); border: 1px dashed rgba(239, 107, 115, 0.45); border-radius: 6px; background: rgba(239, 107, 115, 0.05); }
+.cw-media figure .cw-pic, .cw-media figure .cw-pic img { width: 100%; }
+.cw-column { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cw-column .cw-list { flex: 1; min-height: 0; }
+.cw-find { width: 100%; }
+.cw-none { padding: 10px 4px; font-size: 12.5px; }
+
+.pv-sheet { width: min(1200px, calc(100vw - 48px)); height: min(860px, calc(100vh - 48px)); display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.pv-head { display: flex; align-items: center; gap: 12px; }
+.pv-head h2 { margin: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-stage { flex: 1; min-height: 0; overflow: auto; display: grid; background: #151719; border: 1px solid #45484a; border-radius: 8px; }   /* a neutral surround: the picture is judged against grey, never a tint */
+.pv-stage img { margin: auto; display: block; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.pv-stage.full img { max-width: none; max-height: none; }
+
+/* sculpture art: shown whole, as made (no tint, filter, glow or crop) */
+.workspace-art { object-fit: contain; flex: none; pointer-events: none; user-select: none; }
+.workspace-art.gone { display: inline-block; border-radius: 16px; background: rgba(244, 247, 250, 0.04); }
+.art-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 20px; text-align: center; max-width: 560px; margin: 0 auto; line-height: 1.55; }
+.art-empty > div > * { margin: 0; }
+.hm-start.art { position: relative; }
+.hm-start.art > .workspace-art { position: absolute; top: 16px; right: 18px; transition: transform .35s var(--fx-ease); }
+.hm-start.art > h2, .hm-start.art > p:not(.hint) { max-width: min(52ch, calc(100% - 132px)); }
+.hm-start.art > p:not(.hint) { min-height: 62px; }
+.hm-start.art:hover > .workspace-art { transform: translateY(-4px); }
+@media (max-width: 900px) { .hm-start.art > .workspace-art { display: none; } .hm-start.art > h2, .hm-start.art > p:not(.hint) { max-width: 52ch; min-height: 0; } }
+.hm-way { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.hm-way > .workspace-art { grid-row: span 2; }
+.hm-way > b { align-self: end; }
+.hm-way > span:not(.workspace-art) { align-self: start; }
+.cw-set-intro { display: flex; align-items: center; gap: 16px; }
+
+/* the Studio at the smallest window (1100 wide): the middle column may shrink, so a busy top bar wraps instead of pushing the inspector off the screen */
+.studio { grid-template-columns: 68px minmax(0, 1fr) auto; }
+@media (max-width: 1180px) {
+  .studio .topbar { flex-wrap: wrap; row-gap: 6px; height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+  .studio .topbar > div:first-child { flex-shrink: 0; }
+  .studio .viewer-wrap .transport { max-width: calc(100% - 16px); min-width: 0; }
+  .studio .viewer-wrap .transport .scrub { flex: 1 1 60px; width: auto; min-width: 48px; }
+  .studio .viewer-wrap .transport .volume { flex: 0 1 110px; min-width: 70px; }
+  .studio .viewer-wrap .transport .volume input { min-width: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-start.art > .workspace-art, .hm-start.art:hover > .workspace-art { transform: none; transition: none; }
+  .film-rail .rail-next, .cw-body, .cw-rules, .home .hm-body { animation: none; }
+  .btn.primary::after, .btn.hero::after { display: none; }
+  .cw-pic img, .cw-pic:hover img { transform: none; transition: none; }
+}

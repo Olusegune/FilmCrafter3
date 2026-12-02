@@ -1,3 +1,4 @@
+import { EmptyArt } from "./WorkspaceArtwork";
 import { SHORTCUTS, GROUPS, find as findShortcut, isTypingKey } from "./shortcuts";
 import { Sheet } from "./Sheet";
 import { KeyframeTools } from "./KeyframeTools";
@@ -627,7 +628,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           <button className="icon-btn" onClick={() => setTimelineOpen((v) => !v)} title={timelineOpen ? "Hide the timeline (Ctrl+J)" : "Show the timeline (Ctrl+J)"} aria-label={timelineOpen ? "Hide the timeline" : "Show the timeline"} aria-pressed={timelineOpen}><I.PanelBottom /></button>
           <button className="icon-btn" onClick={() => setInspector((v) => !v)} title="Inspector" aria-label="Toggle inspector"><I.Panel /></button>
         </header>
-        {!plan && <div className="empty" style={{ padding: 40 }}>This film has no shots yet. Make them in the film's Shots step, then open the Studio again.</div>}
+        {!plan && <EmptyArt id="fc-studio" className="empty"><p>This film has no shots yet. Make them in the film's Shots step, then open the Studio again.</p></EmptyArt>}
         <div className="viewer-wrap" style={plan ? undefined : { display: "none" }}>
           <div className="stage">
           <div className="viewer" style={{ ["--ar" as string]: aspectNum(project.project.aspect_ratio) }}>
