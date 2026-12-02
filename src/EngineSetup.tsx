@@ -4,7 +4,7 @@ import { api, errorText } from "./api";
 import { Mark } from "./icons";
 
 /** First launch of the installed app: set up the private film engine once, with honest progress. */
-export function EngineSetup({ gpu, onReady }: { gpu: boolean; onReady: () => void }) {
+export function EngineSetup({ outdated, onReady }: { outdated?: boolean; onReady: () => void }) {
   const [step, setStep] = useState<{ step: number; total: number; label: string } | null>(null);
   const [error, setError] = useState("");
   const [running, setRunning] = useState(false);
@@ -35,10 +35,11 @@ export function EngineSetup({ gpu, onReady }: { gpu: boolean; onReady: () => voi
   return (
     <div className="reveal">
       <div className="wordmark"><Mark size={28} /> FilmCrafter</div>
-      <div className="reveal-title">Getting FilmCrafter ready</div>
+      <div className="reveal-title">{outdated ? "Bringing the engine up to date" : "Getting FilmCrafter ready"}</div>
       <p className="sub" style={{ maxWidth: 560, textAlign: "center", color: "var(--mist)" }}>
-        One-time setup of the engine that reads your story, builds the shots and talks to the AI renderers.
-        {gpu ? "" : ""} This needs an internet connection and takes a few minutes. You won't need to do it again.
+        {outdated
+          ? "This version of FilmCrafter checks its engine against a new package list. What you already have is kept; only what is missing is downloaded. Your films are not touched."
+          : "One-time setup of the engine that reads your story, builds the shots and talks to the AI renderers. This needs an internet connection and takes a few minutes."}
       </p>
       <div style={{ width: "min(520px, 100%)" }}>
         <div className="dim" style={{ marginBottom: 6 }}>{step ? `Step ${step.step} of ${step.total}: ${step.label}` : "Starting…"}</div>

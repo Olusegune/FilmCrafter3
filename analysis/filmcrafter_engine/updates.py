@@ -17,10 +17,9 @@ import sys
 import urllib.error
 import urllib.request
 
-REPO = "Olusegune/FilmCrafter"
-# The release list is not public yet (an unauthenticated request for it returns 404), so the check could never find anything and "up to date" would have been a guess. Until releases are
-# published somewhere the app can read, the check is off: it asks nobody and says so. Switch to True (and in src/Updates.tsx) when a public releases page exists.
-ENABLED = False
+REPO = "Olusegune/FilmCrafter3"
+# On since releases are published in the public repository above. Turned off (here and in src/Updates.tsx), the check asks nobody and says so.
+ENABLED = True
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=10"
 PAGE = f"https://github.com/{REPO}/releases"
 MAX_BYTES = 512 * 1024

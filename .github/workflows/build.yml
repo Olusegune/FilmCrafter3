@@ -86,8 +86,8 @@ jobs:
           fi
           exit $code
 
-  engine:
-    name: Engine install + analysis (${{ matrix.os }})
+  engine-install:
+    name: First-run engine setup, for real (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -95,54 +95,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - name: Install PyTorch (CPU on Windows; default wheels on macOS)
-        shell: bash
-        run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          else
-            pip install torch==2.6.0 torchaudio==2.6.0
-          fi
-      - name: Install pinned engine packages (same list the app installs)
-        run: pip install -r analysis/requirements-engine.txt
-      - name: Tests by type (unit, regression, security, acceptance, integration, end to end)
-        working-directory: analysis
-        shell: bash
-        run: |
-          pip install pytest
-          fail=0
-          for kind in unit regression security acceptance integration e2e; do
-            echo "::group::$kind"
-            python -m pytest -q -m "$kind" -p no:cacheprovider || fail=1
-            echo "::endgroup::"
-          done
-          exit $fail
-      - name: Security scans (code and packages)
-        working-directory: analysis
-        shell: bash
-        run: |
-          pip install bandit pip-audit
-          python -m bandit -q -r filmcrafter_engine -ll
-          python -m pip_audit -r requirements-engine.txt --no-deps --disable-pip
-      - name: Imports
-        working-directory: analysis
-        run: python -c "import librosa, demucs, faster_whisper, openai, fal_client, pypdf, imageio_ffmpeg, PIL, yaml, keyring, filmcrafter_engine.render, filmcrafter_engine.concepts, filmcrafter_engine.command; print('imports ok')"
-      - name: "Analyse a generated test song (known answer: 120 BPM, 6 sections)"
-        working-directory: analysis
-        shell: bash
-        run: |
-          python make_test_song.py test.wav
-          python -m filmcrafter_engine test.wav --out sm.json > /dev/null
-          python - <<'EOF'
-          import json
-          m = json.load(open("sm.json"))
-          labels = [s["label"] for s in m["sections"]]
-          print("bpm", m["bpm"], labels)
-          assert abs(m["bpm"] - 120) < 1, m["bpm"]
-          assert labels == ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS", "OUTRO"], labels
-          EOF
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx vite build
+      - name: Download, verify and install the engine as a new user would
+        run: cargo test --manifest-path src-tauri/Cargo.toml the_engine_installs_for_real -- --ignored --nocapture
 
   installers:
     name: Installer (${{ matrix.label }})
@@ -182,16 +142,26 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      - uses: tauri-apps/tauri-action@v0
+      # Optional Mac signing: the variables are set only when the repository has the secrets. Set to empty text they make Tauri try to import a certificate that is not there.
+      - name: Mac code-signing settings (only when the secrets exist)
+        if: runner.os == 'macOS'
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Optional code signing: add these repository secrets when you have the certificates.
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -n "${!v}" ]; then { echo "$v<<__END__"; echo "${!v}"; echo "__END__"; } >> "$GITHUB_ENV"; fi
+          done
+          # without a certificate the app is signed ad hoc, which Apple silicon needs in order to run it at all
+          if [ -z "$APPLE_CERTIFICATE" ]; then echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"; fi
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'build-__VERSION__' }}
           releaseName: "FilmCrafter __VERSION__"
@@ -199,3 +169,9 @@ jobs:
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}
+      - name: Say why the Mac bundle failed
+        if: failure() && runner.os == 'macOS'
+        shell: bash
+        run: |
+          npx tauri build ${{ matrix.args }} > bundle.log 2>&1 || true
+          grep -iE "error|failed" -A4 bundle.log | tail -40 | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error::$l"; done

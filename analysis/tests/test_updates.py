@@ -23,14 +23,15 @@ def test_while_the_release_list_is_not_public_the_check_is_off_asks_nobody_and_s
     assert out["status"] == "disabled" and asked == []
 
 
-def test_the_shipped_default_is_off_and_matches_the_screen():
+def test_the_shipped_default_is_on_asks_the_right_repository_and_matches_the_screen():
     import importlib
     import os
     import re
     src = open(U.__file__, encoding="utf-8").read()
-    assert re.search(r"^ENABLED = False$", src, re.M)
+    assert re.search(r"^ENABLED = True$", src, re.M)
+    assert U.REPO == "Olusegune/FilmCrafter3" and U.API.startswith("https://api.github.com/repos/Olusegune/FilmCrafter3/")
     ts = open(os.path.join(os.path.dirname(U.__file__), "..", "..", "src", "Updates.tsx"), encoding="utf-8").read()
-    assert re.search(r"export const UPDATES_ENABLED = false;", ts)
+    assert re.search(r"export const UPDATES_ENABLED = true;", ts)
 
 
 def test_versions_are_read_and_compared_as_numbers():

@@ -6,9 +6,10 @@ const rust = readFileSync("src-tauri/src/lib.rs", "utf8");
 const caps = readFileSync("src-tauri/capabilities/default.json", "utf8");
 
 describe("the splash screen", () => {
-  it("stays long enough to read: at least four seconds in the app, and its hairline runs for the same time", () => {
+  it("is seen without making anyone wait: two to three seconds in the app, and its hairline runs for the same time", () => {
     const ms = Number(rust.match(/const SPLASH_MIN: std::time::Duration = std::time::Duration::from_millis\((\d+)\)/)![1]);
-    expect(ms).toBeGreaterThanOrEqual(4000);
+    expect(ms).toBeGreaterThanOrEqual(2000);
+    expect(ms).toBeLessThanOrEqual(3000);
     const secs = Number(html.match(/animation: run ([\d.]+)s linear forwards/)![1]);
     expect(secs * 1000).toBe(ms);
   });

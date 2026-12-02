@@ -34,7 +34,7 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const [engine, setEngine] = useState<{ ready: boolean; gpu: boolean } | null>(null);
+  const [engine, setEngine] = useState<{ ready: boolean; gpu: boolean; outdated?: boolean } | null>(null);
   const [engineUnknown, setEngineUnknown] = useState("");
   // A check that fails is not a check that passed: the app stays usable, and says the engine's state is unknown, with a way to ask again.
   const checkEngine = useCallback(() => { setEngineUnknown(""); api.engineStatus().then(setEngine).catch((e) => setEngineUnknown(errorText(e))); }, []);
@@ -120,7 +120,7 @@ export default function App() {
 
   return (
     <>
-      {engine && !engine.ready && <EngineSetup gpu={engine.gpu} onReady={() => setEngine({ ...engine, ready: true })} />}
+      {engine && !engine.ready && <EngineSetup outdated={engine.outdated} onReady={() => setEngine({ ...engine, ready: true })} />}
       {(!engine || engine.ready) && view.name === "home" && <Home onNewFilm={(o) => setCreating(o ?? {})} onOpen={openProject} onChooseProject={chooseProject}
                                                                      onSettings={() => setSettings(true)} onHelp={() => setHelp(true)} />}
       {creating && <NewFilm file={creating.file} kind={creating.kind} preset={creating.preset} onClose={() => setCreating(null)} onCreated={(d) => { setCreating(null); openProject(d); }} />}
