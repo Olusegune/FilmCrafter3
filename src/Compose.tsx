@@ -172,7 +172,11 @@ function MotionMode({ dir, shot, provider, catalog, model, onModel, note, onNote
   const chosen = catalog.find((c) => c.model === model) ?? catalog[0];
   const render = async () => {
     if (!chosen) { setErr("No motion model is available. Add a Kie.ai key in Settings, then reopen this tab."); return; }
-    const ok = await ask(`Make a motion take for ${shot} on ${chosen.title.split(" · ").slice(-1)[0]}.\n\nThe character in your picture will perform the movement in your ${secs(s.video_seconds)} video, in ${s.quality === "pro" ? "high" : "standard"} quality.\nIt is charged in ${provider === "kie" ? "Kie credits" : "provider credits"}; the exact price is shown on the take afterwards. Start?`);
+    const use = chosen.provider || provider;
+    const known = await api.compose<{ credits: number | null }>(dir, "motion_price", { provider: use, model: chosen.model }).catch(() => null);
+    const price = known?.credits != null ? `Takes with this model have cost about ${Math.round(known.credits)} Kie credits; a longer video can cost more.`
+      : "Its price is not known in advance: it is shown on the take afterwards.";
+    const ok = await ask(`Make a motion take for ${shot} on ${chosen.title.split(" · ").slice(-1)[0]}.\n\nThe character in your picture will perform the movement in your ${secs(s.video_seconds)} video, in ${s.quality === "pro" ? "high" : "standard"} quality.\nIt is charged in ${use === "kie" ? "Kie credits" : "provider credits"}. ${price}\n\nStart?`);
     if (!ok) return;
     setBusy("Queuing…"); setErr("");
     try { if (note.trim() !== s.note) await api.compose(dir, "set_motion", { shot, note: note.trim() }); onQueued?.(await api.compose<Job[]>(dir, "queue_motion", { shot, provider: chosen.provider || provider, model: chosen.model })); } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }

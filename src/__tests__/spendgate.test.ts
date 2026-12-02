@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: { cmd: string; args: Record<string, unknown> }[] = [];
 vi.mock("@tauri-apps/api/core", () => ({
-  invoke: vi.fn(async (cmd: string, args: Record<string, unknown>) => { calls.push({ cmd, args }); return cmd === "confirm_spend" ? "tok-123" : []; }),
+  invoke: vi.fn(async (cmd: string, args: Record<string, unknown>) => { calls.push({ cmd, args }); return cmd === "confirm_spend" || cmd === "confirm_action" ? "tok-123" : []; }),
   convertFileSrc: (p: string) => p,
 }));
 
@@ -15,7 +15,7 @@ describe("the spend token", () => {
   it("queueRender gets a token for exactly the batch it queues, then queues with it", async () => {
     await api.queueRender("/p", ["S01-02", "S01-01"], "fal", "m", {}, [], "image");
     expect(calls.map((c) => c.cmd)).toEqual(["confirm_spend", "queue_render"]);
-    expect(calls[0].args).toEqual({ dir: "/p", shots: ["S01-02", "S01-01"], provider: "fal", kind: "image" });
+    expect(calls[0].args).toEqual({ dir: "/p", shots: ["S01-02", "S01-01"], provider: "fal", kind: "image", model: "m", overrides: {}, fixNotes: [], sourceJob: null });
     expect(calls[1].args).toMatchObject({ dir: "/p", shots: ["S01-02", "S01-01"], provider: "fal", kind: "image", spendToken: "tok-123" });
   });
 
@@ -35,6 +35,30 @@ describe("the spend token", () => {
   });
 });
 
+describe("the other paid queues", () => {
+  const paid: [string, () => Promise<unknown>][] = [
+    ["compose", () => api.compose("/p", "queue_motion", { shot: "S1" })],
+    ["keyframe_set", () => api.keyframeSet("/p", "remake_run")],
+    ["keyframe_set", () => api.keyframeSet("/p", "remodel_run", { provider: "fal" })],
+    ["retry_cheaper", () => api.retryCheaper("/p", "retry", { job: "j" })],
+    ["hand_fix", () => api.handFix("/p", "queue", { shot: "S1" })],
+    ["refgen", () => api.refgen("/p", "queue", { ids: ["a"] })],
+  ];
+
+  it.each(paid)("%s confirms exactly what it then sends", async (command, run) => {
+    await run();
+    expect(calls.map((c) => c.cmd)).toEqual(["confirm_action", command]);
+    expect(calls[0].args).toMatchObject({ dir: "/p", command, action: calls[1].args.action, data: calls[1].args.data });
+    expect(calls[1].args.spendToken).toBe("tok-123");
+  });
+
+  it("free actions on the same commands ask for no token", async () => {
+    await api.refgen("/p", "status");
+    await api.keyframeSet("/p", "swap_status");
+    expect(calls.map((c) => c.cmd)).toEqual(["refgen", "keyframe_set"]);
+  });
+});
+
 describe("who may queue paid work", () => {
   // Each of these shows the price (an ask(), a confirmation sheet, or the price beside the button) before it calls api.queueRender. A new file here needs the same, then an entry below.
   const AUDITED = ["Command.tsx", "Compose.tsx", "Extend.tsx", "Frames.tsx", "Keyframe.tsx", "MakeFilm.tsx", "Render.tsx", "Review.tsx", "SelectReview.tsx", "Studio.tsx", "Upgrade.tsx"];
@@ -48,7 +72,7 @@ describe("who may queue paid work", () => {
   });
 
   it("nothing but the api layer invokes queue_render or confirm_spend directly", () => {
-    const offenders = files.filter((f) => f !== "api.ts" && /invoke\(\s*["'](queue_render|confirm_spend)["']/.test(text(f)));
+    const offenders = files.filter((f) => f !== "api.ts" && /invoke\(\s*["'](queue_render|confirm_spend|confirm_action)["']/.test(text(f)));
     expect(offenders).toEqual([]);
   });
 });

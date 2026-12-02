@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: on Windows, a story or screenplay over about 30,000 characters could not be previewed, created or saved as a new version. Long commands now reach the engine through a temporary file.
+- Fixed: a damaged `project.json` or `keyframes.json` could be replaced by an almost empty one on the next save. The app now refuses, leaves the file as it is and keeps a copy beside it.
+- Spending: a render confirmation is now tied to the model, settings, fix notes and source take; motion takes, keyframe remakes, cheaper retries, hand fixes and reference pictures need a one-use confirmation too.
+- Motion takes show what earlier takes with the same model cost, when that is known.
+
 ## 0.57.0 (2026-11-07)
 
 - **Fidelity and finishing for clips made from a set (free, local).** In DirectorCam, after **Make a clip of this shot**, a **Finish this clip** section runs the last stretch of the pipeline as one run: read and measure the clip (three frames through the Fidelity analyser: sharpness, noise, compression blocks), count the set's continuity findings, calm flicker if it is noticeable (measured before and after; kept only if measurably calmer), optionally **enhance every frame** with the local Fidelity enhancer at a strength you choose, make the delivery copy with a finishing look (none, clean, film grain) and a profile (web, master, ProRes, H.265, small), and **check the delivered file** (it plays; same length, frame count and picture size; the codec the profile promises; sound kept; plays before it is all downloaded). Each stage shows what it did and how many seconds it took.
