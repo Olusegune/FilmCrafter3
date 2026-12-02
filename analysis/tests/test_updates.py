@@ -23,14 +23,15 @@ def test_while_the_release_list_is_not_public_the_check_is_off_asks_nobody_and_s
     assert out["status"] == "disabled" and asked == []
 
 
-def test_the_shipped_default_is_off_and_matches_the_screen():
+def test_the_shipped_default_is_on_asks_the_right_repository_and_matches_the_screen():
     import importlib
     import os
     import re
     src = open(U.__file__, encoding="utf-8").read()
-    assert re.search(r"^ENABLED = False$", src, re.M)
+    assert re.search(r"^ENABLED = True$", src, re.M)
+    assert U.REPO == "Olusegune/FilmCrafter3" and U.API.startswith("https://api.github.com/repos/Olusegune/FilmCrafter3/")
     ts = open(os.path.join(os.path.dirname(U.__file__), "..", "..", "src", "Updates.tsx"), encoding="utf-8").read()
-    assert re.search(r"export const UPDATES_ENABLED = false;", ts)
+    assert re.search(r"export const UPDATES_ENABLED = true;", ts)
 
 
 def test_versions_are_read_and_compared_as_numbers():
@@ -90,3 +91,19 @@ def test_the_command_line_speaks_json(capsys):
     assert U.main(["check", "--current", "garbage"]) == 0
     ev = json.loads(capsys.readouterr().out.splitlines()[-1])
     assert ev["event"] == "result" and ev["data"]["status"] == "unavailable"
+
+
+def test_an_empty_release_list_is_checked_against_the_tags(monkeypatch):
+    def got(url, current):
+        if url == U.API:
+            return []
+        if url.endswith("/tags?per_page=100"):
+            return [{"name": "v0.57.0"}, {"name": "v0.60.0"}, {"name": "v0.59.0"}, {"name": "notes"}]
+        if url.endswith("/releases/tags/v0.60.0"):
+            raise U.urllib.error.HTTPError(url, 404, "none", None, None)
+        assert url.endswith("/releases/tags/v0.59.0")
+        return {"tag_name": "v0.59.0", "draft": False}
+    monkeypatch.setattr(U, "_get", got)
+    assert U.fetch("0.58.0") == [{"tag_name": "v0.59.0", "draft": False}]
+    assert U.fetch("0.60.0") == []
+

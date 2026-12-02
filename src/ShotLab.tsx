@@ -1,3 +1,4 @@
+import { keyText } from "./platform";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
 import { SoundCut } from "./SoundCut";
@@ -119,7 +120,7 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
         <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setPacing(true)} title="The rhythm of the cuts, and where it works against the story">Pacing…</button>
         <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setSoundPlan(true)} title="How each shot's voice will be made, and why. Free: nothing is made or bought">Sound plan…</button>
         <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setAction(true)} title="Plan a fight, a chase or a sports moment as short shots">Action scene…</button>
-        <button className="btn ghost sm sl-ck" onClick={() => setCmd({ text: "", busy: false, result: null })} title="Say what you want changed in this shot (Ctrl+K)">Director Command  Ctrl+K</button>
+        <button className="btn ghost sm sl-ck" onClick={() => setCmd({ text: "", busy: false, result: null })} title={keyText("Say what you want changed in this shot (Ctrl+K)")}>{keyText("Director Command  Ctrl+K")}</button>
         <button className={`btn ghost sm sl-ck ${review ? "on" : ""}`} onClick={() => { setReview((x) => !x); setVoices(false); }} title="Where something may have changed between shots">Continuity check</button>
         <button className={`btn ghost sm sl-ck ${voices ? "on" : ""}`} aria-pressed={voices} onClick={() => { setVoices((x) => !x); setReview(false); }} title="Attach your own recorded voices to the people in the shots">Voiceover</button>
         <div className="sl-listhead"><h2>Shots <span className="dim">{v.shots.length}{v.seconds ? ` · ${clock(v.seconds)}` : ""}</span></h2>

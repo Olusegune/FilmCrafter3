@@ -1,3 +1,4 @@
+import { onMac } from "./platform";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type VoiceShot } from "./api";
@@ -10,7 +11,7 @@ type Take = { samples: Float32Array; rate: number; url: string; seconds: number;
 
 const micWords = (e: unknown): string => {
   const n = (e as { name?: string })?.name;
-  if (n === "NotAllowedError" || n === "SecurityError") return "FilmCrafter is not allowed to use the microphone. In Windows: Settings, Privacy & security, Microphone, then allow desktop apps.";
+  if (n === "NotAllowedError" || n === "SecurityError") return `FilmCrafter is not allowed to use the microphone. ${onMac() ? "In System Settings: Privacy & Security, Microphone, then allow FilmCrafter." : "In Windows: Settings, Privacy & security, Microphone, then allow desktop apps."}`;
   if (n === "NotFoundError" || n === "OverconstrainedError") return "No microphone was found. Plug one in, then press Record again.";
   if (n === "NotReadableError") return "The microphone is in use by another program. Close it, then try again.";
   return errorText(e);

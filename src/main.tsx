@@ -9,6 +9,10 @@ import "./film.css";               // the story-first Home, New film and the sto
 import "./corners.css";
 import "./ui-system.css";            // after everything: one set of controls, one focus ring            // last, so that it has the final word on corners
 import "./refine.css";               // the refinement layer: depth, light and motion over the same look
+import { applyContrast } from "./comfort";
+import { watchProblems } from "./problemLog";
+applyContrast();
+watchProblems();
 
 async function boot() {
   if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tellWhenAway } from "./attention";
 import { Sheet } from "./Sheet";
 import { FinishPanel } from "./FinishPanel";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -47,7 +48,7 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, onClose }: {
   };
   const run = async () => {
     setPkg(null); setError(""); setResult(null); setExtra(null); setRan(preset); setProgress({ stage: "starting", p: 0 });
-    try { setResult(await api.exportProject(dir, preset)); } catch (e) { setError(errorText(e)); }
+    try { setResult(await api.exportProject(dir, preset)); tellWhenAway("Export finished"); } catch (e) { setError(errorText(e)); tellWhenAway("Export stopped"); }
     finally { setProgress(null); }
   };
 

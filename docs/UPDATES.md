@@ -1,6 +1,6 @@
 # Updating FilmCrafter itself: evaluation, what is built, what is waiting
 
-**Status (0.25 work): updates are NOT switched on.** There is no public place the app can read releases from (an unauthenticated request for the repository's releases returns 404), the installers are not code-signed, and there is no updater key pair. Until those exist the check is off and says so (`updates.ENABLED = False`, `UPDATES_ENABLED = false`; a test keeps the two in step). Nothing in the app downloads or installs a program.
+**Status (0.59.0): Update checks are on.** Releases are published in the public repository `Olusegune/FilmCrafter3`, and the app can read that list (Settings, or once a day if switched on). A check only reports a newer version and opens its download page: nothing in the app downloads or installs a program. In-app installing still waits on a signing key pair and code-signing certificates (below). The table and decisions below were written before releases were public.
 
 ## Requirements (from the expansion brief) and where each stands
 

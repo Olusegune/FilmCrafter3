@@ -7,6 +7,9 @@ import { ask } from "./ask";
 import { FilmStrip } from "./FilmStrip";
 import { EXPORT_FORMATS, formatFor } from "./exportFormats";
 import { VoiceoverSheet } from "./VoiceoverSheet";
+import { CostForecast } from "./CostForecast";
+import { FirstLook } from "./FirstLook";
+import { tellWhenAway } from "./attention";
 import { VoiceChip } from "./VoiceChip";
 import { useVoiceDrop } from "./VoiceDrop";
 import type { VoiceStatus } from "./api";
@@ -131,7 +134,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
   };
   const doExport = async () => {
     setBusy("export"); setErr(""); setResult(null);
-    try { setResult(await api.exportProject(rd, preset)); } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
+    try { setResult(await api.exportProject(rd, preset)); tellWhenAway("Export finished"); } catch (e) { setErr(errorText(e)); tellWhenAway("Export stopped"); } finally { setBusy(""); }
   };
 
   const doHandoff = async () => {
@@ -176,12 +179,16 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
           flag={flagFor(s.id)}
           onLock={async (on) => { const f = flagFor(s.id); if (on && stage === "keyframe" && f?.state === "fail" && !await ask(`The check found a problem in this picture: ${f.detail || "hands, body or face look wrong"}.\n\nLock it anyway?`, { ok: "Lock anyway" })) return; await call("lock", () => api.make("lock", dir, { shot: s.id, stage, on })); }} />)}</div></>}
 
+      {stage && <CostForecast dir={dir} />}
+
       {tab === "deliver" && <div className="mk-deliver">
         <div className="mk-ready" role="status">
           <div><b className="num">{st.counts.video}</b><span>of {st.counts.shots} shots have a take</span></div>
           <div className="mk-meter" aria-hidden="true"><i style={{ width: `${st.counts.shots ? Math.round((100 * st.counts.video) / st.counts.shots) : 0}%` }} /></div>
           <span className={st.counts.video === st.counts.shots && st.counts.shots > 0 ? "mk-flag ok" : "mk-flag"}>{st.counts.video === st.counts.shots && st.counts.shots > 0 ? "Complete" : "Draft: missing shots show as pictures"}</span>
         </div>
+        <FirstLook dir={dir} rd={rd} pictures={st.counts.storyboard + st.counts.keyframe} disabled={!!busy} />
+        <CostForecast dir={dir} />
         <div className="mk-panels">
           <section className="mk-panel"><span className="mk-n num">1</span><h3>Soundtrack</h3>
             <p className="mk-big">{st.soundtrack.kind === "file" ? <>Using <b>{st.soundtrack.name ?? st.soundtrack.file}</b></> : "Silence, the length of the film"}</p>

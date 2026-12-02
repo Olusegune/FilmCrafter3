@@ -393,8 +393,8 @@ fn slug(title: &str) -> String {
 // ---------- splash ----------
 
 static LAUNCHED: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
-/// How long the splash stays: long enough to read (it used to be 1.2 s, which was gone before anyone saw it). The person can close it sooner with the X, or open the guide from it.
-const SPLASH_MIN: std::time::Duration = std::time::Duration::from_millis(4500);
+/// How long the splash stays at least: long enough to be seen (1.2 s was gone before anyone saw it, 4.5 s made people wait). It can be closed sooner with the X.
+const SPLASH_MIN: std::time::Duration = std::time::Duration::from_millis(2200);
 static SPLASH_SKIP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static OPEN_GUIDE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -449,8 +449,74 @@ fn engine_status(app: AppHandle) -> Value {
     init_engine(&app);
     let py = engine_python();
     let ready = py.exists() && engine_dir().join("filmcrafter_engine").exists()
-        && (dev_engine().is_some() || installed_env(&app).map(|e| e.join(".ready")).is_some_and(|m| m.exists()));
-    json!({"ready": ready, "dev": dev_engine().is_some(), "gpu": has_nvidia_gpu(), "python": py.to_string_lossy()})
+        && (dev_engine().is_some() || installed_env(&app).is_some_and(|e| engine_current(&e, &engine_dir().join("requirements-engine.txt"))));
+    // Installed once, but from another version's package list: setup runs again (what is already there is kept).
+    let outdated = !ready && dev_engine().is_none() && installed_env(&app).is_some_and(|e| e.join(".ready").exists());
+    json!({"ready": ready, "outdated": outdated, "dev": dev_engine().is_some(), "gpu": has_nvidia_gpu(), "python": py.to_string_lossy()})
+}
+
+/// What the engine's package list asks for, as one short mark (FNV-1a over its requirement lines; comments, blank lines and line endings do not count).
+fn requirements_mark(text: &str) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+        for b in line.bytes().chain(std::iter::once(b'\n')) {
+            h = (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    }
+    format!("req-{h:016x}")
+}
+
+/// The engine is ready only when it was installed from the package list this version ships. An older app wrote just "ok": that counts as out of date once.
+fn engine_current(env: &Path, reqs: &Path) -> bool {
+    match (fs::read_to_string(env.join(".ready")), fs::read_to_string(reqs)) {
+        (Ok(have), Ok(want)) => have.trim() == requirements_mark(&want),
+        _ => false,
+    }
+}
+
+/// The SHA-256 or MD5 of a file, from the tool the operating system ships.
+fn file_hash(path: &Path, md5: bool) -> Result<String, String> {
+    let p = path.to_string_lossy().to_string();
+    let mut cmd = if cfg!(windows) {
+        let mut c = Command::new("certutil.exe");
+        c.args(["-hashfile", &p, if md5 { "MD5" } else { "SHA256" }]);
+        c
+    } else if md5 {
+        let mut c = Command::new("md5");
+        c.args(["-q", &p]);
+        c
+    } else {
+        let mut c = Command::new("shasum");
+        c.args(["-a", "256", &p]);
+        c
+    };
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let out = cmd.output().map_err(|e| format!("Couldn't check a download: {e}"))?;
+    let want = if md5 { 32 } else { 64 };
+    String::from_utf8_lossy(&out.stdout).lines()
+        .map(|l| if cfg!(windows) { l.replace(' ', "") } else { l.split_whitespace().next().unwrap_or("").to_string() })
+        .map(|l| l.trim().to_ascii_lowercase())
+        .find(|l| l.len() == want && l.bytes().all(|b| b.is_ascii_hexdigit()))
+        .ok_or_else(|| "Couldn't check a download.".to_string())
+}
+
+/// A downloaded file is used only if it is exactly the published one. A file that is not is deleted.
+fn verify_download(path: &Path, expect: &Download) -> Result<(), String> {
+    let size_ok = expect.size.is_none_or(|n| fs::metadata(path).map(|m| m.len() == n).unwrap_or(false));
+    if size_ok && file_hash(path, expect.md5)? == expect.hash {
+        return Ok(());
+    }
+    let _ = fs::remove_file(path);
+    Err(format!("The download of {} did not match the published file, so it was thrown away. Check your connection and try again.", expect.name))
+}
+
+fn fetch_verified(to: &Path, what: &Download) -> Result<(), String> {
+    run_quiet(if cfg!(windows) { "curl.exe" } else { "curl" }, &["-L", "--fail", "--proto", "=https", "--proto-redir", "=https", "-o", &to.to_string_lossy(), what.url], None)?;
+    verify_download(to, what)
 }
 
 fn has_nvidia_gpu() -> bool {
@@ -488,24 +554,26 @@ fn run_quiet(program: &str, args: &[&str], cwd: Option<&Path>) -> Result<(), Str
     }
 }
 
-/// Standalone CPython for macOS (python-build-standalone). Newest 3.11 build, or a known-good fallback.
-fn mac_python_url() -> String {
-    let arch = if cfg!(target_arch = "aarch64") { "aarch64" } else { "x86_64" };
-    let fallback = format!("https://github.com/astral-sh/python-build-standalone/releases/download/20260924/\
-cpython-3.11.16+20260924-{arch}-apple-darwin-install_only.tar.gz");
-    let out = Command::new("curl").args(["-sL", "--fail", "-H", "User-Agent: FilmCrafter",
-        "https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest"]).output();
-    let Ok(o) = out else { return fallback };
-    let Ok(v) = serde_json::from_slice::<Value>(&o.stdout) else { return fallback };
-    let want = format!("{arch}-apple-darwin-install_only.tar.gz");
-    v["assets"].as_array().into_iter().flatten()
-        .filter_map(|a| Some((a["name"].as_str()?, a["browser_download_url"].as_str()?)))
-        .find(|(n, _)| n.starts_with("cpython-3.11.") && n.ends_with(&want))
-        .map(|(_, u)| u.to_string()).unwrap_or(fallback)
+/// Every file the engine setup downloads is pinned to one published version and checked before it is used.
+struct Download {
+    name: &'static str,
+    url: &'static str,
+    hash: &'static str,
+    md5: bool,
+    size: Option<u64>,
 }
 
-const PY_EMBED: &str = "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip";
-const GET_PIP: &str = "https://bootstrap.pypa.io/get-pip.py";
+/// Python for Windows. python.org publishes this release's size and MD5 (no SHA-256), so both are checked.
+const PY_WINDOWS: Download = Download { name: "Python", url: "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip",
+    hash: "6d9aa08531d48fcc261ba667e2df17c4", md5: true, size: Some(11_249_023) };
+/// Standalone CPython for macOS (python-build-standalone 20260924), with the SHA-256 its release publishes.
+const PY_MAC_ARM: Download = Download { name: "Python", url: "https://github.com/astral-sh/python-build-standalone/releases/download/20260924/cpython-3.11.16+20260924-aarch64-apple-darwin-install_only.tar.gz",
+    hash: "d718e3c5c6f4b225ed25f88bf65e4c5d314e0dea0d716ea50bc9d038630c502b", md5: false, size: None };
+const PY_MAC_INTEL: Download = Download { name: "Python", url: "https://github.com/astral-sh/python-build-standalone/releases/download/20260924/cpython-3.11.16+20260924-x86_64-apple-darwin-install_only.tar.gz",
+    hash: "a93ee2dd8f2dbddbd85a0c9f1739f98d6ead305cbf445918a2fe28deb77f2d4b", md5: false, size: None };
+/// The package manager, as the wheel PyPI publishes (replaces the unversioned get-pip.py script).
+const PIP_WHEEL: Download = Download { name: "the package manager", url: "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl",
+    hash: "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13", md5: false, size: None };
 
 /// How much of the engine is on disk so far, for the first-launch progress line.
 #[tauri::command]
@@ -531,48 +599,55 @@ async fn setup_engine(app: AppHandle) -> Result<Value, String> {
     }
     let env = installed_env(&app).ok_or("No app-data folder.")?;
     let reqs = engine_dir().join("requirements-engine.txt");
+    let code = engine_dir();
     tauri::async_runtime::spawn_blocking(move || {
-        let total = 4;
-        fs::create_dir_all(&env).map_err(err)?;
-        let py = env_python(&env);
-        let s = |p: &Path| p.to_string_lossy().to_string();
-        if !cfg!(windows) && !py.exists() {
-            setup_step(&app, 1, total, "Downloading Python for your Mac (about 20 MB)");
-            let url = mac_python_url();
-            let tgz = env.join("python.tar.gz");
-            run_quiet("curl", &["-L", "--fail", "-o", &s(&tgz), &url], None)?;
-            run_quiet("tar", &["-xzf", &s(&tgz)], Some(&env))?; // creates env/python/...
-            let _ = fs::remove_file(&tgz);
-        }
-        if cfg!(windows) && !py.exists() {
-            setup_step(&app, 1, total, "Downloading Python (about 11 MB)");
-            let zip = env.join("python.zip");
-            run_quiet("curl.exe", &["-L", "--fail", "-o", &s(&zip), PY_EMBED], None)?;
-            run_quiet("tar.exe", &["-xf", &s(&zip)], Some(&env))?;
-            let _ = fs::remove_file(&zip);
-            // Embedded Python ignores site-packages until `import site` is enabled.
-            if let Some(pth) = fs::read_dir(&env).map_err(err)?.flatten().map(|e| e.path())
-                .find(|p| p.extension().and_then(|x| x.to_str()) == Some("_pth")) {
-                let body = fs::read_to_string(&pth).map_err(err)?.replace("#import site", "import site");
-                fs::write(&pth, format!("{body}\nLib\\site-packages\n")).map_err(err)?;
-            }
-        }
-        if cfg!(windows) && !env.join("Scripts").join("pip.exe").exists() {
-            setup_step(&app, 2, total, "Installing the package manager");
-            let gp = env.join("get-pip.py");
-            run_quiet("curl.exe", &["-L", "--fail", "-o", &s(&gp), GET_PIP], None)?;
-            run_quiet(&s(&py), &[&s(&gp), "--no-warn-script-location"], Some(&env))?;
-            let _ = fs::remove_file(&gp);
-        }
-        setup_step(&app, 3, total, "Installing the film engine (about 150 MB)");
-        run_quiet(&s(&py), &["-m", "pip", "install", "--no-warn-script-location", "-r", &s(&reqs)], Some(&env))?;
-        let gpu = false;
-        link_engine_code(&env, &engine_dir());
-        setup_step(&app, 4, total, "Checking everything works");
-        run_quiet(&s(&py), &["-c", "import openai, fal_client, pypdf, imageio_ffmpeg, PIL, yaml, keyring, numpy, soundfile, requests, filmcrafter_engine.render, filmcrafter_engine.story, filmcrafter_engine.make"], Some(&env))?;
-        fs::write(env.join(".ready"), "ok").map_err(err)?;
-        Ok(json!({"ready": true, "gpu": gpu}))
+        install_engine(&env, &reqs, |step, total, label| setup_step(&app, step, total, label), |env| link_engine_code(env, &code))?;
+        Ok(json!({"ready": true}))
     }).await.map_err(err)?
+}
+
+/// The install itself, apart from the window it reports to, so that it can be run for real in a test.
+fn install_engine(env: &Path, reqs: &Path, step: impl Fn(u32, u32, &str), link: impl Fn(&Path)) -> Result<(), String> {
+    let total = 4;
+    fs::create_dir_all(env).map_err(err)?;
+    let py = env_python(env);
+    let s = |p: &Path| p.to_string_lossy().to_string();
+    let _ = fs::remove_file(env.join(".ready"));   // not ready again until every step has passed
+    if !cfg!(windows) && !py.exists() {
+        step(1, total, "Downloading Python for your Mac (about 20 MB)");
+        let tgz = env.join("python.tar.gz");
+        fetch_verified(&tgz, if cfg!(target_arch = "aarch64") { &PY_MAC_ARM } else { &PY_MAC_INTEL })?;
+        run_quiet("tar", &["-xzf", &s(&tgz)], Some(env))?; // creates env/python/...
+        let _ = fs::remove_file(&tgz);
+    }
+    if cfg!(windows) && !py.exists() {
+        step(1, total, "Downloading Python (about 11 MB)");
+        let zip = env.join("python.zip");
+        fetch_verified(&zip, &PY_WINDOWS)?;
+        run_quiet("tar.exe", &["-xf", &s(&zip)], Some(env))?;
+        let _ = fs::remove_file(&zip);
+        // Embedded Python ignores site-packages until `import site` is enabled.
+        if let Some(pth) = fs::read_dir(env).map_err(err)?.flatten().map(|e| e.path())
+            .find(|p| p.extension().and_then(|x| x.to_str()) == Some("_pth")) {
+            let body = fs::read_to_string(&pth).map_err(err)?.replace("#import site", "import site");
+            fs::write(&pth, format!("{body}\nLib\\site-packages\n")).map_err(err)?;
+        }
+    }
+    if cfg!(windows) && !env.join("Scripts").join("pip.exe").exists() {
+        step(2, total, "Installing the package manager");
+        let whl = env.join(PIP_WHEEL.url.rsplit('/').next().unwrap_or("pip.whl"));
+        fetch_verified(&whl, &PIP_WHEEL)?;
+        // A wheel is a zip: pip runs from inside it to install itself.
+        run_quiet(&s(&py), &["-c", "import sys; w = sys.argv[1]; sys.path.insert(0, w); from pip._internal.cli.main import main; sys.exit(main(['install', '--no-warn-script-location', w]))", &s(&whl)], Some(env))?;
+        let _ = fs::remove_file(&whl);
+    }
+    step(3, total, "Installing the film engine (about 150 MB)");
+    run_quiet(&s(&py), &["-m", "pip", "install", "--no-warn-script-location", "-r", &s(reqs)], Some(env))?;
+    link(env);
+    step(4, total, "Checking everything works");
+    run_quiet(&s(&py), &["-c", "import openai, fal_client, pypdf, imageio_ffmpeg, PIL, yaml, keyring, numpy, soundfile, requests, filmcrafter_engine.render, filmcrafter_engine.story, filmcrafter_engine.make"], Some(&env))?;
+    fs::write(env.join(".ready"), requirements_mark(&fs::read_to_string(reqs).map_err(err)?)).map_err(err)?;
+    Ok(())
 }
 
 // ---------- keys ----------
@@ -2547,6 +2622,27 @@ fn set_project_settings(dir: String, settings: Value) -> Result<(), String> {
 
 /// Copy a user-chosen image, video or audio file into the project so renders can use it.
 /// Returns a `project:` reference that the renderer uploads to the provider when it's needed.
+/// Byte for byte, read in blocks (references can be large videos). Anything that cannot be read counts as different.
+fn same_contents(a: &Path, b: &Path) -> bool {
+    use std::io::Read;
+    let (Ok(ma), Ok(mb)) = (fs::metadata(a), fs::metadata(b)) else { return false };
+    if ma.len() != mb.len() {
+        return false;
+    }
+    let (Ok(fa), Ok(fb)) = (fs::File::open(a), fs::File::open(b)) else { return false };
+    let (mut ra, mut rb) = (std::io::BufReader::new(fa), std::io::BufReader::new(fb));
+    let (mut xa, mut xb) = (vec![0u8; 64 * 1024], vec![0u8; 64 * 1024]);
+    let mut left = ma.len();
+    while left > 0 {
+        let n = left.min(xa.len() as u64) as usize;
+        if ra.read_exact(&mut xa[..n]).is_err() || rb.read_exact(&mut xb[..n]).is_err() || xa[..n] != xb[..n] {
+            return false;
+        }
+        left -= n as u64;
+    }
+    true
+}
+
 #[tauri::command]
 fn import_reference(dir: String, path: String) -> Result<Value, String> {
     let d = project_dir(&dir)?;
@@ -2568,8 +2664,8 @@ fn import_reference(dir: String, path: String) -> Result<Value, String> {
     let mut name = format!("{stem}.{ext}");
     let mut n = 2;
     while refs.join(&name).exists() {
-        if fs::metadata(refs.join(&name)).map(|m| m.len()).ok() == Some(meta.len()) {
-            break; // same file already imported
+        if same_contents(&src, &refs.join(&name)) {
+            break; // this very file is already imported
         }
         name = format!("{stem} {n}.{ext}");
         n += 1;
@@ -2747,6 +2843,30 @@ async fn undo_command(app: AppHandle, dir: String, id: String) -> Result<Value, 
     }).await.map_err(err)?
 }
 
+// ---------- before rendering: the sample film, a review package and a cost forecast. All local: nothing is sent to a model or spent. ----------
+
+#[tauri::command]
+async fn sample_film(app: AppHandle) -> Result<Value, String> {
+    let root = projects_root(&app)?.to_string_lossy().to_string();
+    let app2 = app.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "sample", &["-m".into(), "filmcrafter_engine.sample".into(), root], &[])).await.map_err(err)??;
+    if let Some(d) = res["dir"].as_str() { remember(&app, Path::new(d)); }
+    Ok(res)
+}
+
+#[tauri::command]
+async fn review_package(app: AppHandle, dir: String) -> Result<Value, String> {
+    let dir = project_dir(&dir)?.to_string_lossy().to_string();
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "review-package", &["-m".into(), "filmcrafter_engine.reviewpack".into(), dir], &[])).await.map_err(err)?
+}
+
+/// Reads published prices with the keys you have; asks no model to make anything.
+#[tauri::command]
+async fn cost_forecast(app: AppHandle, target: String) -> Result<Value, String> {
+    let dir = film_dir(&target)?.to_string_lossy().to_string();
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "forecast", &["-m".into(), "filmcrafter_engine.forecast".into(), dir], &provider_env())).await.map_err(err)?
+}
+
 // ---------- export ----------
 
 #[tauri::command]
@@ -2873,7 +2993,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
-            queue_render, confirm_spend, confirm_action, resolve_job, export_project, list_styles, set_look, app_ready, render_estimate,
+            queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
@@ -3015,6 +3135,61 @@ mod tests {
             assert!(require_spend(None, "d", command, action, &json!({"provider": "comfyui"})).is_ok(), "local work is free");
         }
         assert!(require_spend(None, "d", "refgen", "estimate", &json!({"provider": "kie"})).is_ok(), "looking is free");
+    }
+
+    #[test]
+    fn the_engine_is_ready_only_for_the_package_list_it_was_installed_from() {
+        let d = std::env::temp_dir().join(format!("fc-ready-{}", new_token().unwrap()));
+        fs::create_dir_all(&d).unwrap();
+        let reqs = d.join("requirements-engine.txt");
+        fs::write(&reqs, "# engine\nrequests==2.34.2\n").unwrap();
+        assert!(!engine_current(&d, &reqs), "nothing installed");
+        fs::write(d.join(".ready"), "ok").unwrap();
+        assert!(!engine_current(&d, &reqs), "an older app's mark is checked again once");
+        fs::write(d.join(".ready"), requirements_mark("requests==2.34.2\r\n\r\n# another comment\r\n")).unwrap();
+        assert!(engine_current(&d, &reqs), "comments and line endings do not count");
+        fs::write(&reqs, "requests==2.34.2\npillow==13.0.0\n").unwrap();
+        assert!(!engine_current(&d, &reqs), "a new package means setup runs again");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_download_that_is_not_the_published_file_is_thrown_away() {
+        let f = std::env::temp_dir().join(format!("fc-dl-{}", new_token().unwrap()));
+        let abc = Download { name: "a test file", url: "https://example.invalid/", hash: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", md5: false, size: Some(3) };
+        fs::write(&f, "abc").unwrap();
+        assert!(verify_download(&f, &abc).is_ok());
+        assert!(verify_download(&f, &Download { hash: "900150983cd24fb0d6963f7d28e17f72", md5: true, ..abc }).is_ok());
+        fs::write(&f, "abd").unwrap();
+        assert!(verify_download(&f, &abc).unwrap_err().contains("did not match"));
+        assert!(!f.exists());
+    }
+
+    #[test]
+    fn two_references_are_the_same_only_if_their_contents_are() {
+        let d = std::env::temp_dir().join(format!("fc-same-{}", new_token().unwrap()));
+        fs::create_dir_all(&d).unwrap();
+        let (a, b) = (d.join("a"), d.join("b"));
+        fs::write(&a, vec![7u8; 200_000]).unwrap();
+        fs::write(&b, vec![7u8; 200_000]).unwrap();
+        assert!(same_contents(&a, &b));
+        let mut other = vec![7u8; 200_000];
+        other[150_000] = 8;
+        fs::write(&b, other).unwrap();
+        assert!(!same_contents(&a, &b), "same size, different file");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// The real first-run setup, downloads and all. Run on a clean build machine: cargo test -- --ignored
+    #[test]
+    #[ignore = "downloads Python and packages"]
+    fn the_engine_installs_for_real() {
+        let env = std::env::temp_dir().join(format!("fc-engine-{}", new_token().unwrap()));
+        let code = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("analysis");
+        let reqs = code.join("requirements-engine.txt");
+        install_engine(&env, &reqs, |n, of, label| println!("{n}/{of} {label}"), |e| link_engine_code(e, &code)).unwrap();
+        assert!(engine_current(&env, &reqs));
+        let _ = fs::remove_dir_all(&env);
     }
 
     #[test]

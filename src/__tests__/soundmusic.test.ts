@@ -251,12 +251,12 @@ describe("Stage G wiring (model registry, updates)", () => {
     expect(p).toContain("Nothing was replaced, and nothing will be swapped for approved work");
     expect(p).toContain('api.registry<ModelWarnings>("in_use", dir)');
   });
-  it("before the person is sent to a new version the films' records are snapshotted, and the update stays off until it can be verified", () => {
+  it("before the person is sent to a new version the films' records are snapshotted, and checks are on against the public releases", () => {
     const u = rd("src/Updates.tsx");
     expect(u).toContain("await api.prepareUpdate(u.latest)");
-    expect(u).toContain("export const UPDATES_ENABLED = false;");
+    expect(u).toContain("export const UPDATES_ENABLED = true;");
     expect(rd("src-tauri/src/lib.rs")).toContain("filmcrafter_engine.preupdate");
-    expect(rd("docs/UPDATES.md")).toContain("updates are NOT switched on");
+    expect(rd("docs/UPDATES.md")).toContain("Update checks are on");
   });
 });
 

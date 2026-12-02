@@ -56,6 +56,12 @@ When you create the film, nothing in it changes yet. Your choices are remembered
 
 ![The first-launch question](img/home-welcome.png)
 
+**Getting started and the sample film.** Until you have a key and a film of your own, Home shows a short list. **Try it** sets up a sample film (a short scene with labelled sketches; no keys, nothing spent). **Test connection** signs in to your providers and reads the balance; it never starts a render. **Hide this list** removes it.
+
+**Before you render.** On Export, **Make an animatic** shows the film as its still pictures with timing and sound, and **Make a review package** writes a zip whose `index.html` shows every shot with a note box; the reviewer sends the saved notes back. Nothing is uploaded. **What will the rest of the film cost?** prices what is still missing at three levels of model, one try per shot, and says which parts it could not price.
+
+**Anywhere.** Ctrl+K (Cmd+K on a Mac) finds actions on Home and a film's screens.
+
 ## New film
 
 ![New film: how does your story begin?](img/film/newfilm.png)

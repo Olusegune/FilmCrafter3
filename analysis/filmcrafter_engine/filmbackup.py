@@ -25,6 +25,8 @@ import zipfile
 from . import safeio
 
 KEEP = 30
+POINT = "point:"            # reason of a restore point the person named
+KEEP_POINTS = 30
 MAX_FILE = 8 * 1024 * 1024
 SKIP_DIRS = {"cache", "thumbnails", "__pycache__", "backups", "render", "_previews", "_generated", "_removed", "_takes", "node_modules"}
 KINDS = (".json", ".md", ".filmcrafter")
@@ -109,7 +111,8 @@ def make(d: str, reason: str = "auto") -> dict:
             inventory[rel] = (raw, _sha(raw))
     digest = _sha("\n".join(f"{k}:{v[1]}" for k, v in sorted(inventory.items())).encode())
     prev = [b for b in list_backups(d) if not b.get("damaged")]
-    if prev and prev[0]["digest"] == digest:
+    point = reason.startswith(POINT)
+    if prev and prev[0]["digest"] == digest and not point:       # a point the person names is made even if nothing changed since the last snapshot
         return {"made": False, "latest": prev[0]["name"], "count": len(prev)}
     root = _root(d)
     os.makedirs(root, exist_ok=True)
@@ -129,7 +132,10 @@ def make(d: str, reason: str = "auto") -> dict:
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
-    for old in list_backups(d)[KEEP:]:
+    every = list_backups(d)
+    points = [b for b in every if str(b.get("reason", "")).startswith(POINT)]
+    others = [b for b in every if b not in points]
+    for old in others[KEEP:] + points[KEEP_POINTS:]:                 # automatic snapshots never push out the points the person named
         try:
             os.remove(os.path.join(root, old["name"]))
         except OSError:

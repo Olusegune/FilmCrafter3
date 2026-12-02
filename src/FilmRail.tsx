@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, Fragment } from "react";
 import * as I from "./icons";
 import type { FilmProgress } from "./api";
 import { STAGES, stageDone } from "./storyView";
@@ -28,6 +28,9 @@ export const TOOLS: { id: ToolId; label: string; icon: ReactNode; more?: boolean
   { id: "directorcam", label: "DirectorCam", icon: <I.Camera />, more: true, why: "Plan the shots of a story beat on a set: cameras, moves, blocking, advice, and shot packages." },
   { id: "cutouts", label: "Cutouts", icon: <I.Mask />, more: true, why: "Cut a subject out of a green or blue screen and put it on another picture." },
 ];
+
+/** Where each group of the extra tools begins. */
+const GROUP_STARTS: Partial<Record<ToolId, string>> = { supervisor: "Direct", layers: "Picture", worldlock: "Sets" };
 
 const moreStored = (): boolean => { try { return localStorage.getItem("pf-rail-more") === "1"; } catch { return false; } };
 
@@ -63,7 +66,7 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
       <div className="rail-sep" role="separator" />
       {TOOLS.filter((t) => !t.more).map(tool)}
       {!alwaysMore && <button data-k="more" className="rail-more" aria-expanded={shownMore} onClick={toggle} title="The tools a first film does not need: Supervisor, Acting, Continuity, Layers, Lighting, Presets, Color, Colour match, Clean up, Sets, DirectorCam and Cutouts."><I.Sliders /><span>{shownMore ? "Fewer" : "More"}</span></button>}
-      {shownMore && <><div className="rail-sep" role="separator" />{TOOLS.filter((t) => t.more).map(tool)}</>}
+      {shownMore && TOOLS.filter((t) => t.more).map((t) => <Fragment key={t.id}>{GROUP_STARTS[t.id] && <p className="rail-group">{GROUP_STARTS[t.id]}</p>}{tool(t)}</Fragment>)}
       <div className="spacer" />
       {onSettings && <button data-k="settings" onClick={onSettings} title="Settings"><I.Gear /><span>Settings</span></button>}
     </nav>

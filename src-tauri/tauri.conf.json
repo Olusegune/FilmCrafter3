@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FilmCrafter",
-  "version": "0.58.0",
+  "version": "0.59.0",
   "identifier": "com.filmcrafter.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -112,6 +112,9 @@
     "publisher": "FilmCrafter",
     "copyright": "Copyright (c) 2026 FilmCrafter. All rights reserved.",
     "longDescription": "FilmCrafter turns a story into a film: it reads your screenplay, builds the cast and world, plans every shot, makes the pictures and video with the AI models you choose (or free on your own ComfyUI), lip-syncs your own recorded voices, and exports the finished film or a hand-off to your editor.",
-    "licenseFile": "../LICENSE.txt"
+    "licenseFile": "../LICENSE.txt",
+    "macOS": {
+      "entitlements": "./Entitlements.plist"
+    }
   }
 }

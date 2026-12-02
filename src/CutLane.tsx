@@ -1,3 +1,4 @@
+import { keyText } from "./platform";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorText, type Cut, type CutAction, type CutClip } from "./api";
 import { clipAt, clipName, clockTime, cutNotes, frameSeconds, nearest, snapPoints, SNAP_PX } from "./cutMath";
@@ -130,8 +131,8 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
     <div className="tl-cut" style={{ top, height: CUT_H, width: Math.max(width, cut.sequence.length_s * pps) }} role="group" aria-label="The cut">
       <div className="tl-cutbar" style={{ width }}>
         <b className="tl-cuttitle">Cut</b>
-        <button type="button" className="btn small" onClick={() => void s.key("undo")} disabled={s.busy || !cut.can_undo} title="Undo the last change to the cut, a grade or a saved look (Ctrl+Z)">Undo</button>
-        <button type="button" className="btn small" onClick={() => void s.key("redo")} disabled={s.busy || !cut.can_redo} title="Do it again (Ctrl+Shift+Z or Ctrl+Y)">Redo</button>
+        <button type="button" className="btn small" onClick={() => void s.key("undo")} disabled={s.busy || !cut.can_undo} title={keyText("Undo the last change to the cut, a grade or a saved look (Ctrl+Z)")}>Undo</button>
+        <button type="button" className="btn small" onClick={() => void s.key("redo")} disabled={s.busy || !cut.can_redo} title={keyText("Do it again (Ctrl+Shift+Z or Ctrl+Y)")}>Redo</button>
         <button type="button" className="btn small" onClick={() => void s.key("split")} disabled={s.busy || locked} title="Cut the clip at the playhead (S)">Split</button>
         <button type="button" className="btn small" onClick={() => void s.key("delete")} disabled={s.busy || locked} title="Take the chosen clip out and leave a gap (Delete)">Delete</button>
         {onSuggest && <button type="button" className="btn small" onClick={onSuggest} title="Suggestions for the cut, each explained and previewable; nothing changes until you accept one">Suggest…</button>}

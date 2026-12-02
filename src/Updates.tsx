@@ -8,8 +8,8 @@ const DAY = 24 * 3600 * 1000;
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* optional */ } };
 export const autoChecks = () => get(AUTO) === "1";
-/** Mirrors `ENABLED` in updates.py. Off until the release list is public: a check that cannot find a release must not be able to say "you have the latest version". */
-export const UPDATES_ENABLED = false;
+/** Mirrors `ENABLED` in updates.py. */
+export const UPDATES_ENABLED = true;
 
 /** Before anyone is sent to a new version: a snapshot of every recent film's records and a copy of the app's settings (never a key), then the page opens. A failure to snapshot is not hidden: it is
  *  shown in the way the page is opened, but it does not stop the person from updating. */

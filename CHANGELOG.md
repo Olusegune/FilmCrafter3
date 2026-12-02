@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.59.0 (2026-12-02)
+
+- **First ten minutes.** A **sample film** that needs no keys and spends nothing (a short scene with plainly labelled sketches, set up the same way as your own films), and a **Getting started** list on Home: try the sample, connect a model, test the connection (sign-in and balance only), start your own. It goes away when done, or when hidden. The start-up screen is shorter.
+- **Before you render.** On Export: **Make an animatic** (the film as its still pictures, with timing and sound) and **Make a review package** (a zip with a web page of every shot and a note box under each; the reviewer sends their notes back as a text file; nothing is uploaded). On the picture, video and export steps: **What will the rest of the film cost?** prices everything still missing at three levels of model, one try per shot, and says plainly what it could not price.
+- **Interface.** A command palette (Ctrl+K, or Cmd+K on a Mac) on Home and a film's screens, group labels in the left bar, a higher-contrast setting, an alert when a long render or export finishes while you are elsewhere, named restore points in film history that automatic backups never remove, and a problem report kept only on your computer until you copy it.
+- **Updates and the engine.** The app now checks this repository's releases for a newer version. When a new version needs different engine packages, the engine is brought up to date. Everything the first-run setup downloads is checked against a pinned checksum before it is used.
+- **Mac.** Shortcuts and key storage are described the Mac way, and the app now declares why it uses the microphone (needed for voice recording). Not tested on a real Mac.
+- Fixed: importing a reference file with the same name and size as an existing one could keep the old picture.
+- Security: updated two libraries with published advisories (`cookie`, `url`).
+- Not included: automatic dubbing, an automatic character-consistency score, and a signed installer (that needs paid certificates).
+
 ## 0.58.0 (2026-12-02)
 
 - **The same look, refined.** A faint ambient light on the home, story and cast screens, glass sheets with a lit edge, a softer glow where you are in the rail, quieter text links, thin scrollbars, a light that crosses the main button when you reach for it. Nothing moved, pictures and video are never tinted, and motion stops when the system asks for less.

@@ -6,6 +6,7 @@ import { Gear, Mark, Sparkle } from "./icons";
 import * as I from "./icons";
 import { Cta } from "./Dock";
 import { WorkspaceArtwork } from "./WorkspaceArtwork";
+import { SetupList } from "./SetupList";
 import { ask } from "./ask";
 import { UpdatePill } from "./Updates";
 import { isStoryFile, STORY_EXT } from "./storyView";
@@ -110,6 +111,8 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
             <div className="hm-row"><button className="btn" onClick={() => setGallery(true)}>Explore presets</button></div>
           </div>
         </section>
+
+        <SetupList films={films.length} loaded={loaded} sample={projects.find((p) => p.title === "The Last Lamp (sample)")?.dir ?? null} onSample={onOpen} onSettings={onSettings} onNewFilm={() => onNewFilm()} />
 
         <FeaturedPresets onPick={setPick} onAll={() => setGallery(true)} />
 
