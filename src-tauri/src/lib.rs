@@ -481,13 +481,13 @@ fn file_hash(path: &Path, md5: bool) -> Result<String, String> {
         let mut c = Command::new("certutil.exe");
         c.args(["-hashfile", &p, if md5 { "MD5" } else { "SHA256" }]);
         c
-    } else if md5 {
-        let mut c = Command::new("md5");
-        c.args(["-q", &p]);
+    } else if cfg!(target_os = "macos") {
+        let mut c = Command::new(if md5 { "md5" } else { "shasum" });
+        if md5 { c.args(["-q", &p]); } else { c.args(["-a", "256", &p]); }
         c
-    } else {
-        let mut c = Command::new("shasum");
-        c.args(["-a", "256", &p]);
+    } else {                                                          // Linux (used by the checks): there is no `md5` there
+        let mut c = Command::new(if md5 { "md5sum" } else { "sha256sum" });
+        c.arg(&p);
         c
     };
     #[cfg(windows)]
