@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.59.2 (2026-12-02)
+
+- **Confirmation boxes open on Cancel.** Before, the button that spends money (or removes something) could be preselected, so a stray Enter or Space went ahead. Now you have to choose it.
+
 ## 0.59.1 (2026-12-02)
 
 Found by running 0.59.0 with real Kie renders.

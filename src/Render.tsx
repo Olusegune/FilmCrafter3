@@ -417,8 +417,8 @@ export function ConfirmRender({ count, seconds, provider, model, onCancel, onCon
         <p className="dim" style={{ marginTop: 10 }}>{PROVIDER_NAME[provider]} bills your account. FilmCrafter sends each shot once and never
           re-sends a render automatically.</p>
         <div className="sheet-actions">
-          <button className="btn ghost" onClick={onCancel}>Cancel</button>
-          <button className="btn primary" onClick={onConfirm} autoFocus={!big} disabled={!!est?.native_blocked?.length}>
+          <button className="btn ghost" onClick={onCancel} autoFocus>Cancel</button>
+          <button className="btn primary" onClick={onConfirm} disabled={!!est?.native_blocked?.length}>
             {est?.usd != null ? `Render · ≈ $${est.usd.toFixed(2)}` : "Render"}</button>
         </div>
     </Sheet>
