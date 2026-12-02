@@ -1,3 +1,4 @@
+import { keyText } from "./platform";
 // The Studio's keyboard shortcuts, in one place: the key handler, the `?` sheet and the documentation table all read this list,
 // so they cannot disagree (src/__tests__/shortcuts.test.ts checks the documentation against it).
 
@@ -33,8 +34,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "next", spec: "ArrowRight", keys: "→", label: "Next shot", group: "Shots" },
   { id: "prev_flag", spec: ",", keys: ",", label: "Previous shot that needs attention", group: "Shots" },
   { id: "next_flag", spec: ".", keys: ".", label: "Next shot that needs attention", group: "Shots" },
-  { id: "undo_shot", spec: "Mod+Shift+u", keys: "Ctrl+Shift+U", label: "Undo the last change to a shot (approve, keyframe, end frame, motion, lock)", group: "Shots" },
-  { id: "redo_shot", spec: "Mod+Shift+y", keys: "Ctrl+Shift+Y", label: "Redo it", group: "Shots" },
+  { id: "undo_shot", spec: "Mod+Shift+u", keys: keyText("Ctrl+Shift+U"), label: "Undo the last change to a shot (approve, keyframe, end frame, motion, lock)", group: "Shots" },
+  { id: "redo_shot", spec: "Mod+Shift+y", keys: keyText("Ctrl+Shift+Y"), label: "Redo it", group: "Shots" },
   { id: "approve", spec: "a", keys: "A", label: "Approve this shot's new keyframe or take", group: "Shots" },
   { id: "frames", spec: "e", keys: "E", label: "Open this shot's Compose tab (start and end, references, motion)", group: "Shots" },
   { id: "rerender", spec: "r", keys: "R", label: "Re-render this shot (shows the price first)", group: "Shots" },
@@ -42,15 +43,15 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "layers", spec: "y", keys: "Y", label: "Open or close the Layers panel", group: "Panels" },
   { id: "add_text", spec: "t", keys: "T", label: "Add a text layer at the playhead", group: "Panels" },
   { id: "hide_layer", spec: "h", keys: "H", label: "Hide or show the selected layer", group: "Panels" },
-  { id: "command", spec: "Mod+k", keys: "Ctrl+K", label: "Director Command", group: "Panels", typingOk: true },
-  { id: "inspector", spec: "Mod+i", keys: "Ctrl+I", label: "Show or hide the inspector", group: "Panels", menu: true },
-  { id: "timeline", spec: "Mod+j", keys: "Ctrl+J", label: "Show or hide the timeline", group: "Panels" },
-  { id: "timeline_compact", spec: "Mod+Shift+j", keys: "Ctrl+Shift+J", label: "Compact or full-height timeline", group: "Panels" },
-  { id: "palette", spec: "Mod+Shift+p", keys: "Ctrl+Shift+P", label: "Command palette: find any action or shot", group: "Panels" },
-  { id: "keys", spec: "?", keys: "?", label: "This list (also Ctrl+/)", group: "Panels" },
-  { id: "undo", spec: "Mod+z", keys: "Ctrl+Z", label: "Undo the last change to the layers (while the Layers panel is open), otherwise to the cut, a grade or a saved look", group: "Panels" },
-  { id: "redo", spec: "Mod+Shift+z", keys: "Ctrl+Shift+Z", label: "Redo it", group: "Panels" },
-  { id: "redo_y", spec: "Mod+y", keys: "Ctrl+Y", label: "Redo it (same as Ctrl+Shift+Z)", group: "Panels" },
+  { id: "command", spec: "Mod+k", keys: keyText("Ctrl+K"), label: "Director Command", group: "Panels", typingOk: true },
+  { id: "inspector", spec: "Mod+i", keys: keyText("Ctrl+I"), label: "Show or hide the inspector", group: "Panels", menu: true },
+  { id: "timeline", spec: "Mod+j", keys: keyText("Ctrl+J"), label: "Show or hide the timeline", group: "Panels" },
+  { id: "timeline_compact", spec: "Mod+Shift+j", keys: keyText("Ctrl+Shift+J"), label: "Compact or full-height timeline", group: "Panels" },
+  { id: "palette", spec: "Mod+Shift+p", keys: keyText("Ctrl+Shift+P"), label: "Command palette: find any action or shot", group: "Panels" },
+  { id: "keys", spec: "?", keys: "?", label: keyText("This list (also Ctrl+/)"), group: "Panels" },
+  { id: "undo", spec: "Mod+z", keys: keyText("Ctrl+Z"), label: "Undo the last change to the layers (while the Layers panel is open), otherwise to the cut, a grade or a saved look", group: "Panels" },
+  { id: "redo", spec: "Mod+Shift+z", keys: keyText("Ctrl+Shift+Z"), label: "Redo it", group: "Panels" },
+  { id: "redo_y", spec: "Mod+y", keys: keyText("Ctrl+Y"), label: keyText("Redo it (same as Ctrl+Shift+Z)"), group: "Panels" },
 
   { id: "cut_split", spec: "s", keys: "S", label: "Cut the clip at the playhead (Edit mode)", group: "Cut" },
   { id: "cut_delete", spec: "Delete", keys: "Delete", label: "Take the chosen clip out and leave a gap", group: "Cut" },
@@ -62,14 +63,14 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "shot_sound", spec: "Shift+m", keys: "Shift+M", label: "Turn this shot's own sound on or off", group: "Sound" },
 
   { id: "docs", spec: "F1", keys: "F1", label: "Documentation", group: "Project", menu: true },
-  { id: "new", spec: "Mod+n", keys: "Ctrl+N", label: "New music video", group: "Project", menu: true },
-  { id: "open", spec: "Mod+o", keys: "Ctrl+O", label: "Open project", group: "Project", menu: true },
-  { id: "save", spec: "Mod+s", keys: "Ctrl+S", label: "Save", group: "Project", menu: true },
-  { id: "save_as", spec: "Mod+Shift+s", keys: "Ctrl+Shift+S", label: "Save as", group: "Project", menu: true },
-  { id: "export", spec: "Mod+e", keys: "Ctrl+E", label: "Export", group: "Project", menu: true },
-  { id: "mode_simple", spec: "Mod+1", keys: "Ctrl+1", label: "Simple mode", group: "Project", menu: true },
-  { id: "mode_director", spec: "Mod+2", keys: "Ctrl+2", label: "Director Mode", group: "Project", menu: true },
-  { id: "settings", spec: "Mod+,", keys: "Ctrl+,", label: "Settings", group: "Project", menu: true },
+  { id: "new", spec: "Mod+n", keys: keyText("Ctrl+N"), label: "New music video", group: "Project", menu: true },
+  { id: "open", spec: "Mod+o", keys: keyText("Ctrl+O"), label: "Open project", group: "Project", menu: true },
+  { id: "save", spec: "Mod+s", keys: keyText("Ctrl+S"), label: "Save", group: "Project", menu: true },
+  { id: "save_as", spec: "Mod+Shift+s", keys: keyText("Ctrl+Shift+S"), label: "Save as", group: "Project", menu: true },
+  { id: "export", spec: "Mod+e", keys: keyText("Ctrl+E"), label: "Export", group: "Project", menu: true },
+  { id: "mode_simple", spec: "Mod+1", keys: keyText("Ctrl+1"), label: "Simple mode", group: "Project", menu: true },
+  { id: "mode_director", spec: "Mod+2", keys: keyText("Ctrl+2"), label: "Director Mode", group: "Project", menu: true },
+  { id: "settings", spec: "Mod+,", keys: keyText("Ctrl+,"), label: "Settings", group: "Project", menu: true },
 ];
 
 export const GROUPS: ShortcutGroup[] = ["Playback", "Shots", "Cut", "Panels", "Sound", "Project"];

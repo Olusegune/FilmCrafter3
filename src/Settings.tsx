@@ -1,3 +1,4 @@
+import { onMac } from "./platform";
 import { UpdateRow } from "./Updates";
 import { highContrast, setHighContrast } from "./comfort";
 import { ProblemReport } from "./ProblemReport";
@@ -35,7 +36,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
           <div>
             <h2>Connections</h2>
-            <p className="sub">Keys are stored securely by Windows, never in your projects.</p>
+            <p className="sub">Keys are stored securely by {onMac() ? "the macOS Keychain" : "Windows"}, never in your projects.</p>
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
             {onHelp && <button className="btn ghost sm" onClick={onHelp} title="The user guide (F1)">Documentation</button>}

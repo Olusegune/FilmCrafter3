@@ -129,3 +129,23 @@ html.hc .home, html.hc .cw, html.hc .film-main { background-image: none; }
   .btn.primary::after, .btn.hero::after { display: none; }
   .cw-pic img, .cw-pic:hover img { transform: none; transition: none; }
 }
+
+/* before rendering: animatic, review package, forecast; and the getting-started list on Home */
+.fc-firstlook { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 16px 20px; margin-bottom: 14px; border: 1px solid var(--hair); border-radius: var(--r-panel); background: var(--panel); }
+.fc-firstlook h3 { margin: 0 0 4px; font-size: 14px; }
+.fc-firstlook p { margin: 0; }
+.fc-firstlook > div:first-child { flex: 1 1 320px; }
+.fc-firstlook > p { flex: 1 1 100%; }
+.fc-firstlook-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fc-cast { margin: 12px 0; }
+.fc-cast-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fc-tiers { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.fc-tiers li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--hair); border-radius: var(--r-panel); background: var(--panel); }
+.fc-sum { font-size: 20px; font-weight: 600; color: var(--frost); }
+.fc-setup ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fc-setup li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px 10px; align-content: space-between; padding: 14px; border: 1px solid var(--line-strong); border-radius: 8px; }
+.fc-setup li i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; font-style: normal; font-size: 12px; }
+.fc-setup li.done i { background: var(--ok, #4cc38a); border-color: transparent; color: #08120d; }
+.fc-setup li div { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.fc-setup li .btn { grid-column: 2; justify-self: start; }
+.fc-setup .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

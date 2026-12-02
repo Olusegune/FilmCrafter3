@@ -31,6 +31,7 @@ PRESETS = {
     "portrait": {"label": "Portrait 4:5", "w": 1080, "h": 1350},
     "tall": {"label": "Tall portrait 3:4", "w": 1080, "h": 1440},
     "ultratall": {"label": "Ultra-tall 9:21", "w": 1080, "h": 2520},
+    "animatic": {"label": "Animatic (storyboard pictures)", "w": 960, "h": 540},       # takes the film's own shape (see build)
     "preview": {"label": "Preview 16:9", "w": 640, "h": 360},          # small and quick, for checking a piece of the film
 }
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
@@ -40,6 +41,28 @@ PRESET_FOR_ASPECT = {"16:9": "youtube", "21:9": "widescreen", "2.39:1": "cinema"
 def preset_for(aspect: str | None) -> str:
     """The export format that matches a project's shape (one for each shape a film can take), YouTube otherwise."""
     return PRESET_FOR_ASPECT.get(aspect or "", "youtube")
+
+
+def animatic_size(aspect: str | None) -> tuple[int, int]:
+    """The film's own shape with its long side 960, both sides even."""
+    p = PRESETS[preset_for(aspect)]
+    k = 960 / max(p["w"], p["h"])
+    return int(p["w"] * k) // 2 * 2, int(p["h"] * k) // 2 * 2
+
+
+def stills(d: str, plan_name: str, jobs: list[dict]) -> dict[str, dict]:
+    """For each shot the still that stands for it: its chosen keyframe, else its newest picture (a keyframe before a storyboard panel)."""
+    chosen = (_read(os.path.join(d, "keyframes.json"), {}) or {}).get(plan_name, {})
+    out: dict[str, dict] = {}
+    pictures = [j for j in jobs if j.get("plan") == plan_name and j.get("kind") == "image" and j.get("state") == "ready" and not j.get("rejected")
+                and j.get("output") and os.path.isfile(os.path.join(d, j["output"]))]
+    for j in sorted(pictures, key=lambda j: (j.get("purpose") != "storyboard", j.get("created") or 0)):
+        out[j["shot_id"]] = {"output": j["output"], "media_kind": "image", "id": j.get("id")}
+    for sid, ref in chosen.items():
+        rel = str(ref or "").removeprefix("project:")
+        if rel and os.path.isfile(os.path.join(d, rel)):
+            out[sid] = {"output": rel, "media_kind": "image", "id": None}
+    return out
 
 
 def emit(**kw) -> None:
@@ -215,8 +238,9 @@ def native_track(d: str, clips: list[tuple[float, float, str]], duration: float,
 def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cut_override: dict | None = None) -> dict:
     """The film. `window` (seconds, start and end): only that part, drawn with its layers, captions and the sound for it (a preview)."""
     preset = PRESETS[preset_key]
-    w, h = preset["w"], preset["h"]
     project = _read(os.path.join(d, "project.json"), {})
+    animatic = preset_key == "animatic"
+    w, h = animatic_size(project.get("aspect_ratio")) if animatic else (preset["w"], preset["h"])
     song_map = _read(os.path.join(d, "songmap.json"))
     plan_name = "directed" if os.path.exists(os.path.join(d, "directed.json")) else "production"
     plan = _read(os.path.join(d, f"{plan_name}.json"))
@@ -230,6 +254,8 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
         t = chosen_take(d, sid, plan_name, jobs, state)
         if t:
             takes[sid] = t
+    if animatic:
+        takes = stills(d, plan_name, jobs)                  # stills only, video takes left aside: this is the film as planned, to judge its timing and sound
 
     duration = song_map["duration"]
     total_frames = round(duration * FPS)
@@ -386,7 +412,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     title = "".join(c for c in project.get("title", "FilmCrafter") if c.isalnum() or c in " -_").strip() or "FilmCrafter"
     stamp = time.strftime("%Y-%m-%d %H%M")
     status = "" if rendered == sum(1 for s in segments if s[0] == "shot") else " (draft)"
-    out_path = os.path.join(d, "exports", f"{title} - {preset['label'].split(' ')[0]} - {stamp}{status}.mp4")
+    out_path = os.path.join(d, "exports", *(["animatic"] if animatic else []), f"{title} - {preset['label'].split(' ')[0]} - {stamp}{status}.mp4")
     if win:
         out_path = os.path.join(d, "exports", "previews", f"preview {win[0]:.1f}-{win[1]:.1f} s {stamp}.mp4")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

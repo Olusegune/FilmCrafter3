@@ -1,3 +1,4 @@
+import { keyText } from "./platform";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { SHORTCUTS, GROUPS, find as findShortcut, isTypingKey } from "./shortcuts";
 import { Sheet } from "./Sheet";
@@ -602,10 +603,10 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                 <b>Moving stills from keyframes ({stillable})</b><span>Shots with a keyframe but no video get a slow camera move. Free.</span></button>
             </div>}
           </div>}
-          {plan && !narrowBar && <button className="btn ghost cmd-btn" onClick={() => setCommanding(true)} title="Tell the Director what to change, in plain words (Ctrl+K)">Ask the Director <kbd>Ctrl K</kbd></button>}
+          {plan && !narrowBar && <button className="btn ghost cmd-btn" onClick={() => setCommanding(true)} title={keyText("Tell the Director what to change, in plain words (Ctrl+K)")}>Ask the Director <kbd>{keyText("Ctrl K")}</kbd></button>}
           {narrowBar ? <div className="menu-wrap"><button className="btn ghost" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-haspopup="menu">More ▾</button>
             {moreOpen && <div className="menu glass tb-more" role="menu" onClick={() => setMoreOpen(false)} onMouseLeave={() => setMoreOpen(false)}>
-          {plan && <button className="btn" role="menuitem" onClick={() => setCommanding(true)} title="Tell the Director what to change, in plain words (Ctrl+K)">Ask the Director <kbd>Ctrl K</kbd></button>}
+          {plan && <button className="btn" role="menuitem" onClick={() => setCommanding(true)} title={keyText("Tell the Director what to change, in plain words (Ctrl+K)")}>Ask the Director <kbd>{keyText("Ctrl K")}</kbd></button>}
           {isFilm && <button className="btn" role="menuitem" aria-pressed={director} onClick={() => setDirector(!director)} title="Show the set, wardrobe, continuity and every scene note in the inspector">{director ? "Director Mode: on" : "Director Mode: off"}</button>}
           {Object.keys(pendingKf).length > 0 && <button className="btn" onClick={() => setApprovingKf(true)}
                       title="Approve the newest keyframe for every shot without one">Approve {Object.keys(pendingKf).length} keyframes</button>}
@@ -625,7 +626,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                                    disabled={toRender.length === 0}>Render {toRender.length === shots.length ? "all" : toRender.length} shots</button>}
             </>}
           <button className="icon-btn" onClick={() => setFocusMode(true)} title="Full screen: just the video (F)" aria-label="Full screen">⛶</button>
-          <button className="icon-btn" onClick={() => setTimelineOpen((v) => !v)} title={timelineOpen ? "Hide the timeline (Ctrl+J)" : "Show the timeline (Ctrl+J)"} aria-label={timelineOpen ? "Hide the timeline" : "Show the timeline"} aria-pressed={timelineOpen}><I.PanelBottom /></button>
+          <button className="icon-btn" onClick={() => setTimelineOpen((v) => !v)} title={timelineOpen ? keyText("Hide the timeline (Ctrl+J)") : keyText("Show the timeline (Ctrl+J)")} aria-label={timelineOpen ? "Hide the timeline" : "Show the timeline"} aria-pressed={timelineOpen}><I.PanelBottom /></button>
           <button className="icon-btn" onClick={() => setInspector((v) => !v)} title="Inspector" aria-label="Toggle inspector"><I.Panel /></button>
         </header>
         {!plan && <EmptyArt id="fc-studio" className="empty"><p>This film has no shots yet. Make them in the film's Shots step, then open the Studio again.</p></EmptyArt>}
@@ -715,7 +716,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         </div>
       </aside>
 
-      {!timelineOpen && <button className="tl-restore" onClick={() => setTimelineOpen(true)} aria-label="Show the timeline" title="Show the timeline (Ctrl+J)"><I.PanelBottom size={14} /> Show the timeline <span className="dim num">{fmtTime(time)}{map ? ` / ${fmtTime(map.duration)}` : ""}</span></button>}
+      {!timelineOpen && <button className="tl-restore" onClick={() => setTimelineOpen(true)} aria-label="Show the timeline" title={keyText("Show the timeline (Ctrl+J)")}><I.PanelBottom size={14} /> Show the timeline <span className="dim num">{fmtTime(time)}{map ? ` / ${fmtTime(map.duration)}` : ""}</span></button>}
       {timelineOpen && <Timeline key={project.dir} edit={tlEdit} onEdit={setTlEdit} compact={tlCompact} onCompact={() => setTlCompact((v) => !v)} map={map} time={time} sel={sel} flagged={flagged} dir={project.dir} board={cutBoard} boardOrigin={cutBoardOrigin} cut={cutState} onSuggest={() => setSmartOpen(true)} onMotion={() => setMotionOpen(true)} thumbs={thumbs} want={want}
                 layerSel={layerSel} onLayerSelect={(id) => { setLayerSel(id); if (id) setLayersOpen(true); }} onBoardChanged={reloadBoard}
                 onOpen={(id) => setViewing(id)}
@@ -799,11 +800,11 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         shots={shots.map((s) => ({ id: s.id, start: s.start }))}
         onShot={(id) => { const sh = shots.find((x) => x.id === id); setSel({ kind: "shot", id }); setInspector(true); if (sh) seek(sh.start); }}
         commands={([
-          plan && { id: "director", label: "Ask the Director", hint: "Change the video in plain words", keys: "Ctrl+K", run: () => setCommanding(true) },
+          plan && { id: "director", label: "Ask the Director", hint: "Change the video in plain words", keys: keyText("Ctrl+K"), run: () => setCommanding(true) },
           plan && (keys.fal || keys.kie) && toRender.length > 0 && { id: "render", label: `Render ${toRender.length === shots.length ? "all" : toRender.length} shots`, hint: "Shows the price first", run: () => setConfirmAll(true) },
           plan && board && { id: "select", label: "Select & review", hint: "Choose shots, approve keyframes, pay for video where it is right", run: () => setSelecting(true) },
           plan && { id: "preview", label: "Preview the next seconds", hint: "A small quick version with layers and sound", run: () => { if (playing) toggle(); setPreviewOpen(true); } },
-          plan && { id: "export", label: "Export the film", keys: "Ctrl+E", run: () => setExporting(true) },
+          plan && { id: "export", label: "Export the film", keys: keyText("Ctrl+E"), run: () => setExporting(true) },
           plan && { id: "layers", label: layersOpen ? "Close the Layers panel" : "Open the Layers panel", hint: "Text, pictures, shapes drawn over the film", keys: "Y", run: () => setLayersOpen((v) => !v) },
           plan && { id: "motion", label: "Motion graphics", hint: "Titles, lower thirds, callouts and cards, added at the playhead", run: () => setMotionOpen(true) },
           plan && { id: "presets", label: "Presets", hint: "Stack a style, acting, editing, colour and delivery in one go; make a vertical version", run: () => setPresetsOpen(true) },
@@ -824,18 +825,18 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           { id: "play", label: playing ? "Pause" : "Play", keys: "Space", run: toggle },
           { id: "mute", label: muted ? "Unmute the player" : "Mute the player", keys: "M", run: () => setMuted((m) => !m) },
           { id: "focus", label: "Full screen: just the video", keys: "F", run: () => setFocusMode(true) },
-          { id: "inspector", label: inspector ? "Hide the inspector" : "Show the inspector", keys: "Ctrl+I", run: () => setInspector((v) => !v) },
-          { id: "timeline", label: timelineOpen ? "Hide the timeline" : "Show the timeline", keys: "Ctrl+J", run: () => setTimelineOpen((v) => !v) },
-          ...(timelineOpen ? [{ id: "timeline-compact", label: tlCompact ? "Full-height timeline" : "Compact timeline", keys: "Ctrl+Shift+J", run: () => setTlCompact((v) => !v) }] : []),
-          ...(hist?.undo_count ? [{ id: "undo-shot", label: `Undo: ${hist.undo[0].label}`, keys: "Ctrl+Shift+U", run: () => stepHist("undo") }] : []),
-          ...(hist?.redo_count ? [{ id: "redo-shot", label: `Redo: ${hist.redo[0].label}`, keys: "Ctrl+Shift+Y", run: () => stepHist("redo") }] : []),
+          { id: "inspector", label: inspector ? "Hide the inspector" : "Show the inspector", keys: keyText("Ctrl+I"), run: () => setInspector((v) => !v) },
+          { id: "timeline", label: timelineOpen ? "Hide the timeline" : "Show the timeline", keys: keyText("Ctrl+J"), run: () => setTimelineOpen((v) => !v) },
+          ...(timelineOpen ? [{ id: "timeline-compact", label: tlCompact ? "Full-height timeline" : "Compact timeline", keys: keyText("Ctrl+Shift+J"), run: () => setTlCompact((v) => !v) }] : []),
+          ...(hist?.undo_count ? [{ id: "undo-shot", label: `Undo: ${hist.undo[0].label}`, keys: keyText("Ctrl+Shift+U"), run: () => stepHist("undo") }] : []),
+          ...(hist?.redo_count ? [{ id: "redo-shot", label: `Redo: ${hist.redo[0].label}`, keys: keyText("Ctrl+Shift+Y"), run: () => stepHist("redo") }] : []),
           { id: "check-hands", label: "Check hands in all keyframes…", hint: "Look at every keyframe's hands before any video is made", run: () => setKfTools(true) },
           { id: "one-model", label: "Redo keyframes on one picture model…", hint: "Keep one look across the cast", run: () => setKfTools(true) },
           { id: "next-flag", label: "Next shot that needs attention", keys: ".", run: () => { const t = stepAttention(attentionStarts(shots, needsLook), time, 1); if (t !== null) seek(t); else say("No later shot needs attention."); } },
-          { id: "simple", label: "Simple mode", keys: "Ctrl+1", run: () => setDirector(false) },
-          { id: "director-mode", label: "Director Mode", keys: "Ctrl+2", run: () => setDirector(true) },
+          { id: "simple", label: "Simple mode", keys: keyText("Ctrl+1"), run: () => setDirector(false) },
+          { id: "director-mode", label: "Director Mode", keys: keyText("Ctrl+2"), run: () => setDirector(true) },
           { id: "shortcuts", label: "Keyboard shortcuts", keys: "?", run: () => setKeysHelp(true) },
-          { id: "settings", label: "Settings", keys: "Ctrl+,", run: onSettings },
+          { id: "settings", label: "Settings", keys: keyText("Ctrl+,"), run: onSettings },
           { id: "home", label: "Back to Home", run: onHome },
         ].filter(Boolean)) as Command[]} />}
       {keysHelp && <Sheet label="Keyboard shortcuts" className="keys-help" onDismiss={() => setKeysHelp(false)}>
@@ -844,7 +845,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           <dl>{SHORTCUTS.filter((x) => x.group === g).map((x) => <div key={x.id}><dt><kbd>{x.keys}</kbd></dt><dd>{x.label}</dd></div>)}</dl></section>)}</div>
         <div className="sheet-actions"><button className="btn" onClick={() => setKeysHelp(false)}>Close</button></div></Sheet>}
       {toastMsg && <div className="toast glass mini" role="status">{toastMsg}</div>}
-      {undoOffer && !toastMsg && <div className="toast glass mini undo-toast" role="status">{undoOffer} <button className="btn small" onClick={() => stepHist("undo")}>Undo</button> <span className="dim">Ctrl+Shift+U</span></div>}
+      {undoOffer && !toastMsg && <div className="toast glass mini undo-toast" role="status">{undoOffer} <button className="btn small" onClick={() => stepHist("undo")}>Undo</button> <span className="dim">{keyText("Ctrl+Shift+U")}</span></div>}
       {night && !night.active && night.finished && night.export && (Date.now() / 1000 - night.finished < 86400) &&
         <div className="toast glass" role="status"><div className="t">Overnight render finished</div><div className="s">{night.export.split(/[\\/]/).pop()}</div>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}><button className="btn" onClick={() => setNight({ ...night, finished: null })}>OK</button></div></div>}
@@ -1299,7 +1300,7 @@ function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, se
           <button className="icon-btn" onClick={() => zoom(1 / 1.5)} aria-label="Zoom out" title="Zoom out (Ctrl + scroll)">−</button>
           <button className="btn ghost small" onClick={() => { const s = scroll.current; if (s && dur) setPps(Math.floor(s.clientWidth / dur)); }}>Fit</button>
           <button className="icon-btn" onClick={() => zoom(1.5)} aria-label="Zoom in" title="Zoom in (Ctrl + scroll)">+</button>
-          {edit && <button className={`btn ghost small ${compact ? "on" : ""}`} onClick={onCompact} aria-pressed={compact} title="Compact timeline: just the shots (Ctrl+Shift+J)">Compact</button>}
+          {edit && <button className={`btn ghost small ${compact ? "on" : ""}`} onClick={onCompact} aria-pressed={compact} title={keyText("Compact timeline: just the shots (Ctrl+Shift+J)")}>Compact</button>}
         </div>
         <div className="tl-mode" role="group" aria-label="Timeline mode">
           <button className={!edit ? "on" : ""} aria-pressed={!edit} onClick={() => onEdit(false)} title="A calm, fixed view: every shot at one size. Nothing to drag, nothing to squash.">Film strip</button>

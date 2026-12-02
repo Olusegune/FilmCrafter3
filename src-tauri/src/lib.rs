@@ -2843,6 +2843,30 @@ async fn undo_command(app: AppHandle, dir: String, id: String) -> Result<Value, 
     }).await.map_err(err)?
 }
 
+// ---------- before rendering: the sample film, a review package and a cost forecast. All local: nothing is sent to a model or spent. ----------
+
+#[tauri::command]
+async fn sample_film(app: AppHandle) -> Result<Value, String> {
+    let root = projects_root(&app)?.to_string_lossy().to_string();
+    let app2 = app.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "sample", &["-m".into(), "filmcrafter_engine.sample".into(), root], &[])).await.map_err(err)??;
+    if let Some(d) = res["dir"].as_str() { remember(&app, Path::new(d)); }
+    Ok(res)
+}
+
+#[tauri::command]
+async fn review_package(app: AppHandle, dir: String) -> Result<Value, String> {
+    let dir = project_dir(&dir)?.to_string_lossy().to_string();
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "review-package", &["-m".into(), "filmcrafter_engine.reviewpack".into(), dir], &[])).await.map_err(err)?
+}
+
+/// Reads published prices with the keys you have; asks no model to make anything.
+#[tauri::command]
+async fn cost_forecast(app: AppHandle, target: String) -> Result<Value, String> {
+    let dir = film_dir(&target)?.to_string_lossy().to_string();
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "forecast", &["-m".into(), "filmcrafter_engine.forecast".into(), dir], &provider_env())).await.map_err(err)?
+}
+
 // ---------- export ----------
 
 #[tauri::command]
@@ -2969,7 +2993,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
-            queue_render, confirm_spend, confirm_action, resolve_job, export_project, list_styles, set_look, app_ready, render_estimate,
+            queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])

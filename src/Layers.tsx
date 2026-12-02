@@ -1,3 +1,4 @@
+import { keyText } from "./platform";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type LayerStyle, type LayerTemplate, type Overlay } from "./api";
@@ -209,8 +210,8 @@ export function LayersPanel({ dir, selected, onSelect, onClose, time, onFocus, d
   return (
     <aside className={`layers ${docked ? "docked" : "glass"}`} aria-label="Layers">
       <div className="ly-head"><I.Layers size={16} /> <b>Layers</b><div style={{ flex: 1 }} />
-        <button className="btn small ghost" onClick={() => step("undo")} disabled={!hist.can_undo} title="Undo the last change to the layers (Ctrl+Z)" aria-label="Undo">Undo</button>
-        <button className="btn small ghost" onClick={() => step("redo")} disabled={!hist.can_redo} title="Redo it (Ctrl+Shift+Z)" aria-label="Redo">Redo</button>
+        <button className="btn small ghost" onClick={() => step("undo")} disabled={!hist.can_undo} title={keyText("Undo the last change to the layers (Ctrl+Z)")} aria-label="Undo">Undo</button>
+        <button className="btn small ghost" onClick={() => step("redo")} disabled={!hist.can_redo} title={keyText("Redo it (Ctrl+Shift+Z)")} aria-label="Redo">Redo</button>
         <button className="icon-btn" onClick={onClose} aria-label="Close layers"><I.Close size={16} /></button></div>
       <p className="ly-lead">Things drawn over the film: titles, pictures, shapes. A new one starts at the <b>playhead</b> (now <b className="num" aria-label="Playhead time">{clock(time)}</b>) and lasts 4 seconds. Free: drawn when you export.</p>
       {items && items.length > 0 && <div className="ly-add">
