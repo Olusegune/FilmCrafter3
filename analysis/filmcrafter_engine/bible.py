@@ -54,6 +54,8 @@ SPATIAL_FIELDS = ("entrances", "exits", "doors", "windows", "landmarks", "furnit
 ENV_FIELDS = ("name", "description", "notes")
 PROP_FIELDS = ("name", "notes")
 LIMIT = 4000
+SHAPE_WORDS_LIMIT = 1800        # a character's shape as it goes into prompts
+SHAPE_PROFILE_LIMIT = 24000     # the numbers and presets behind those words, kept for the screen
 
 
 def emit(**kw) -> None:
@@ -305,6 +307,28 @@ def upsert(d: str, kind: str, item: dict) -> dict:
     return {**view(d), "id": cur["id"]}
 
 
+def set_shape(d: str, id_: str, data: dict) -> dict:
+    """A character's body and face shape. `profile` is what the screen edits (kept as given, only checked for size); `words` is what goes into the prompts.
+    No words means a natural shape: the character is then saved without one, and prompts are what they were before."""
+    b = load(d)
+    before = json.loads(json.dumps(b))
+    cur = _find(b, "character", check_id(id_, "character"))
+    words = " ".join(str(data.get("words") or "").split())
+    if len(words) > SHAPE_WORDS_LIMIT:
+        raise SystemExit("That shape has too much written about it. Shorten your own notes or take some presets off.")
+    profile = data.get("profile")
+    if not words:
+        cur.pop("shape", None)
+    else:
+        if not isinstance(profile, dict) or len(json.dumps(profile)) > SHAPE_PROFILE_LIMIT:
+            raise SystemExit("That shape couldn't be saved.")
+        cur["shape"] = {"schema": 1, "profile": profile, "words": words}
+    if cur == next((c for c in before["characters"] if c["id"] == cur["id"]), None):
+        return {**view(d), "id": cur["id"]}                     # nothing changed: no new revision
+    _save(d, b, before)
+    return {**view(d), "id": cur["id"]}
+
+
 def remove(d: str, kind: str, id_: str) -> dict:
     """Take an entry out of the Bible. The Bible as it was is kept in the history, and the entry's pictures stay on disk."""
     if kind not in KINDS:
@@ -501,7 +525,7 @@ def view(d: str) -> dict:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-bible")
-    ap.add_argument("action", choices=["get", "seed", "update_rules", "update_sound_style", "set_voice_profile", "upsert", "remove", "add_state", "remove_state", "add_wardrobe", "add_media", "replace_media", "update_media", "remove_media"])
+    ap.add_argument("action", choices=["get", "seed", "update_rules", "update_sound_style", "set_voice_profile", "upsert", "set_shape", "remove", "add_state", "remove_state", "add_wardrobe", "add_media", "replace_media", "update_media", "remove_media"])
     ap.add_argument("target")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
@@ -520,6 +544,8 @@ def main(argv: list[str]) -> int:
             res = set_voice_profile(d, x.get("id", ""), x)
         elif a.action == "upsert":
             res = upsert(d, x.get("kind", ""), x.get("item") or {})
+        elif a.action == "set_shape":
+            res = set_shape(d, x.get("id", ""), x)
         elif a.action == "remove":
             res = remove(d, x.get("kind", ""), x.get("id", ""))
         elif a.action == "add_state":

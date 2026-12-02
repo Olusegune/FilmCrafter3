@@ -1171,6 +1171,10 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
             look_ = (_character(plan, n).get("appearance") or "").split(". ")
             who.append(f"{n} ({'. '.join(look_[:2]).rstrip('.')})" if look_[0] and n.lower() not in locked_names else n)
         blocks.append((9, "Characters: " + "; ".join(who) + "."))
+        shapes = [f"{n}: {_character(plan, n)['shape'].rstrip('.')}." for n in shot["performers"] if _character(plan, n).get("shape")]
+        if shapes:     # chosen by the person in Cast & World: it has to win over the natural proportions the reference pictures show
+            blocks.append((9, SG.sanitize("Character shape, deliberate stylisation and not a mistake. " + " ".join(shapes)
+                                          + " Where a reference picture shows other proportions, take who the person is from it (face, hair, colours, outfit) and the proportions from this text.", project, look["id"])))
     from .performance import direction as perf_direction
     perf = perf_direction(project, shot, video="duration" in roles)
     acting = acting_direction(shot, plan, perf and perf["play"])

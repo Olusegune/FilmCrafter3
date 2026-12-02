@@ -11,6 +11,12 @@ export function useStyles(): Style[] {
   return styles;
 }
 
+/** The look's example picture (public/looks, one per id, made small for the app). A look without one simply shows no picture. */
+export function LookThumb({ id }: { id: string }) {
+  const [missing, setMissing] = useState(false);
+  return missing ? null : <img className="look-thumb" src={`/looks/${id}.webp`} alt="" width={384} height={216} loading="lazy" decoding="async" draggable={false} onError={() => setMissing(true)} />;
+}
+
 export const normalizeLook = (l: Look | string | undefined): Look =>
   !l ? { style: "auto" } : typeof l === "string" ? { style: "auto", notes: l } : l;
 
@@ -65,6 +71,7 @@ export function LookPicker({ value, director, onCancel, onSave, shot }: {
               <div className="look-grid" role="radiogroup" aria-label={g}>
                 {list.map((s) => (
                   <button key={s.id} role="radio" aria-checked={sel === s.id} className={`look-card ${sel === s.id ? "on" : ""}`} onClick={() => pick(s.id)}>
+                    <LookThumb id={s.id} />
                     <span className="ln"><Badge icon={lookGlyph(s.id, s.name)} size={18} />{s.name}</span>
                     <span className="ld">{s.description}</span>
                     {s.fit && <span className="lf">{s.fit}</span>}

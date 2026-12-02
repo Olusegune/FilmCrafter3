@@ -133,6 +133,19 @@
 .cw-save { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-4, 16px); padding: var(--sp-3, 12px) 0; background: linear-gradient(transparent, var(--obsidian, #090b0f) 40%); }
 @media (max-width: 900px) { .cw-body { grid-template-columns: 1fr; } }
 
+/* Example pictures of the looks (public/looks): always whole, 16:9, with the name under them */
+.look-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 9px; background: rgba(0, 0, 0, 0.3); }
+.cw-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 100%), 1fr)); gap: var(--sp-3, 12px); margin: var(--sp-3, 12px) 0; }
+.cw-looks button { display: flex; flex-direction: column; gap: 6px; padding: 5px 5px 8px; border-radius: 13px; border: 1px solid var(--hairline, rgba(244, 247, 250, 0.14)); background: var(--surface, rgba(244, 247, 250, 0.04)); color: var(--frost); cursor: pointer; font-size: 12.5px; text-align: left; }
+.cw-looks button span { padding: 0 4px; overflow-wrap: anywhere; }
+.cw-looks button:hover { background: var(--surface-hover, rgba(244, 247, 250, 0.07)); }
+.cw-looks button.on { border-color: var(--signal, #64b7ff); box-shadow: 0 0 0 1px var(--signal, #64b7ff) inset; background: rgba(100, 183, 255, 0.12); }
+.cw-looks button.none { justify-content: center; align-items: center; min-height: 72px; }
+.cw-looks.genres { grid-template-columns: repeat(auto-fill, minmax(min(138px, 100%), 1fr)); }
+.cw-picked { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); gap: var(--sp-4, 16px); align-items: center; margin: var(--sp-3, 12px) 0; }
+.cw-picked p { margin: 0; }
+@media (max-width: 720px) { .cw-picked { grid-template-columns: 1fr; } }
+
 /* ---- Shots ---- */
 .sl { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr); }
 .sl-list { overflow-y: auto; padding: var(--sp-4, 16px); border-right: 1px solid var(--hairline, rgba(244, 247, 250, 0.08)); }
@@ -1274,3 +1287,35 @@
 .ss-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
 .ss-table th { text-align: left; font-weight: 600; color: var(--muted, #9aa3b2); padding: 4px 8px; border-bottom: 1px solid var(--line); }
 .ss-table td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+
+/* Cast & World lays itself out by the room it has (the side rails take some of the window), not by the window itself */
+.cw-frame { container: cw / inline-size; min-width: 0; }
+.cw-head { min-width: 0; flex-wrap: wrap; }
+.cw-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.cw-tabs::-webkit-scrollbar { display: none; }
+.cw-tabs button { flex: none; white-space: nowrap; }
+.cw-title { flex-wrap: wrap; row-gap: 8px; }
+.cw-name { min-width: 0; max-width: 100%; }
+.cw-jump { position: sticky; top: calc(var(--sp-6, 28px) * -1); z-index: 3; display: flex; gap: 6px; flex: none; overflow-x: auto; margin: -10px calc(var(--sp-4, 16px) * -1); padding: 10px var(--sp-4, 16px); background: rgba(13, 15, 20, 0.94); scrollbar-width: none; }
+.cw-jump button { flex: none; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--hair); background: none; color: var(--text-quiet, #8b97a7); font-size: 12px; cursor: pointer; }
+.cw-jump button:hover { color: var(--frost); border-color: var(--gold); }
+.cw-edit > * { scroll-margin-top: 48px; flex-shrink: 0; }
+.cw-list .shaped { font-size: 10.5px; color: var(--gold); }
+.cw-list li { flex: none; }
+@container cw (max-width: 960px) {
+  .cw-body { flex: none; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4, 16px); }
+  .cw-column { min-width: 0; }
+  .cw-column .cw-list { flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+  .cw-list li { flex: 0 0 auto; max-width: min(250px, 80%); scroll-snap-align: start; }
+  .cw-list button { height: 100%; white-space: nowrap; }
+  .cw-list .dim { display: none; }
+  .cw-edit { overflow: visible; padding: var(--sp-4, 16px); }
+  .cw-jump { top: calc(var(--sp-4, 16px) * -1); }
+  .cw-fams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container cw (max-width: 430px) {
+  .cw-fams { grid-template-columns: minmax(0, 1fr); }
+  .cw-media figure, .cw-media img, .cw-addpic { width: 128px; }
+  .cw-media img, .cw-addpic { height: 128px; }
+  .cw-helprow { flex-direction: column; align-items: flex-start; }
+}

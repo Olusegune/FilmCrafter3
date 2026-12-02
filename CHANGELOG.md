@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.60.0 (2026-12-02)
+
+- **Body & face shape for characters** (Cast & World > Characters): longer, wider, bigger-headed or one exaggerated feature, with presets at three strengths, character types, sliders, a figure diagram and undo. Reused from Production One. It changes the words in prompts only; nothing is made or paid for.
+- **Cast & World fits narrow windows:** the list becomes a strip, tabs scroll, and a character has quick jumps to each part.
+- **Pictures for every look:** the look picker and Cast & World > Rules & style show a small example of each look and genre feel.
+- **11 new looks:** three kinds of stylised 3D, seven sculpted materials and drawn characters in a live-action world. Existing looks and their ids are unchanged.
+
 ## 0.59.2 (2026-12-02)
 
 - **Confirmation boxes open on Cancel.** Before, the button that spends money (or removes something) could be preselected, so a stray Enter or Space went ahead. Now you have to choose it.
