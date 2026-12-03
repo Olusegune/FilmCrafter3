@@ -254,7 +254,7 @@ export const api = {
   reviewBacklog: (dir: string, run: boolean) => invoke<{ unchecked: number }>("review_backlog", { dir, run }),
   handFix: <T = unknown>(dir: string, action: "plan" | "queue" | "locate", data: Record<string, unknown>) => paidInvoke<T>("hand_fix", dir, action, data),
   keyframeSet: <T = unknown>(dir: string, action: "check_plan" | "check_run" | "remake_plan" | "remake_run" | "remodel_plan" | "remodel_run" | "swap_status" | "swap_apply", data: Record<string, unknown> = {}) => paidInvoke<T>("keyframe_set", dir, action, data),
-  retryCheaper: <T = unknown>(dir: string, action: "options" | "retry", data: Record<string, unknown>) => paidInvoke<T>("retry_cheaper", dir, action, data),
+  retryCheaper: <T = unknown>(dir: string, action: "options" | "retry" | "alternatives", data: Record<string, unknown>) => paidInvoke<T>("retry_cheaper", dir, action, data),
   shotHistory: (dir: string, action: "list" | "undo" | "redo") => invoke<ShotHistory>("shot_history", { dir, action }),
   proof: <T = unknown>(dir: string, action: "check" | "record" | "forget" | "report", data: Record<string, unknown> = {}) => invoke<T>("proof", { dir, action, data }),
   compose: <T = ComposeState>(dir: string, action: "state" | "set_motion" | "clear_motion" | "models" | "motion_price" | "queue_motion" | "library_list" | "library_add" | "library_rename" | "library_remove" | "library_restore" | "library_use" | "library_tag" | "library_export" | "library_import" | "prompt_set" | "prompt_write" | "prompt_lint" | "prompt_recipes" | "prompt_preview", data: Record<string, unknown> = {}) => noteChange("compose", action, paidInvoke<T>("compose", dir, action, data)),

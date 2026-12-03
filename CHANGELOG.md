@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.62.1 (2026-12-03)
+
+New:
+- **Try another model**, on any shot in **Make** that has been made or has failed: the take in the film beside another one, and up to three other proven models with the price of this shot. Only that shot uses the model you try; what you have stays in the film until you press **Use this one**. Nothing is sent before a price and a yes, and the project's budget applies.
+
+Fixed:
+- **Wan 3.0** on Kie.ai refused a shot that had both its first frame and reference pictures. Only the first frame is sent now.
+- **Kling** on Kie.ai could fail with "Kie model not found": Kie's documentation files it under another name.
+
 ## 0.62.0 (2026-12-03)
 
 New:

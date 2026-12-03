@@ -493,3 +493,39 @@ def test_when_the_text_twin_does_not_exist_the_chosen_model_is_kept_and_nothing_
     R.run(project, poll_every=0)
     j = R.Store(project).jobs[0]
     assert j["model"] == chosen and not j.get("swapped_from")
+
+
+def test_wan_never_gets_reference_pictures_beside_its_first_frame():
+    p = {"first_frame_url": "k.png", "reference_image_urls": ["a.png"], "prompt": "x"}
+    assert R.exclusive_inputs("kie", "wan/3-0-video", dict(p)) == {"first_frame_url": "k.png", "prompt": "x"}
+    assert R.exclusive_inputs("kie", "wan/3-0-video", {"prompt": "x", "reference_image_urls": ["a.png"]}) == {"prompt": "x", "reference_image_urls": ["a.png"]}
+
+
+def test_kling_on_kie_is_found_under_the_name_its_documentation_uses(monkeypatch):
+    asked = []
+
+    class Found:
+        status_code = 200
+        text = """# Kling 2.6 Image to Video
+```yaml
+paths:
+  /api/v1/jobs/createTask:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model: {type: string, enum: [kling-2.6/image-to-video]}
+                input:
+                  type: object
+                  properties:
+                    prompt: {type: string}
+                    image_urls: {type: array, items: {type: string}}
+```
+"""
+    monkeypatch.setattr(R.requests, "head", lambda url, **k: (asked.append(url), Found())[1])
+    monkeypatch.setattr(R, "http_get", lambda url, **k: Found())
+    assert R.kie_manifest("kling-2.6/image-to-video")["model"] == "kling-2.6/image-to-video"
+    assert asked == ["https://docs.kie.ai/market/kling/image-to-video.md"]

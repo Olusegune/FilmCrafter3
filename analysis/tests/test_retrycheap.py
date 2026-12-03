@@ -228,3 +228,53 @@ def test_the_setting_is_off_by_default_and_can_be_turned_on_and_off(world):
     assert RT.status(world["dir"])["auto_retry"] is False
     assert RT.set_(world["dir"], {"auto_retry": True})["auto_retry"] is True
     assert RT.set_(world["dir"], {"auto_retry": False})["auto_retry"] is False
+
+
+# ---------------------------------------------------------------- another model for a take that rendered but looks wrong
+
+def take(world, *jobs):
+    base = {"shot_id": "S01-01", "plan": "production", "kind": "video", "state": "ready", "overrides": {}, "fix_notes": [], "created": 100, "updated": 200}
+    json.dump({"jobs": [{**base, **j} for j in jobs]}, open(os.path.join(world["dir"], "jobs.json"), "w"))
+
+
+def test_alternatives_offer_other_proven_models_dearer_or_cheaper_and_send_nothing(world):
+    take(world, {"id": "a", "provider": "fal", "model": "fal/cheap"})
+    r = RC.alternatives(world["dir"], "S01-01")
+    assert [o["model"] for o in r["options"]] == ["kie/middle", "kie/failed", "fal/pricey"]      # not the one in use, nothing unproven or without a price
+    assert r["current"] == {"job": "a", "provider": "fal", "model": "fal/cheap"}
+    assert world["queued"] == []
+
+
+def test_the_take_in_use_is_the_approved_one_and_models_already_tried_come_last(world):
+    take(world, {"id": "a", "provider": "kie", "model": "kie/middle", "created": 1}, {"id": "b", "provider": "fal", "model": "fal/cheap", "created": 2})
+    json.dump({"S01-01": {"approved": "a"}}, open(os.path.join(world["dir"], "shots.json"), "w"))
+    r = RC.alternatives(world["dir"], "S01-01")
+    assert r["current"]["job"] == "a"
+    assert [(o["model"], o["tried"]) for o in r["options"]] == [("kie/failed", 0), ("fal/pricey", 0), ("fal/cheap", 1)]
+
+
+def test_a_model_that_failed_here_says_why_and_is_not_put_first(world):
+    take(world, {"id": "a", "provider": "fal", "model": "fal/cheap"}, {"id": "b", "provider": "kie", "model": "kie/middle", "state": "failed", "error": "It refused.", "created": 150})
+    r = RC.alternatives(world["dir"], "S01-01")
+    assert r["options"][-1]["model"] == "kie/middle" and r["options"][-1]["last_error"] == "It refused."
+
+
+def test_picture_alternatives_only_offer_models_that_see_the_cast_and_carry_the_warning(world):
+    take(world, {"id": "a", "provider": "kie", "model": "kie/sees", "kind": "image"})
+    r = RC.alternatives(world["dir"], "S01-01", "image")
+    assert [o["model"] for o in r["options"]] == ["kie/pricey"]
+    assert r["options"][0]["warning"]
+
+
+def test_alternatives_say_why_there_are_none(world, monkeypatch):
+    take(world, {"id": "a", "provider": "fal", "model": "fal/cheap"})
+    monkeypatch.setattr(RT, "models", lambda kind: VIDEO_MODELS[:1])
+    r = RC.alternatives(world["dir"], "S01-01")
+    assert r["options"] == [] and "services you have keys for" in r["reason"]
+
+
+def test_the_model_in_use_is_not_offered_again_when_kie_records_it_without_its_makers_name(world, monkeypatch):
+    monkeypatch.setattr(RT, "models", lambda kind: [row("Flare", "kie", "gpt/flare-edit", 0.08, sees=True), row("Flare", "openai", "flare", 0.09, sees=True), row("Sees", "kie", "kie/sees", 0.03, sees=True)])
+    take(world, {"id": "a", "provider": "kie", "model": "flare-edit", "kind": "image"})
+    r = RC.alternatives(world["dir"], "S01-01", "image")
+    assert [o["model"] for o in r["options"]] == ["kie/sees"]

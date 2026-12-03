@@ -259,9 +259,14 @@ def yaml_blocks(md: str) -> list[str]:
     return re.findall(r"^```ya?ml[ \t]*\r?\n(.*?)^```", md, re.S | re.M)
 
 
+# Models Kie's documentation files under another name than the one a request carries.
+KIE_DOC_NAMES = {f"kling-2.6/{m}": f"kling/{m}" for m in ("image-to-video", "text-to-video", "motion-control")}
+
+
 def kie_manifest(model: str, doc: str | None = None) -> dict:
     import yaml
     if not doc:
+        model = KIE_DOC_NAMES.get(model, model)
         direct = f"https://docs.kie.ai/market/{model}.md"
         if requests.head(direct, headers=UA, timeout=20, allow_redirects=True).status_code == 200:
             doc = direct
@@ -2934,7 +2939,8 @@ def frames_only(man: dict) -> bool:
 SINGLE_IMAGE = {("kie", "pixverse/image-to-video")}
 
 # Models that accept a first frame OR reference images, never both (the provider refuses the request).
-EXCLUSIVE_FIRST_FRAME = {("kie", m) for m in ("bytedance/seedance-2", "bytedance/seedance-2-fast", "bytedance/seedance-2-mini", "bytedance/seedance-2-5")}
+EXCLUSIVE_FIRST_FRAME = {("kie", m) for m in ("bytedance/seedance-2", "bytedance/seedance-2-fast", "bytedance/seedance-2-mini", "bytedance/seedance-2-5",
+                                               "wan/3-0-video", "wan/3-0-video-prime")}     # Wan 3.0 says so only when it refuses the request
 EXCLUSIVE_WORDS = re.compile(r"cannot be used simultaneously|mutually exclusive|cannot be provided at the same time|cannot be used together", re.I)
 
 
@@ -3010,7 +3016,7 @@ def exclusive_inputs(provider: str, model: str, payload: dict, man: dict | None 
         for k in {roles.get("ref_images"), roles.get("ref_videos"), roles.get("ref_audio"), "reference_image_urls", "reference_video_urls", "reference_audio_urls"} - {None}:
             payload.pop(k, None)
     if known and not payload.get(first):
-        payload.pop("last_frame_url", None)               # Seedance: a last frame is never sent alone, only with its first frame
+        payload.pop("last_frame_url", None)               # Seedance and Wan 3.0: a last frame is never sent alone, only with its first frame
     if (provider == "kie" and "pixverse" in model) and isinstance(payload.get("image_urls"), list):
         payload["image_urls"] = payload["image_urls"][:1]   # the keyframe comes first
     return payload
