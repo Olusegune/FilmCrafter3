@@ -52,7 +52,7 @@ describe('putting a preset on', () => {
     q = applyTrait(q, 'huge-eyes', 3)
     expect(v(q, 'armLength')).toBe(4.4)
     expect(v(q, 'handSize')).toBe(1.25)
-    expect(v(q, 'eyeSize')).toBeCloseTo(0.2 + 0.16 * 1.5, 5)
+    expect(v(q, 'eyeSize')).toBeCloseTo(0.2 + 0.11 * 1.5, 5)
     expect(['long-arms', 'huge-hands', 'big-ears', 'huge-eyes'].every((id) => hasTrait(q, id))).toBe(true)
   })
   it('lets only one of a family be on, the newer one taking the place of the older', () => {
@@ -204,5 +204,11 @@ describe('nothing is said twice', () => {
   it('speaks for the slider again once it is moved by hand', () => {
     const q = setControl(applyTrait(base(), 'huge-hands', 3), 'handSize', 0.5)
     expect(describeProfile(q)).toMatch(/small hands/)
+  })
+})
+
+describe('a preset at its ordinary strengths does not contradict itself', () => {
+  it.each(['huge-eyes', 'long-legs'])('%s', (id) => {
+    for (const level of [1, 2] as const) expect(warnings(applyTrait(base(), id, level)).filter((w) => w.level === 'conflict')).toEqual([])
   })
 })

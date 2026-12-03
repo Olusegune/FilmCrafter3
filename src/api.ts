@@ -627,7 +627,7 @@ export type FilmStatus = { dir?: string; title: string; aspect_ratio: string; mo
 export type StoryPreview = { kind: StoryKind; words: number; scenes: number; characters: number; locations: number; seconds: number; has_headings: boolean };
 
 // ---------------------------------------------------------------- the Production Bible, Cast and World
-export type BibleMedia = { path: string; kind: string; label: string };
+export type BibleMedia = { path: string; kind: string; label: string; made_shape?: string; named?: boolean; moment?: boolean; board?: boolean };
 export type BibleState = { id: string; label: string; notes: string; wardrobe?: string; age?: string };
 export type VoiceProfile = { description: string; age_range: string; accent: string; timbre: string; pace: string; emotional_range: string; delivery: string; notes: string; approved: boolean;
   language?: string; pitch_range?: string; vocal_weight?: string; texture?: string; breathiness?: string; rhythm?: string; articulation?: string; mannerisms?: string; pronunciation?: string };
@@ -751,8 +751,8 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   shape?: { schema: 1; profile: unknown; words: string };
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
-export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean };
-export type CharPictures = { pictures: { job: string; state: string; output: string | null; error: string | null; model: string; provider: string; cost: number | null; cost_unit: string | null; view: string; used: boolean; old_shape: boolean }[]; working: boolean; queued?: string };
+export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type CharPictures = { pictures: { job: string; state: string; output: string | null; error: string | null; model: string; provider: string; cost: number | null; cost_unit: string | null; view: string; what?: string; label?: string; used: boolean; old_shape: boolean }[]; working: boolean; queued?: string };
 export type BibleEnvironment = { id: string; name: string; description: string; notes: string; spatial: Record<string, string>; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type BibleProp = { id: string; name: string; description?: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type SoundStyle = { sound: Record<string, string>; music: Record<string, string> };

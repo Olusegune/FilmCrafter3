@@ -51,8 +51,11 @@ describe("the Smart Editor sheet", () => {
     expect(sent("accept")).toEqual([]);
     fireEvent.click(within(card).getByRole("button", { name: "Accept" }));
     await waitFor(() => expect(sent("accept")).toEqual([{ id: "t1", recipe: "restrained_drama" }]));
-    expect(await screen.findByText(/Done: Tighten the end of S1\. Ctrl\+Z puts it back\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Done: Tighten the end of S1\./)).toBeInTheDocument();
     expect(changed).toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(await screen.findByText(/Put back as it was\./)).toBeInTheDocument();
+    expect(invoke.mock.calls.filter(([n, x]) => n === "grading" && x.action === "undo")).toHaveLength(1);
   });
 
   it("refusing sends a reject for that suggestion only", async () => {

@@ -194,6 +194,18 @@ def test_a_film_reports_the_models_behind_its_work_and_warns_about_the_ones_that
     assert C._cast(d)["people"]["sarah"]["model"] == "eleven_v4"
 
 
+def test_a_model_the_app_ships_with_is_not_reported_as_unknown_before_any_list_was_fetched(tmp_path, reg, monkeypatch):
+    monkeypatch.setenv(R.ENV, reg)
+    d = film_with_models(tmp_path)
+    p = os.path.join(make.render_dir(d), "jobs.json")
+    data = json.load(open(p))
+    data["jobs"][0].update(provider="kie", model="hailuo/2-3-image-to-video-standard")
+    json.dump(data, open(p, "w"))
+    r = R.in_use(d, reg)
+    assert ("kie", "hailuo/2-3-image-to-video-standard") not in {(w["provider"], w["model"]) for w in r["warnings"]}
+    assert next(m for m in r["models"] if m["provider"] == "kie")["name"] == "MiniMax Hailuo 2.3"
+
+
 def test_the_command_line_speaks_the_engine_format_and_only_knows_its_actions(reg, monkeypatch, capsys):
     monkeypatch.setenv(R.ENV, reg)
     assert R.main(["status"]) == 0

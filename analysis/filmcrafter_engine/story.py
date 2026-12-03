@@ -204,6 +204,14 @@ def _heading_parts(h: str) -> dict:
     return {"int_ext": kind, "location": place.strip(" -").strip().upper(), "time": when.strip().upper()}
 
 
+ACTION_COLUMN, SPEECH_COLUMN = 60, 35         # how many characters a typed page holds across
+
+
+def _typed(line: str, width: int) -> int:
+    """How many lines this takes on a typed page. A script pasted with whole paragraphs on one line is as long as the same script typed out."""
+    return max(1, -(-len(line) // width))
+
+
 def parse_screenplay(text: str) -> dict:
     """Scenes, speaking characters and rough length from a screenplay (Fountain-style or the usual typed layout). Tolerant: a script with no scene headings is one scene."""
     lines = _norm(text).split("\n")
@@ -236,16 +244,19 @@ def parse_screenplay(text: str) -> dict:
             if speaker not in cur["characters"]:
                 cur["characters"].append(speaker)
             cur["speeches"] += 1
+            cur["page_lines"] = cur.get("page_lines", 0) + 2                 # the name and the blank line above it
             in_dialogue = True
         elif in_dialogue:
             if not (s.startswith("(") and s.endswith(")")):
                 cur["dialogue_lines"] += 1
                 cur["words"] += len(s.split())
+            cur["page_lines"] = cur.get("page_lines", 0) + _typed(s, SPEECH_COLUMN)
         elif TRANSITION.match(s):
             pass
         else:
             cur["action_lines"] += 1
             cur["words"] += len(s.split())
+            cur["page_lines"] = cur.get("page_lines", 0) + _typed(s, ACTION_COLUMN) + (1 if prev_blank else 0)
         prev_blank = False
     if len(scenes) > 1 and scenes[0].get("implied"):                    # a title page is not a scene
         scenes = scenes[1:]
@@ -254,7 +265,7 @@ def parse_screenplay(text: str) -> dict:
     chars: dict[str, dict] = {}
     places: dict[str, list[int]] = {}
     for sc in scenes:
-        n_lines = sc["dialogue_lines"] + sc["action_lines"]
+        n_lines = sc.pop("page_lines", 0) + (0 if sc.get("implied") else 2)                  # plus the heading and the blank line around it
         sc["seconds"] = round(max(3.0, n_lines / LINES_PER_PAGE * 60.0), 1)
         for c in sc["characters"]:
             e = chars.setdefault(c, {"name": c, "scenes": [], "first_scene": sc["number"]})

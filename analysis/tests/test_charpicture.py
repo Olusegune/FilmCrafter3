@@ -1,10 +1,11 @@
 """A picture of a character made from Cast & World, and how it reaches the film's shots. No network: the model list and the provider are stand-ins."""
 import os
+import re
 import tempfile
 
 import pytest
 
-from filmcrafter_engine import bible, charpicture as C, library, make, render as R, shots, story
+from filmcrafter_engine import bible, charpicture as C, library, make, render as R, sheetmatch, shots, story
 from tests.pictures import PNG
 
 SCRIPT = """INT. KITCHEN - MORNING
@@ -198,3 +199,101 @@ def test_everyone_without_a_picture_is_priced_and_made_under_one_yes(film, tmp_p
 def test_a_batch_needs_a_list_of_people(film):
     with pytest.raises(SystemExit, match="which people"):
         C.estimate(film, _people(film, ids="c_sarah"))
+
+
+# ---------------------------------------------------------------- places, props and the extra views of a character
+
+def _place(d):
+    return next(e for e in bible.load(d)["environments"])
+
+
+def _make(d, tmp_path, **ask):
+    """Queue what is asked, let the runner make it, and return the finished pictures."""
+    C.queue(d, {"provider": "kie", "model": "stand-in/image", "confirmed": True, **ask})
+    rd = make.render_dir(d)
+    R.run(rd, poll_every=0)
+    return C.status(d, {"kind": ask.get("kind", "character"), "id": ask["id"]})["pictures"]
+
+
+def test_a_place_is_priced_and_described_with_its_layout(film):
+    pid = _place(film)["id"]
+    bible.upsert(film, "environment", {"id": pid, "description": "A narrow green kitchen", "spatial": {"windows": "one tall window on the left"}})
+    e = C.estimate(film, {"kind": "environment", "id": pid, "view": "wide", "provider": "kie", "model": "stand-in/image"})
+    for words in ("wide establishing view", "A narrow green kitchen", "windows: one tall window on the left", "No people", "No text"):
+        assert words in e["prompt"], words
+    assert e["count"] == 1 and not e["shaped"]
+    assert "The story sets it here: morning" in e["prompt"]
+
+
+def test_one_picture_for_each_thing_named_and_several_angles_under_one_price(film):
+    e = C.estimate(film, _ask(view="expression", what="worried, joyful, worried"))
+    assert e["count"] == 2 and e["pictures"] == ["Expression: worried", "Expression: joyful"]
+    pid = _place(film)["id"]
+    e = C.estimate(film, {"kind": "environment", "id": pid, "views": ["wide", "reverse", "high"], "provider": "kie", "model": "stand-in/image"})
+    assert e["count"] == 3
+    with pytest.raises(SystemExit, match="say what it should show"):
+        C.estimate(film, _ask(view="pose"))
+    with pytest.raises(SystemExit, match="or fewer"):
+        C.estimate(film, _ask(view="pose", what=",".join(f"p{i}" for i in range(9))))
+    with pytest.raises(SystemExit, match="listed kinds"):
+        C.estimate(film, {"kind": "prop", "id": "p_x", "view": "sheet"})
+
+
+def test_the_main_view_becomes_the_master_and_the_others_are_added_beside_it(film, tmp_path):
+    pid = _place(film)["id"]
+    wide = _make(film, tmp_path, kind="environment", id=pid, view="wide")[0]
+    C.use(film, {"kind": "environment", "id": pid, "job": wide["job"]})
+    made = _make(film, tmp_path, kind="environment", id=pid, views=["reverse", "angles", "variant"], what={"variant": "at night"})
+    for p in made:
+        if p["state"] == "ready" and not p["used"]:
+            C.use(film, {"kind": "environment", "id": pid, "job": p["job"]})
+    media = _place(film)["media"]
+    assert media[0]["kind"] == "master" and len(media) == 4
+    night = next(m for m in media if m.get("moment"))
+    assert night["label"] == "At night" and night["named"]
+    assert next(m for m in media if m.get("board"))["label"] == "Angle sheet"
+    standing = make._standing(media)
+    assert night not in standing and not any(m.get("board") for m in standing) and len(standing) == 2
+    assert SM_fits(night, "Sarah waits by the door. night") and not SM_fits(night, "Sarah pours tea. morning")
+
+
+def test_a_view_of_a_place_is_made_from_its_picture(film, tmp_path):
+    pid = _place(film)["id"]
+    bible.add_media(film, "environment", pid, _png(tmp_path), "Kitchen", "master")
+    _make(film, tmp_path, kind="environment", id=pid, view="reverse")
+    payload = Fake.sent[-1][1]
+    assert payload["image_urls"] and "same place" in payload["prompt"]
+
+
+def test_an_expression_made_for_a_shape_does_not_stand_for_the_person_alone(film, tmp_path):
+    bible.add_media(film, "character", "c_sarah", _png(tmp_path), "Sheet", "master")
+    _shape(film)
+    p = _make(film, tmp_path, id="c_sarah", view="expression", what="smug")[0]
+    C.use(film, {"id": "c_sarah", "job": p["job"]})
+    ch = _sarah(film)
+    assert [m["label"] for m in make._for_shape(ch)] == ["Sheet"]
+    cands = sheetmatch.moment_candidates(ch["media"])
+    assert sheetmatch.pick_for_shot(cands, "She gives a smug look") and not sheetmatch.pick_for_shot(cands, "Sarah pours tea")
+
+
+def SM_fits(m, text):
+    return sheetmatch.fits(m, text)
+
+
+def _png(tmp_path):
+    p = tmp_path / "ref.png"
+    p.write_bytes(PNG)
+    return str(p)
+
+
+def test_the_screen_offers_the_same_kinds_of_picture_as_the_engine():
+    text = open(os.path.join(os.path.dirname(__file__), "..", "..", "src", "pictureViews.ts"), encoding="utf-8").read()
+    table = text[text.index("export const PICTURE_VIEWS"):text.index("export const FIRST_VIEW")]
+    for kind, views in C.VIEWS.items():
+        block = table[table.index(f"  {kind}: ["):]
+        block = block[:block.index("\n  ],")]
+        shown = dict(re.findall(r'\{ id: "(\w+)", label: "([^"]+)"', block))
+        assert shown == {k: v["label"] for k, v in views.items()}, kind
+        needs = set(re.findall(r'\{ id: "(\w+)", label: "[^"]+", what: "list"', block))
+        assert needs == {k for k, v in views.items() if v["what"] == "list"}, kind
+

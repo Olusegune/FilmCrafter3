@@ -128,16 +128,24 @@ Under **Characters**, open **Body & face shape** to make someone longer, wider, 
 
 ![Body and face shape: presets with strengths, and a diagram of the target](img/cast-shape.png)
 
-### Create a picture of a character
+### Create pictures: characters, places and props
 
-In **Cast & World → Characters**, **Create a picture…** (beside the **Pictures** heading) draws the character on any picture model from what you wrote about them, the outfit they wear, the film's look and their body and face shape.
+Every entry under **Cast & World** has **Create a picture…** beside its **Pictures** heading, so you do not need artwork of your own. It is drawn on any picture model from what you wrote, the film's look and, for a character, the outfit worn and the body and face shape.
 
-1. Set the shape first, if you want one.
-2. Choose **Character sheet**, **Full body** or **Face close-up**. With a picture already on the character, **Keep who they are** shows it to the model for the face, hair, colours and outfit; the proportions come from the shape.
-3. Choose the provider and model, read the price, press **Make the picture…** and confirm. Nothing is sent before that.
-4. **Use this** adds the result as the master picture. **Discard** puts it away. Your other pictures stay. Click a picture to see it large, or **Compare side by side**.
+| For | You can make |
+| --- | --- |
+| A character | Character sheet, full body, face close-up, side view, back view, a named **expression**, an expression sheet, a named **pose**, a pose sheet, a named **outfit** |
+| A place | Wide view, reverse angle, from the left, from the right, high angle, a close detail, **another time or state** (at night, wrecked), an angle sheet, a floor plan |
+| A prop | Main view, front, side and back views, a close detail, another state (broken, glowing), a turnaround sheet |
 
-**Everyone at once:** when several people have no picture, **Make missing pictures…** (above the list, or **Make their pictures…** in the next-step bar) shows one price for all of them, asks once, and lets you choose each result. Someone with a picture already made and waiting is not charged again.
+1. Make the main picture first (character sheet, wide view or main view) and **Use this**: the others are then made from it, so they show the same person, place or object.
+2. Choose the kind of picture. For expressions, poses, outfits, details and states, say what you want; separate several with commas for one picture each. **Choose several kinds at once** puts, say, three angles of a set under one price (eight pictures at most in one go).
+3. Choose the provider and model, read the price, press **Make** and confirm. Nothing is sent before that, and the film's budget is checked first.
+4. **Use this** adds the result. A main view becomes the master picture; the others are added beside it. **Discard** puts a result away. Click a picture to see it large, or **Compare side by side**.
+
+**Which shots get which picture:** the main pictures and other angles go wherever the person, place or prop does. A named expression, pose or outfit, a close detail, or another time or state goes only to the shots whose words (or scene heading) name it. Angle sheets, turnaround sheets and floor plans are for you to look at; shots get one only when there is no other picture.
+
+**Everything missing at once:** when several people, places or props have no picture, **Make missing pictures…** above the list shows one price for all of them, asks once, and lets you choose each result. One with a picture already made and waiting is not charged again.
 
 ![Create a picture of a character](img/cast-picture.png)
 

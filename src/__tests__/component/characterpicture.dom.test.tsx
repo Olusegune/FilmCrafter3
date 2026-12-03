@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { CharacterPictureSheet, MissingPicturesSheet } from "../../CharacterPicture";
+import { CharacterPictureSheet, MissingPicturesSheet, PictureSheet } from "../../CharacterPicture";
 import { api, type BibleCharacter } from "../../api";
 import { ask } from "../../ask";
 
@@ -109,3 +109,34 @@ describe("making the missing pictures", () => {
     expect(queued()[0][1]).toMatchObject({ ids: ["a", "b"], confirmed: true });
   });
 });
+
+describe("places, props and named pictures", () => {
+  const kitchen = { id: "e_kitchen", name: "Kitchen", media: [] };
+  const place = (media: unknown[] = []) => render(<PictureSheet dir="f" kind="environment" entry={{ ...kitchen, media: media as never }} rev={1} onClose={() => {}} onUsed={() => {}} />);
+  const estimates = () => calls.filter(([a]) => a === "estimate").map(([, d]) => d);
+
+  it("starts with the wide view for a place that has no picture, and warns before other angles", async () => {
+    place();
+    await waitFor(() => expect(estimates()[estimates().length - 1]).toMatchObject({ kind: "environment", id: "e_kitchen", view: "wide" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reverse angle" }));
+    expect(screen.getByRole("note").textContent).toContain("wide view first");
+  });
+
+  it("prices several angles together", async () => {
+    place([{ path: "a.png", kind: "master", label: "Wide" }]);
+    fireEvent.click(screen.getByLabelText("Choose several kinds at once, under one price"));
+    fireEvent.click(screen.getByRole("button", { name: "High angle" }));
+    await waitFor(() => expect(estimates()[estimates().length - 1]).toMatchObject({ views: ["reverse", "high"] }));
+  });
+
+  it("asks which expression before asking for a price", async () => {
+    show();
+    await waitFor(() => expect(estimates()).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Expression" }));
+    expect(screen.getByText("Say which expression to see the price.")).toBeTruthy();
+    expect(estimates()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "+ worried" }));
+    await waitFor(() => expect(estimates()[estimates().length - 1]).toMatchObject({ view: "expression", what: { expression: "worried" } }));
+  });
+});
+

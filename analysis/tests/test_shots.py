@@ -179,3 +179,11 @@ def test_the_command_line(film, capsys):
 def test_a_title_page_does_not_become_shots():
     sc = shots.scene_blocks('MY FILM\n\nREVISED DRAFT\n\nINT. KITCHEN - DAY\n\nSarah pours tea.\n')
     assert [s["number"] for s in sc] == [1] and sc[0]["heading"] == "INT. KITCHEN - DAY"
+
+
+def test_a_relative_the_action_points_at_without_naming_is_in_the_shot():
+    from filmcrafter_engine import shots as S
+    sc = S.scene_blocks("INT. SHOP - EVENING\n\nAda hugs her father before he can sit down.\n\nSAMUEL\nAh! You found it.\n\nADA\nYou have no idea.\n")[0]
+    assert [c["name"] for c in S._draft_scene(sc, 1, ["SAMUEL", "ADA"])[0]["characters"]] == ["ADA", "SAMUEL"]
+    thing = S.scene_blocks("INT. SHOP - DAY\n\nAda studies her father's spectacles.\n\nCURATOR\nPlease.\n\nADA\nSorry.\n")[0]
+    assert [c["name"] for c in S._draft_scene(thing, 1, ["CURATOR", "ADA"])[0]["characters"]] == ["ADA"]

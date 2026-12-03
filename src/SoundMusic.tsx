@@ -31,7 +31,7 @@ export function SoundMusic({ dir, b, run }: { dir: string; b: BibleView; run: (f
       <div className="sm-areas" role="tablist" aria-label="Sound and music">
         {AREAS.map((a) => <button key={a.id} role="tab" aria-selected={area === a.id} className={area === a.id ? "on" : ""} onClick={() => setArea(a.id)}><b>{a.label}</b><span className="dim">{a.hint}</span></button>)}
       </div>
-      <p className="dim sm-free">Nothing on this page costs anything: it organises, imports and plays. Making new sounds or music comes later and always shows its price first.</p>
+      <p className="dim sm-free">Organising, importing and playing are free. Making voices, sounds or music with AI uses your own plan, and the price is shown before anything is sent.</p>
       {area === "voices" && <Voices dir={dir} b={b} run={run} />}
       {area === "sfx" && <Library dir={dir} kind="sfx" b={b} />}
       {area === "music" && <Library dir={dir} kind="music" b={b} />}

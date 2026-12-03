@@ -10,7 +10,8 @@ export function lineWords(l: Pick<SpendLine, "unit" | "unit_name" | "reported" |
   const money = (x: number) => (l.unit === "usd" ? `$${x.toFixed(2)}` : `${num(x)}${unit}`);
   const parts: string[] = [];
   if (l.reported_operations > 0) parts.push(`${money(l.reported)} reported`);
-  if (l.estimated_operations > 0) parts.push(`about ${money(l.estimated)} (estimate${l.reported_operations > 0 ? `, ${l.estimated_operations} not reported` : ""})`);
+  if (l.estimated_operations > 0 && l.estimated > 0) parts.push(`about ${money(l.estimated)} (estimate${l.reported_operations > 0 ? `, ${l.estimated_operations} not reported` : ""})`);
+  else if (l.estimated_operations > 0) parts.push(`${l.estimated_operations} with no published price`);          // never "about 0": the provider did not say
   if (!parts.length) parts.push("no amount reported");
   return parts.join(" + ");
 }

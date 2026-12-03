@@ -235,3 +235,14 @@ def test_the_prompt_says_who_speaks_but_never_quotes_the_words(film):
     for sh in spoken:
         assert "He said he would call" not in sh["visual_prompt"] and "Did you say something" not in sh["visual_prompt"]
         assert "They speak:" not in sh["visual_prompt"]
+
+
+def test_a_shot_description_keeps_its_sentences_apart_and_carries_the_time_of_the_scene():
+    c = {"id": "S01-01", "scene": 1, "index": 1, "title": "", "story_purpose": "", "action": "Ada wakes.", "dialogue": [], "characters": [{"name": "ADA"}],
+         "environment": {"id": None, "name": "Cockpit"}, "props": [], "camera": {"framing": "wide", "angle": "eye level", "position": "", "lens": "", "movement": "locked off", "focus": ""},
+         "lighting": {"description": "", "time": "Future Orbit"}, "generation": {"duration": 3.0}, "continuity": "", "opening_state": "", "closing_state": "", "blocking": "", "performance": {}}
+    assert make._visual(c).startswith("Ada wakes. People: Ada. In Cockpit.")
+    assert make._visual({**c, "action": "Ada wakes"}).startswith("Ada wakes. People: Ada.")
+    bible_ = {"style": {}, "rules": {}, "characters": [], "environments": [], "props": []}
+    assert make._plan("", bible_, [c])["scenes"][0]["shots"][0]["scene_time"] == "Future Orbit"
+    assert "scene_time" not in make._plan("", bible_, [{**c, "lighting": {"description": "", "time": "Continuous"}}])["scenes"][0]["shots"][0]

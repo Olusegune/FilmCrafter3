@@ -171,3 +171,17 @@ def test_ceiling_beats_a_generous_budget(tmp_path, monkeypatch):
     monkeypatch.setattr(routing, "batch_usd", lambda *a: 400.0)
     with pytest.raises(SystemExit, match="most FilmCrafter will send"):
         routing.guard(d, ["a", "b"], "fal", "m", "video")
+
+
+def test_a_longer_take_is_never_quoted_at_a_shorter_takes_price(monkeypatch):
+    from filmcrafter_engine import render
+    monkeypatch.setattr(render, "kie_cost_memory", lambda: {"v": 30, "v|t=6": 30})
+    assert render.kie_video_credits([], "v", 6) == 30
+    assert render.kie_video_credits([], "v", 10) == 50                      # by the second until a ten-second take has been seen
+    done = [{"provider": "kie", "model": "v", "cost": 48, "payload": {"duration": "10"}}]
+    assert render.kie_video_credits(done, "v", 10) == 48
+    monkeypatch.setattr(render, "kie_cost_memory", lambda: {"flat": 100})
+    assert render.kie_video_credits([], "flat", 5) == 100 and render.kie_video_credits([], "flat", 10) == 200
+    assert render.kie_video_credits([], "flat", 3) == 100                   # a short take is not assumed cheaper
+    assert render.kie_video_credits([], "unknown", 5) is None
+

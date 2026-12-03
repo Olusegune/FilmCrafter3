@@ -187,7 +187,7 @@ def batch_usd(d: str, shot_ids: list[str], provider: str, model: str | None, kin
 def pending_usd(d: str) -> float:
     """Queued and in-flight renders not yet counted as spent (they will be)."""
     from .budget import KIE_USD_PER_CREDIT
-    from .render import kie_cost_memory
+    from .render import kie_cost_memory, kie_video_credits
     jobs = _read(os.path.join(d, "jobs.json"), {"jobs": []})["jobs"]
     mem, total = kie_cost_memory(), 0.0
     for j in jobs:
@@ -195,6 +195,8 @@ def pending_usd(d: str) -> float:
             continue
         if j.get("estimate_usd") is not None:
             total += float(j["estimate_usd"])
+        elif j["provider"] == "kie" and j.get("ask_seconds") and kie_video_credits(jobs, j["model"], float(j["ask_seconds"])) is not None:
+            total += kie_video_credits(jobs, j["model"], float(j["ask_seconds"])) * KIE_USD_PER_CREDIT      # for a take of the length it asks for
         elif j["provider"] == "kie" and mem.get(f"{j['model']}|{j['size_key']}" if j.get("size_key") else j["model"]):
             total += mem[f"{j['model']}|{j['size_key']}" if j.get("size_key") else j["model"]] * KIE_USD_PER_CREDIT      # at the size the job asks for, never the basic size's price
         elif j.get("size_key"):

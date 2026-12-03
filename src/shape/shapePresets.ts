@@ -67,7 +67,7 @@ export const shapePresets: ReadonlyArray<ShapePreset> = [
   part('tiny-feet', 'Tiny feet', 'feet', { footSize: 0.6 }, 'tiny feet', 'Small feet.', 'a figure with tiny small feet'),
 
   // ---- the face and its features (a close-up of the head)
-  feature('huge-eyes', 'Huge eyes', 'eyes', { eyeSize: 0.36 }, 'huge eyes', 'Very large eyes.', 'a close-up head with huge round eyes'),
+  feature('huge-eyes', 'Huge eyes', 'eyes', { eyeSize: 0.31 }, 'huge eyes', 'Very large eyes.', 'a close-up head with huge round eyes'),
   feature('small-eyes', 'Small eyes', 'eyes', { eyeSize: 0.1 }, 'small narrow eyes', 'Small eyes.', 'a close-up head with small narrow eyes'),
   feature('wide-eyes', 'Wide-set eyes', 'eye-spacing', { eyeSpacing: 1.85 }, 'wide-set eyes', 'Eyes far apart.', 'a close-up head with eyes set very far apart'),
   feature('close-eyes', 'Close-set eyes', 'eye-spacing', { eyeSpacing: 0.55 }, 'close-set eyes', 'Eyes close together.', 'a close-up head with eyes set very close together'),

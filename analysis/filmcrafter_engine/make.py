@@ -115,7 +115,9 @@ def _visual(c: dict) -> str:
     if plate:
         from . import vpstudio
         clause = " " + vpstudio.plate_clause(prod)
-    return (f"{what}{' ' if what and not what.endswith(('.', '!', '?')) else ''}{('People: ' + who + '.') if who else ''}{place}{(' Props: ' + things + '.') if things else ''}{say}{clause}").strip()
+    if what and not what.endswith((".", "!", "?")):
+        what += "."
+    return (f"{what}{(' People: ' + who + '.') if who else ''}{place}{(' Props: ' + things + '.') if things else ''}{say}{clause}").strip()
 
 
 def _aliases(bible: dict, cons: list[dict]) -> dict[str, list[str]]:
@@ -147,15 +149,24 @@ def _for_shape(ch: dict) -> list[dict]:
     now = shape_mark((ch.get("shape") or {}).get("words"))
     media = ch["media"]
     if now:
-        fit = [m for m in media if m.get("made_shape") == now]
+        fit = [m for m in media if m.get("made_shape") == now and m.get("kind") not in SM.MOMENT_KINDS]      # an expression or pose made for the shape cannot stand for the person alone
         if fit:
             return fit
     natural = [m for m in media if not m.get("made_shape")]
     return natural or media
 
 
+def _standing(media: list[dict]) -> list[dict]:
+    """A place's or prop's pictures that go wherever it does: not the ones of one time, state or detail, and sheets of several views only when there is nothing else."""
+    always = [m for m in media if not m.get("moment")]
+    return ([m for m in always if not m.get("board")] or always)[:6]
+
+
 def _goes_by(entry: dict, aliases: dict, name: str) -> bool:
     return (name or "").lower() in [n.lower() for n in (entry["name"], *aliases.get(entry["id"], []))]
+
+
+HEADING_NOT_A_TIME = {"continuous", "later", "moments later", "same", "same time"}      # how the scene follows the last one: nothing to draw
 
 
 def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
@@ -185,6 +196,9 @@ def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
                 "environment": ". ".join(x for x in (env, (bible_env or {}).get("description", "")) if x),
                 "lighting": c["lighting"]["description"], "acting_beats": _beats_text(c), "source_shots": [c["id"]],
                 "continuity_notes": [x for x in (c["continuity"], ("Starts: " + c["opening_state"]) if c["opening_state"] else "", ("Ends: " + c["closing_state"]) if c["closing_state"] else "", c["blocking"], _plan_words(c)) if x]}
+        when = " ".join(str(c["lighting"].get("time") or "").split())
+        if when and when.lower() not in HEADING_NOT_A_TIME:
+            shot["scene_time"] = when
         described = []
         for x in c.get("props") or []:
             p = next((p for p in bible["props"] if p["id"] == x.get("prop_id")), None) or next((p for p in bible["props"] if _goes_by(p, aliases, x.get("name", ""))), None)
@@ -245,7 +259,7 @@ def sync(d: str) -> dict:
     for kind, key, lkind in (("character", "characters", "character"), ("environment", "environments", "set"), ("prop", "props", "prop")):
         for it in bible[key]:
             files = []
-            for mm in (SM.identity(_for_shape(it)) if kind == "character" else it["media"][:6]):    # a person's own pictures: who they are first; their expressions, poses and outfits go only to the shots they fit
+            for mm in (SM.identity(_for_shape(it)) if kind == "character" else _standing(it["media"])):    # a person's own pictures: who they are first; their expressions, poses and outfits go only to the shots they fit
                 src = os.path.join(d, mm["path"])
                 if os.path.isfile(src):
                     dst = os.path.join(refs, f"{file_part(it['id'], 40)}-{file_name(os.path.basename(mm['path']), 48)}")
@@ -302,12 +316,42 @@ def _moment_references(d: str, rd: str, bible: dict, cons: list[dict], refs: str
                     if not os.path.exists(dst):
                         shutil.copyfile(src, dst)
                     what = {"expression": "expression", "pose": "pose", "wardrobe": "outfit"}[cand["kind"]]
-                    name = f"{ch['name']} ({what}: {os.path.splitext(os.path.basename(m['path']))[0][:30]})"
+                    name = f"{ch['name']} ({what}: {(m.get('label') if m.get('named') else os.path.splitext(os.path.basename(m['path']))[0])[:30]})"
                     library.upsert(rd, {"id": iid, "kind": "character", "name": name, "files": ["assets/refs/" + os.path.basename(dst)],
                                         "notes": f"The {what} picture for {ch['name']} that fits this shot: keep the same person, with this {what}."})
                     made_ids[iid] = iid
                     made += 1
                 library.assign(rd, "shot", c["id"], iid, True)
+    return made + _state_references(d, rd, bible, cons, refs)
+
+
+def _state_references(d: str, rd: str, bible: dict, cons: list[dict], refs: str) -> int:
+    """A place's or prop's picture of one time, state or detail goes only to the shots of that place or prop whose words (or scene heading) name it."""
+    from . import library
+    made = 0
+    aliases = _aliases(bible, cons)
+    for kind, key, lkind in (("environment", "environments", "set"), ("prop", "props", "prop")):
+        for it in bible[key]:
+            pictures = [m for m in it["media"] if m.get("moment") and os.path.isfile(os.path.join(d, m["path"]))]
+            if not pictures:
+                continue
+            if kind == "environment":
+                users = [c for c in cons if c.get("scene") in (it.get("scenes") or [])]
+            else:
+                users = [c for c in cons if any((x.get("prop_id") == it["id"]) or _goes_by(it, aliases, x.get("name", "")) for x in c.get("props") or [])]
+            for m in pictures:
+                shots = [c["id"] for c in users if SM.fits(m, f"{SM.shot_text(c)} {(c.get('lighting') or {}).get('time') or ''}")]
+                if not shots:
+                    continue
+                iid = "fc-sm-" + file_part(it["id"], 30) + "-" + hashlib.sha1(m["path"].encode("utf-8"), usedforsecurity=False).hexdigest()[:8]
+                dst = os.path.join(refs, f"{file_part(it['id'], 40)}-{file_name(os.path.basename(m['path']), 48)}")
+                if not os.path.exists(dst):
+                    safeio.copy_whole(os.path.join(d, m["path"]), dst)
+                library.upsert(rd, {"id": iid, "kind": lkind, "name": f"{it['name']} ({m['label']})", "files": ["assets/refs/" + os.path.basename(dst)],
+                                    "notes": f"{it['name']} as it is in this shot: {m['label']}."})
+                for sid in shots:
+                    library.assign(rd, "shot", sid, iid, True)
+                made += 1
     return made
 
 

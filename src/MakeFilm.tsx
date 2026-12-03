@@ -15,6 +15,7 @@ import { VoiceChip } from "./VoiceChip";
 import { useVoiceDrop } from "./VoiceDrop";
 import type { VoiceStatus } from "./api";
 import * as I from "./icons";
+import { RoutingSheet } from "./Routing";
 
 export type MakeTab = "storyboard" | "keyframe" | "video" | "deliver";
 const TABS: { id: MakeTab; label: string; blurb: string }[] = [
@@ -28,13 +29,13 @@ const PRESETS: [string, string][] = [...EXPORT_FORMATS.map((f): [string, string]
 
 type HandCheck = { flagged: { shot: string; state: "fail" | "look"; detail: string }[]; shots: string[]; usd_est: number; can_check: boolean; unavailable: string };
 type CheckRun = { checked: number; passed: number; failed: { shot: string; detail: string }[]; look: { shot: string; detail: string }[]; errors: { shot: string; error: string }[] };
-type Pick = { provider?: string; model?: string; label?: string; price_usd?: number | null; reason?: string };
+type Pick = { provider?: string; model?: string; label?: string; price_usd?: number | null; reason?: string; mode?: string };
 
 /**
  * Making the film: storyboard, hero keyframes, video, then sound and export. Every step that costs money shows the price first and waits for a yes.
  * Chosen and locked work is never replaced by a new generation.
  */
-export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlaces }: { dir: string; tab: MakeTab; onTab: (t: MakeTab) => void; autoBreakdown?: boolean; openVoice?: boolean; onOpenPlaces?: () => void }) {
+export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsked, onOpenPlaces, onProgress }: { dir: string; tab: MakeTab; onTab: (t: MakeTab) => void; autoBreakdown?: boolean; openVoice?: boolean; onVoiceAsked?: () => void; onOpenPlaces?: () => void; onProgress?: () => void }) {
   const [st, setSt] = useState<MakeStatus | null>(null);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
@@ -42,6 +43,8 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
   const [result, setResult] = useState<ExportResult | null>(null);
   const [preset, setPreset] = useState("youtube");
   const [voiceOpen, setVoiceOpen] = useState(!!openVoice);
+  const [planOpen, setPlanOpen] = useState(false);
+  useEffect(() => { if (openVoice) { setVoiceOpen(true); onVoiceAsked?.(); } }, [openVoice]);   // eslint-disable-line react-hooks/exhaustive-deps -- asked once: coming back to the Studio later does not open it again
   const [grid, setGrid] = useState(() => { try { return localStorage.getItem("pf-thirds") === "1"; } catch { return false; } });                      // the first-film guide can take you straight to the voices
   const dropped = useVoiceDrop(dir, !voiceOpen);                                  // drop a recording on a card
   const [voices, setVoices] = useState<VoiceStatus | null>(null);                 // how many of the film's voices are your own recordings
@@ -53,6 +56,8 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
   const [picked, setPicked] = useState<string | null>(null);                 // the shot chosen on the strip: its card is brought into view
 
   const load = useCallback(() => api.make("status", dir).then(setSt).catch((e) => setErr(errorText(e))), [dir]);
+  const seen = st ? JSON.stringify(st) : "";
+  useEffect(() => { if (seen) onProgress?.(); }, [seen]);   // eslint-disable-line react-hooks/exhaustive-deps -- shots made, pictures chosen or locked: the bar above looks again
   useEffect(() => {
     let live = true;
     (async () => {
@@ -72,6 +77,8 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
     return () => clearInterval(t);
   }, [st, load]);
   useEffect(() => { const un = api.onRenderIdle(() => void load()); return () => { un.then((f) => f()); }; }, [load]);
+  const working = !!st?.active;                                           // work left from before the app was closed: the renderer is started here too, or it waits (paid for) until the timeline is opened
+  useEffect(() => { if (working && st?.render_dir) void api.ensureRenderer(st.render_dir); }, [working, st?.render_dir]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const rd = st?.render_dir ?? "";
   const [hc, setHc] = useState<HandCheck | null>(null);                      // what the hands, bodies and faces check found, and what is still unchecked
@@ -104,7 +111,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
     try {
       const kind = stage === "video" ? "video" : "image";
       const pick = await api.routing<Pick>(rd, "pick", { kind });
-      if (!pick?.provider || !pick.model) { setErr(pick?.reason || "Choose a model first: open Settings, then Plan & budget."); return; }
+      if (!pick?.provider || !pick.model) { setErr(pick?.reason || "Choose a model first: press Plan & budget, beside Make all."); return; }
       const n = stage === "video" ? 1 : variants;
       const est = await api.renderEstimate(rd, ids, pick.provider, pick.model, kind).catch(() => null);
       const price = batchPrice(est, n);
@@ -113,7 +120,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
       const bad = stage === "video" ? ids.filter((id) => flagFor(id)?.state === "fail") : [];
       const warn = bad.length ? `\n\nHeads up: the picture for ${bad.join(", ")} was flagged for hands, body or face. The video will inherit it. Consider a new picture first.` : "";
       const again = stage !== "video" && pick.provider !== "comfyui" ? "\nIf the picture check is on and finds a serious fault in one, that picture is made once more and billed again." : "";
-      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.${again}\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: "Make" })) return;
+      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.${again}${pick.mode === "premium" ? "\nThe plan is Premium: the best and dearest models. Plan & budget, beside Make all, has cheaper ones and a spending limit." : ""}\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: "Make" })) return;
       setBusy("make");
       const made = await api.queueRender(rd, ids, pick.provider, pick.model, stage === "video" ? {} : { _variants: n }, [], kind);
       if (stage !== "video") {
@@ -151,6 +158,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
   return (
     <div className={`mk ${grid ? "thirds" : ""}`}>
       {voiceOpen && <VoiceoverSheet dir={dir} onClose={() => setVoiceOpen(false)} />}
+      {planOpen && st && <RoutingSheet dir={st.render_dir} onClose={() => setPlanOpen(false)} />}
       {dropped}
       <div className="mk-head">
         {tab !== "deliver" ? <div className="cw-tabs" role="tablist">{TABS.filter((x) => x.id !== "deliver").map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => onTab(x.id)}>{x.label}
@@ -171,6 +179,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onOpenPlac
           <button className={`btn ghost sm ${grid ? "on" : ""}`} aria-pressed={grid} onClick={() => setGrid((g) => { try { localStorage.setItem("pf-thirds", g ? "0" : "1"); } catch { /* a convenience only */ } return !g; })} title="Draw the rule-of-thirds lines over the pictures, to judge where people sit in the frame">Thirds grid</button>
           <button className="btn primary" disabled={!!busy} onClick={() => generate(stage, st.shots.filter((s) => ready(s, stage) && (stage === "video" || !s[stage].locked) && !done(s, stage)).map((s) => s.id))}>
             Make all that are missing</button>
+          <button className="btn ghost sm" onClick={() => setPlanOpen(true)} title="Which models make this film, and the most it may spend">Plan & budget…</button>
           {stage === "keyframe" && <button className="btn" disabled={!!busy || !hc || st.counts.keyframe === 0} onClick={checkHands}
             title="One AI look at each chosen picture for wrong hands, bodies and faces, before any video is made from it. About two cents each.">{busy === "check" ? "Checking…" : `Check hands & faces${hc?.shots.length ? ` (${hc.shots.length})` : ""}`}</button>}
           <span className="mk-sum num">{st.counts[stage]} of {st.counts.shots} done</span><span className="dim">Each one shows its price first. Locked and chosen work is never replaced.</span>
@@ -254,15 +263,16 @@ function Card({ dir, rd, stage, s, busy, flag, onMake, onBring, onChoose, onLock
   const chosenVideo = s.video.takes.find((t) => t.approved && t.ok) ?? s.video.takes.find((t) => t.ok);
   const preview = stage === "video" ? chosenVideo?.video ?? null : s[stage].chosen;
   const options = stage === "video" ? [] : s[stage].options.filter((o) => o.ok);
+  const waiting = !preview && options.length > 0;                       // pictures are there and none has been chosen yet
   return (
     <article id={`mk-${s.id}`} data-shot-id={s.id} className={`mk-card ${locked ? "locked" : ""}`}>
       <div className="mk-pic">
-        {preview ? (stage === "video" ? <video src={url(preview)} controls preload="metadata" /> : <img src={url(preview)} alt={`${s.id}`} />) : <span className="dim">{open_ ? "Making…" : "Nothing yet"}</span>}
+        {preview ? (stage === "video" ? <video src={url(preview)} controls preload="metadata" /> : <img src={url(preview)} alt={`${s.id}`} />) : <span className="dim">{open_ ? "Making…" : waiting ? "Pick one below" : "Nothing yet"}</span>}
         <span className="mk-id num">{s.id}</span>{flag && stage !== "storyboard" && <span className={`mk-check ${flag.state}`} title={flag.detail}>{flag.state === "fail" ? "hands or face?" : "look closely"}</span>}{open_ && <span className="mk-busy">making</span>}{locked && <span className="mk-lock">locked</span>}
       </div>
       <div className="mk-meta"><b>{s.title || s.id}</b><span className="dim">{s.framing || "—"} · {s.duration}s</span></div>
       <VoiceChip dir={dir} shotId={s.id} compact />
-      {stage === "video" && s.video.takes.length > 1 && <div className="mk-opts">{s.video.takes.filter((t) => t.ok).map((t, i) => (
+      {stage === "video" && s.video.takes.length > 1 && <div className="mk-opts">{s.video.takes.filter((t) => t.ok).reverse().map((t, i) => (      /* the list arrives newest first; Take 1 stays the first one made, so a new take never renumbers the others */
         <button key={t.job} className={t.approved ? "on" : ""} onClick={() => onChoose(t.job)} title={`${t.model}${t.approved ? " (approved)" : ""}`}>Take {i + 1}{t.approved ? " ✓" : ""}</button>))}</div>}
       {options.length > 0 && <div className="mk-opts">{options.map((o) => (
         <button key={o.job} className={s[stage as "storyboard" | "keyframe"].chosen === o.image ? "on" : ""} disabled={locked} onClick={() => onChoose(o.job)} title={o.model}>

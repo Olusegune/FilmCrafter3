@@ -508,16 +508,25 @@ def add_media(d: str, kind: str, id_: str, file: str, label: str = "reference", 
 
 
 @_edit
-def add_portrait(d: str, id_: str, file: str, label: str, made_shape: str = "") -> dict:
-    """A picture of a character made in the app, added as their new master (charpicture.py). `made_shape` marks the body and face shape it was made with."""
+def add_made(d: str, kind: str, id_: str, file: str, label: str, media_kind: str = "master", made_shape: str = "", named: bool = False, moment: bool = False, board: bool = False) -> dict:
+    """A picture made in the app (charpicture.py). "master" becomes the entry's main picture; other kinds are added after what is there. `made_shape` marks the body and face shape
+    it was made with, `named` that its name says what it shows, `moment` that it goes only to the shots that fit, `board` that it holds several views in one picture."""
+    if kind not in KINDS:
+        raise SystemExit("Choose character, environment or prop.")
     b = load(d)
     before = json.loads(json.dumps(b))
-    it = _find(b, "character", check_id(id_, "character"))
-    rel = _copy_in(d, "character", it, file)
-    for m in it["media"]:
-        if m.get("kind") == "master":
-            m["kind"] = "reference"
-    it["media"].insert(0, {"path": rel, "kind": "master", "label": _text(label, 80) or "Master", **({"made_shape": made_shape} if made_shape else {})})
+    it = _find(b, kind, check_id(id_, kind))
+    media_kind = media_kind if media_kind in MEDIA_KINDS else "reference"
+    rel = _copy_in(d, kind, it, file)
+    entry = {"path": rel, "kind": media_kind, "label": _text(label, 80) or media_kind}
+    entry.update({k: v for k, v in (("made_shape", made_shape), ("named", named), ("moment", moment), ("board", board)) if v})
+    if media_kind == "master":
+        for m in it["media"]:
+            if m.get("kind") == "master":
+                m["kind"] = "reference"
+        it["media"].insert(0, entry)
+    else:
+        it["media"].append(entry)
     _save(d, b, before)
     return view(d)
 
