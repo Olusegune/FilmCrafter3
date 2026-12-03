@@ -16,6 +16,7 @@ import { useVoiceDrop } from "./VoiceDrop";
 import type { VoiceStatus } from "./api";
 import * as I from "./icons";
 import { RoutingSheet } from "./Routing";
+import { TryModelSheet } from "./TryModel";
 
 export type MakeTab = "storyboard" | "keyframe" | "video" | "deliver";
 const TABS: { id: MakeTab; label: string; blurb: string }[] = [
@@ -44,6 +45,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
   const [preset, setPreset] = useState("youtube");
   const [voiceOpen, setVoiceOpen] = useState(!!openVoice);
   const [planOpen, setPlanOpen] = useState(false);
+  const [trying, setTrying] = useState<string | null>(null);                  // the shot whose "Try another model" sheet is open
   useEffect(() => { if (openVoice) { setVoiceOpen(true); onVoiceAsked?.(); } }, [openVoice]);   // eslint-disable-line react-hooks/exhaustive-deps -- asked once: coming back to the Studio later does not open it again
   const [grid, setGrid] = useState(() => { try { return localStorage.getItem("pf-thirds") === "1"; } catch { return false; } });                      // the first-film guide can take you straight to the voices
   const dropped = useVoiceDrop(dir, !voiceOpen);                                  // drop a recording on a card
@@ -159,6 +161,8 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
     <div className={`mk ${grid ? "thirds" : ""}`}>
       {voiceOpen && <VoiceoverSheet dir={dir} onClose={() => setVoiceOpen(false)} />}
       {planOpen && st && <RoutingSheet dir={st.render_dir} onClose={() => setPlanOpen(false)} />}
+      {trying && (tab === "video" || tab === "keyframe") && st.shots.some((s) => s.id === trying) && <TryModelSheet dir={dir} rd={rd} stage={tab} s={st.shots.find((s) => s.id === trying)!}
+        onClose={() => setTrying(null)} onChanged={load} />}
       {dropped}
       <div className="mk-head">
         {tab !== "deliver" ? <div className="cw-tabs" role="tablist">{TABS.filter((x) => x.id !== "deliver").map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => onTab(x.id)}>{x.label}
@@ -189,6 +193,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
           onMake={(n) => generate(stage, [s.id], n)} onBring={() => bring(s.id, stage)}
           onChoose={(job) => call("choose", () => api.make("choose", dir, { shot: s.id, stage, job }))}
           flag={flagFor(s.id)}
+          onTry={() => setTrying(s.id)}
           onLock={async (on) => { const f = flagFor(s.id); if (on && stage === "keyframe" && f?.state === "fail" && !await ask(`The check found a problem in this picture: ${f.detail || "hands, body or face look wrong"}.\n\nLock it anyway?`, { ok: "Lock anyway" })) return; await call("lock", () => api.make("lock", dir, { shot: s.id, stage, on })); }} />)}</div></>}
 
       {tab === "deliver" && <div className="mk-deliver">
@@ -229,6 +234,10 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
   );
 }
 
+/** "Try another model" is for a shot that has been made (or tried and failed) and isn't what you wanted. */
+export const canTry = (s: MakeShot, stage: "storyboard" | "keyframe" | "video"): boolean =>
+  stage === "video" ? s.video.takes.some((t) => t.ok || t.state === "failed") : stage === "keyframe" && s.keyframe.options.some((o) => o.ok || o.state === "failed");
+
 const done = (s: MakeShot, stage: "storyboard" | "keyframe" | "video") => stage === "video" ? !!s.video.takes.find((x) => x.ok) : !!s[stage].chosen || s[stage].options.some((o) => o.ok || ["queued", "submitting", "submitted"].includes(o.state));
 /** Two nudges that keep the production in order: test one shot before making them all, and attach the voices before the video (the mouth follows a recording only if it is there when the video is made). */
 export function goldenNotes(stage: "storyboard" | "keyframe" | "video", shots: MakeShot[], voices: VoiceStatus | null): { test: MakeShot | null; voices: boolean } {
@@ -253,8 +262,8 @@ function GoldenNotes({ stage, shots, voices, onVoices }: { stage: "storyboard" |
 /** A stage is open for a shot once the one before it has a choice. */
 const ready = (s: MakeShot, stage: "storyboard" | "keyframe" | "video") => stage === "video" ? !!s.keyframe.chosen : true;      // a video needs its picture; a picture needs nothing (panels are optional)
 
-function Card({ dir, rd, stage, s, busy, flag, onMake, onBring, onChoose, onLock }: { dir: string; rd: string; stage: "storyboard" | "keyframe" | "video"; s: MakeShot; busy: boolean; flag?: { state: "fail" | "look"; detail: string };
-  onMake: (variants: number) => void; onBring: () => void; onChoose: (job: string) => void; onLock: (on: boolean) => void }) {
+function Card({ dir, rd, stage, s, busy, flag, onMake, onBring, onChoose, onLock, onTry }: { dir: string; rd: string; stage: "storyboard" | "keyframe" | "video"; s: MakeShot; busy: boolean; flag?: { state: "fail" | "look"; detail: string };
+  onMake: (variants: number) => void; onBring: () => void; onChoose: (job: string) => void; onLock: (on: boolean) => void; onTry: () => void }) {
   void dir;
   const url = (rel: string | null) => (rel ? api.mediaUrl(`${rd}/${rel}`) : "");
   const open_ = stage === "video" ? s.video.takes.some((t) => ["queued", "submitting", "submitted"].includes(t.state)) : s[stage].options.some((o) => ["queued", "submitting", "submitted"].includes(o.state));
@@ -287,6 +296,7 @@ function Card({ dir, rd, stage, s, busy, flag, onMake, onBring, onChoose, onLock
         {stage !== "video" && (locked ? <button className="link" disabled={busy} onClick={() => onLock(false)}>Unlock</button>
           : <button className="link" disabled={busy || !s[stage].chosen} onClick={() => onLock(true)}>Lock</button>)}
       </div>
+      {canTry(s, stage) && <button className="link mk-try" onClick={onTry} title="Not what you wanted? Make this one shot on another model and compare the two">Try another model…</button>}
     </article>
   );
 }

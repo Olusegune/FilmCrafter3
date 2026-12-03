@@ -1400,11 +1400,12 @@ async fn keyframe_set(app: AppHandle, dir: String, action: String, data: Value, 
     Ok(res)
 }
 
-/// Retry a failed render on a cheaper, proven model (filmcrafter_engine.retrycheap): options | retry. `options` is free and sends nothing; `retry` queues the shot again through the same path as
+/// Retry a failed render on a cheaper, proven model (filmcrafter_engine.retrycheap): options | retry | alternatives (other models for a shot that rendered but looks wrong). `options` and
+/// `alternatives` are free and send nothing; `retry` queues the shot again through the same path as
 /// every other render (key check, mode, budget) and starts the renderer. The screen shows the price and asks first.
 #[tauri::command]
 async fn retry_cheaper(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
-    if !["options", "retry"].contains(&action.as_str()) {
+    if !["options", "retry", "alternatives"].contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
     if action == "retry" {

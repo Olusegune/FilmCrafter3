@@ -1349,3 +1349,16 @@
 .cp-open { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; }
 .cp-person h4 { margin: 10px 0 6px; }
 .cp-side { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 12px; align-content: start; }
+
+/* Try another model: the take in use beside another one, then the models to try. */
+.mk-try { align-self: flex-start; font-size: 12px; }
+.sheet.tm-sheet { width: min(980px, calc(100vw - 32px)); max-width: none; max-height: 90vh; overflow-y: auto; }
+.tm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3, 12px); margin-bottom: var(--sp-4, 16px); }
+.tm-side { display: flex; flex-direction: column; gap: var(--sp-2, 8px); min-width: 0; }
+.tm-side video, .tm-side img, .tm-empty { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 4px; }
+.tm-empty { display: grid; place-items: center; text-align: center; padding: var(--sp-3, 12px); background: var(--panel); border: 1px dashed var(--hair); }
+.tm-side .film-actions { align-items: center; flex-wrap: wrap; }
+.tm-list { display: flex; flex-direction: column; gap: 6px; }
+.tm-row { display: grid; grid-template-columns: 1fr auto auto; gap: var(--sp-3, 12px); align-items: center; padding: var(--sp-2, 8px) var(--sp-3, 12px); border: 1px solid var(--hair); border-radius: 4px; }
+.tm-row p { margin: 2px 0 0; font-size: 12px; }
+@media (max-width: 760px) { .tm-pair { grid-template-columns: 1fr; } }

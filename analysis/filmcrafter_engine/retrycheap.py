@@ -13,7 +13,10 @@ Rules that keep this safe and sensible:
   - Pictures keep one model: an automatic retry never switches a picture model (people would stop looking the same), and a manual one says so and shows the warning.
   - The new job is an ordinary job: the project budget applies and the price is shown first; the failed one stays in the list, marked as retried.
 
-  python -m filmcrafter_engine.retrycheap <options|retry> <project> --data '{...}'
+`alternatives` is the other side of the same question: a render that SUCCEEDED but looks wrong. It lists up to three other proven models for a shot, whether they cost more or less, the ones not yet
+tried on it first. It sends nothing; the new take is queued like any other render, for that shot only, after the price and a yes.
+
+  python -m filmcrafter_engine.retrycheap <options|retry|alternatives> <project> --data '{...}'
 """
 from __future__ import annotations
 
@@ -40,6 +43,13 @@ def _job(d: str, job_id: str) -> dict:
     if not j:
         raise SystemExit("That render job no longer exists.")
     return j
+
+
+def _same(provider: str, model: str, other_provider: str, other: str) -> bool:
+    """Whether two records name one model. Kie's jobs can carry the name its documentation gives a model, without the maker in front (gpt-image-... for gpt/gpt-image-...)."""
+    if provider != other_provider:
+        return False
+    return model == other or (provider == "kie" and (("/" not in model and other.endswith("/" + model)) or ("/" not in other and model.endswith("/" + other))))
 
 
 def _original_price(j: dict) -> float | None:
@@ -98,7 +108,7 @@ def options(d: str, job_id: str) -> dict:
             needs_end = False
     rows = []
     for m in models(kind):
-        if (m["provider"], m["model"]) == (j["provider"], j["model"]) or not m["verified"] or m["price_usd"] is None:
+        if _same(m["provider"], m["model"], j["provider"], j["model"]) or not m["verified"] or m["price_usd"] is None:
             continue
         if needs_end:
             try:
@@ -145,6 +155,65 @@ def retry(d: str, job_id: str, provider: str, model: str, auto: bool = False) ->
     return {"queued": [m["id"] for m in made], "jobs": made, "model": model, "provider": provider, "price_usd": pick["price_usd"], "label": pick["label"]}
 
 
+def _in_use(d: str, shot: str, kind: str, jobs: list[dict]) -> dict | None:
+    """The take or keyframe the film uses for this shot now: the one chosen, else the newest finished one."""
+    done = sorted((j for j in jobs if j.get("state") == "ready"), key=lambda j: j.get("created") or 0, reverse=True)
+    if kind == "video":
+        chosen = ((_read(os.path.join(d, "shots.json"), {}) or {}).get(shot) or {}).get("approved")
+        hit = next((j for j in done if j.get("id") == chosen), None)
+    else:
+        chosen = (((_read(os.path.join(d, "keyframes.json"), {}) or {}).get("production")) or {}).get(shot)
+        hit = next((j for j in done if chosen and str(chosen).removeprefix("project:") == j.get("output")), None)
+    return hit or (done[0] if done else None)
+
+
+def alternatives(d: str, shot: str, kind: str = "video") -> dict:
+    """Other proven models to make this shot with, when a finished take is not what you wanted. Free: it reads files and sends nothing."""
+    from . import frames
+    from .modelblurbs import ONE_MODEL_ADVICE
+    from .routing import models
+    if kind not in ("video", "image"):
+        raise SystemExit("Choose a video or a keyframe.")
+    jobs = [j for j in (_read(os.path.join(d, "jobs.json"), {"jobs": []}) or {}).get("jobs", [])
+            if isinstance(j, dict) and j.get("shot_id") == shot and j.get("state") != "dismissed"
+            and (j.get("kind", "video") == "video" if kind == "video" else j.get("kind") == "image" and j.get("frame", "start") != "end" and j.get("purpose") != "storyboard")]
+    now = _in_use(d, shot, kind, jobs)
+    needs_end = False
+    if kind == "video":
+        try:
+            plan_name, plan = frames._plan(d)
+            needs_end = bool(frames.end_ref(d, plan_name, plan, shot))
+        except Exception:
+            needs_end = False
+    rows: dict = {}
+    for m in models(kind):                                      # cheapest first, so the first provider seen for a model is its cheapest
+        if not m["verified"] or m["price_usd"] is None or m["family"] in rows:
+            continue
+        if needs_end:
+            try:
+                if not frames.model_for(m["provider"], m["model"], True).get("supports_end"):
+                    continue
+            except Exception:
+                continue
+        if kind == "image" and m.get("sees_references") is False:
+            continue
+        mine = sorted((j for j in jobs if _same(m["provider"], m["model"], j.get("provider") or "", j.get("model") or "")), key=lambda j: j.get("created") or 0)
+        rows[m["family"]] = {"provider": m["provider"], "model": m["model"], "label": m["label"], "price_usd": m["price_usd"], "strength": m.get("strength", ""),
+                             "tried": sum(1 for j in mine if j.get("state") == "ready"),
+                             "last_error": (mine[-1].get("error") or "") if mine and mine[-1].get("state") == "failed" else "",
+                             "warning": ONE_MODEL_ADVICE if kind == "image" else ""}
+    if now:                                                     # the model in use is not "another model", on this provider or any other
+        from .router import FAMILIES
+        used = {k for k, f in FAMILIES.items() if _same(now["provider"], now["model"], now["provider"], f.get(now["provider"]) or "")}
+        used |= {m["family"] for m in models(kind) if _same(m["provider"], m["model"], now["provider"], now["model"])}
+        rows = {k: v for k, v in rows.items() if k not in used}
+    picked = sorted(rows.values(), key=lambda r: (r["tried"] > 0, bool(r["last_error"]), r["price_usd"]))[:MAX_OPTIONS]
+    out = {"shot": shot, "kind": kind, "current": {"job": now["id"], "provider": now["provider"], "model": now["model"]} if now else None, "options": picked}
+    if not picked:
+        out["reason"] = "No other model that FilmCrafter has proved, with a known price, is available on the services you have keys for."
+    return out
+
+
 def due(jobs: list[dict], run_started: int) -> list[dict]:
     """The failed jobs the renderer should look at now: failed during THIS run (an old failure is never retried behind your back when a new render starts), and not looked at already."""
     return [j for j in jobs if j.get("state") == "failed" and not j.get("auto_retry_checked") and (j.get("updated") or 0) >= run_started]
@@ -178,13 +247,16 @@ def after_failure(d: str, store, job: dict) -> str | None:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-retrycheap")
-    ap.add_argument("action", choices=["options", "retry"])
+    ap.add_argument("action", choices=["options", "retry", "alternatives"])
     ap.add_argument("project")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
     x = json.loads(a.data)
     try:
-        res = options(a.project, str(x.get("job", ""))) if a.action == "options" else retry(a.project, str(x.get("job", "")), str(x.get("provider", "")), str(x.get("model", "")))
+        if a.action == "alternatives":
+            res = alternatives(a.project, str(x.get("shot", "")), str(x.get("kind") or "video"))
+        else:
+            res = options(a.project, str(x.get("job", ""))) if a.action == "options" else retry(a.project, str(x.get("job", "")), str(x.get("provider", "")), str(x.get("model", "")))
         print(json.dumps({"event": "result", "data": res}), flush=True)
         return 0
     except SystemExit as e:

@@ -518,7 +518,11 @@ mockIPC((cmd, a) => {
       if (x.action === "options") return { shots: {}, active: 0 };
       return null;
     case "hand_fix": return x.action === "plan" ? { model: { label: "Nano Banana", price_usd: 0.03 }, variants: 1, usd_est: 0.03 } : null;
-    case "retry_cheaper": return { can: true, original_usd: 0.9, options: [
+    case "retry_cheaper":
+      if (x.action === "alternatives") return { shot: "S01-01", kind: "video", options: [
+        { provider: "kie", model: "wan/3-0-video", label: "Wan 3.0", price_usd: 0.35, strength: "Low price.", tried: 0, last_error: "", warning: "" },
+        { provider: "kie", model: "kling-2.6/image-to-video", label: "Kling", price_usd: 0.63, strength: "Good motion.", tried: 0, last_error: "", warning: "" }] };
+      return { can: true, original_usd: 0.9, options: [
       { provider: "fal", model: "fal-ai/wan/v2.2-a14b/image-to-video/turbo", label: "Wan 2.2 Turbo", price_usd: 0.1, cheaper: true, saves_usd: 0.8, strength: "A cheap, quick Wan; proven to land on an end picture.", warning: "" },
       { provider: "kie", model: "wan/3-0-video", label: "Wan 3.0", price_usd: 0.45, cheaper: true, saves_usd: 0.45, strength: "Low price. FilmCrafter's Balanced video choice.", warning: "" }] };
     case "routing":
