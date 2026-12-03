@@ -136,6 +136,14 @@ def test_a_suggestion_that_no_longer_fits_the_cut_is_refused_not_applied(film):
         SE.reject(film, "deadbeef00")
 
 
+def test_a_moment_already_given_is_not_offered_again_and_comes_back_with_undo(film):
+    p = next(x for x in SE.propose(film)["proposals"] if x["kind"] == "react")
+    SE.accept(film, p["id"])
+    assert p["title"] not in titles(SE.propose(film))
+    G.undo(film)
+    assert p["title"] in titles(SE.propose(film))
+
+
 def test_accepting_the_listener_suggestion_makes_the_film_longer_by_exactly_that_much(film):
     p = next(x for x in SE.propose(film)["proposals"] if x["kind"] == "react")
     SE.accept(film, p["id"])

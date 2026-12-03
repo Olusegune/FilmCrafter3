@@ -263,6 +263,7 @@
 .cw-title .btn { display: inline-flex; align-items: center; gap: 6px; }
 .mk { align-items: center; }
 .mk > * { width: min(1400px, 100%); }
+.mk > .overlay { width: auto; }                       /* a sheet opened from Make covers the whole window, not just the page's column */
 
 /* ---- the step along the top shows how far it is; Back and Next along the bottom ---- */
 .film-stages li button small { margin-left: 7px; padding: 1px 8px; border-radius: 999px; background: rgba(244, 247, 250, 0.10); font-size: 10.5px; letter-spacing: 0; text-transform: none; color: var(--text-quiet, #8b97a7); }
@@ -1332,6 +1333,11 @@
 .cp-prompt p { overflow-wrap: anywhere; color: var(--text-quiet, #8b97a7); }
 .cp-sheet .rg-card img { object-fit: contain; }
 .cp-foot { margin-top: 14px; }
+.cp-hint { margin: 0 0 8px; font-size: 12.5px; color: var(--gold, #e8b45c); }
+.cp-angles { margin: 0 0 8px; font-size: 12.5px; }
+.cp-what .field { margin-bottom: 6px; }
+.cp-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.cw-picuse { font-size: 11px; overflow-wrap: anywhere; }
 .cp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12.5px; }
 .cp-tags b { margin-right: 4px; font-weight: 600; }
 .cp-tags span { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 180, 92, 0.45); background: rgba(232, 180, 92, 0.08); }

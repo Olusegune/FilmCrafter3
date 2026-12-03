@@ -137,6 +137,7 @@ def propose(d: str, recipe_id: str = DEFAULT_RECIPE, scene: int | None = None, o
     scene_of = {sh["id"]: sc.get("number") for sh, sc in D.shots_of(plan)}
     people = {sh["id"]: [p for p in sh.get("performers") or [] if isinstance(p, str)] for sh, _ in D.shots_of(plan)}
     rejected = set(_state(d)["rejected"])
+    planned = {sh["id"]: float(sh.get("end") or 0) - float(sh.get("start") or 0) for sh, _ in D.shots_of(plan)}
     clips = _clips(cut)
     out: list[dict] = []
     kept: list[dict] = []
@@ -182,7 +183,8 @@ def propose(d: str, recipe_id: str = DEFAULT_RECIPE, scene: int | None = None, o
             prev = clips[i - 1]
             pw = dialogue.get(prev["shot"], (0, 0))[0]
             listener = [p for p in people.get(sid, []) if p not in people.get(prev["shot"], [])] or people.get(sid, [])
-            if pw and prev["shot"] != sid and prev["start"] + prev["duration"] == c["start"] and listener:
+            held = planned.get(sid, 0) > 0 and dur_s > planned[sid] + 0.25       # already longer than planned: a moment has been given, and it is not stacked
+            if pw and prev["shot"] != sid and prev["start"] + prev["duration"] == c["start"] and listener and not held:
                 have = takes.get(sid, 0.0)
                 extra = T.snap(T.seconds_to_ticks(r["reaction"], fps), fps)
                 room = None if have is None else T.seconds_to_ticks(have, fps) - (c["source_in"] + c["duration"])

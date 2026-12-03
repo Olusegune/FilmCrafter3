@@ -171,3 +171,9 @@ def test_a_lower_third_appears_in_the_film_while_it_is_up_and_not_before(film, t
             assert changed > 3000                                                               # the bar, the line and the two lines of words are drawn over the picture
         else:
             assert a.tobytes() == b.tobytes()                                                   # before its start the film is untouched
+
+
+def test_a_title_cards_tint_lets_the_picture_through(film):
+    tint = O.render_png(film, {"kind": "fill", "color": "#000000", "opacity": 0.55}, 64, 36)[0]
+    solid = O.render_png(film, {"kind": "fill", "color": "#000000"}, 64, 36)[0]
+    assert Image.open(tint).convert("RGBA").getpixel((5, 5))[3] == 140 and Image.open(solid).convert("RGBA").getpixel((5, 5))[3] == 255

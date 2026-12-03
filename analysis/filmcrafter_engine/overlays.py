@@ -246,7 +246,11 @@ def render_image(d: str, o: dict, W: int, H: int):
     if kind == "fill":
         from . import shapes
         a, b = _hex(o.get("color"), "#000000"), _hex(o.get("color2") or o.get("color"), "#000000")
-        return shapes.gradient((W, H), a, b, float(o.get("angle") if o.get("angle") is not None else 180))      # top colour to bottom colour by default; one colour when both are the same
+        im = shapes.gradient((W, H), a, b, float(o.get("angle") if o.get("angle") is not None else 180))      # top colour to bottom colour by default; one colour when both are the same
+        if o.get("opacity") is not None and float(o["opacity"]) < 1:                                         # a tint lets the picture through (the title card's, the end card's)
+            im = im.convert("RGBA")
+            im.putalpha(im.split()[3].point(lambda v: round(v * float(o["opacity"]))))
+        return im
     scale = min(5.0, max(0.1, float(o.get("scale") or 1)))
     if kind == "text":
         from . import fonts, shapes
@@ -428,7 +432,7 @@ def render_png(d: str, o: dict, W: int, H: int) -> tuple[str, tuple[int, int]]:
     key = _sha1(json.dumps([o.get("kind"), o.get("text"), o.get("file"), o.get("size"), o.get("width"), o.get("color"), o.get("color2"), bool(o.get("cover")), W, H,
                                    [o.get(k) for k in ("shape", "icon", "height", "stroke", "stroke_w", "opacity", "rotation", "radius", "filled", "scale", "angle", "gradient", "shadow")],
                                    fonts.signature(d, o.get("font")) if o.get("kind", "text") == "text" else "",
-                                   *(["fx", o.get("glow") or 0, o.get("glow_color") if o.get("glow") else None, o.get("blur") or 0] if (o.get("glow") or o.get("blur")) else []), *composite.signature(o)],         # effects, a mask and a key join the key only when there are some, so a layer without them keeps its picture
+                                   *(["fx", o.get("glow") or 0, o.get("glow_color") if o.get("glow") else None, o.get("blur") or 0] if (o.get("glow") or o.get("blur")) else []), *(["tint"] if o.get("kind") == "fill" and o.get("opacity") is not None else []), *composite.signature(o)],         # effects, a mask and a key join the key only when there are some, so a layer without them keeps its picture
                                   sort_keys=True).encode()).hexdigest()[:14]
     out = os.path.join(d, "cache", "overlays", f"{key}.png")
     if not os.path.exists(out):

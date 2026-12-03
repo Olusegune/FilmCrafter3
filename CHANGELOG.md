@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.62.0 (2026-12-03)
+
+New:
+- **Create pictures for places and props, and many more for characters**, so a film needs no uploaded artwork. Characters: side and back views, named expressions and poses, expression and pose sheets, named outfits. Places: wide view, reverse, left, right and high angles, close details, other times or states, an angle sheet, a floor plan. Props: main, front, side and back views, details, other states, a turnaround sheet. Several can be made under one price, and everything with no picture can be made at once.
+- Pictures of one time, state, detail, expression or pose go only to the shots whose words name them; sheets of several views go to shots only when there is nothing else.
+- **Plan & budget** is beside **Make all** in the card view.
+
+Fixed:
+- The dark tint behind a **Title card**, End card and other motion graphics came out solid, hiding the shot: a full-frame fill ignored its opacity.
+- Pictures or video being made when the app was closed stayed at "Making…" on the **Make** screen until the timeline was opened: the Make screen now carries them on. Nothing is sent or billed twice.
+- In **Make**, video takes were numbered newest first, so every new take renumbered the others and "Take 2" meant the old one. Take 1 is now the first one made.
+- In a drawn, modelled or crafted look, the word "photograph" was deleted from the story itself ("Ada wedges a photograph beside her controls" reached the model without it). A photograph in the action, the props or the world stays.
+- What a scene heading says after the place (night, evening, orbit) is now told to the picture and video models, so a spacecraft in orbit is not drawn over a daytime city.
+- **Sound & Music** warned that FilmCrafter had "no record" of video models it ships with (such as MiniMax Hailuo 2.3) until the model lists had been fetched.
+- A genre feel (Solarpunk, Space opera...) no longer asks for places or scenery the shot does not have.
+- For a scene headed ORBIT or SPACE, the prompt says what is outside the windows (stars, the planet below). Being told only what to leave out, picture models still painted the genre's city there.
+- An action that points at a relative without naming them ("Ada hugs her father") now puts that person in the shot when the scene makes it certain.
+- The story's length estimate counted a whole paragraph as one line (a two-minute script read as "about 20 seconds").
+- The "Next step" bar kept saying the story had no shots after they were made.
+- "Open the voices" made the voice panel open again every time you came back to the Studio.
+- The "Huge eyes" and "Long legs" shape presets warned that their own settings did not fit.
+- Music with no published price showed as "about 0".
+- The Smart Editor said "Ctrl+Z puts it back" where Ctrl+Z did nothing: it now has an Undo button. A moment already given to a shot is no longer offered again on top of itself.
+- A picture asked to look at someone off-screen often got a stranger's shoulder at the edge: the prompt now says nobody else is drawn.
+- A sheet opened from Make (Plan & budget, Voices) did not cover the whole of a wide window.
+- Video on Kie was priced the same whatever the length of the take (20 shots quoted at 600 credits cost 840), so a budget could be passed. Each take is now priced by its length.
+- A shot's description ran its sentences together.
+
+Added:
+- **Plan & budget…** beside "Make all that are missing", and the price confirmation says when the plan is Premium (the dearest).
+
+Changed:
+- A shot whose pictures are waiting for a choice says "Pick one below".
+
 ## 0.61.1 (2026-12-02)
 
 Changed:

@@ -41,7 +41,7 @@ def test_direction_has_axis_eyeline_and_wardrobe(tmp_path):
     C.derive(d)
     t = C.direction(d, shots[1])
     assert "Ada screen-left facing right" in t and "180-degree" in t
-    assert "Ada looks screen-right toward Ben (off-screen)" in t and "red scarf" in t
+    assert "Ada looks screen-right toward Ben (off-screen)" in t and "no head, shoulder or back of anyone else" in t and "red scarf" in t
 
 
 def test_prompt_carries_continuity(tmp_path):

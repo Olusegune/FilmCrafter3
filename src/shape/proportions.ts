@@ -249,7 +249,7 @@ export function warnings(p: ProportionProfile): ProportionWarning[] {
   const v = (id: ControlId) => p.controls[id].value
   if (Math.abs(r.stackedHeight - v('heightInHeads')) > 0.75) out.push({ id: 'conflict-height', controls: ['heightInHeads', 'torsoLength', 'legLength', 'neckLength'], level: 'conflict', message: `Head, neck, torso and legs add up to ${r.stackedHeight} heads, but the height is set to ${v('heightInHeads')}. Adjust one of them.` })
   if (r.eyesAcrossFace > 0.95) out.push({ id: 'conflict-eyes', controls: ['eyeSize', 'eyeSpacing'], level: 'conflict', message: `Two eyes of this size with this spacing take up ${Math.round(r.eyesAcrossFace * 100)}% of the face width; they will not fit.` })
-  if (r.fingertipDrop < 0.55) out.push({ id: 'conflict-reach', controls: ['armLength', 'torsoLength', 'legLength'], level: 'conflict', message: 'The arms are short for this torso and legs: the hands will sit near the hips and may be hard to pose.' })
+  if (r.fingertipDrop < 0.5) out.push({ id: 'conflict-reach', controls: ['armLength', 'torsoLength', 'legLength'], level: 'conflict', message: 'The arms are short for this torso and legs: the hands will sit near the hips and may be hard to pose.' })
   if (v('handSize') > 1 && v('armLength') < 2.1) out.push({ id: 'conflict-hands', controls: ['handSize', 'armLength'], level: 'conflict', message: 'Large hands on short arms often look pasted on; check the hands in the generated views.' })
   if (v('shapeLanguage') > 60 && v('jawChin') > 0.9) out.push({ id: 'conflict-shape', controls: ['shapeLanguage', 'jawChin'], level: 'conflict', message: 'An angular shape language with a very wide, soft jaw pulls two ways.' })
   return out.filter((w) => !w.controls.every((c) => excused.has(c)))

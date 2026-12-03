@@ -63,6 +63,8 @@ def words(text: str) -> set[str]:
 
 
 def label_text(m: dict) -> str:
+    if m.get("named"):                                           # made in the app: its name is what was asked for, and the file's name says nothing
+        return str(m.get("label") or "")
     stem = os.path.splitext(os.path.basename(str(m.get("path") or "")))[0]
     return f"{m.get('label') or ''} {stem}"
 
@@ -75,7 +77,7 @@ def identity(media: list[dict], limit: int = IDENTITY_MAX) -> list[dict]:
     pool = sorted(media, key=rank)
     ident = [m for m in pool if (m.get("kind") or "reference") not in MOMENT_KINDS][:limit]
     if len(ident) < limit:                                       # no room is wasted: a moment picture with no matching words still helps as a face
-        ident += [m for m in pool if m not in ident and not (concepts(label_text(m)) or (m.get("kind") == "wardrobe" and words(label_text(m))))][:limit - len(ident)]
+        ident += [m for m in pool if m not in ident and not (concepts(label_text(m)) or ((m.get("kind") == "wardrobe" or m.get("named")) and words(label_text(m))))][:limit - len(ident)]
     return ident[:limit]
 
 
@@ -92,7 +94,16 @@ def moment_candidates(media: list[dict]) -> list[dict]:
             out.append({"media": m, "kind": k, "concepts": set(), "words": w})
         elif c:
             out.append({"media": m, "kind": k, "concepts": c, "words": set()})
+        elif m.get("named") and w:                               # an expression or pose asked for by name ("smug"): it goes to the shots that use that name
+            out.append({"media": m, "kind": k, "concepts": set(), "words": w})
     return out
+
+
+def fits(m: dict, text: str) -> bool:
+    """Does a place's or prop's picture of one time, state or detail ("at night", "broken") belong in a shot with these words? Every word of its name, or a feeling it names."""
+    name = label_text(m)
+    w, c = words(name), concepts(name)
+    return bool((w and w <= set(_tokens(text))) or (c & concepts(text)))
 
 
 def shot_text(c: dict) -> str:
@@ -112,7 +123,7 @@ def pick_for_shot(candidates: list[dict], text: str) -> list[dict]:
     best: dict[str, tuple[int, dict]] = {}
     for cand in candidates:
         score = len(cand["concepts"] & sc) * 2 + len(cand["words"] & sw)
-        if cand["kind"] == "wardrobe" and cand["words"] and not (cand["words"] <= sw or len(cand["words"] & sw) * 2 > len(cand["words"])):
+        if cand["words"] and not (cand["words"] <= sw or len(cand["words"] & sw) * 2 > len(cand["words"])):
             score = 0                                              # an outfit is sent when the shot names it, not on one shared word like "red"
         if score > 0 and score > best.get(cand["kind"], (0, None))[0]:
             best[cand["kind"]] = (score, cand)

@@ -200,6 +200,16 @@ def _props_in(text: str, props: list[str]) -> list[str]:
     return [p for _, p in sorted(found)]
 
 
+# "Ada hugs her father": a person the action points at without naming. "her father's spectacles" is about a thing, not someone in the shot.
+_RELATION = re.compile(r"\b(?:her|his|their)\s+(?:father|dad|mother|mum|mom|brother|sister|son|daughter|grandfather|grandmother|husband|wife)\b(?!['\u2019]s)", re.I)
+
+
+def _meant_by_relation(text: str, named: list[str], speakers: list[str]) -> list[str]:
+    """The scene's one other speaker, when the action touches a relative it does not name and somebody else in it is named. Anything less certain adds nobody."""
+    others = [s for s in speakers if s not in named]
+    return others if named and len(others) == 1 and _RELATION.search(text) else []
+
+
 def _draft_scene(scene: dict, version: int | None, names: list[str] | None = None, props: list[str] | None = None) -> list[dict]:
     blocks = scene["blocks"]
     in_scene = list(dict.fromkeys(b["speaker"] for b in blocks if b["type"] == "dialogue"))       # who speaks in this scene (the numbered group members among them)
@@ -214,6 +224,8 @@ def _draft_scene(scene: dict, version: int | None, names: list[str] | None = Non
         sh["story_purpose"], sh["action"] = purpose, action[:700]
         sh["dialogue"] = dialogue or []
         who = list(speakers or []) if speakers else _named_in(action, names or [], in_scene)          # the people speaking; or, in an action shot, the people the action names
+        if not speakers:
+            who += _meant_by_relation(action, who, in_scene)
         sh["characters"] = [{"name": n, "character_id": None, "state_id": None, "wardrobe_id": None} for n in who]
         sh["props"] = [{"name": p, "prop_id": None, "state": ""} for p in _props_in(action, props or [])]          # the props the shot's action names
         sh["camera"]["framing"] = framing

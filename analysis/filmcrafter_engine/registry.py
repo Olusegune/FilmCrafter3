@@ -296,7 +296,7 @@ def in_use(film: str, path: str | None = None) -> dict:
     unknown. Nothing is changed: a model behind an approved or chosen asset is never swapped by this."""
     from . import audiolib as AL
     from . import cast_voice as C
-    from . import library, make
+    from . import library, make, router
     rows: dict[str, dict] = {}
 
     def add(provider: str, model: str, what: str, approved: bool) -> None:
@@ -326,8 +326,9 @@ def in_use(film: str, path: str | None = None) -> dict:
         e = lookup(r["provider"], r["model"], path)
         st = e["deprecation"]["status"] if e else "unknown"
         avail = e["availability"] if e else "unknown"
-        bad = st in ("deprecated", "retired", "possibly_retired") or avail == "not_listed" or e is None
-        row = {**r, "name": e["name"] if e else r["model"], "deprecation": st, "availability": avail, "known": e is not None, "verified": e["verified"] if e else None}
+        own = next((f["label"] for f in router.FAMILIES.values() if f.get(r["provider"]) == r["model"]), None) if e is None else None      # a model the app ships with is not a stranger, whatever the lists say
+        bad = st in ("deprecated", "retired", "possibly_retired") or avail == "not_listed" or (e is None and not own)
+        row = {**r, "name": e["name"] if e else own or r["model"], "deprecation": st, "availability": avail, "known": bool(e or own), "verified": e["verified"] if e else None}
         out.append(row)
         if bad:
             warn.append({**{k: row[k] for k in ("provider", "model", "name", "used_for", "approved")},

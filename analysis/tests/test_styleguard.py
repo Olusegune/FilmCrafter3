@@ -116,3 +116,23 @@ def test_a_look_chosen_in_the_project_wins_over_a_script_that_says_realism():
     """The reported project: look feature-3d, script VISUAL STYLE 'contemporary African realism'."""
     p = prompt({"style": "feature-3d", "notes": "Match the character sheet exactly: same character designs, skin tones, hair and outfits."})
     assert "African" in p and not has("realism", without_lock(p))
+
+
+def test_a_photograph_in_the_story_is_a_thing_and_stays():
+    shot = {**SHOT, "visual_prompt": "Ada wedges a photograph beside her controls, in photographic light.", "prop_details": ["Photograph: a small creased photograph of Ada and her father"]}
+    p = without_lock(prompt({"style": "feature-3d"}, shot=shot))
+    assert "wedges a photograph beside her controls" in p and "Photograph: a small creased photograph of Ada" in p
+    assert not has("photographic", p)
+
+
+def test_the_time_in_a_scene_heading_is_told_to_the_model():
+    p = prompt({"style": "feature-3d"}, shot={**SHOT, "scene_time": "Future Orbit"})
+    assert "Time and setting from the scene heading" in p and "future orbit" in p
+    assert "scene heading" not in prompt({"style": "feature-3d"})
+
+
+def test_a_scene_in_orbit_says_what_is_outside_the_windows():
+    p = prompt({"style": "feature-3d", "genre": "g-solarpunk"}, shot={**SHOT, "scene_time": "Future Orbit"})
+    assert "Outside every window is orbital space" in p and "planet far below" in p
+    assert "open space" in prompt({"style": "feature-3d"}, shot={**SHOT, "scene_time": "Deep Space"})
+    assert "Outside every window" not in prompt({"style": "feature-3d"}, shot={**SHOT, "scene_time": "Night"})

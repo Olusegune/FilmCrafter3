@@ -31,7 +31,8 @@ test.describe("the Smart Editor", () => {
   test("Accept does it and says how to undo it; Not this one keeps it away", async ({ page }) => {
     await open(page);
     await page.getByRole("listitem", { name: "Tighten the end of S01-01" }).getByRole("button", { name: "Accept" }).click();
-    await expect(page.getByRole("status").filter({ hasText: /Done: Tighten the end of S01-01/ })).toContainText("Ctrl+Z");
+    const done = page.getByRole("status").filter({ hasText: /Done: Tighten the end of S01-01/ });
+    await expect(done.getByRole("button", { name: "Undo" })).toBeVisible();
     await page.getByRole("listitem", { name: "Give S01-02 a little more time" }).getByRole("button", { name: "Not this one" }).click();
     await expect(page.getByRole("listitem", { name: "Give S01-02 a little more time" })).toHaveCount(0);
     await expect(page.getByText(/Left out\. It will not be suggested again/)).toBeVisible();

@@ -20,6 +20,7 @@ export function SmartEditorSheet({ dir, onClose, onChanged }: { dir: string; onC
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [done, setDone] = useState("");
+  const [undoable, setUndoable] = useState(false);
 
   const suggest = useCallback(async (r: string) => {
     setBusy("Looking at the cut…"); setErr(""); setSaid("");
@@ -30,18 +31,23 @@ export function SmartEditorSheet({ dir, onClose, onChanged }: { dir: string; onC
   }, [dir, suggest]);
 
   const act = async (action: "accept" | "reject" | "preview", p: Suggestion) => {
-    setBusy(action === "preview" ? "Making the preview…" : ""); setErr(""); setDone("");
+    setBusy(action === "preview" ? "Making the preview…" : ""); setErr(""); setDone(""); setUndoable(false);
     try {
       if (action === "preview") { const r = await api.smartEditor<{ before: string; after: string }>(dir, "preview", { id: p.id, recipe }); setShown({ id: p.id, before: r.before, after: r.after }); }
       else {
         await api.smartEditor(dir, action, { id: p.id, recipe });
         setShown(null);
-        if (action === "accept") { setDone(`Done: ${p.title}. Ctrl+Z puts it back.`); onChanged?.(); window.dispatchEvent(new Event("pf-cut-changed")); }
+        if (action === "accept") { setDone(`Done: ${p.title}.`); setUndoable(true); onChanged?.(); window.dispatchEvent(new Event("pf-cut-changed")); }
         else setDone("Left out. It will not be suggested again unless you ask for it back.");
         setRes((r) => r && { ...r, proposals: r.proposals.filter((x) => x.id !== p.id) });
         if (action === "accept") await suggest(recipe);
       }
     } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
+  };
+  const undo = async () => {
+    setErr(""); setBusy("Putting it back…");
+    try { await api.grading(dir, "undo"); setUndoable(false); setDone("Put back as it was."); onChanged?.(); window.dispatchEvent(new Event("pf-cut-changed")); await suggest(recipe); }
+    catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
   const ask = async () => {
     if (!text.trim()) return;
@@ -56,7 +62,7 @@ export function SmartEditorSheet({ dir, onClose, onChanged }: { dir: string; onC
         <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
       <p className="sub">It reads the cut, the dialogue, and the beats and directions you wrote, and suggests a few edits it can explain. It never changes your film until you accept one, a pause you asked for is left alone, and one undo takes an accepted suggestion back. Free; nothing is sent anywhere.</p>
       {err && <p className="error-text" role="alert">{err}</p>}
-      {done && <p className="se-done" role="status">{done}</p>}
+      {done && <p className="se-done" role="status">{done} {undoable && <button type="button" className="btn small" disabled={!!busy} onClick={() => void undo()}>Undo</button>}</p>}
       <div className="se-bar">
         <label>Editing style
           <select value={recipe} onChange={(e) => { setRecipe(e.target.value); void suggest(e.target.value); }} disabled={!!busy}>

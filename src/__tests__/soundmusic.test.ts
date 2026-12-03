@@ -40,8 +40,8 @@ describe("the tab is wired in and promises only what it does (wiring guard)", ()
   it("has the four areas the brief asks for", () => {
     for (const w of ["Voices", "Sound effects", "Music", "Sound style"]) expect(sm).toContain(`label: "${w}"`);
   });
-  it("says it costs nothing and never calls a paid or generating action", () => {
-    expect(sm).toContain("Nothing on this page costs anything");
+  it("says what is free and never calls a paid or generating action", () => {
+    expect(sm).toContain("Organising, importing and playing are free");
     expect(sm).not.toMatch(/castVoice\("(design|design_save|clone|speak|preview)"/);          // choosing a voice goes through the existing VoiceMaker, which asks first
     expect(sm).not.toContain("confirmed: true");
     expect(sm).toContain("VoiceMaker } from \"./CastVoices\"");

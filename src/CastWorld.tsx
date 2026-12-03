@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AssistKind, type BibleCharacter, type BibleEnvironment, type BibleProp, type BibleView } from "./api";
 import { AssistSheet, askForHelp } from "./AssistSheet";
-import { CharacterPictureSheet, MissingPicturesSheet } from "./CharacterPicture";
+import { MANY, MissingPicturesSheet, PictureSheet } from "./CharacterPicture";
 import { ask } from "./ask";
 import { askText } from "./askText";
 import { PrincipleIcon } from "./principleIcons";
@@ -64,12 +64,13 @@ export function CastWorld({ dir, initialTab, makePictures, onPicturesAsked }: { 
     return next;
   }, []);
   const [takenOut, setTakenOut] = useState<{ kind: Kind; id: string; name: string } | null>(null);
-  const [batch, setBatch] = useState<string[] | null>(null);                  // the people a "make them all" sheet was opened for
+  const [batch, setBatch] = useState<{ kind: Kind; ids: string[] } | null>(null);       // what a "make them all" sheet was opened for
   const [wantPicture, setWantPicture] = useState<string | null>(null);        // one person whose picture sheet should open by itself
   const missing = b?.characters.filter((c) => !c.media.length).map((c) => c.id) ?? [];
+  const lacking = (kind: Kind) => (b ? (kind === "character" ? b.characters : kind === "environment" ? b.environments : b.props) : []).filter((e) => !e.media.length).map((e) => e.id);
   const startMissing = () => {
     setTab("character"); setFind("");
-    if (missing.length === 1) { setSel(missing[0]); setWantPicture(missing[0]); } else if (missing.length) setBatch(missing);
+    if (missing.length === 1) { setSel(missing[0]); setWantPicture(missing[0]); } else if (missing.length) setBatch({ kind: "character", ids: missing });
   };
   useEffect(() => { if (makePictures && b) { startMissing(); onPicturesAsked?.(); } }, [makePictures, !!b]);      // eslint-disable-line react-hooks/exhaustive-deps
   const putBack = async () => {
@@ -117,14 +118,14 @@ export function CastWorld({ dir, initialTab, makePictures, onPicturesAsked }: { 
             {t.label}{t.id !== "bible" && t.id !== "sound" && <span className="dim"> {t.id === "character" ? b.counts.characters : t.id === "environment" ? b.counts.environments : b.counts.props}</span>}</button>)}
         </div>
         <div style={{ flex: 1 }} />
-        {tab === "character" && missing.length > 1 && <button className="btn sm" onClick={startMissing} title="One price for everyone who has no picture yet"><I.Sparkle size={13} /> Make {missing.length} missing pictures…</button>}
+        {(tab === "character" || tab === "environment" || tab === "prop") && lacking(tab).length > 1 && <button className="btn sm" onClick={() => { setFind(""); setBatch({ kind: tab, ids: lacking(tab) }); }} title={`One price for every ${MANY[tab][0]} with no picture yet`}><I.Sparkle size={13} /> Make {lacking(tab).length} missing pictures…</button>}
         <button className="btn ghost sm" onClick={refresh} title="Add anything new from the story. Nothing you wrote is changed.">Add from the story</button>
       </div>
       {note && <p className="cw-note" role="status">{note} <button className="link" onClick={() => setNote("")}>OK</button></p>}
       {takenOut && <p className="cw-note" role="status">“{takenOut.name}” was taken out. <button className="link" onClick={() => void putBack()}>Put it back</button> <button className="link" onClick={() => setTakenOut(null)}>OK</button></p>}
       {b.need.length > 0 && tab === "bible" && <ul className="cw-need">{b.need.map((n) => <li key={n}>{n}</li>)}</ul>}
       {err && <p className="error-text" role="alert">{err}</p>}
-      {batch && <MissingPicturesSheet dir={dir} ids={batch} rev={b.rev} onClose={() => setBatch(null)} onUsed={() => void run(() => api.bible("get", dir))} />}
+      {batch && <MissingPicturesSheet dir={dir} kind={batch.kind} ids={batch.ids} rev={b.rev} onClose={() => setBatch(null)} onUsed={() => void run(() => api.bible("get", dir))} />}
 
       {tab === "sound" ? <SoundMusic dir={dir} b={b} run={run} /> : tab === "bible" ? <RulesStyle key={dir} dir={dir} b={b} onSave={(d) => run(() => api.bible("update_rules", dir, d))} helping={helping === "world:null"} onHelp={() => help("world", null, "your world and style")} /> : (
         <div className="cw-body">
@@ -313,7 +314,7 @@ function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, on
 
       <section className="cw-pics">
         <div className="cw-picshead"><h3>Pictures</h3>
-          {kind === "character" && <button type="button" className="btn sm cw-makepic" onClick={() => setMaking(true)}><I.Sparkle size={13} /> Create a picture…</button>}</div>
+          <button type="button" className="btn sm cw-makepic" onClick={() => setMaking(true)}><I.Sparkle size={13} /> Create a picture…</button></div>
         <div className="cw-media">
           {item.media.map((m, i) => (
             <figure key={m.path}>{gone.includes(m.path)
@@ -321,14 +322,15 @@ function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, on
               : <button type="button" className="cw-pic" onClick={() => setViewing(i)} title="See the whole picture, large"><img src={api.mediaUrl(`${dir}/${m.path}`)} alt={m.label} onError={() => setGone((g) => [...g, m.path])} /></button>}
               <figcaption><select className="cw-pickind" aria-label="What this picture shows" value={m.kind} onChange={(e) => void run(() => api.bible("update_media", dir, { kind, id: item.id, path: m.path, media_kind: e.target.value }))}>
                   {media.map((k) => <option key={k} value={k}>{k === "master" ? "Master sheet" : k}</option>)}</select>
+                {(m.moment || m.board) && <span className="cw-picuse dim" title={m.board ? "Several views in one picture: shots are given it only when there is nothing else" : "Given only to the shots whose words name it"}>{m.board ? "to look at" : `shots that say “${m.label.toLowerCase()}”`}</span>}
                 <button className="link" onClick={() => void replacePicture(m.path)} title="Choose another picture to take its place">replace</button>
                 <button className="link" onClick={() => run(() => api.bible("remove_media", dir, { kind, id: item.id, path: m.path }))}>remove</button></figcaption></figure>))}
           <button className="cw-addpic" onClick={addPicture}>+ Add pictures…</button>
         </div>
-        {making && <CharacterPictureSheet dir={dir} character={item as BibleCharacter} rev={rev} onClose={() => setMaking(false)} onUsed={() => void run(() => api.bible("get", dir))} />}
+        {making && <PictureSheet dir={dir} kind={kind} entry={item} rev={rev} onClose={() => setMaking(false)} onUsed={() => void run(() => api.bible("get", dir))} />}
         {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={item.media.map((m) => ({ src: api.mediaUrl(`${dir}/${m.path}`), title: `${item.name} · ${m.label}`, note: m.kind === "master" ? "Master sheet" : m.kind }))} />}
         {bad.length > 0 && <div className="error-text" role="alert">{bad.length === 1 ? "A picture wasn't added." : `${bad.length} pictures weren't added.`}<ul>{bad.map((x) => <li key={x}>{x}</li>)}</ul></div>}
-        {item.media.length === 0 && <p className="dim">{kind === "character" ? "Bring your own artwork or reference sheets (front, three-quarter, side, back, expressions; the first one is the master), or create a picture from their details and shape." : "Bring a picture so every shot can match it."}</p>}
+        {item.media.length === 0 && <p className="dim">{kind === "character" ? "Bring your own artwork or reference sheets (front, three-quarter, side, back, expressions; the first one is the master), or create a picture from their details and shape." : `Create a picture from ${kind === "environment" ? "the place's" : "the prop's"} description, or bring your own, so every shot can match it.`}</p>}
       </section>
 
       {kind === "environment" && <PlaceSet dir={dir} place={item.id} name={item.name} pictures={item.media.length} onOpenSet={onOpenSet} onPlan={onPlan} onCheck={onCheck} onReconstruct={onReconstruct} refresh={tick} />}

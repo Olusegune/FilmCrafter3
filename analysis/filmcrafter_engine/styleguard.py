@@ -25,6 +25,7 @@ REALIST = [
     (r"skin pores", "skin detail"), (r"real actors", "the characters"), (r"real locations", "the locations"),
 ]
 _RX = [(re.compile(r"\b" + p + r"\b", re.I), r) for p, r in REALIST]
+_OBJECT = r"\bphotograph(?:s|y)?\b"          # in the story's own words a photograph is a thing in the scene ("she studies an old photograph"), not a way to draw it
 
 LOCK_PRIORITY = 11            # above every other block (the highest of those is 10), so a prompt that has to be cut loses anything else first
 
@@ -70,12 +71,15 @@ def shape_words(words: str) -> str:
     return out.strip()
 
 
-def sanitize(text: str, project: dict, look_id: str | None) -> str:
-    """The text with every request for a photograph reworded or removed, when the guard is on for this project; otherwise unchanged."""
+def sanitize(text: str, project: dict, look_id: str | None, story: bool = False) -> str:
+    """The text with every request for a photograph reworded or removed, when the guard is on for this project; otherwise unchanged.
+    `story` is for text that says what is in the picture (the action, the props, the world): a photograph named there stays."""
     if not text or not on(project, look_id):
         return text
     out = str(text)
     for rx, repl in _RX:
+        if story and rx.pattern == _OBJECT:
+            continue
         out = rx.sub(repl, out)
     return _tidy(out)
 

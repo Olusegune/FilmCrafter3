@@ -22,6 +22,7 @@ import time
 from . import safeio
 
 SIDES = ("left", "center", "right")
+NOBODY_ELSE = "Someone looked at off-screen stays out of the picture: no head, shoulder or back of anyone else at the edge of the frame."
 FACING = ("left", "right", "camera", "away")
 
 
@@ -151,6 +152,8 @@ def direction(d: str, shot: dict) -> str:
                 look = "right" if block[n]["side"] == "left" else "left"
                 where = "" if other in here else " (off-screen)"
                 parts.append(f"{n} looks screen-{look} toward {other}{where}.")
+                if where and NOBODY_ELSE not in parts:      # asked to look at someone, a picture model draws a stranger's shoulder where they would be
+                    parts.append(NOBODY_ELSE)
     if s.get("wardrobe") and not shot.get("wardrobe"):
         parts.append(f"Wardrobe and props stay the same all scene: {s['wardrobe'].rstrip('.')}.")
     if s.get("light") and not shot.get("lighting"):

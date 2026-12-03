@@ -50,7 +50,8 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
     api.film<FilmStatus>("status", dir, version ? { version } : {}).then(setF).catch((e) => setErr(errorText(e))), [dir]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { api.film("status", dir).then(() => api.filmBackup(dir, "make", "open")).catch(() => {}); }, [dir]);       // a snapshot of the film's records when it opens (only if it read cleanly; skipped when nothing changed)
-  useEffect(() => { api.make<FilmProgress>("progress", dir).then(setProgress).catch(() => {}); }, [dir, stage, makeTab, f?.story.locked, f?.story.current]);
+  const loadProgress = () => { api.make<FilmProgress>("progress", dir).then(setProgress).catch(() => {}); };
+  useEffect(loadProgress, [dir, stage, makeTab, f?.story.locked, f?.story.current]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (progress && !guideSeen(dir) && !progress.story.locked && progress.make.keyframe === 0 && progress.make.video === 0) setGuide(true); }, [dir, progress]);   // a brand-new film opens the guide once          // the small words under each step
 
   const run = async (what: string, fn: () => Promise<FilmStatus>) => {
@@ -130,7 +131,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
         goStage(it.go === "voice" ? "make" : it.go === "shots" && !studio ? "make" : it.go === "soundplan" ? "shots" : it.go === "portraits" ? "cast" : it.go);
       }} />
 
-      {stage === "cast" ? <CastWorld key={`${dir}-${goSound}-${goPlaces}`} dir={dir} initialTab={goSound ? "sound" : goPlaces ? "environment" : undefined} makePictures={goPictures} onPicturesAsked={() => setGoPictures(false)} /> : stage === "shots" ? <ShotLab key={`${dir}-${goShot}`} dir={dir} initial={goShot} /> : stage === "make" ? <MakeFilm key={`${dir}-${goVoice}`} dir={dir} tab={makeTab} onTab={setMakeTab} autoBreakdown={!studio} openVoice={goVoice} onOpenPlaces={() => { setGoPlaces(true); setGoSound(false); goStage("cast"); }} /> : <div className="film-body">
+      {stage === "cast" ? <CastWorld key={`${dir}-${goSound}-${goPlaces}`} dir={dir} initialTab={goSound ? "sound" : goPlaces ? "environment" : undefined} makePictures={goPictures} onPicturesAsked={() => setGoPictures(false)} /> : stage === "shots" ? <ShotLab key={`${dir}-${goShot}`} dir={dir} initial={goShot} /> : stage === "make" ? <MakeFilm key={dir} dir={dir} tab={makeTab} onTab={setMakeTab} autoBreakdown={!studio} onProgress={loadProgress} openVoice={goVoice} onVoiceAsked={() => setGoVoice(false)} onOpenPlaces={() => { setGoPlaces(true); setGoSound(false); goStage("cast"); }} /> : <div className="film-body">
         <nav className="film-scenes" aria-label="Scenes">
           <h2>Scenes <span className="dim">{f.found.scenes.filter((s) => !s.implied).length || ""}</span></h2>
           {f.found.scenes.length === 0 && <p className="dim">{isScreenplay ? "No scenes found yet." : "Scenes appear once the story is a screenplay or an outline."}</p>}
@@ -234,7 +235,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
         <span className="film-hint dim">{nb.hint}</span>
         {nb.next ? <button className="btn sel sm" onClick={() => goStage(nb.next!)}>{stageLabel(nb.next)} ›</button> : <span />}
       </footer>
-      {materials && <BringMaterials dir={dir} onClose={() => setMaterials(false)} onDone={() => { api.make<FilmProgress>("progress", dir).then(setProgress).catch(() => {}); }} />}
+      {materials && <BringMaterials dir={dir} onClose={() => setMaterials(false)} onDone={loadProgress} />}
       {costs && <SpendingSheet dir={dir} onClose={() => setCosts(false)} />}
       {guide && <FirstFilm dir={dir} progress={progress} pro={studio} onClose={() => setGuide(false)} onGo={(where) => {
         if (where === "materials") { setMaterials(true); return; }

@@ -847,6 +847,19 @@ def styles() -> dict[str, dict]:
         return {s["id"]: s for s in json.load(f)["styles"]}
 
 
+GENRE_KEEPS = "The genre feel colours what the shot shows: it adds no places, buildings or scenery the shot does not have."      # without this a sunlit-city genre puts a city outside a spacecraft
+
+
+def outside_in_space(heading_time: str) -> str:
+    """What is outside the windows when the scene heading puts it off the planet. Said as what IS there: told only what to leave out, a picture model still paints the genre's city."""
+    words = set(re.findall(r"[a-z]+", str(heading_time).lower()))
+    if "orbit" in words:
+        return "Outside every window is orbital space: a black star-filled sky above the curved blue edge of a planet far below. No buildings, towers, trees or ground are near the windows."
+    if "space" in words:
+        return "Outside every window is open space: a black star-filled sky. No buildings, towers, trees or ground are near the windows."
+    return ""
+
+
 def own_look_id(look: dict, scene=None, shot=None) -> str | None:
     """The look a shot is played in when it is not the film's: the shot's own (look.shots), else its scene's (look.scenes). A look id that is not in the library (or is a genre feel,
     which is only ever layered on a look) is ignored, so a hand-edited or older project falls back to the next level. Pure: it reads, never writes."""
@@ -876,7 +889,7 @@ def resolve_look(project: dict, scene=None, shot=None) -> dict:
     avoid = look.get("avoid") if look.get("avoid") is not None else base["avoid"]
     genre = styles().get(look.get("genre") or "")
     if genre and genre.get("family") == "genre":                  # a genre feel (epic fantasy, noir, solarpunk...) is layered on top of the look, never in place of it
-        prompt = f"{prompt} {genre['prompt'].strip()}"
+        prompt = f"{prompt} {genre['prompt'].strip()} {GENRE_KEEPS}"
         avoid = ", ".join(x for x in (avoid, genre.get("avoid")) if x)
     if look.get("notes"):
         prompt = f"{prompt} {look['notes'].strip()}"
@@ -1211,11 +1224,11 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     style = SG.sanitize(plan.get("meta", {}).get("VISUAL STYLE", ""), project, look["id"])
     blocks: list[tuple[int, str]] = []  # (priority, text); lowest priority is dropped first if too long
 
-    body = SG.sanitize(shot.get("visual_prompt") or " ".join(shot.get("beats", [])) or shot.get("description", ""), project, look["id"])
+    body = SG.sanitize(shot.get("visual_prompt") or " ".join(shot.get("beats", [])) or shot.get("description", ""), project, look["id"], story=True)
     custom = str(shot.get("custom_prompt") or "").strip() if "duration" in roles else ""   # the filmmaker's own words for what happens (video only)
     only = bool(custom and shot.get("prompt_only"))
     if custom:
-        body = SG.sanitize(custom, project, look["id"])
+        body = SG.sanitize(custom, project, look["id"], story=True)
     if "duration" not in roles:  # an image model: this is the shot's first frame
         # Image models weight the opening words most, so the look leads.
         lead = look["prompt"].split(":")[0].rstrip(".")
@@ -1256,7 +1269,7 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
             blocks.append((9, SG.sanitize("Character shape, deliberate stylisation and not a mistake. " + " ".join(shapes)
                                           + " Where a reference picture shows other proportions, take who the person is from it (face, hair, colours, outfit) and the proportions from this text.", project, look["id"])))
     if shot.get("prop_details") and not only:     # what the filmmaker wrote the thing looks like, in Cast & World
-        blocks.append((7, SG.sanitize("Props, looking the same every time: " + "; ".join(shot["prop_details"]) + ".", project, look["id"])))
+        blocks.append((7, SG.sanitize("Props, looking the same every time: " + "; ".join(shot["prop_details"]) + ".", project, look["id"], story=True)))
     from .performance import direction as perf_direction
     perf = perf_direction(project, shot, video="duration" in roles)
     acting = acting_direction(shot, plan, perf and perf["play"])
@@ -1313,6 +1326,10 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
         blocks.append((7, f"Focus: {focus.rstrip('.')}."))
     if shot.get("environment") and not only:
         blocks.append((5, f"Setting: {shot['environment'].rstrip('.')}."))
+    if shot.get("scene_time") and not only:         # what the scene heading says after the place (night, evening, orbit): without it a model guesses, and the guess changes from shot to shot
+        blocks.append((8, f"Time and setting from the scene heading, the same in every shot of the scene: {shot['scene_time'].lower().rstrip('.')}. The light and anything seen through windows follow this heading and the place, even where the genre would suggest other scenery."))
+        if outside := outside_in_space(shot["scene_time"]):
+            blocks.append((8, outside))
     if shot.get("lighting") and not only:
         blocks.append((6, f"Lighting: {shot['lighting'].rstrip('.')}."))
     if shot.get("wardrobe") and not only:
@@ -1323,7 +1340,7 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
         blocks.append((SG.LOCK_PRIORITY, style_lock))         # dropped last of all, however long the prompt gets
     bib = project.get("bible") or {}   # Production Bible: the same world rules in every shot
     for key, weight, label in (("world", 6, "World"), ("rules", 8, "Always"), ("palette", 5, "Palette"), ("avoid", 8, "Never show")):
-        v = SG.sanitize(for_this_shot(bible_text(bib.get(key)), shot, plan, project), project, look["id"])
+        v = SG.sanitize(for_this_shot(bible_text(bib.get(key)), shot, plan, project), project, look["id"], story=True)
         if v:
             blocks.append((weight, f"{label}: {v.rstrip('.')}."))
     if style:
@@ -2503,6 +2520,13 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
             extra["hand_fix"] = hand_fix
         if swap_in:
             extra["swap_in"] = str(swap_in)[:20]
+        if kind == "video" and provider == "kie" and not motion:      # how long a take it will ask for, so money held for it while it waits is right
+            qman = manifest(provider, model_id)
+            dfield = next((f for f in qman["inputs"] if f["name"] == (qman["roles"] or {}).get("duration")), None)
+            if dfield:
+                n = asked_seconds((job_over or {}).get(dfield["name"]) or _duration_value(dfield, shot["end"] - shot["start"]))
+                if n:
+                    extra = {**extra, "ask_seconds": n}
         job = {"id": uuid.uuid4().hex[:12], "shot_id": sid, "plan": plan_name, "source_shots": shot.get("source_shots", []),
                "shot_start": shot["start"], "shot_end": shot["end"], "provider": provider, "model": model_id,
                "kind": kind, "source_job": source_job, "overrides": job_over or {}, "fix_notes": fix_notes or [], **({"refs_only": True} if refs_only else {}), **({"note": note} if note else {}), **({"custom_prompt": custom_prompt, "prompt_only": prompt_only} if custom_prompt else {}), "look": resolve_look(project, (scene or {}).get("number"), sid)["id"], **({"size_key": size_key} if size_key else {}), "state": "queued", "provider_job_id": None, "attempts": 0,
@@ -3163,6 +3187,9 @@ def _check(d: str, store: Store, p, j: dict) -> None:
             return
     if j["provider"] == "kie" and res.get("cost"):
         remember_kie_cost(j["model"], float(res["cost"]), j.get("size_key") or "")
+        length = asked_seconds((j.get("payload") or {}).get("duration"))
+        if length and j.get("kind", "video") == "video":
+            remember_kie_cost(j["model"], float(res["cost"]), f"t={length:g}")
     saved = _save_last_frame(d, j, res.get("last_frame_url")) if res.get("last_frame_url") else None
     store.update(j, state="ready", output=os.path.relpath(out, d).replace(os.sep, "/"), output_url=res["url"],
                  cost=res.get("cost"), cost_unit=res.get("cost_unit"), finished=int(time.time()), **({"last_frame_image": saved} if saved else {}))
@@ -3341,7 +3368,7 @@ def _estimate_payload(provider: str, model: str, man: dict, payload: dict) -> di
 
 KIE_COST_SEED = {   # credits per render seen in real runs (Sept 2026); updated automatically as renders finish
     "google/nano-banana-edit": 4, "gpt/gpt-image-2-5-flare-image-to-image": 16, "gpt-image-2-5-flare-image-to-image": 16,
-    "hailuo/2-3-image-to-video-standard": 30,
+    "hailuo/2-3-image-to-video-standard": 30, "hailuo/2-3-image-to-video-standard|t=6": 30, "hailuo/2-3-image-to-video-standard|t=10": 50,
     "kling-2.6/image-to-video": 55, "wan/3-0-video": 70, "bytedance/seedance-2": 164,
 }
 
@@ -3358,6 +3385,40 @@ def kie_credits_for(jobs: list[dict], model: str, key: str = "") -> float | None
     if seen:
         return seen[len(seen) // 2]
     return kie_cost_memory().get(f"{model}|{key}" if key else model)
+
+
+SEEDED_SECONDS = 5      # a video price known without its length is taken to be for a take of this long
+
+
+def asked_seconds(value) -> float | None:
+    """The length a request asks for ("10", 6, "8s") as a number, or None."""
+    try:
+        n = float(str(value).strip().rstrip("s"))
+    except ValueError:
+        return None
+    return n if n > 0 else None
+
+
+def kie_video_credits(jobs: list[dict], model: str, seconds: float) -> float | None:
+    """Credits a take of this length on this model is likely to cost. Longer takes cost more, so a price seen for one length is never quoted for another: the same length if one
+    was made before, else the dearest price per second seen, else the price known without a length, raised for takes longer than five seconds. Never quoted low on purpose."""
+    seen: dict[float, list[float]] = {}
+    for j in jobs:
+        n = asked_seconds((j.get("payload") or {}).get("duration"))
+        if n and j.get("provider") == "kie" and j.get("model") == model and j.get("cost"):
+            seen.setdefault(n, []).append(float(j["cost"]))
+    known = {n: sorted(c)[len(c) // 2] for n, c in seen.items()}
+    mem = kie_cost_memory()
+    for slot, credits in mem.items():
+        name, _, n = slot.partition("|t=")
+        if name == model and asked_seconds(n):
+            known.setdefault(asked_seconds(n), float(credits))
+    if seconds in known:
+        return known[seconds]
+    if known:
+        return max(c / n for n, c in known.items()) * seconds
+    flat = kie_credits_for(jobs, model)
+    return None if flat is None else flat * max(1.0, seconds / SEEDED_SECONDS)
 
 
 def remember_kie_cost(model: str, credits: float, key: str = "") -> None:
@@ -3381,6 +3442,7 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
     refs = [{"label": r["label"], "url": "x"} for r in _reference_files(d, project, None)]
     lip_prov = _lipsync_provider() if kind == "video" else None
     lip_shots = 0
+    lengths: list[tuple[str, float]] = []          # (model, seconds asked) of each video take
     plan_name = "directed" if os.path.exists(os.path.join(d, "directed.json")) else "production"
     swapped, no_end, blocked_native, native_shots, crowded_native = [], [], [], 0, []
     for sid in shot_ids:
@@ -3399,6 +3461,9 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
         payload = compile_request(shot, scene, plan, project, sman, srefs, native=native_for(d, shot, sman) if kind == "video" else None,
                                   said=_said_for(d, shot, plan, sman) if kind == "video" else None)
         e = estimate_payload(provider, sman["model"], sman, payload)
+        asked = asked_seconds(payload.get(sman["roles"].get("duration", "duration"))) if kind == "video" else None
+        if asked:
+            lengths.append((sman["model"], asked))
         if kind == "video" and native_problem(d, shot, sman):
             blocked_native.append(sid)
         if "audio" in sman["roles"] and payload.get(sman["roles"]["audio"]) is True:
@@ -3436,6 +3501,19 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
             out["kie_credits_est"] = round(per * len(shot_ids))
             out["kie_usd_est"] = round(per * len(shot_ids) * KIE_USD_PER_CREDIT, 2)       # a rough dollar figure, so Kie and fal can be compared
             out["basis"] = f"≈{round(per)} credits per shot (what {man['model'].split('/')[-1]} cost before" + (f", at the larger size {skey.split('=')[1]})" if skey else ")")
+        if lengths and len(lengths) == len(shot_ids):      # video is priced take by take: a ten-second take costs more than a six-second one
+            jobs = Store(d).jobs
+            each = [(n, kie_video_credits(jobs, m, n)) for m, n in lengths]
+            if all(c is not None for _, c in each):
+                from .budget import KIE_USD_PER_CREDIT
+                total_credits = sum(c for _, c in each)
+                out["kie_credits_est"] = round(total_credits)
+                out["kie_usd_est"] = round(total_credits * KIE_USD_PER_CREDIT, 2)
+                groups: dict[float, list[float]] = {}
+                for n, c in each:
+                    groups.setdefault(n, []).append(c)
+                words = ", ".join(f"{len(v)} × {n:g} s at about {round(sum(v) / len(v))}" for n, v in sorted(groups.items()))
+                out["basis"] = f"{words} credits (going by what {man['model'].split('/')[-1]} cost before)"
     if provider == "kie" and os.environ.get("KIE_KEY"):
         try:
             r = requests.get("https://api.kie.ai/api/v1/chat/credit", headers={**UA, "Authorization": f"Bearer {os.environ['KIE_KEY']}"}, timeout=20)
