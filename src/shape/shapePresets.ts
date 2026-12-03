@@ -186,6 +186,20 @@ const graded = (level: Level, words: string): string => {
   return /^an? /.test(words) ? `${how === 'extremely' ? 'an' : 'a'} ${how} ${bare}` : `${how} ${bare}`
 }
 
+/** The controls a preset for one part or feature is already speaking for: it is on, and its number has not been moved by hand since. */
+export function statedControls(p: ProportionProfile): Set<ControlId> {
+  const out = new Set<ControlId>()
+  for (const t of traitsOf(p)) {
+    const preset = presetById(t.id)
+    if (!preset || preset.group === 'whole') continue
+    for (const cid of Object.keys(preset.values) as ControlId[]) {
+      const set = t.set?.[cid]
+      if (set && Math.abs(p.controls[cid].value - set.to) < 1e-9) out.add(cid)
+    }
+  }
+  return out
+}
+
 /** The words for the model: what the presets on the character say, each with its strength. Empty when none are on. */
 export function traitWords(p: ProportionProfile): string[] {
   return traitsOf(p).flatMap((t) => { const preset = presetById(t.id); return preset ? [graded(t.level, preset.words)] : [] })

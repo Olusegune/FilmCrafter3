@@ -191,3 +191,18 @@ describe('the strength of a preset in words', () => {
   })
 })
 
+describe('nothing is said twice', () => {
+  it('leaves out the slider phrases for a part that a preset already names', () => {
+    let q = applyTrait(base(), 'long-legs', 3)
+    q = applyTrait(q, 'huge-hands', 3)
+    q = applyTrait(q, 'long-nose', 3)
+    const text = describeProfile(q)
+    expect(text).toContain('extremely long legs; extremely huge hands; extremely long nose')
+    expect(text.match(/long legs/g)).toHaveLength(1)
+    expect(text).not.toMatch(/large hands|a long nose|legs clearly longer/)
+  })
+  it('speaks for the slider again once it is moved by hand', () => {
+    const q = setControl(applyTrait(base(), 'huge-hands', 3), 'handSize', 0.5)
+    expect(describeProfile(q)).toMatch(/small hands/)
+  })
+})

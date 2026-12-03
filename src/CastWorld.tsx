@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AssistKind, type BibleCharacter, type BibleEnvironment, type BibleProp, type BibleView } from "./api";
 import { AssistSheet, askForHelp } from "./AssistSheet";
-import { CharacterPictureSheet } from "./CharacterPicture";
+import { CharacterPictureSheet, MissingPicturesSheet } from "./CharacterPicture";
 import { ask } from "./ask";
 import { askText } from "./askText";
 import { PrincipleIcon } from "./principleIcons";
@@ -36,7 +36,7 @@ const label = (t: Tab) => TABS.find((x) => x.id === t)!.label;
  * The Production Bible, Cast and World: the one source of truth the rest of the film is made from. Seeded from the story, then yours.
  * Characters, places and props are single entries with related states (Sarah at 8, at 28, at 70; the kitchen by day and by night).
  */
-export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }) {
+export function CastWorld({ dir, initialTab, makePictures, onPicturesAsked }: { dir: string; initialTab?: Tab; makePictures?: boolean; onPicturesAsked?: () => void }) {
   const [b, setB] = useState<BibleView | null>(null);
   const [tab, setTab] = useState<Tab>(initialTab ?? "character");
   const [sel, setSel] = useState<string | null>(null);
@@ -64,6 +64,14 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
     return next;
   }, []);
   const [takenOut, setTakenOut] = useState<{ kind: Kind; id: string; name: string } | null>(null);
+  const [batch, setBatch] = useState<string[] | null>(null);                  // the people a "make them all" sheet was opened for
+  const [wantPicture, setWantPicture] = useState<string | null>(null);        // one person whose picture sheet should open by itself
+  const missing = b?.characters.filter((c) => !c.media.length).map((c) => c.id) ?? [];
+  const startMissing = () => {
+    setTab("character"); setFind("");
+    if (missing.length === 1) { setSel(missing[0]); setWantPicture(missing[0]); } else if (missing.length) setBatch(missing);
+  };
+  useEffect(() => { if (makePictures && b) { startMissing(); onPicturesAsked?.(); } }, [makePictures, !!b]);      // eslint-disable-line react-hooks/exhaustive-deps
   const putBack = async () => {
     const was = takenOut;
     if (!was) return;
@@ -109,12 +117,14 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
             {t.label}{t.id !== "bible" && t.id !== "sound" && <span className="dim"> {t.id === "character" ? b.counts.characters : t.id === "environment" ? b.counts.environments : b.counts.props}</span>}</button>)}
         </div>
         <div style={{ flex: 1 }} />
+        {tab === "character" && missing.length > 1 && <button className="btn sm" onClick={startMissing} title="One price for everyone who has no picture yet"><I.Sparkle size={13} /> Make {missing.length} missing pictures…</button>}
         <button className="btn ghost sm" onClick={refresh} title="Add anything new from the story. Nothing you wrote is changed.">Add from the story</button>
       </div>
       {note && <p className="cw-note" role="status">{note} <button className="link" onClick={() => setNote("")}>OK</button></p>}
       {takenOut && <p className="cw-note" role="status">“{takenOut.name}” was taken out. <button className="link" onClick={() => void putBack()}>Put it back</button> <button className="link" onClick={() => setTakenOut(null)}>OK</button></p>}
       {b.need.length > 0 && tab === "bible" && <ul className="cw-need">{b.need.map((n) => <li key={n}>{n}</li>)}</ul>}
       {err && <p className="error-text" role="alert">{err}</p>}
+      {batch && <MissingPicturesSheet dir={dir} ids={batch} rev={b.rev} onClose={() => setBatch(null)} onUsed={() => void run(() => api.bible("get", dir))} />}
 
       {tab === "sound" ? <SoundMusic dir={dir} b={b} run={run} /> : tab === "bible" ? <RulesStyle key={dir} dir={dir} b={b} onSave={(d) => run(() => api.bible("update_rules", dir, d))} helping={helping === "world:null"} onHelp={() => help("world", null, "your world and style")} /> : (
         <div className="cw-body">
@@ -131,7 +141,7 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
             <li><button className="add" onClick={add}>+ Add {tab === "environment" ? "a place" : tab === "prop" ? "a prop" : "a character"}</button></li>
           </ul>
           </div>
-          {cur ? <Editor key={cur.id} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} rev={b.rev} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} onTakenOut={() => { setTakenOut({ kind: tab as Kind, id: cur.id, name: cur.name }); setSel(null); }} />
+          {cur ? <Editor key={cur.id} openMaker={wantPicture === cur.id} onMakerOpened={() => setWantPicture(null)} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} rev={b.rev} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} onTakenOut={() => { setTakenOut({ kind: tab as Kind, id: cur.id, name: cur.name }); setSel(null); }} />
             : <EmptyArt key={tab} id={tab === "environment" ? "fc-places" : tab === "prop" ? "fc-props" : "fc-characters"} size={160} className="cw-empty"><p className="dim">{tab === "character" ? "No characters yet. They appear from the story, or add one." : tab === "environment" ? "No places yet." : "No props yet. Add anything that must look the same every time it appears."}</p></EmptyArt>}
         </div>)}
       </div>
@@ -216,10 +226,11 @@ function RulesStyle({ dir, b, onSave, onHelp, helping }: { dir: string; b: Bible
 }
 
 /** One character, place or prop: its words, its related states, and its pictures. */
-function Editor({ dir, rev, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick, onTakenOut }: { onTakenOut: () => void; onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; rev: number; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
+function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick, onTakenOut }: { openMaker: boolean; onMakerOpened: () => void; onTakenOut: () => void; onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; rev: number; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<number | null>(null);
   const [making, setMaking] = useState(false);
+  useEffect(() => { if (openMaker) { setMaking(true); onMakerOpened(); } }, [openMaker]);     // eslint-disable-line react-hooks/exhaustive-deps
   const root = useRef<HTMLDivElement>(null);
   const jump = (part: string) => {
     const el = root.current?.querySelector<HTMLElement>(`.${part}`);

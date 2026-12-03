@@ -3,7 +3,7 @@
  * deterministic schematic preview; it is not a measurement of any generated picture. Measurement conventions are in docs/design/proportions.md.
  */
 
-import { applyTrait, readTraits, traitKey, traitsOf, traitWords, type Level, type Trait } from './shapePresets'
+import { applyTrait, readTraits, statedControls, traitKey, traitsOf, traitWords, type Level, type Trait } from './shapePresets'
 
 /**
  * Schema 2 is where a preset's listed numbers apply exactly. In schema 1 the Stylization slider pulled every preset toward a cartoon figure (Elongated came out 7.96 heads tall, Long-limbed
@@ -406,7 +406,9 @@ export function describe(p: ProportionProfile | undefined): string {
     const how = m >= 3 ? 'extremely' : 'very'
     return noun === word ? `${how} ${word}` : `${how === 'very' ? 'a' : 'an'} ${how} ${noun}`
   }
+  const stated = statedControls(p)                                              // what a preset for one part already says is not said a second time
   const pair = (id: ControlId, threshold: number, more: string, less: string) => {
+    if (stated.has(id)) return
     const delta = d(id)
     if (delta > threshold) parts.push(grade(delta, threshold, more))
     else if (delta < -threshold) parts.push(grade(delta, threshold, less))
@@ -417,25 +419,25 @@ export function describe(p: ProportionProfile | undefined): string {
   const height = Math.abs(r.stackedHeight - v('heightInHeads')) > 0.3 ? r.stackedHeight : v('heightInHeads')
   if (height < 7) parts.push(`${height <= 5 ? 'a large head on a small body' : 'a compact build'} (about ${height} heads tall)`)
   else if (height > 8.2) parts.push(`${height >= 9.2 ? 'a very tall, slender build' : 'a tall, slender build'} (about ${height} heads tall)`)
-  if (height >= 8.4 && v('legLength') - 3.2 >= 0.6) parts.push('elongated proportions: a small head, a long neck and very long legs, like a fashion illustration')
+  if (height >= 8.4 && v('legLength') - 3.2 >= 0.6) parts.push(`elongated proportions: a small head${stated.has('legLength') ? ' and a long neck' : ', a long neck and very long legs'}, like a fashion illustration`)
   pair('legLength', 0.6, 'long legs', 'short legs')
   pair('armLength', 0.4, 'long arms', 'short arms')
   pair('handSize', 0.15, 'large hands', 'small hands')
   pair('footSize', 0.15, 'large feet', 'small feet')
   pair('shoulderWidth', 0.3, 'broad shoulders', 'narrow shoulders')
   pair('hipWidth', 0.3, 'wide hips', 'narrow hips')
-  if (d('neckLength') > 0.15) parts.push('a long neck'); else if (d('neckLength') < -0.15) parts.push('a very short neck')
+  if (!stated.has('neckLength')) { if (d('neckLength') > 0.15) parts.push('a long neck'); else if (d('neckLength') < -0.15) parts.push('a very short neck') }
   pair('eyeSize', 0.03, 'large eyes', 'small eyes')
   pair('eyeSpacing', 0.25, 'wide-set eyes', 'close-set eyes')
   pair('noseLength', 0.04, 'a long nose', 'a short nose')
-  if (d('jawChin') < -0.08) parts.push('a narrow, pointed chin'); else if (d('jawChin') > 0.08) parts.push('a broad jaw')
+  if (!stated.has('jawChin')) { if (d('jawChin') < -0.08) parts.push('a narrow, pointed chin'); else if (d('jawChin') > 0.08) parts.push('a broad jaw') }
   pair('facialElongation', 0.12, 'a long face', 'a short, round face')
   if (v('shapeLanguage') >= 40) parts.push(v('shapeLanguage') >= 80 ? 'very angular, sharp-edged shapes' : 'angular, sharp-edged shapes')
   else if (v('shapeLanguage') <= -40) parts.push(v('shapeLanguage') <= -80 ? 'very soft, rounded shapes' : 'soft, rounded shapes')
   if (p.stylization >= 60) parts.push('strongly stylized rather than realistic proportions')
   else if (p.stylization >= 25) parts.push('stylized rather than realistic proportions')
-  if (r.legToTorso >= 1.45) parts.push('legs clearly longer than the torso')
-  else if (r.legToTorso <= 0.8) parts.push('legs shorter than the torso')
+  if (!stated.has('legLength') && r.legToTorso >= 1.45) parts.push('legs clearly longer than the torso')
+  else if (!stated.has('legLength') && r.legToTorso <= 0.8) parts.push('legs shorter than the torso')
   if (Math.abs(p.heightM - DEFAULT_HEIGHT_M) >= 0.05) parts.push(`about ${p.heightM} m tall in the story`)
   const traitList = traitWords(p)
   if (traitList.length) parts.push(`the designer chose these shape traits, to be followed exactly: ${traitList.join('; ')}`)

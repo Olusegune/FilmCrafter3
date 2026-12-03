@@ -41,6 +41,15 @@ test.describe("a character's shape", () => {
     await expect(page.locator(".film-top")).toBeInViewport();
   });
 
+  test("pictures made for a character sit under their heading, large", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Create a picture…" }).click();
+    const head = await page.getByRole("heading", { name: "Pictures made" }).boundingBox();
+    const card = await page.locator(".cp-made .rg-card").first().boundingBox();
+    expect(card!.y).toBeGreaterThan(head!.y + head!.height - 1);
+    expect(card!.width).toBeGreaterThan(280);
+  });
+
   test("in a narrow window the characters become a strip and nothing spills sideways", async ({ page }) => {
     await open(page, 700);
     await page.getByRole("navigation", { name: "Parts of Sarah" }).getByRole("button", { name: "Shape" }).click();

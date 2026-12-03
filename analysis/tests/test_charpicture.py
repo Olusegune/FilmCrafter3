@@ -166,3 +166,35 @@ def test_a_shape_is_told_without_its_numbers_so_they_are_not_drawn_on_the_pictur
     assert SG.shape_words(said) == "Body and face proportions: long legs, a long nose."
     assert SG.shape_words(said + " Keep the scar.") == "Body and face proportions: long legs, a long nose. Keep the scar."
     assert SG.shape_words("") == "" and SG.shape_words(None) == ""
+
+
+def _people(d, **more):
+    return {"ids": [c["id"] for c in bible.load(d)["characters"]], "provider": "kie", "model": "stand-in/image", "view": "full", **more}
+
+
+def test_everyone_without_a_picture_is_priced_and_made_under_one_yes(film, tmp_path):
+    bible.upsert(film, "character", {"name": "John"})
+    bible.upsert(film, "character", {"name": "Mara"})
+    own = tmp_path / "me.png"
+    own.write_bytes(PNG)
+    mara = next(c["id"] for c in bible.load(film)["characters"] if c["name"].title() == "Mara")
+    bible.add_media(film, "character", mara, str(own), "Me", "master")
+    e = C.estimate(film, _people(film))
+    assert e["count"] == 2 and sorted(p["name"].title() for p in e["people"]) == ["John", "Sarah"], "someone with a picture is left alone"
+    with pytest.raises(SystemExit, match="Confirm"):
+        C.queue(film, _people(film))
+    out = C.queue(film, _people(film, confirmed=True))
+    assert len(out["queued"]) == 2 and out["working"] and len(out["people"]) == 3
+    with pytest.raises(SystemExit, match="Nothing was sent"):
+        C.queue(film, _people(film, confirmed=True))          # a second yes must not charge again
+    R.run(make.render_dir(film), poll_every=0)
+    assert len(Fake.sent) == 2
+    assert C.estimate(film, _people(film))["count"] == 0, "a finished picture waiting to be chosen is not paid for twice"
+    first = next(p for p in C.status(film, _people(film))["people"] if p["id"] == "c_sarah")
+    C.discard(film, {"id": "c_sarah", "job": first["pictures"][0]["job"]})
+    assert C.estimate(film, _people(film))["count"] == 1
+
+
+def test_a_batch_needs_a_list_of_people(film):
+    with pytest.raises(SystemExit, match="which people"):
+        C.estimate(film, _people(film, ids="c_sarah"))

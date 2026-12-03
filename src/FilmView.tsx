@@ -40,6 +40,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
   const [goSound, setGoSound] = useState(false);
   const [goPlaces, setGoPlaces] = useState(false);
   const [goShot, setGoShot] = useState<string | null>(null);                    // a shot the next-step bar or the readiness list sent you to
+  const [goPictures, setGoPictures] = useState(false);                          // the next-step bar asked for the missing people's pictures
   const MAKE_STAGE: Record<string, MakeTab> = { make: "keyframe", export: "deliver" };
   const stageOf = (id: string) => (id in MAKE_STAGE ? "make" : id);
   const activeId = stage === "make" ? (makeTab === "deliver" ? "export" : "make") : stage;
@@ -125,10 +126,11 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
       </header>
       <NextStep dir={dir} onPolish={onStudio ? () => void toStudio("polish") : undefined} refresh={`${stage}-${makeTab}-${progress?.make.keyframe}-${progress?.make.video}-${progress?.shots.count}-${f.story.current}`} onGo={(it) => {
         setGoVoice(it.go === "voice"); setGoSound(false); setGoPlaces(false); setGoShot(it.shot);
-        goStage(it.go === "voice" ? "make" : it.go === "shots" && !studio ? "make" : it.go === "soundplan" ? "shots" : it.go);
+        setGoPictures(it.go === "portraits");
+        goStage(it.go === "voice" ? "make" : it.go === "shots" && !studio ? "make" : it.go === "soundplan" ? "shots" : it.go === "portraits" ? "cast" : it.go);
       }} />
 
-      {stage === "cast" ? <CastWorld key={`${dir}-${goSound}-${goPlaces}`} dir={dir} initialTab={goSound ? "sound" : goPlaces ? "environment" : undefined} /> : stage === "shots" ? <ShotLab key={`${dir}-${goShot}`} dir={dir} initial={goShot} /> : stage === "make" ? <MakeFilm key={`${dir}-${goVoice}`} dir={dir} tab={makeTab} onTab={setMakeTab} autoBreakdown={!studio} openVoice={goVoice} onOpenPlaces={() => { setGoPlaces(true); setGoSound(false); goStage("cast"); }} /> : <div className="film-body">
+      {stage === "cast" ? <CastWorld key={`${dir}-${goSound}-${goPlaces}`} dir={dir} initialTab={goSound ? "sound" : goPlaces ? "environment" : undefined} makePictures={goPictures} onPicturesAsked={() => setGoPictures(false)} /> : stage === "shots" ? <ShotLab key={`${dir}-${goShot}`} dir={dir} initial={goShot} /> : stage === "make" ? <MakeFilm key={`${dir}-${goVoice}`} dir={dir} tab={makeTab} onTab={setMakeTab} autoBreakdown={!studio} openVoice={goVoice} onOpenPlaces={() => { setGoPlaces(true); setGoSound(false); goStage("cast"); }} /> : <div className="film-body">
         <nav className="film-scenes" aria-label="Scenes">
           <h2>Scenes <span className="dim">{f.found.scenes.filter((s) => !s.implied).length || ""}</span></h2>
           {f.found.scenes.length === 0 && <p className="dim">{isScreenplay ? "No scenes found yet." : "Scenes appear once the story is a screenplay or an outline."}</p>}
