@@ -64,6 +64,12 @@ def _tidy(text: str) -> str:
     return re.sub(r"\s{2,}", " ", out).strip()
 
 
+def shape_words(words: str) -> str:
+    """A shape's words as a picture or video model is told them. The same facts as bare numbers are left out: models draw them onto the picture as measurements."""
+    out = re.sub(r"\s*In head units \(one head = chin to crown\):.*?head widths wide\.?", "", " ".join(str(words or "").split()))
+    return out.strip()
+
+
 def sanitize(text: str, project: dict, look_id: str | None) -> str:
     """The text with every request for a photograph reworded or removed, when the guard is on for this project; otherwise unchanged."""
     if not text or not on(project, look_id):

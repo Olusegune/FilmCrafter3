@@ -109,7 +109,7 @@
 .cw-list .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cw-list .add { color: var(--text-quiet, #8b97a7); border: 1px dashed var(--hairline, rgba(244, 247, 250, 0.14)); justify-content: center; }
 .cw-empty { align-self: center; }
-.cw-edit { overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-4, 16px); padding-right: var(--sp-2, 8px); }
+.cw-edit { position: relative; overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-4, 16px); padding-right: var(--sp-2, 8px); }
 .cw-title { display: flex; align-items: baseline; gap: var(--sp-3, 12px); }
 .cw-name { font: 600 22px var(--font-display); background: none; border: 0; border-bottom: 1px solid transparent; color: var(--frost); padding: 2px 0; min-width: 6ch; }
 .cw-name:hover, .cw-name:focus { border-bottom-color: var(--hairline, rgba(244, 247, 250, 0.2)); outline: none; }
@@ -1323,3 +1323,12 @@
 .cw-pics .error-text ul { margin: 4px 0 0; padding-left: 18px; }
 .cw-save .link { font-size: 12.5px; }
 .cw-hinted { display: flex; flex-direction: column; gap: 6px; } .cw-hinted p { margin: 0; font-size: 12.5px; }
+
+/* Create a picture of a character (CharacterPicture.tsx). */
+.cw-picshead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .cw-picshead h3 { flex: 1; min-width: 120px; }
+.cp-sheet .seg { flex-wrap: wrap; margin: 8px 0; }
+.cp-shape { margin: 0 0 8px; overflow-wrap: anywhere; }
+.cp-keep { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.cp-prompt p { overflow-wrap: anywhere; color: var(--text-quiet, #8b97a7); }
+.cp-sheet .rg-card img { object-fit: contain; }
+.cp-foot { margin-top: 14px; }

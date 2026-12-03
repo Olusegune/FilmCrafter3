@@ -507,6 +507,21 @@ def add_media(d: str, kind: str, id_: str, file: str, label: str = "reference", 
     return view(d)
 
 
+@_edit
+def add_portrait(d: str, id_: str, file: str, label: str, made_shape: str = "") -> dict:
+    """A picture of a character made in the app, added as their new master (charpicture.py). `made_shape` marks the body and face shape it was made with."""
+    b = load(d)
+    before = json.loads(json.dumps(b))
+    it = _find(b, "character", check_id(id_, "character"))
+    rel = _copy_in(d, "character", it, file)
+    for m in it["media"]:
+        if m.get("kind") == "master":
+            m["kind"] = "reference"
+    it["media"].insert(0, {"path": rel, "kind": "master", "label": _text(label, 80) or "Master", **({"made_shape": made_shape} if made_shape else {})})
+    _save(d, b, before)
+    return view(d)
+
+
 def _check_picture(src: str) -> None:
     """A picture that can really be opened. One that is empty, cut off or something else renamed would only fail later, in front of a model that is being paid."""
     if not src.lower().endswith(IMAGE_EXT) or not os.path.isfile(src):

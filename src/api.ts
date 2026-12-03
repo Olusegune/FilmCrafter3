@@ -225,12 +225,12 @@ const TRACKED: Record<string, string[]> = {
 };
 export function isTracked(command: string, action: string): boolean { return TRACKED[command]?.includes(action) ?? false; }
 /** The paid queues outside queueRender (the shell's PAID_ACTIONS). Screens show the price and ask before calling these; the one-use token is for exactly this request. */
-const PAID_ACTIONS = new Set(["compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue"]);
+const PAID_ACTIONS = new Set(["compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue"]);
 
-async function paidInvoke<T>(command: string, dir: string, action: string, data: Record<string, unknown>): Promise<T> {
-  if (!PAID_ACTIONS.has(`${command}:${action}`)) return invoke<T>(command, { dir, action, data });
+async function paidInvoke<T>(command: string, dir: string, action: string, data: Record<string, unknown>, as: "dir" | "target" = "dir"): Promise<T> {
+  if (!PAID_ACTIONS.has(`${command}:${action}`)) return invoke<T>(command, { [as]: dir, action, data });
   const spendToken = await invoke<string>("confirm_action", { dir, command, action, data });
-  return invoke<T>(command, { dir, action, data, spendToken });
+  return invoke<T>(command, { [as]: dir, action, data, spendToken });
 }
 
 function noteChange<T>(command: string, action: string, p: Promise<T>): Promise<T> {
@@ -268,6 +268,8 @@ export const api = {
     invoke<T>("overlays", { dir, action, data }),
   refgen: <T = RefGenStatus>(dir: string, action: "candidates" | "estimate" | "queue" | "use" | "discard" | "status" | "cards" | "own", data: Record<string, unknown> = {}) =>
     paidInvoke<T>("refgen", dir, action, data),
+  /** A picture of a character from Cast & World (charpicture.py). `dir` is the film; `queue` is paid and confirmed on screen first. */
+  charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
   stylebible: (dir: string, action: "read" | "set_scene" | "set_shot" | "set_shot_options", data: Record<string, unknown> = {}) => invoke<StyleBibleRead>("stylebible", { dir, action, data }),
   lighting: <T = LightingPlan>(dir: string, action: "plan" | "apply" | "undo" | "moods", data: Record<string, unknown> = {}) => invoke<T>("lighting", { dir, action, data }),
   camera: <T = ShotCamera>(dir: string, action: "vocab" | "get" | "set" | "reset" | "suggest" | "suggest_apply", data: Record<string, unknown> = {}) => invoke<T>("camera", { dir, action, data }),
@@ -748,6 +750,8 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   /** Body and face shape (shape/): `profile` is what the screen edits, `words` what the prompts say. Absent: natural. */
   shape?: { schema: 1; profile: unknown; words: string };
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
+export type CharPictureEstimate = { usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean };
+export type CharPictures = { pictures: { job: string; state: string; output: string | null; error: string | null; model: string; provider: string; cost: number | null; cost_unit: string | null; view: string; used: boolean; old_shape: boolean }[]; working: boolean; queued?: string };
 export type BibleEnvironment = { id: string; name: string; description: string; notes: string; spatial: Record<string, string>; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type BibleProp = { id: string; name: string; description?: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type SoundStyle = { sound: Record<string, string>; music: Record<string, string> };

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.61.0 (2026-12-02)
+
+Fixed:
+- A shape's measurements in head units are no longer sent to picture and video models, which drew them onto the picture as numbers and ruler lines.
+- Jumping to a part of a character (Pictures, Details, Shape...) could scroll the whole window, pushing the top bar out of sight. Only the character's card scrolls now.
+- The confirmation for a character picture names the model that will really be used (the text-to-image version when there is no reference picture).
+
+Added:
+- **Create a picture…** on a character: drawn on any picture model from their details, outfit, the film's look and their body and face shape, after the price is confirmed. Used, it becomes their master picture, and shots are given the picture made for the shape that is on.
+- Models Google and OpenAI list for your key are added to the built-in ones. All model lists are asked for again every few hours, and a provider that can't be reached no longer empties its list.
+
 ## 0.60.1 (2026-12-02)
 
 Reliability pass over Cast & World, looks and props.

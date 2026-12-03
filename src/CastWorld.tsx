@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AssistKind, type BibleCharacter, type BibleEnvironment, type BibleProp, type BibleView } from "./api";
 import { AssistSheet, askForHelp } from "./AssistSheet";
+import { CharacterPictureSheet } from "./CharacterPicture";
 import { ask } from "./ask";
 import { askText } from "./askText";
 import { PrincipleIcon } from "./principleIcons";
@@ -130,7 +131,7 @@ export function CastWorld({ dir, initialTab }: { dir: string; initialTab?: Tab }
             <li><button className="add" onClick={add}>+ Add {tab === "environment" ? "a place" : tab === "prop" ? "a prop" : "a character"}</button></li>
           </ul>
           </div>
-          {cur ? <Editor key={cur.id} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} onTakenOut={() => { setTakenOut({ kind: tab as Kind, id: cur.id, name: cur.name }); setSel(null); }} />
+          {cur ? <Editor key={cur.id} dir={dir} kind={tab as Kind} item={cur} media={b.media_kinds} run={run} apply={apply} rev={b.rev} helping={helping === `${tab}:${cur.id}`} onHelp={() => help(tab as AssistKind, cur.id, cur.name)} onOpenSet={(id) => setSetView({ kind: "set", id })} onPlan={(id) => setSetView({ kind: "plan", id })} onCheck={(id) => setSetView({ kind: "continuity", id })} onReconstruct={() => setRecon({ id: cur.id, name: cur.name })} tick={placeTick} onTakenOut={() => { setTakenOut({ kind: tab as Kind, id: cur.id, name: cur.name }); setSel(null); }} />
             : <EmptyArt key={tab} id={tab === "environment" ? "fc-places" : tab === "prop" ? "fc-props" : "fc-characters"} size={160} className="cw-empty"><p className="dim">{tab === "character" ? "No characters yet. They appear from the story, or add one." : tab === "environment" ? "No places yet." : "No props yet. Add anything that must look the same every time it appears."}</p></EmptyArt>}
         </div>)}
       </div>
@@ -215,9 +216,10 @@ function RulesStyle({ dir, b, onSave, onHelp, helping }: { dir: string; b: Bible
 }
 
 /** One character, place or prop: its words, its related states, and its pictures. */
-function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick, onTakenOut }: { onTakenOut: () => void; onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
+function Editor({ dir, rev, kind, item, media, run, onHelp, helping, onOpenSet, onPlan, onCheck, onReconstruct, tick, onTakenOut }: { onTakenOut: () => void; onOpenSet: (id: string) => void; onPlan: (id: string) => void; onCheck: (id: string) => void; onReconstruct: () => void; tick: number; dir: string; rev: number; kind: Kind; item: Entry; media: string[]; run: (fn: () => Promise<BibleView>) => Promise<BibleView | null>; apply: (v: BibleView) => void; onHelp: () => void; helping: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<number | null>(null);
+  const [making, setMaking] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const jump = (part: string) => {
     const el = root.current?.querySelector<HTMLElement>(`.${part}`);
@@ -299,7 +301,8 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
       </nav>}
 
       <section className="cw-pics">
-        <h3>Pictures</h3>
+        <div className="cw-picshead"><h3>Pictures</h3>
+          {kind === "character" && <button type="button" className="btn sm cw-makepic" onClick={() => setMaking(true)}><I.Sparkle size={13} /> Create a picture…</button>}</div>
         <div className="cw-media">
           {item.media.map((m, i) => (
             <figure key={m.path}>{gone.includes(m.path)
@@ -311,9 +314,10 @@ function Editor({ dir, kind, item, media, run, onHelp, helping, onOpenSet, onPla
                 <button className="link" onClick={() => run(() => api.bible("remove_media", dir, { kind, id: item.id, path: m.path }))}>remove</button></figcaption></figure>))}
           <button className="cw-addpic" onClick={addPicture}>+ Add pictures…</button>
         </div>
+        {making && <CharacterPictureSheet dir={dir} character={item as BibleCharacter} rev={rev} onClose={() => setMaking(false)} onUsed={() => void run(() => api.bible("get", dir))} />}
         {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={item.media.map((m) => ({ src: api.mediaUrl(`${dir}/${m.path}`), title: `${item.name} · ${m.label}`, note: m.kind === "master" ? "Master sheet" : m.kind }))} />}
         {bad.length > 0 && <div className="error-text" role="alert">{bad.length === 1 ? "A picture wasn't added." : `${bad.length} pictures weren't added.`}<ul>{bad.map((x) => <li key={x}>{x}</li>)}</ul></div>}
-        {item.media.length === 0 && <p className="dim">{kind === "character" ? "Bring your own artwork or reference sheets: front, three-quarter, side, back, expressions. The first one is the master." : "Bring a picture so every shot can match it."}</p>}
+        {item.media.length === 0 && <p className="dim">{kind === "character" ? "Bring your own artwork or reference sheets (front, three-quarter, side, back, expressions; the first one is the master), or create a picture from their details and shape." : "Bring a picture so every shot can match it."}</p>}
       </section>
 
       {kind === "environment" && <PlaceSet dir={dir} place={item.id} name={item.name} pictures={item.media.length} onOpenSet={onOpenSet} onPlan={onPlan} onCheck={onCheck} onReconstruct={onReconstruct} refresh={tick} />}
