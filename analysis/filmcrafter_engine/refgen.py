@@ -219,11 +219,16 @@ def _man_and_aspect(provider: str, model: str, kind: str) -> tuple[dict, str | N
 
 
 def estimate(d: str, ids: list[str], provider: str, model: str, redo: list[str] | tuple = (), notes: dict | None = None) -> dict:
-    from . import render as R
     cands = {c["id"]: c for c in candidates(d, redo, notes)}
     chosen = [cands[i] for i in ids if i in cands]
     if not chosen:
         raise SystemExit("Choose at least one picture to make.")
+    return price(d, chosen, provider, model)
+
+
+def price(d: str, chosen: list[dict], provider: str, model: str) -> dict:
+    """What making these pictures would cost on a model. Each needs `prompt`, `refs` and `kind`."""
+    from . import render as R
     asked = R.manifest(provider, model)
     used: dict[str, int] = {}
     for c in chosen:                                     # a picture with nothing to look at uses the text-to-image version of the model
@@ -310,17 +315,22 @@ def queue(d: str, ids: list[str], provider: str, model: str, confirmed: bool = F
             continue                                                       # never double-queue the same picture
         job_model = effective_model(provider, est["model"], bool(c["refs"]))
         _, aspect = _man_and_aspect(provider, job_model, c["kind"])
-        job = {"id": uuid.uuid4().hex[:12], "shot_id": f"asset:{c['id']}", "plan": "asset", "source_shots": [], "shot_start": 0, "shot_end": 0,
-               "provider": provider, "model": job_model, "kind": "asset", "asset_id": c["id"], "asset_kind": c["kind"], "asset_name": c["name"],
-               "asset_prompt": c["prompt"], "asset_refs": c["refs"], "asset_aspect": aspect, "asset_draft": bool(draft), "overrides": {}, "fix_notes": [], "look": None,
-               "state": "queued", "provider_job_id": None, "attempts": 0, "created": int(time.time()), "updated": int(time.time()),
-               "output": None, "error": None, "cost": None}
+        job = new_job(c, provider, job_model, aspect, draft)
         store.jobs.append(job)
         made.append(job)
     store.save()
     for j in made:
         emit(event="job", job=j)
     return {"queued": len(made), "estimate": est}
+
+
+def new_job(c: dict, provider: str, model: str, aspect: str | None, draft: bool = False) -> dict:
+    """One queued picture, as the render runner sends it."""
+    return {"id": uuid.uuid4().hex[:12], "shot_id": f"asset:{c['id']}", "plan": "asset", "source_shots": [], "shot_start": 0, "shot_end": 0,
+            "provider": provider, "model": model, "kind": "asset", "asset_id": c["id"], "asset_kind": c["kind"], "asset_name": c["name"],
+            "asset_prompt": c["prompt"], "asset_refs": c["refs"], "asset_aspect": aspect, "asset_draft": bool(draft), "overrides": {}, "fix_notes": [], "look": None,
+            "state": "queued", "provider_job_id": None, "attempts": 0, "created": int(time.time()), "updated": int(time.time()),
+            "output": None, "error": None, "cost": None}
 
 
 def build_payload(d: str, p, j: dict, man: dict) -> dict:

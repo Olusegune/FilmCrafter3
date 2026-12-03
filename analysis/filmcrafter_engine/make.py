@@ -140,6 +140,20 @@ def _aliases(bible: dict, cons: list[dict]) -> dict[str, list[str]]:
     return out
 
 
+def _for_shape(ch: dict) -> list[dict]:
+    """The pictures that say who a character is, given the shape that is on. With a shape on and pictures made for exactly that shape, those are sent (natural proportions in
+    older pictures would pull against it). With no shape on, pictures made for a shape are left out unless there is nothing else. Moment pictures are handled elsewhere."""
+    from .charpicture import shape_mark
+    now = shape_mark((ch.get("shape") or {}).get("words"))
+    media = ch["media"]
+    if now:
+        fit = [m for m in media if m.get("made_shape") == now]
+        if fit:
+            return fit
+    natural = [m for m in media if not m.get("made_shape")]
+    return natural or media
+
+
 def _goes_by(entry: dict, aliases: dict, name: str) -> bool:
     return (name or "").lower() in [n.lower() for n in (entry["name"], *aliases.get(entry["id"], []))]
 
@@ -231,7 +245,7 @@ def sync(d: str) -> dict:
     for kind, key, lkind in (("character", "characters", "character"), ("environment", "environments", "set"), ("prop", "props", "prop")):
         for it in bible[key]:
             files = []
-            for mm in (SM.identity(it["media"]) if kind == "character" else it["media"][:6]):    # a person's own pictures: who they are first; their expressions, poses and outfits go only to the shots they fit
+            for mm in (SM.identity(_for_shape(it)) if kind == "character" else it["media"][:6]):    # a person's own pictures: who they are first; their expressions, poses and outfits go only to the shots they fit
                 src = os.path.join(d, mm["path"])
                 if os.path.isfile(src):
                     dst = os.path.join(refs, f"{file_part(it['id'], 40)}-{file_name(os.path.basename(mm['path']), 48)}")

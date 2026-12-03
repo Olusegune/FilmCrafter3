@@ -128,6 +128,23 @@ Under **Characters**, open **Body & face shape** to make someone longer, wider, 
 
 ![Body and face shape: presets with strengths, and a diagram of the target](img/cast-shape.png)
 
+### Create a picture of a character
+
+In **Cast & World → Characters**, **Create a picture…** (beside the **Pictures** heading) draws the character on any picture model from what you wrote about them, the outfit they wear, the film's look and their body and face shape.
+
+1. Set the shape first, if you want one.
+2. Choose **Character sheet**, **Full body** or **Face close-up**. With a picture already on the character, **Keep who they are** shows it to the model for the face, hair, colours and outfit; the proportions come from the shape.
+3. Choose the provider and model, read the price, press **Make the picture…** and confirm. Nothing is sent before that.
+4. **Use this** adds the result as the master picture. **Discard** puts it away. Your other pictures stay.
+
+![Create a picture of a character](img/cast-picture.png)
+
+**In the video:** keyframes and video made afterwards (from the next time you open Make) are given the picture made for the shape that is on, and the shape in words. Change the shape and the app goes back to your own pictures until you make a new one for it. Keyframes and video already made don't change. A video made from a keyframe starts from that picture, so make the keyframe again first. Models follow shape only loosely: check the picture before paying for video.
+
+### New models appear by themselves
+
+The model lists are asked for again every few hours, and **refresh** in a model picker asks at once. Kie.ai and fal.ai publish their lists openly. With your key saved, Google (Veo, Gemini and Nano Banana pictures) and OpenAI (GPT Image) are asked which models you can use, and newer ones are added to the built-in ones. A new model may not have a published price, or may ask for something FilmCrafter doesn't send yet; in that case it says so before anything is billed. BytePlus publishes no list, so its models arrive with app updates, as do wholly new kinds of model.
+
 It is saved on the character and added in words to the prompts of their shots from the next time you open Make. Pictures already made are not changed, nothing is made or paid for by choosing a shape, and models follow words about shape only loosely: check the first picture before making video. The presets are the same ones Production One uses.
 
 ### Choosing the look

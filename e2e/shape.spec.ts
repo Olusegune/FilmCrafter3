@@ -28,6 +28,19 @@ test.describe("a character's shape", () => {
     for (const img of await pictures.all()) { await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0); }
   });
 
+  test("jumping to a part of a character scrolls their card only, never the whole window", async ({ page }) => {
+    await page.route(/\/(f1|render)\/s\d\.png$/, (r) => r.fulfill({ path: "src/docshots/img/s1.png" }));
+    await page.setViewportSize({ width: 1440, height: 860 });
+    await page.goto("/docshots.html?scene=film");                                     // the whole film window, top bar and rail included
+    await page.evaluate(() => document.body.classList.remove("docshot"));
+    await page.locator(".film-stages").getByText(/Cast/i).first().click();
+    await page.locator(".cw-list li button").first().click();
+    await page.getByRole("navigation", { name: /^Parts of/ }).getByRole("button", { name: "Shape" }).click();
+    await expect.poll(() => page.locator(".cw-edit").evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, scrollY])).toEqual([0, 0]);
+    await expect(page.locator(".film-top")).toBeInViewport();
+  });
+
   test("in a narrow window the characters become a strip and nothing spills sideways", async ({ page }) => {
     await open(page, 700);
     await page.getByRole("navigation", { name: "Parts of Sarah" }).getByRole("button", { name: "Shape" }).click();

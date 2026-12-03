@@ -357,8 +357,9 @@ OPENAI_IMAGE_MODELS = ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-ima
 
 
 def openai_flex_sizes(model: str) -> bool:
-    """GPT Image 2 and 2.5 take any width x height (multiples of 16, up to 3:1); GPT Image 1.5 only three fixed sizes."""
-    return model.startswith("gpt-image-2")
+    """GPT Image 2, 2.5 and later take any width x height (multiples of 16, up to 3:1); GPT Image 1 and 1.5 only three fixed sizes."""
+    m = re.match(r"gpt-image-(\d+)", model)
+    return bool(m) and int(m.group(1)) >= 2
 
 
 def ratio_of(text: str | None, default: float = 16 / 9) -> float:
@@ -590,6 +591,68 @@ def _remember_alias(provider: str, asked: str, m: dict) -> None:
             json.dump(m, f, indent=1, ensure_ascii=False)
 
 
+CATALOG_FRESH = 6 * 3600        # how long a provider's list of models is reused before it is asked again
+
+# Google and OpenAI each publish the models your key can use. Their lists are read so that a model released after this version of the app shows up by itself; only families
+# FilmCrafter already knows how to send a request to are taken (Veo video, Gemini and Nano Banana pictures, GPT Image).
+GOOGLE_IMAGE_RX = re.compile(r"^(?:gemini-[a-z0-9.-]*(?:image|nano-banana)[a-z0-9.-]*|nano-banana[a-z0-9.-]*)$")
+GOOGLE_VIDEO_RX = re.compile(r"^veo-[a-z0-9.-]+$")
+OPENAI_IMAGE_RX = re.compile(r"^gpt-image-\d[a-z0-9.-]*$")
+DATED_RX = re.compile(r"-\d{4}-\d{2}-\d{2}$")        # a dated copy of a model already listed under its own name
+
+
+def _discover(provider: str) -> list[dict] | None:
+    """The models the provider lists for your key, of the families FilmCrafter can use. None without a key (nothing is asked). A failed request raises."""
+    if provider == "google":
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            return None
+        out, token = [], None
+        for _ in range(10):
+            r = http_get("https://generativelanguage.googleapis.com/v1beta/models", params={"pageSize": 1000, **({"pageToken": token} if token else {})},
+                         headers={**UA, "x-goog-api-key": key}, attempts=2)
+            r.raise_for_status()
+            body = r.json()
+            for m in body.get("models", []):
+                slug = str(m.get("name", "")).split("/")[-1]
+                kind = "video" if GOOGLE_VIDEO_RX.match(slug) and "predictLongRunning" in (m.get("supportedGenerationMethods") or []) else \
+                       "image" if GOOGLE_IMAGE_RX.match(slug) and not re.search(r"tts|embed|audio|live", slug) else None
+                if kind:
+                    out.append({"provider": "google", "model": slug, "category": kind, "title": str(m.get("displayName") or slug)[:100]})
+            token = body.get("nextPageToken")
+            if not token:
+                break
+        return out
+    key = os.environ.get("FILMCRAFTER_OPENAI_KEY")
+    if not key:
+        return None
+    r = http_get("https://api.openai.com/v1/models", headers={**UA, "Authorization": f"Bearer {key}"}, attempts=2)
+    r.raise_for_status()
+    ids = sorted(str(m.get("id", "")) for m in r.json().get("data", []))
+    return [{"provider": "openai", "model": i, "category": "image", "title": "GPT Image " + i.removeprefix("gpt-image-").replace("-", " ").title()}
+            for i in ids if OPENAI_IMAGE_RX.match(i) and not DATED_RX.search(i)]
+
+
+def _listed(provider: str, kind: str, refresh: bool) -> list[dict]:
+    """Google's and OpenAI's models: the ones written into the app (always there), then any others the provider now lists for your key."""
+    built = _catalog(provider, kind)
+    path = os.path.join(CACHE_DIR, f"discovered__{provider}.json")
+    found = _read(path, None)
+    if refresh or found is None or time.time() - os.path.getmtime(path) >= CATALOG_FRESH:
+        try:
+            new = _discover(provider)
+        except Exception:
+            if refresh:
+                raise SystemExit(f"{'Google' if provider == 'google' else 'OpenAI'} couldn't be asked for its models just now. The list you have is unchanged.")
+            new = None
+        if new is not None:
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            _write(path, new)
+            found = new
+    have = {m["model"] for m in built}
+    return built + [m for m in found or [] if m["category"] == kind and m["model"] not in have]
+
+
 FAL_CATEGORIES = {"video": ("image-to-video", "text-to-video", "video-to-video"),
                   "image": ("text-to-image", "image-to-image"),
                   "lipsync": ("video-to-video", "audio-to-video")}
@@ -610,7 +673,7 @@ def motion_catalog(provider: str, refresh: bool = False) -> list[dict]:
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, "catalog__kie__motion.json")
     raw = None
-    if not refresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < 86400:
+    if not refresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < CATALOG_FRESH:
         try:
             with open(path, encoding="utf-8") as f:
                 raw = json.load(f)
@@ -632,25 +695,36 @@ def motion_catalog(provider: str, refresh: bool = False) -> list[dict]:
 def catalog(provider: str, kind: str = "video", refresh: bool = False) -> list[dict]:
     if kind == "motion":
         return motion_catalog(provider, refresh)
-    """Models a user can pick in Director Mode (kind: video | image | lipsync | upscale). Cached for a day (`refresh` asks the provider again, to see models added today).
+    """Models a user can pick in Director Mode (kind: video | image | lipsync | upscale). Reused for a few hours (`refresh` asks the provider again at once).
     Each entry also says whether the model can see your pictures, is good at text, is recommended or new (modelinfo.py)."""
     from . import modelinfo
     if provider == "comfyui":
         return _catalog(provider, kind)
     os.makedirs(CACHE_DIR, exist_ok=True)
+    if provider in ("google", "openai"):
+        return modelinfo.decorate(_listed(provider, kind, refresh), provider, kind, CACHE_DIR)
     path = os.path.join(CACHE_DIR, f"catalog__{provider}__{kind}.json")
-    if not refresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < 86400:
-        with open(path, encoding="utf-8") as f:
-            cached = json.load(f)
+
+    def saved(cached: list[dict]) -> list[dict]:
         if (provider, kind) == ("kie", "video"):
             cached = [m for m in cached if kie_makes_video(m["model"])]      # an older saved list may still hold tools
         if (provider, kind) == ("kie", "image"):
             cached = [m for m in cached if not modelinfo.is_image_tool(m["model"])]
         return modelinfo.decorate(_with_midjourney(provider, kind, cached), provider, kind, CACHE_DIR)
-    out = _catalog(provider, kind)
+
+    old = _read(path, None) if os.path.exists(path) else None
+    if not refresh and old and time.time() - os.path.getmtime(path) < CATALOG_FRESH:
+        return saved(old)
+    try:
+        out = _catalog(provider, kind)
+    except Exception:
+        if old and not refresh:                      # offline, or the provider is having a bad day: yesterday's list is better than none
+            return saved(old)
+        raise
     if out:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(out, f)
+        _write(path, out)
+    elif old:
+        return saved(old)
     return modelinfo.decorate(_with_midjourney(provider, kind, out), provider, kind, CACHE_DIR)
 
 
@@ -1177,7 +1251,7 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
             look_ = (_character(plan, n).get("appearance") or "").split(". ")
             who.append(f"{n} ({'. '.join(look_[:2]).rstrip('.')})" if look_[0] and n.lower() not in locked_names else n)
         blocks.append((9, "Characters: " + "; ".join(who) + "."))
-        shapes = [f"{n}: {_character(plan, n)['shape'].rstrip('.')}." for n in shot["performers"] if _character(plan, n).get("shape")]
+        shapes = [f"{n}: {SG.shape_words(_character(plan, n)['shape']).rstrip('.')}." for n in shot["performers"] if SG.shape_words(_character(plan, n).get("shape"))]
         if shapes:     # chosen by the person in Cast & World: it has to win over the natural proportions the reference pictures show
             blocks.append((9, SG.sanitize("Character shape, deliberate stylisation and not a mistake. " + " ".join(shapes)
                                           + " Where a reference picture shows other proportions, take who the person is from it (face, hair, colours, outfit) and the proportions from this text.", project, look["id"])))

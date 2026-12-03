@@ -1,0 +1,168 @@
+"""A picture of a character made from Cast & World, and how it reaches the film's shots. No network: the model list and the provider are stand-ins."""
+import os
+import tempfile
+
+import pytest
+
+from filmcrafter_engine import bible, charpicture as C, library, make, render as R, shots, story
+from tests.pictures import PNG
+
+SCRIPT = """INT. KITCHEN - MORNING
+
+Sarah pours tea.
+
+SARAH
+He said he would call.
+"""
+WORDS = "extremely long legs, huge hands"
+
+
+def _manifest(provider, model, refresh=False):
+    video = "video" in model
+    fields = [R._g("prompt", "string", "p", required=True), R._g("image_urls", "array", "r", items="string", max_items=8),
+              R._g("aspect_ratio", "string", "a", enum=["1:1", "3:2", "2:3", "16:9"], default="16:9")]
+    if video:
+        fields.append(R._g("duration", "integer", "d", default=5))
+    return R._finish(provider, model, "Stand-in " + model, "video" if video else "image", fields)
+
+
+class Fake:
+    name = "kie"
+    sent: list = []
+
+    def __init__(self):
+        self.h = {}
+
+    def upload(self, path):
+        return "file:" + path
+
+    def submit(self, model, payload):
+        Fake.sent.append((model, payload))
+        fd, path = tempfile.mkstemp(suffix=".png")
+        os.write(fd, PNG)
+        os.close(fd)
+        return {"id": "x1", "file": path}
+
+    def poll(self, model, rid, meta=None):
+        return {"state": "done", "url": "file:" + meta["file"]}
+
+
+@pytest.fixture
+def film(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "manifest", _manifest)
+    monkeypatch.setattr(R, "CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setitem(R.PROVIDERS, "kie", Fake)
+    Fake.sent = []
+    d = story.create(str(tmp_path), "T", "screenplay", SCRIPT)["dir"]
+    bible.seed(d)
+    return d
+
+
+def _sarah(d):
+    return next(c for c in bible.load(d)["characters"] if c["id"] == "c_sarah")
+
+
+def _shape(d, words=WORDS):
+    bible.set_shape(d, "c_sarah", {"words": words, "profile": {"v": 1}})
+
+
+def _ask(**more):
+    return {"id": "c_sarah", "provider": "kie", "model": "stand-in/image", "view": "sheet", **more}
+
+
+def test_the_request_describes_the_person_their_outfit_the_look_and_the_shape(film):
+    bible.upsert(film, "character", {"id": "c_sarah", "physical": "Grey curls, round glasses", "age": "64"})
+    bible.add_wardrobe(film, "c_sarah", "Red coat", "wool")
+    _shape(film)
+    e = C.estimate(film, _ask(note="smiling"))
+    for words in ("Character sheet of Sarah, age 64", WORDS, "Grey curls", "Wearing: Red coat wool", "Also: smiling", "No text"):
+        assert words in e["prompt"], words
+    assert e["shaped"] and e["face_pictures"] == 0
+    assert not os.path.exists(os.path.join(make.render_dir(film), "project.json")), "asking the price makes nothing"
+    assert "Wearing" not in C.estimate(film, _ask(view="face"))["prompt"]
+
+
+def test_nothing_is_sent_without_a_yes(film):
+    with pytest.raises(SystemExit, match="Confirm"):
+        C.queue(film, _ask())
+    assert C.status(film, {"id": "c_sarah"}) == {"pictures": [], "working": False} and not Fake.sent
+
+
+def test_one_picture_at_a_time_and_it_changes_nothing_until_chosen(film, tmp_path):
+    own = tmp_path / "me.png"
+    own.write_bytes(PNG)
+    bible.add_media(film, "character", "c_sarah", str(own), "Me", "master")
+    _shape(film)
+    out = C.queue(film, _ask(confirmed=True))
+    assert out["working"] and out["pictures"][0]["state"] == "queued"
+    with pytest.raises(SystemExit, match="already being made"):
+        C.queue(film, _ask(confirmed=True))
+    R.run(make.render_dir(film), poll_every=0)
+    assert len(Fake.sent) == 1
+    model, payload = Fake.sent[0]
+    assert WORDS in payload["prompt"] and "proportions from the text" in payload["prompt"]
+    assert len(payload["image_urls"]) == 1 and payload["aspect_ratio"] == "3:2"
+    done = C.status(film, {"id": "c_sarah"})
+    assert not done["working"] and done["pictures"][0]["state"] == "ready"
+    assert os.path.isfile(os.path.join(film, done["pictures"][0]["output"]))
+    assert len(_sarah(film)["media"]) == 1, "nothing changed yet"
+    C.use(film, {"id": "c_sarah", "job": done["pictures"][0]["job"]})
+    media = _sarah(film)["media"]
+    assert [m["kind"] for m in media] == ["master", "reference"] and media[0]["made_shape"] == C.shape_mark(WORDS)
+    with pytest.raises(SystemExit, match="already"):
+        C.use(film, {"id": "c_sarah", "job": done["pictures"][0]["job"]})
+
+
+def test_shots_are_given_the_picture_made_for_the_shape_that_is_on(film, tmp_path):
+    own = tmp_path / "natural.png"
+    own.write_bytes(PNG)
+    bible.add_media(film, "character", "c_sarah", str(own), "Natural", "master")
+    _shape(film)
+    C.queue(film, _ask(confirmed=True))
+    R.run(make.render_dir(film), poll_every=0)
+    C.use(film, {"id": "c_sarah", "job": C.status(film, {"id": "c_sarah"})["pictures"][0]["job"]})
+    shots.breakdown(film)
+
+    def sent():
+        make.sync(film)
+        items = library.load(make.render_dir(film))[1]["items"]
+        return next(i for i in items if i["id"] == "fc-c_sarah")["files"]
+
+    assert len(sent()) == 1 and "natural" not in sent()[0], "only the picture made for this shape"
+    _shape(film, "a very wide body")
+    assert len(sent()) == 1 and "natural" in sent()[0], "the shape changed: the person's own picture, not one made for another shape"
+    assert C.status(film, {"id": "c_sarah"})["pictures"][0]["old_shape"]
+    bible.set_shape(film, "c_sarah", {"words": ""})
+    assert len(sent()) == 1 and "natural" in sent()[0]
+
+
+def test_the_video_request_carries_the_shape(film):
+    _shape(film)
+    shots.breakdown(film)
+    make.sync(film)
+    rd = make.render_dir(film)
+    project, plan = R._read(os.path.join(rd, "project.json"), {}), R._read(os.path.join(rd, "production.json"), {})
+    shot, scene = R._shot(plan, plan["scenes"][0]["shots"][0]["id"])
+    payload = R.compile_request(shot, scene, plan, project, _manifest("kie", "stand-in/video"), [])
+    assert WORDS in payload["prompt"]
+
+
+def test_a_picture_can_be_discarded(film):
+    C.queue(film, _ask(confirmed=True))
+    R.run(make.render_dir(film), poll_every=0)
+    job = C.status(film, {"id": "c_sarah"})["pictures"][0]["job"]
+    assert C.discard(film, {"id": "c_sarah", "job": job})["pictures"] == []
+
+
+def test_a_character_that_was_taken_out_is_refused(film):
+    bible.remove(film, "character", "c_sarah")
+    with pytest.raises(SystemExit, match="isn't in the Bible"):
+        C.estimate(film, _ask())
+
+
+def test_a_shape_is_told_without_its_numbers_so_they_are_not_drawn_on_the_picture():
+    from filmcrafter_engine import styleguard as SG
+    said = "Body and face proportions: long legs, a long nose. In head units (one head = chin to crown): 9.9 tall, legs 5.6, arms 3, shoulders 2.6 head widths wide."
+    assert SG.shape_words(said) == "Body and face proportions: long legs, a long nose."
+    assert SG.shape_words(said + " Keep the scar.") == "Body and face proportions: long legs, a long nose. Keep the scar."
+    assert SG.shape_words("") == "" and SG.shape_words(None) == ""

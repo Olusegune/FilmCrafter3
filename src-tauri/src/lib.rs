@@ -60,8 +60,8 @@ fn spend_key(dir: &str, provider: &str, kind: &str, shots: &[String], model: Opt
 }
 
 /// The paid queues that do not go through `queue_render`.
-const PAID_ACTIONS: [(&str, &str); 6] = [("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
-                                         ("hand_fix", "queue"), ("refgen", "queue")];
+const PAID_ACTIONS: [(&str, &str); 7] = [("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
+                                         ("hand_fix", "queue"), ("refgen", "queue"), ("char_picture", "queue")];
 
 fn action_key(dir: &str, command: &str, action: &str, data: &Value) -> String {
     json!(["action", dir, command, action, data]).to_string()
@@ -121,7 +121,8 @@ fn confirm_action(dir: String, command: String, action: String, data: Value) -> 
     if !PAID_ACTIONS.contains(&(command.as_str(), action.as_str())) {
         return Err("Unknown paid action.".into());
     }
-    let dir = project_dir(&dir)?.to_string_lossy().to_string();
+    // a character's picture is asked for from the film itself, which may have no render folder yet
+    let dir = if command == "char_picture" { film_dir(&dir)? } else { project_dir(&dir)? }.to_string_lossy().to_string();
     if data["provider"].as_str().is_some_and(spend_free) {
         return Ok(String::new());
     }
@@ -921,7 +922,7 @@ async fn render_catalog(app: AppHandle, provider: String, kind: Option<String>, 
         if refresh.unwrap_or(false) {
             args.push("--refresh".into());   // ask the provider again instead of using today's saved list (to see a model added today)
         }
-        run_engine_result(&app, "catalog", &render_args("catalog", &args), &[])
+        run_engine_result(&app, "catalog", &render_args("catalog", &args), &provider_env())      // Google and OpenAI list the models your key can use
     }).await.map_err(err)?
 }
 
@@ -2388,6 +2389,25 @@ async fn refgen(app: AppHandle, dir: String, action: String, data: Value, spend_
     Ok(res)
 }
 
+/// A picture of a character from Cast & World (filmcrafter_engine.charpicture): estimate | queue | status | use | discard. `queue` needs the price confirmed on screen first; the picture
+/// is sent by the render runner of the film's render folder, like every other reference picture, and changes nothing until the person chooses it.
+#[tauri::command]
+async fn char_picture(app: AppHandle, target: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
+    const ACTIONS: [&str; 5] = ["estimate", "queue", "status", "use", "discard"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown action.".into());
+    }
+    let d = film_dir(&target)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "char_picture", &action, &data)?;
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.charpicture".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
+    let app2 = app.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "charpicture", &args, &provider_env())).await.map_err(err)??;
+    if action == "queue" || (action == "status" && res["working"] == true) {        // a picture already confirmed is carried on after the app was closed
+        ensure_renderer(app, Path::new(&d).join("render").to_string_lossy().to_string());
+    }
+    Ok(res)
+}
+
 /// Agent Studio's workflow ledger. It may queue a bounded first-scene proof only
 /// on free local ComfyUI. Paid execution remains behind queue_render's spend token.
 #[tauri::command]
@@ -2994,7 +3014,7 @@ pub fn run() {
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
-            save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
+            save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, char_picture, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
