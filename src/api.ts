@@ -750,7 +750,8 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   /** Body and face shape (shape/): `profile` is what the screen edits, `words` what the prompts say. Absent: natural. */
   shape?: { schema: 1; profile: unknown; words: string };
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
-export type CharPictureEstimate = { usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean };
+export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
+export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean };
 export type CharPictures = { pictures: { job: string; state: string; output: string | null; error: string | null; model: string; provider: string; cost: number | null; cost_unit: string | null; view: string; used: boolean; old_shape: boolean }[]; working: boolean; queued?: string };
 export type BibleEnvironment = { id: string; name: string; description: string; notes: string; spatial: Record<string, string>; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type BibleProp = { id: string; name: string; description?: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
@@ -866,7 +867,7 @@ export type ActionPlan = { id: string; type: string; scene: number; place: strin
   warnings: string[]; after: string; applied: string[]; status: "draft" | "applied" };
 export type ActionTypes = { types: { id: string; label: string; blurb: string; needs_b: boolean; good_for: string }[]; outcomes: { id: string; label: string }[]; intensity: { id: string; label: string }[]; limits: { min_beats: number; max_beats: number }; advice: string[] };
 export type ActionList = { plans: { id: string; created: number; type: string; scene: number; outcome: string; seconds: number; status: string; applied: string[]; beats: number }[] };
-export type ReadinessGo = "story" | "cast" | "shots" | "voice" | "soundplan" | "make" | "export";
+export type ReadinessGo = "story" | "cast" | "portraits" | "shots" | "voice" | "soundplan" | "make" | "export";
 export type ReadinessItem = { step: string; level: "fix" | "look" | "note"; what: string; why: string; go: ReadinessGo; shot: string | null;
   fix: { kind: "shot_seconds"; shot: string; seconds: number; was: number; label: string } | null };
 export type Readiness = { items: ReadinessItem[]; next: ReadinessItem | null; counts: { fix: number; look: number; note: number }; ready: boolean; shots: number; unread: string[]; note: string };

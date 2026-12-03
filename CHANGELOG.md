@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.61.1 (2026-12-02)
+
+Changed:
+- Making a character picture marks the model that will really run: with no picture to edit, that is the text-to-image version.
+- The shape is shown as short tags (such as Long legs · extreme); the full wording stays under "What the model is asked". A part named by a shape preset is no longer described a second time to the model.
+- Pictures made for a character open large on a click, and **Compare side by side** shows them together.
+
+Added:
+- **Make missing pictures…**: one price and one confirmation for everyone who has no picture yet. The next-step bar's "Make their pictures…" opens it (or, for one person, that person's picture maker). Each result still changes nothing until you choose it, and nobody with a picture waiting is charged twice.
+
 ## 0.61.0 (2026-12-02)
 
 Fixed:

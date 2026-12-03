@@ -135,7 +135,9 @@ In **Cast & World → Characters**, **Create a picture…** (beside the **Pictur
 1. Set the shape first, if you want one.
 2. Choose **Character sheet**, **Full body** or **Face close-up**. With a picture already on the character, **Keep who they are** shows it to the model for the face, hair, colours and outfit; the proportions come from the shape.
 3. Choose the provider and model, read the price, press **Make the picture…** and confirm. Nothing is sent before that.
-4. **Use this** adds the result as the master picture. **Discard** puts it away. Your other pictures stay.
+4. **Use this** adds the result as the master picture. **Discard** puts it away. Your other pictures stay. Click a picture to see it large, or **Compare side by side**.
+
+**Everyone at once:** when several people have no picture, **Make missing pictures…** (above the list, or **Make their pictures…** in the next-step bar) shows one price for all of them, asks once, and lets you choose each result. Someone with a picture already made and waiting is not charged again.
 
 ![Create a picture of a character](img/cast-picture.png)
 

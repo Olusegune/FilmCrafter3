@@ -406,7 +406,8 @@ mockIPC((cmd, a) => {
     case "key_status": if (new URLSearchParams(location.search).get("nokeys")) return { openai: false, fal: false, kie: false, google: false, elevenlabs: false };
       return { openai: true, fal: true, kie: true, google: false, elevenlabs: false, midjourney: false, byteplus: false };
     case "engine_status": return { ready: true, gpu: false, dev: true, python: "" };
-    case "char_picture": return x.action === "estimate"
+    case "char_picture": { const many = (x.data as { ids?: string[] })?.ids; if (many) return x.action === "estimate" ? { usd: 0.02 * many.length, kie_credits_est: 4 * many.length, basis: "about 4 credits per picture", title: "Nano Banana", count: many.length, people: many.map((id) => ({ id, name: id })) } : { working: false, people: many.map((id) => ({ id, name: id, working: false, pictures: [] })) }; }
+    return x.action === "estimate"
       ? { usd: 0.02, kie_credits_est: 4, basis: "about 4 credits per picture (what nano-banana cost before)", title: "Nano Banana", face_pictures: 1, shaped: true, prompt: "Character sheet of Sarah: full body seen from the front, three-quarter, side and back, plus a close view of the face." }
       : { working: false, pictures: [{ job: "j1", state: "ready", output: "s3.png", error: null, model: "google/nano-banana-edit", provider: "kie", cost: 4, cost_unit: "credits", view: "sheet", used: false, old_shape: false }] };
     case "render_catalog": if (scene === "cast") return [{ provider: "kie", model: "google/nano-banana-edit", category: "image", title: "Google · Nano Banana Edit", sees: true, rec: 0 }];

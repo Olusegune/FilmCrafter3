@@ -2,7 +2,7 @@ import type { ReadinessGo, ReadinessItem } from "./api";
 
 /** What the button says, by where it goes. */
 export const goLabel = (go: ReadinessGo): string => ({
-  story: "Open the story", cast: "Open Cast & World", shots: "Open the shots", voice: "Open the voices", soundplan: "Open the Sound plan", make: "Open Make", export: "Open Export",
+  story: "Open the story", cast: "Open Cast & World", portraits: "Make their pictures…", shots: "Open the shots", voice: "Open the voices", soundplan: "Open the Sound plan", make: "Open Make", export: "Open Export",
 } as Record<ReadinessGo, string>)[go] ?? "Take me there";
 
 export const levelWords = (l: ReadinessItem["level"]): string => ({ fix: "Fix", look: "Look", note: "Note" } as Record<string, string>)[l] ?? l;

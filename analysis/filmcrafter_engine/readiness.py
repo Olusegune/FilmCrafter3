@@ -65,7 +65,7 @@ def report(d: str) -> dict:
     chars = prog["cast"]["characters"]
     pictured = prog["cast"]["pictures"]
     if chars and pictured < chars:
-        add("cast", "look", f"{_plural(chars - pictured, 'person has', 'people have')} no picture yet.", "Without a picture the model invents a face for each shot, and it changes from shot to shot.", "cast")
+        add("cast", "look", f"{_plural(chars - pictured, 'person has', 'people have')} no picture yet.", "Without a picture the model invents a face for each shot, and it changes from shot to shot.", "portraits")
 
     plan = None
     if n_shots:

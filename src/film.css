@@ -1332,3 +1332,14 @@
 .cp-prompt p { overflow-wrap: anywhere; color: var(--text-quiet, #8b97a7); }
 .cp-sheet .rg-card img { object-fit: contain; }
 .cp-foot { margin-top: 14px; }
+.cp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12.5px; }
+.cp-tags b { margin-right: 4px; font-weight: 600; }
+.cp-tags span { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 180, 92, 0.45); background: rgba(232, 180, 92, 0.08); }
+.cp-made { margin: 16px 0; }
+.cp-made h4 { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); }
+.cp-made .rg-grid { margin-top: 8px; }
+.cp-madehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cp-grid { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.cp-open { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; }
+.cp-person h4 { margin: 10px 0 6px; }
+.cp-side { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 12px; align-content: start; }

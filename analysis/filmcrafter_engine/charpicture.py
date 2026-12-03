@@ -135,8 +135,33 @@ def _candidate(d: str, rd: str, data: dict, copy: bool) -> tuple[dict, dict]:
     return cand, ch
 
 
+def _waiting(rd: str, ch: dict) -> bool:
+    """Is there nothing to make for this person: they have a picture, or one is being made or waiting to be chosen?"""
+    from . import render as R
+    if ch["media"]:
+        return True
+    if not os.path.isfile(os.path.join(rd, "project.json")):
+        return False
+    _store, jobs = _jobs(rd, ch["id"])
+    return any(j["state"] in R.ACTIVE or (j["state"] == "ready" and not j.get("used")) for j in jobs)
+
+
+def _missing(d: str, rd: str, data: dict, copy: bool) -> list[tuple[dict, dict]]:
+    """Of the people asked for, those who still need a picture made: (the picture, the character)."""
+    ids = data.get("ids")
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        raise SystemExit("Say which people to make pictures for.")
+    b = B.load(d)
+    need = [i for i in dict.fromkeys(ids) if not _waiting(rd, _character(b, i))]
+    return [_candidate(d, rd, {**data, "id": i}, copy) for i in need]
+
+
 def estimate(d: str, data: dict) -> dict:
     from .make import render_dir
+    if "ids" in data:                                   # several people at once, under one price
+        made = _missing(d, render_dir(d), data, False)
+        out = refgen.price(render_dir(d), [c for c, _ in made], str(data.get("provider") or ""), str(data.get("model") or ""))
+        return {**out, "count": len(made), "people": [{"id": ch["id"], "name": ch["name"]} for _, ch in made]}
     cand, _ch = _candidate(d, render_dir(d), data, False)
     out = refgen.price(render_dir(d), [cand], str(data.get("provider") or ""), str(data.get("model") or ""))
     return {**out, "prompt": cand["prompt"], "face_pictures": len(cand["refs"]), "shaped": bool(cand["shape"])}
@@ -148,25 +173,37 @@ def queue(d: str, data: dict) -> dict:
         raise SystemExit("Confirm the price first: nothing was sent.")
     provider, model = str(data.get("provider") or ""), str(data.get("model") or "")
     rd = _render_project(d, B.load(d))
+    many = "ids" in data
     with safeio.locked(os.path.join(rd, "portraits")):       # two clicks must not become two charges
-        cand, ch = _candidate(d, rd, data, True)
-        est = refgen.price(rd, [cand], provider, model)
-        refgen._guard(rd, provider, est.get("usd"))
+        made = _missing(d, rd, data, True) if many else [_candidate(d, rd, data, True)]
+        if not made:
+            raise SystemExit("Everyone chosen already has a picture, or one being made or waiting to be chosen. Nothing was sent.")
+        est = refgen.price(rd, [c for c, _ in made], provider, model)
+        refgen._guard(rd, provider, est.get("usd"))           # the budget is checked against all of them together
         store = R.Store(rd)
-        if any(j.get("kind") == "asset" and j.get("asset_id") == cand["id"] and j["state"] in R.ACTIVE for j in store.jobs):
-            raise SystemExit(f"A picture of {ch['name']} is already being made.")
-        job_model = refgen.effective_model(provider, est["model"], bool(cand["refs"]))
-        man = R.manifest(provider, job_model)
-        shapes = (man.get("caps") or {}).get("aspect_ratios") or []
-        aspect = next((a for a in VIEWS[cand["view"]][2] if a in shapes), None)
-        field = next((f for f in man["inputs"] if f["name"] == man["roles"].get("prompt", "prompt")), None)
-        if field and field.get("max_length"):
-            cand["prompt"] = cand["prompt"][: int(field["max_length"])]
-        job = refgen.new_job(cand, provider, job_model, aspect)
-        job.update(portrait_view=cand["view"], portrait_shape=cand["shape"])
-        store.jobs.append(job)
+        for cand, ch in made:
+            if any(j.get("kind") == "asset" and j.get("asset_id") == cand["id"] and j["state"] in R.ACTIVE for j in store.jobs):
+                raise SystemExit(f"A picture of {ch['name']} is already being made.")
+        jobs = [_job(provider, est["model"], cand) for cand, _ in made]
+        store.jobs.extend(jobs)
         store.save()
-    return {**status(d, {"id": ch["id"]}), "queued": job["id"]}
+    if many:
+        return {**status(d, {"ids": data["ids"]}), "queued": [j["id"] for j in jobs]}
+    return {**status(d, {"id": made[0][1]["id"]}), "queued": jobs[0]["id"]}
+
+
+def _job(provider: str, model: str, cand: dict) -> dict:
+    from . import render as R
+    job_model = refgen.effective_model(provider, model, bool(cand["refs"]))
+    man = R.manifest(provider, job_model)
+    shapes = (man.get("caps") or {}).get("aspect_ratios") or []
+    aspect = next((a for a in VIEWS[cand["view"]][2] if a in shapes), None)
+    field = next((f for f in man["inputs"] if f["name"] == man["roles"].get("prompt", "prompt")), None)
+    if field and field.get("max_length"):
+        cand["prompt"] = cand["prompt"][: int(field["max_length"])]
+    job = refgen.new_job(cand, provider, job_model, aspect)
+    job.update(portrait_view=cand["view"], portrait_shape=cand["shape"])
+    return job
 
 
 def _jobs(rd: str, cid: str):
@@ -179,6 +216,10 @@ def status(d: str, data: dict) -> dict:
     """The pictures made for one character, newest first. Paths are inside the film folder."""
     from . import render as R
     from .make import render_dir
+    if "ids" in data:
+        b = B.load(d)
+        people = [{"id": i, "name": _character(b, i)["name"], **status(d, {"id": i})} for i in data["ids"] if any(c["id"] == i for c in b["characters"])]
+        return {"people": people, "working": any(p["working"] for p in people)}
     ch = _character(B.load(d), str(data.get("id") or ""))
     rd = render_dir(d)
     if not os.path.isfile(os.path.join(rd, "project.json")):
