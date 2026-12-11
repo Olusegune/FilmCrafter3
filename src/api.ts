@@ -225,7 +225,7 @@ const TRACKED: Record<string, string[]> = {
 };
 export function isTracked(command: string, action: string): boolean { return TRACKED[command]?.includes(action) ?? false; }
 /** The paid queues outside queueRender (the shell's PAID_ACTIONS). Screens show the price and ask before calling these; the one-use token is for exactly this request. */
-const PAID_ACTIONS = new Set(["compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue"]);
+const PAID_ACTIONS = new Set(["compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue", "ref_package:queue"]);
 
 async function paidInvoke<T>(command: string, dir: string, action: string, data: Record<string, unknown>, as: "dir" | "target" = "dir"): Promise<T> {
   if (!PAID_ACTIONS.has(`${command}:${action}`)) return invoke<T>(command, { [as]: dir, action, data });
@@ -270,6 +270,8 @@ export const api = {
     paidInvoke<T>("refgen", dir, action, data),
   /** A picture of a character from Cast & World (charpicture.py). `dir` is the film; `queue` is paid and confirmed on screen first. */
   charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
+  /** A character's reference package (refpackage.py): master, panels, approval, sending to shots. Only `queue` is paid, and it is confirmed on screen first. */
+  refPackage: <T = RefPackageState>(dir: string, action: RefPackageAction, data: Record<string, unknown> = {}) => paidInvoke<T>("ref_package", dir, action, data, "target"),
   stylebible: (dir: string, action: "read" | "set_scene" | "set_shot" | "set_shot_options", data: Record<string, unknown> = {}) => invoke<StyleBibleRead>("stylebible", { dir, action, data }),
   lighting: <T = LightingPlan>(dir: string, action: "plan" | "apply" | "undo" | "moods", data: Record<string, unknown> = {}) => invoke<T>("lighting", { dir, action, data }),
   camera: <T = ShotCamera>(dir: string, action: "vocab" | "get" | "set" | "reset" | "suggest" | "suggest_apply", data: Record<string, unknown> = {}) => invoke<T>("camera", { dir, action, data }),
@@ -752,6 +754,15 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
 export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type RefPackageAction = "state" | "master" | "estimate" | "queue" | "adopt" | "approve" | "reject" | "route" | "sheet" | "impact";
+export type RefPackageVersion = { v: number; file: string; sha256: string; job: string; design: number | null; model?: string; provider?: string; status: "proposed" | "approved" | "rejected" | "superseded"; note?: string; at: number };
+export type RefPackageRow = { panel: string; label: string; status: "not_started" | "generating" | "ready_to_add" | "review" | "approved" | "failed"; outdated: boolean; versions: RefPackageVersion[]; approved: number | null;
+  in_shots: boolean; routed_version: number | null; unseen_in_master: string[]; can_make: boolean; disabled_reason: string | null; job: { id: string; state: string; error: string | null } | null };
+export type RefPackageState = { character: { id: string; name: string }; master: { n: number; file: string; shows: string[]; inferred: string; origin: string; stylized: boolean } | null; master_ok: boolean; master_history: number;
+  pictures: { path: string; label: string; kind: string }[]; notice: string;
+  sheets: { id: string; title: string; panels: RefPackageRow[]; contact_sheets: { file: string; panels: string[]; at: number }[] }[] };
+export type RefPackageEstimate = { count: number; usd: number | null; basis: string; title: string; model: string; panels: string[]; note: string; kie_credits_est?: number; uses?: { model: string; title: string; count: number }[] };
+export type RefPackageImpact = { outdated_panels: string[]; routed_panels: string[]; routed_out_of_date: string[]; shots_mentioning_character: string[]; changes_nothing: string };
 export type CharPictures = { pictures: { job: string; state: string; output: string | null; error: string | null; model: string; provider: string; cost: number | null; cost_unit: string | null; view: string; what?: string; label?: string; used: boolean; old_shape: boolean }[]; working: boolean; queued?: string };
 export type BibleEnvironment = { id: string; name: string; description: string; notes: string; spatial: Record<string, string>; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type BibleProp = { id: string; name: string; description?: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };

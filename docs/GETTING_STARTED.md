@@ -149,7 +149,22 @@ Every entry under **Cast & World** has **Create a picture…** beside its **Pict
 
 ![Create a picture of a character](img/cast-picture.png)
 
+
 **In the video:** keyframes and video made afterwards (from the next time you open Make) are given the picture made for the shape that is on, and the shape in words. Change the shape and the app goes back to your own pictures until you make a new one for it. Keyframes and video already made don't change. A video made from a keyframe starts from that picture, so make the keyframe again first. Models follow shape only loosely: check the picture before paying for video.
+
+### Reference package for a character
+
+**Where:** *Cast & World → Characters →* pick a character *→ Pictures → Reference package…* (it is greyed out until the character has a picture; the reason shows when you hover).
+
+A reference package is a careful set of pictures of one character, all drawn from a **master** you approve: turnaround (front, side, back…), expressions, poses and details. It works the same for a character you imported, one made in the app and a stylised (cartoon, painted, 3D) design.
+
+1. **Master.** Choose one of the character's own pictures, say what it shows, confirm it shows only this character and, if it does not show everything, describe what to draw for the rest.
+2. **Panels.** Tick the panels you want. Each is its own picture with its own price; you see the total and confirm before anything is sent. A finished picture is only a **proposal**: **Approve** it or **Reject** it. Making a panel again adds a new version; the approved one stays until you approve the new one, and every version is kept at full size.
+3. **Send to shots.** An approved panel can be sent to shots. It becomes one of the character's pictures and the usual matching decides which shots get it (an angry face is not sent to a calm shot). **Take out of shots** removes it again; no file is deleted. Nothing already approved in a shot or take is changed.
+4. **Assemble a sheet here** puts the approved panels of a sheet in one picture to look at, on your computer. It costs nothing and never overwrites an earlier sheet.
+5. **What changing the master touches** lists panels drawn from an earlier master and the shots that mention the character. Changing the master never regenerates, un-approves or re-sends anything by itself.
+
+A drawn picture is not proof that the face, body or outfit match the master. Look at each one before you approve it.
 
 ### New models appear by themselves
 

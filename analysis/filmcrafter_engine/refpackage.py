@@ -491,7 +491,7 @@ ACTIONS = {"state": state, "master": set_master, "estimate": estimate, "queue": 
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-refpackage")
-    ap.add_argument("action", choices=sorted(ACTIONS))
+    ap.add_argument("action", choices=["state", "master", "estimate", "queue", "adopt", "approve", "reject", "route", "sheet", "impact"])
     ap.add_argument("film")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)

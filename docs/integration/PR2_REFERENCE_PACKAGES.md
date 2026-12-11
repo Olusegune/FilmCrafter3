@@ -16,7 +16,7 @@ Module: `analysis/filmcrafter_engine/refpackage.py` (tests: `analysis/tests/test
 - Restoring/copying a film copies the package with it; a master changed on disk is detected by SHA-256 and blocks making/approving until re-approved.
 
 ## Not in this PR
-- **UI** (Cast & World panel). Engine actions are ready: `state, master, estimate, queue, adopt, approve, reject, route, sheet, impact`. UI + Tauri command wiring is PR 2b.
+- (The UI is PR 2b, below.)
 - Places and props packages (characters only for now).
 - Pulseframe's "vocal performance" sheet (mouth shapes) is left out: it is music-video lip-sync oriented; add on request.
 - Pulseframe's "Use in shots" identity/face/figure slot picker is replaced by per-panel routing through `sheetmatch`.
@@ -24,3 +24,10 @@ Module: `analysis/filmcrafter_engine/refpackage.py` (tests: `analysis/tests/test
 ## Verification
 - `tests/test_refpackage.py`: 17 tests, fake provider, no paid calls.
 - Existing character/Bible suites unaffected.
+
+## PR 2b: Cast & World UI
+
+- `src/RefPackage.tsx`, opened from *Cast & World → Characters → Pictures → Reference package…*; Tauri command `ref_package` (paid action `queue` is spend-token gated like `char_picture`; the token request is bound to the exact data).
+- Navigation path: nothing moved; one new button beside *Create a picture…*.
+- Tests: `src/__tests__/component/refpackage.dom.test.tsx` (9) and two new rows in `spendgate.test.ts`.
+- Not verified: the screen has not been looked at in the running app by a person; see the handoff.
