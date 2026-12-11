@@ -508,7 +508,7 @@ def add_media(d: str, kind: str, id_: str, file: str, label: str = "reference", 
 
 
 @_edit
-def add_made(d: str, kind: str, id_: str, file: str, label: str, media_kind: str = "master", made_shape: str = "", named: bool = False, moment: bool = False, board: bool = False) -> dict:
+def add_made(d: str, kind: str, id_: str, file: str, label: str, media_kind: str = "master", made_shape: str = "", named: bool = False, moment: bool = False, board: bool = False, pack: str = "") -> dict:
     """A picture made in the app (charpicture.py). "master" becomes the entry's main picture; other kinds are added after what is there. `made_shape` marks the body and face shape
     it was made with, `named` that its name says what it shows, `moment` that it goes only to the shots that fit, `board` that it holds several views in one picture."""
     if kind not in KINDS:
@@ -519,7 +519,7 @@ def add_made(d: str, kind: str, id_: str, file: str, label: str, media_kind: str
     media_kind = media_kind if media_kind in MEDIA_KINDS else "reference"
     rel = _copy_in(d, kind, it, file)
     entry = {"path": rel, "kind": media_kind, "label": _text(label, 80) or media_kind}
-    entry.update({k: v for k, v in (("made_shape", made_shape), ("named", named), ("moment", moment), ("board", board)) if v})
+    entry.update({k: v for k, v in (("made_shape", made_shape), ("named", named), ("moment", moment), ("board", board), ("pack_panel", pack)) if v})
     if media_kind == "master":
         for m in it["media"]:
             if m.get("kind") == "master":
