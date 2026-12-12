@@ -271,3 +271,27 @@ def test_handoff_files_say_they_do_not_carry_broll(film, media_files):
     t = with_track(film)
     op(film, "broll_place", track=t, source="b1", start=0, duration=1)
     assert "B-roll" in ED.hand_off_note(film) and "not these files" in ED.hand_off_note(film)
+
+
+def test_an_older_filmcrafter_is_told_to_update_only_while_there_is_broll_to_lose(tmp_path, monkeypatch):
+    """Version 2 is what FilmCrafter 0.62.1 reads. It would rewrite a cut without its B-roll, so a film that has any (even only in undo) is marked 3, which it refuses."""
+    import json as J
+    from filmcrafter_engine import editing, grading, make, shots, story
+    d = story.create(str(tmp_path), "T", "screenplay", "INT. KITCHEN - DAY\n\nMara pours tea.\n")["dir"]
+    shots.breakdown(d)
+    make.sync(d)
+    rd = d + "/render"
+    schema = lambda: J.load(open(d + "/edit/edit.json", encoding="utf-8"))["schema"]
+    editing.run(rd, "edit", {"op": "marker_set", "at": 0.5, "name": 'a name with "role": "broll" in it'})
+    assert schema() == 2
+    editing.run(rd, "edit", {"op": "broll_track_add"})
+    assert schema() == 3
+    editing.run(rd, "undo", {})
+    assert schema() == 3                                              # redo could bring the track back
+    assert grading.load(d)["_extra"]["sequence"]["markers"]
+    monkeypatch.setattr(grading, "BROLL_SCHEMA", grading.SCHEMA)      # as 0.62.1 sees it
+    try:
+        grading.load(d)
+        raise AssertionError("an older version read a film with B-roll")
+    except SystemExit as e:
+        assert "newer FilmCrafter" in str(e)

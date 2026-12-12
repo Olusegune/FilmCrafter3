@@ -21,3 +21,6 @@ Engine only (no screen yet, no drawing). Tests: `analysis/tests/test_broll_model
 - A video source at a different frame rate is recorded (`fps`) but resampling is a 4b decision.
 - No audio from B-roll sources (audio is recorded as a flag only).
 - No UI yet (4c). Types are in `api.ts`; Rust action list updated (security test passes).
+
+## Downgrade protection (added after checking against the unchanged main app)
+FilmCrafter 0.62.1 opening a film with B-roll and saving it removed the B-roll fields, leaving broken clips in the cut. `edit.json` is now written as `schema: 3` while the film or its undo history holds B-roll, which 0.62.1 refuses ("made by a newer FilmCrafter") without changing anything. Films without B-roll stay at 2. Consequence: an older copy cannot open a film that has B-roll at all. A film saved with B-roll by an earlier commit of this branch is marked 3 on its next change.
