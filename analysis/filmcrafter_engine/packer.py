@@ -213,6 +213,8 @@ def unpack(path: str, root: str) -> dict:
         except BaseException:
             _discard(dest)                                   # the folder was made by this call and holds only what this call wrote
             raise
+    from . import render
+    render.hold_queued(dest, render.HELD_COPY)
     name = os.path.basename(dest)
     if name != meta.get("title"):   # opened next to an existing copy: give this one its own name
         pj = os.path.join(dest, "film.json" if os.path.isfile(os.path.join(dest, "film.json")) else "project.json")
@@ -292,6 +294,8 @@ def restore(d: str, name: str) -> dict:
             with open(tmp, "wb") as out:
                 out.write(z.read(f))
             os.replace(tmp, os.path.join(d, f))
+    from . import render
+    render.hold_queued(d, render.HELD_RESTORE)
     return {"restored": name, "files": len(files), "undo": before["latest"]}
 
 
