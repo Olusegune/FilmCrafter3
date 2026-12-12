@@ -31,6 +31,9 @@ Pulseframe `feature/production-workflow-hardening` (`fb60df2`) has not been revi
 - Agent tools cannot spend at all (narrower than Pulseframe, which lets an agent propose spending).
 - Music-responsive behaviour was not ported.
 
+## Engine tests
+Full suite, 2026-12-12, at `f0b249a`: 46 failed, 3245 passed. Untouched main: the same 46 failed, 3029 passed. The later two commits were checked with the affected tests only; frontend: 1145 passed.
+
 ## Migration
 - Films without B-roll are written as before.
 - A film with B-roll (or B-roll in its undo history) has `edit.json` `schema: 3`. FilmCrafter 0.62.1 refuses it instead of silently removing the B-roll.
@@ -39,12 +42,12 @@ Pulseframe `feature/production-workflow-hardening` (`fb60df2`) has not been revi
 
 ## Not verified
 - **No provider has been called.** Prices, job outcomes and provider behaviour are supplied by tests.
-- **None of the new screens has been seen in the running app.** They have component tests only.
+- Walked through in the built app (2026-12-12) with a throwaway film: coverage (nothing to suggest for it, so accepting was not tried), batches (opened only: this PC has no service key or ComfyUI workflow, so none was created or run), agent proposals (approved one), B-roll (track, placement, rendered preview), reference package (master approved; no panel made), Blender package screen (opened; no package imported).
 - The agent server has not been tried with a real MCP client, and the installed app has no command to start it.
 - The Blender package path has not been tried with a real Blender.
-- The Windows installers on the Desktop are from `69d0694`: stages B to D are not in them. They are unsigned and were not installed.
+- The Windows builds in `FilmCrafter-0.62.1-build-4254d80` on the Desktop contain stages A to D. They are unsigned; the portable one was started, the installers were not installed.
 
 ## Merge order
 The commits build on each other; merge in this order (or the branch as one):
-`456b7ed` -> `69d0694` -> `71545a1` -> `353492c` -> `6b2c54d` -> `a60ce30` -> `5ea51a1` -> `4a3aca5` -> `5c0e5a5` -> `f0b249a` -> the downgrade-protection commit that follows.
-Do not ship `353492c` or later without that last commit.
+`456b7ed` -> `69d0694` -> `71545a1` -> `353492c` -> `6b2c54d` -> `a60ce30` -> `5ea51a1` -> `4a3aca5` -> `5c0e5a5` -> `f0b249a` -> `282ccd0` (downgrade protection) -> `4254d80` (fixes found in the running app).
+Do not ship `353492c` or later without the last two.
