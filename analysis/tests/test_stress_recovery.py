@@ -133,3 +133,33 @@ def test_a_large_film_packs_and_unpacks_complete(tmp_path, capsys):
     print(f"5,000 files: pack {packed:.1f}s, unpack {unpacked:.1f}s")
     assert len(_tree(got["dir"])) == 5001
     assert packed < 120 and unpacked < 120
+
+
+def test_an_export_that_fails_while_writing_the_film_keeps_the_last_one_and_leaves_no_half_film(tmp_path, monkeypatch):
+    """The first version of this guard called safeio in export.py without importing it, so every export failed."""
+    from filmcrafter_engine import export
+    from tests import test_golden_film as G
+    d = G.story.create(str(tmp_path / "films"), "Quiet", "screenplay", G.SCRIPT)["dir"]
+    G.bible.seed(d)
+    ids = [s["id"] for s in G.shots.breakdown(d)["shots"]]
+    G.make.sync(d)
+    rd = G.make.render_dir(d)
+    os.makedirs(os.path.join(rd, "media"), exist_ok=True)
+    for i, sid in enumerate(ids):
+        G._clip(os.path.join(rd, "media", f"v{i}.mp4"), 2)
+        G._job(d, sid, f"v{i}", "video", f"media/v{i}.mp4")
+    first = export.build(rd, "preview")["path"]
+    good = open(first, "rb").read()
+    real = export._run
+
+    def fail_on_the_film(args):
+        if args[-1].endswith(".part.mp4"):
+            open(args[-1], "wb").write(b"half")
+            raise RuntimeError("No space left on device")
+        real(args)
+
+    monkeypatch.setattr(export, "_run", fail_on_the_film)
+    with pytest.raises(RuntimeError):
+        export.build(rd, "preview")
+    assert open(first, "rb").read() == good
+    assert [f for f in _tree(d) if ".part" in f] == []

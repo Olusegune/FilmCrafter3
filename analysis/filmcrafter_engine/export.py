@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 from .safe import sha1 as _sha1
+from . import safeio
 from . import transitions
 import json
 import os
