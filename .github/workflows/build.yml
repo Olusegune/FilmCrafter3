@@ -54,6 +54,17 @@ jobs:
       - run: pip install pytest requests pillow numpy soundfile imageio-ffmpeg pyyaml keyring pypdf fal-client openai opentimelineio otio-cmx3600-adapter
       - run: python -m pytest analysis/tests/test_story.py analysis/tests/test_bible.py analysis/tests/test_shots.py analysis/tests/test_make.py analysis/tests/test_golden_film.py analysis/tests/test_filmcheck.py analysis/tests/test_interchange.py analysis/tests/test_directcmd.py -q
 
+  browser:
+    name: Browser tests (mocked backend)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npx playwright test
+
   macos-compile:
     name: macOS compile check
     runs-on: macos-latest
@@ -106,7 +117,7 @@ jobs:
 
   installers:
     name: Installer (${{ matrix.label }})
-    needs: [checks]
+    needs: [checks, film-engine, macos-compile, engine-install, browser]     # nothing is built for release while any check is failing or was not run
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
     permissions:
       contents: write
