@@ -56,13 +56,16 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, onClose }: {
     setError(""); setExtraBusy(true); setProgress({ stage: "starting", p: 0 });
     try { setExtra(await api.exportProject(dir, "vertical")); } catch (e) { setError(errorText(e)); } finally { setExtraBusy(false); setProgress(null); }
   };
-  const draft = rendered < shots;
+  // `rendered` counts finished takes; the film's own check (`sum`) also looks for the files, so a take whose file has gone is not called ready.
+  const cards = sum ? sum.none : 0;
+  const have = Math.min(rendered, shots - cards);
+  const draft = have < shots;
   return (
     <Sheet label="Export" onDismiss={progress ? undefined : onClose}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
           <div>
             <h2>Export</h2>
-            <p className="sub">{rendered} of {shots} shots rendered.
+            <p className="sub">{have} of {shots} shots rendered.
               {draft ? " Shots without a take appear as storyboard cards, so this will be a draft cut." : " Ready for a final export."}</p>
           </div>
           {!progress && <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>}

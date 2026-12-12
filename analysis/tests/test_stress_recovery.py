@@ -163,3 +163,22 @@ def test_an_export_that_fails_while_writing_the_film_keeps_the_last_one_and_leav
         export.build(rd, "preview")
     assert open(first, "rb").read() == good
     assert [f for f in _tree(d) if ".part" in f] == []
+
+
+def test_a_damaged_clip_is_named_with_what_to_do_about_it(tmp_path):
+    from filmcrafter_engine import export
+    from tests import test_golden_film as G
+    d = G.story.create(str(tmp_path / "films"), "Quiet", "screenplay", G.SCRIPT)["dir"]
+    G.bible.seed(d)
+    ids = [s["id"] for s in G.shots.breakdown(d)["shots"]]
+    G.make.sync(d)
+    rd = G.make.render_dir(d)
+    os.makedirs(os.path.join(rd, "media"), exist_ok=True)
+    for i, sid in enumerate(ids):
+        G._clip(os.path.join(rd, "media", f"v{i}.mp4"), 2)
+        G._job(d, sid, f"v{i}", "video", f"media/v{i}.mp4")
+    with open(os.path.join(rd, "media", "v1.mp4"), "w", encoding="utf-8") as f:
+        f.write("not a video")
+    with pytest.raises(SystemExit) as e:
+        export.build(rd, "preview")
+    assert ids[1] in str(e.value) and "v1.mp4" in str(e.value) and "another take" in str(e.value)
