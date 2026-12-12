@@ -167,7 +167,7 @@ def hand_off_note(d: str) -> str | None:
     try:
         seq, stored = current(d)
         if stored and Q.broll_tracks(seq):
-            return "The film's cut has B-roll (cutaways laid over the film). These files are made from the shot plan and do not include it or any other edit yet, and the finished film does not draw B-roll yet either."
+            return "The film's cut has B-roll (cutaways laid over the film). These files are made from the shot plan and do not include it or any other edit yet, and the finished film (not these files) is where B-roll is drawn."
         return ("The film's cut has been edited (trims, cuts or moves). These files are made from the shot plan and do not include those edits yet; the finished film does."
                 if current(d)[1] else None)
     except SystemExit:

@@ -1,5 +1,4 @@
-"""B-roll (cutaways) in the film's cut: the data model, its rules, compatibility with films that never had any, and undo. Free and local; export and preview drawing of B-roll is a later step
-and these tests say so (the export leaves it out and tells the person)."""
+"""B-roll (cutaways) in the film's cut: the data model, its rules, compatibility with films that never had any, and undo. Free and local. Drawing is tested in test_broll_export.py."""
 import json
 import os
 import subprocess
@@ -267,16 +266,8 @@ def test_undo_and_redo_take_back_a_cutaway_and_a_track(film, media_files):
     assert len(ED.get(film)["sequence"]["tracks"]) == 2
 
 
-def test_the_export_leaves_broll_out_and_says_so_instead_of_pretending(film, media_files, tmp_path):
-    def frame(path, k):
-        out = tmp_path / f"f{k}.png"
-        subprocess.run([E.ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-i", path, "-vf", f"select=eq(n\\,{k})", "-frames:v", "1", str(out)], check=True, creationflags=E.NO_WINDOW)
-        return Image.open(out).convert("RGB").resize((8, 8)).tobytes()
-    plain = E.build(film, "preview")
+def test_handoff_files_say_they_do_not_carry_broll(film, media_files):
     run(film, "source_add", path=media_files["png"])
     t = with_track(film)
-    op(film, "broll_place", track=t, source="b1", start=0, duration=2, fx={"scale": 100})
-    got = E.build(film, "preview")
-    assert any("does not draw it yet" in n for n in got["edit_notes"])
-    assert "does not draw B-roll yet" in ED.hand_off_note(film)
-    assert frame(got["path"], 5) == frame(plain["path"], 5)                          # the red picture is NOT in the film
+    op(film, "broll_place", track=t, source="b1", start=0, duration=1)
+    assert "B-roll" in ED.hand_off_note(film) and "not these files" in ED.hand_off_note(film)

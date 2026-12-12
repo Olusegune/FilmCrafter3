@@ -273,8 +273,6 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
         ft = _editing.Q.fps_of(cut).frame_ticks
         total_frames = cut["length"] // ft
         duration = total_frames / FPS
-        if _editing.Q.broll_tracks(cut):
-            edit_notes.append("This film has B-roll (cutaways). This version of the export does not draw it yet, so it is not in the finished film.")
         for track in _editing.Q.main_tracks(cut):
             if track["hidden"]:
                 continue
@@ -441,7 +439,20 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     except Exception as e:                                    # never lose the film over its extra sound: say so and carry on with the soundtrack as it was
         planned = {"error": f"The planned sound could not be mixed ({type(e).__name__}); the film was made without it."}
     length = sum(s[3] for s in segments) / FPS if win else duration
-    _run(["-f", "concat", "-safe", "0", "-i", listfile] + (["-ss", f"{base / FPS:.4f}"] if win else []) + ["-i", song,
+    vin = ["-f", "concat", "-safe", "0", "-i", listfile]
+    if edited and _editing.Q.broll_tracks(cut) and not animatic:           # the film's cutaways, laid over the assembled picture (broll_compose.py: the same for the finished film and every preview)
+        from . import broll_compose
+        emit(event="progress", stage="laying B-roll over the film", progress=0.925)
+        assembled = os.path.join(work, f"assembled_{_sha1(json.dumps([parts, base]).encode()).hexdigest()[:10]}.mp4")
+        if not os.path.exists(assembled):
+            _run([*vin, "-c:v", "copy", assembled + ".tmp.mp4"])
+            os.replace(assembled + ".tmp.mp4", assembled)
+        composed = broll_compose.compose(d, cut, assembled, w, h, FPS, base, sum(s[3] for s in segments), work, enc, _run, edit_notes)
+        if composed != assembled:
+            vin = ["-i", composed]
+    elif edited and _editing.Q.broll_tracks(cut):
+        edit_notes.append("The animatic (stills only) is made without B-roll.")
+    _run(vin + (["-ss", f"{base / FPS:.4f}"] if win else []) + ["-i", song,
           "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
           "-t", f"{length:.3f}", "-movflags", "+faststart", out_path + ".part.mp4"])
     os.replace(out_path + ".part.mp4", out_path)
