@@ -439,10 +439,10 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     except Exception as e:                                    # never lose the film over its extra sound: say so and carry on with the soundtrack as it was
         planned = {"error": f"The planned sound could not be mixed ({type(e).__name__}); the film was made without it."}
     length = sum(s[3] for s in segments) / FPS if win else duration
-    _run(["-f", "concat", "-safe", "0", "-i", listfile] + (["-ss", f"{base / FPS:.4f}"] if win else []) + ["-i", song,
-          "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
-          "-t", f"{length:.3f}", "-movflags", "+faststart", out_path + ".part.mp4"])
-    os.replace(out_path + ".part.mp4", out_path)
+    with safeio.staged(out_path, out_path + ".part.mp4") as part:
+        _run(["-f", "concat", "-safe", "0", "-i", listfile] + (["-ss", f"{base / FPS:.4f}"] if win else []) + ["-i", song,
+              "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
+              "-t", f"{length:.3f}", "-movflags", "+faststart", part])
     from . import overlays   # on-screen text, drawn over the finished picture (one more pass, only when there is any)
     from . import captions
     if any(o.get("enabled", True) for o in overlays.load(d)) or captions.load(d)["enabled"]:

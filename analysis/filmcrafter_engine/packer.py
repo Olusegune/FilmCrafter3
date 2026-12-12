@@ -22,6 +22,8 @@ import sys
 import time
 import zipfile
 
+from . import safeio
+
 FORMAT = 1
 SKIP_DIRS = {"cache", "thumbnails", "__pycache__", "backups"}
 KEEP_BACKUPS = 20
@@ -94,16 +96,18 @@ def pack(d: str, dest: str) -> dict:
         files.append(f)
     total = sum(sizes.values()) or 1
     title = (json.load(open(os.path.join(d, "film.json" if film else "project.json"), encoding="utf-8")).get("title") or "Film")
-    tmp, done = dest + ".part", 0
-    with zipfile.ZipFile(tmp, "w", allowZip64=True) as z:
-        z.writestr("filmpack.json", json.dumps({"format": FORMAT, "kind": "film" if film else "render", "title": title, "packed": int(time.time()), "files": len(files)}))
-        for f in files:
-            rel = os.path.relpath(f, d).replace(os.sep, "/")
-            comp = zipfile.ZIP_STORED if os.path.splitext(f)[1].lower() in STORED else zipfile.ZIP_DEFLATED
-            z.write(f, "project/" + rel, compress_type=comp)
-            done += sizes[f]
-            emit(event="progress", stage="packing", progress=round(done / total, 3))
-    os.replace(tmp, dest)
+    done = 0
+    try:
+        with safeio.staged(dest) as tmp, zipfile.ZipFile(tmp, "w", allowZip64=True) as z:
+            z.writestr("filmpack.json", json.dumps({"format": FORMAT, "kind": "film" if film else "render", "title": title, "packed": int(time.time()), "files": len(files)}))
+            for f in files:
+                rel = os.path.relpath(f, d).replace(os.sep, "/")
+                comp = zipfile.ZIP_STORED if os.path.splitext(f)[1].lower() in STORED else zipfile.ZIP_DEFLATED
+                z.write(f, "project/" + rel, compress_type=comp)
+                done += sizes[f]
+                emit(event="progress", stage="packing", progress=round(done / total, 3))
+    except OSError as e:
+        raise SystemExit(f"The film file could not be written ({e.strerror or e}). Nothing was changed: check the free space and try again.")
     return {"path": dest, "files": len(files), "bytes": os.path.getsize(dest), "title": title, "left_out": left_out}
 
 
@@ -265,12 +269,10 @@ def backup(d: str, reason: str = "auto") -> dict:
     while os.path.exists(os.path.join(root, name)):   # two snapshots in the same millisecond never overwrite each other
         name, n = f"{stem}-{n}.zip", n + 1
     files = _state_files(d)
-    tmp = os.path.join(root, name + ".part")
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+    with safeio.staged(os.path.join(root, name)) as tmp, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("backup.json", json.dumps({"at": int(now), "at_ns": max(time.time_ns(), (prev[0].get("at_ns") or 0) + 1 if prev else 0), "reason": reason, "digest": digest, "files": files}))
         for f in files:
             z.write(os.path.join(d, f), f)
-    os.replace(tmp, os.path.join(root, name))
     for old in backups(d)[KEEP_BACKUPS:]:
         os.remove(os.path.join(root, old["name"]))
     return {"made": True, "latest": name, "count": min(len(prev) + 1, KEEP_BACKUPS)}
