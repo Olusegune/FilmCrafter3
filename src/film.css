@@ -1403,3 +1403,10 @@
 .br-fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 4px; }
 .br-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
 .br-field input[type=number] { width: 84px; }
+
+/* Coverage (Coverage.tsx) */
+.cv-sheet h3 { margin: 16px 0 6px; font-size: 15px; }
+.cv-prop { border-top: 1px solid rgba(128, 118, 104, .18); padding: 8px 0; }
+.cv-head { display: flex; gap: 8px; align-items: baseline; }
+.cv-kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold, #b8934a); }
+.cv-hidden { display: flex; gap: 10px; align-items: center; padding: 2px 0; }

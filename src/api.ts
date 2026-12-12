@@ -272,6 +272,8 @@ export const api = {
   charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
   /** A character's reference package (refpackage.py): master, panels, approval, sending to shots. Only `queue` is paid, and it is confirmed on screen first. */
   refPackage: <T = RefPackageState>(dir: string, action: RefPackageAction, data: Record<string, unknown> = {}) => paidInvoke<T>("ref_package", dir, action, data, "target"),
+  /** Coverage proposals (coverage.py). Free and local; accepting adds one planned shot and makes nothing. */
+  coverage: <T = CoverageState>(dir: string, action: "state" | "accept" | "dismiss" | "restore", data: Record<string, unknown> = {}) => invoke<T>("shot_coverage", { action, target: dir, data }),
   /** Incoming Blender shot packages (shotpackage.py). Free and local; nothing here queues a render or changes a take. */
   shotPackage: <T = ShotPackageState>(dir: string, action: "check" | "import" | "state" | "review" | "impact" | "guidance", data: Record<string, unknown> = {}) => invoke<T>("shot_package", { action, target: dir, data }),
   stylebible: (dir: string, action: "read" | "set_scene" | "set_shot" | "set_shot_options", data: Record<string, unknown> = {}) => invoke<StyleBibleRead>("stylebible", { dir, action, data }),
@@ -758,6 +760,10 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
 export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type CoverageProposal = { id: string; scene: number; kind: "establishing" | "closeup" | "reaction" | "insert" | "cutin"; subject: string; title: string; why: string; evidence: string[]; after: string | null; basis: string; blocked: string;
+  draft: { title: string; story_purpose: string; camera: { framing: string }; characters: { name: string }[]; props: { name: string }[]; generation: { duration: number } } };
+export type CoverageState = { scenes: { scene: number; shots: number; seconds: number; basis: string; framings: string[]; more: number; grid: { id: string; framing: string; people: string[]; seconds: number }[] }[];
+  proposals: CoverageProposal[]; dismissed: CoverageProposal[]; accepted: { id: string; shot: string; kind: string; title: string }[]; note: string; changes_nothing: string; added?: string; next?: string };
 export type ShotPackageRevision = { n: number; status: "imported" | "accepted" | "rejected" | "superseded"; package_id: string; format: string; archive_sha256: string; source_name: string; dir: string; imported_at: number;
   created_by: { tool: string; blenderVersion?: string }; timing: { package_fps: number[]; film_fps?: number[]; frames: number; seconds: number }; camera: boolean; camera_name: string | null; stills: number;
   assignments: { objectName: string; assetId: string; role: string; known: boolean; name: string }[]; unknown_assets: string[]; cues: { frame: number; text: string }[]; warnings: string[]; video_checked: boolean; video_exists: boolean; note: string; reviewed_at: number | null };

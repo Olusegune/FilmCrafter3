@@ -193,6 +193,18 @@ Rules, each explained in the panel when it stops you: a cutaway never makes the 
 
 Older versions of the app do not know B-roll: a film with B-roll opened and saved there loses its cutaways.
 
+
+### Coverage suggestions
+
+**Where:** *Make → the tabs row → Coverage…*
+
+For each scene, the app compares your shots with the scene's own people, words and props and suggests what may be missing, each with the reason and the evidence: an opening wide, a close-up for someone with two or more lines who never gets one, a reaction for someone who is there but never on their own, a detail shot of a prop that is never shown close up, or something to cut to in a ten-second single shot. These are plain rules, a starting point and not a verdict.
+
+- **Looking changes nothing.** Free and local.
+- **Add this shot** adds one *planned* shot (framing, people, place and props filled in, a note saying where it came from). No picture or video is made, no money is spent, and no existing shot, take or approval changes. It is not in the cut until you place it.
+- **Not needed** hides a suggestion; *Hidden suggestions* brings it back.
+- If the scene changed since the suggestion was shown, it is refused and the list reloads. A scene with the most shots one scene holds cannot take another (the button says so).
+
 ### New models appear by themselves
 
 The model lists are asked for again every few hours, and **refresh** in a model picker asks at once. Kie.ai and fal.ai publish their lists openly. With your key saved, Google (Veo, Gemini and Nano Banana pictures) and OpenAI (GPT Image) are asked which models you can use, and newer ones are added to the built-in ones. A new model may not have a published price, or may ask for something FilmCrafter doesn't send yet; in that case it says so before anything is billed. BytePlus publishes no list, so its models arrive with app updates, as do wholly new kinds of model.
