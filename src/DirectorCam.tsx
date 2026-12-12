@@ -1,3 +1,4 @@
+import { ShotPackage } from "./ShotPackage";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -31,6 +32,7 @@ export function DirectorCam({ dir, onClose, initialSet }: { dir: string; onClose
   const [plans, setPlans] = useState<DcPlans["plans"]>([]);
   const [plan, setPlan] = useState<DcPlan | null>(null);
   const [draft, setDraft] = useState<DcDraft | null>(null);
+  const [packages, setPackages] = useState(false);
   const [beat, setBeat] = useState("");
   const [sel, setSel] = useState<string | null>(null);
   const [prev, setPrev] = useState<DcPreview | null>(null);
@@ -69,7 +71,8 @@ export function DirectorCam({ dir, onClose, initialSet }: { dir: string; onClose
 
   return (
     <Sheet label="DirectorCam" className="dc-sheet" onDismiss={onClose}>
-      <div className="vs-head"><h2>DirectorCam <span className="dim">plan the shots of a beat on a set</span></h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close">×</button></div>
+      <div className="vs-head"><h2>DirectorCam <span className="dim">plan the shots of a beat on a set</span></h2><div style={{ flex: 1 }} /><button className="btn sm ghost" onClick={() => setPackages(true)} title="Bring in a shot's rough animation from Blender as a reference to look at">Rough animation from Blender…</button><button className="icon-btn" onClick={onClose} aria-label="Close">×</button></div>
+      {packages && <ShotPackage dir={dir} onClose={() => setPackages(false)} />}
       <p className="dim">Free and local: no model is asked and nothing is generated or sent. The plan comes from the words of your beat and the people and things in the set. Every piece of advice can be overruled. A picture or video made from a shot package is not guaranteed to match the set: the package is what to check it against.</p>
       {err && <p className="ss-warn" role="alert">{err}</p>}
       {said && <p className="dim" role="status">{said}</p>}

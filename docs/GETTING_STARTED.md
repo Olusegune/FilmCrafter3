@@ -166,6 +166,19 @@ A reference package is a careful set of pictures of one character, all drawn fro
 
 A drawn picture is not proof that the face, body or outfit match the master. Look at each one before you approve it.
 
+
+### Rough animation from Blender (shot packages)
+
+**Where:** *DirectorCam → Rough animation from Blender…*
+
+Plan a shot's camera and timing in Blender, export it as a `.shotbridge` package, and bring it in here as a **reference to look at**. Choose the shot, then **Choose a package…**: the app shows what is inside (frames, frame rate, camera, labels, warnings) before anything is copied. **Add as a new revision** keeps it; each import is a numbered revision and earlier ones stay. A revision waits for you: **Accept** one (the earlier accepted revision is kept as *replaced*) or **Reject** it.
+
+- It is free. Importing never renders, spends money, or changes a take. Takes already made for the shot are listed so you can judge whether they were made against an older rough animation.
+- A package that is damaged, has files it did not list, wrong checksums, a video that does not match what it says (size, frame rate, length), or a `.blend` file is refused, with the reason, and nothing is left behind.
+- The package's frame rate is shown next to the film's. Nothing is stretched or retimed.
+- The camera data is **guidance only**: no model here takes a camera path as data, so a provider is never made to follow it. Object labels are kept and shown; nothing is placed from them.
+
+
 ### New models appear by themselves
 
 The model lists are asked for again every few hours, and **refresh** in a model picker asks at once. Kie.ai and fal.ai publish their lists openly. With your key saved, Google (Veo, Gemini and Nano Banana pictures) and OpenAI (GPT Image) are asked which models you can use, and newer ones are added to the built-in ones. A new model may not have a published price, or may ask for something FilmCrafter doesn't send yet; in that case it says so before anything is billed. BytePlus publishes no list, so its models arrive with app updates, as do wholly new kinds of model.

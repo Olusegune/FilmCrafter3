@@ -272,6 +272,8 @@ export const api = {
   charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
   /** A character's reference package (refpackage.py): master, panels, approval, sending to shots. Only `queue` is paid, and it is confirmed on screen first. */
   refPackage: <T = RefPackageState>(dir: string, action: RefPackageAction, data: Record<string, unknown> = {}) => paidInvoke<T>("ref_package", dir, action, data, "target"),
+  /** Incoming Blender shot packages (shotpackage.py). Free and local; nothing here queues a render or changes a take. */
+  shotPackage: <T = ShotPackageState>(dir: string, action: "check" | "import" | "state" | "review" | "impact" | "guidance", data: Record<string, unknown> = {}) => invoke<T>("shot_package", { action, target: dir, data }),
   stylebible: (dir: string, action: "read" | "set_scene" | "set_shot" | "set_shot_options", data: Record<string, unknown> = {}) => invoke<StyleBibleRead>("stylebible", { dir, action, data }),
   lighting: <T = LightingPlan>(dir: string, action: "plan" | "apply" | "undo" | "moods", data: Record<string, unknown> = {}) => invoke<T>("lighting", { dir, action, data }),
   camera: <T = ShotCamera>(dir: string, action: "vocab" | "get" | "set" | "reset" | "suggest" | "suggest_apply", data: Record<string, unknown> = {}) => invoke<T>("camera", { dir, action, data }),
@@ -754,6 +756,13 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
 export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type ShotPackageRevision = { n: number; status: "imported" | "accepted" | "rejected" | "superseded"; package_id: string; format: string; archive_sha256: string; source_name: string; dir: string; imported_at: number;
+  created_by: { tool: string; blenderVersion?: string }; timing: { package_fps: number[]; film_fps?: number[]; frames: number; seconds: number }; camera: boolean; camera_name: string | null; stills: number;
+  assignments: { objectName: string; assetId: string; role: string; known: boolean; name: string }[]; unknown_assets: string[]; cues: { frame: number; text: string }[]; warnings: string[]; video_checked: boolean; video_exists: boolean; note: string; reviewed_at: number | null };
+export type ShotPackageState = { shot: string; accepted: number | null; revisions: ShotPackageRevision[]; note: string; imported?: number; impact?: ShotPackageImpact };
+export type ShotPackageImpact = { shot: string; revision: number | null; takes: { job: string; state: string; created: number }[]; shots_sharing_assets: string[]; changes_nothing: string };
+export type ShotPackageCheck = { shot: { id: string; name?: string }; format: string; created_by: { tool: string; blenderVersion?: string }; timing: { package_fps: number[]; film_fps?: number[]; frames: number; seconds: number }; camera: boolean;
+  camera_name: string | null; stills: number; assignments: { objectName: string; assetId: string; role: string }[]; cues: number; warnings: string[]; note: string };
 export type RefPackageAction = "state" | "master" | "estimate" | "queue" | "adopt" | "approve" | "reject" | "route" | "sheet" | "impact";
 export type RefPackageVersion = { v: number; file: string; sha256: string; job: string; design: number | null; model?: string; provider?: string; status: "proposed" | "approved" | "rejected" | "superseded"; note?: string; at: number };
 export type RefPackageRow = { panel: string; label: string; status: "not_started" | "generating" | "ready_to_add" | "review" | "approved" | "failed"; outdated: boolean; versions: RefPackageVersion[]; approved: number | null;
