@@ -18,11 +18,18 @@ from __future__ import annotations
 
 from . import sequence as Q
 
-OPS = ("split", "trim", "delete", "move", "roll", "close_gap", "place", "marker_set", "marker_remove", "range_set", "range_remove", "track_set")
+OPS = ("split", "trim", "delete", "move", "roll", "close_gap", "place", "marker_set", "marker_remove", "range_set", "range_remove", "track_set",
+       "broll_track_add", "broll_track_remove", "broll_place", "broll_set", "broll_delete")
+
+
+def _main_only(t: dict) -> None:
+    if Q.role_of(t) != "main":
+        raise SystemExit("This is a B-roll track: change it with the B-roll edits (place, move or trim a cutaway, set its look).")
 
 
 def _track_clip(seq: dict, clip_id: str) -> tuple[dict, dict]:
     t, c = Q.find(seq, clip_id)
+    _main_only(t)
     if t["locked"]:
         raise SystemExit(f"The track {t['id']} is locked. Unlock it to edit.")
     return t, c
@@ -35,9 +42,9 @@ def _frame_ok(seq: dict, *ticks: int) -> None:
             raise SystemExit("A time has to be a whole frame, inside the film.")
 
 
-def _finish(seq: dict) -> dict:
+def _finish(seq: dict, sources: dict | None = None) -> dict:
     Q.normalise(seq)
-    Q.validate(seq)
+    Q.validate(seq, sources)
     return seq
 
 
@@ -54,6 +61,7 @@ def split(seq: dict, at: int, clip: str | None = None, track: str = "V1") -> dic
     out = Q.copy_of(seq)
     _frame_ok(out, at)
     t = Q.video(out, track)
+    _main_only(t)
     if t["locked"]:
         raise SystemExit(f"The track {t['id']} is locked. Unlock it to edit.")
     hit = next((c for c in t["clips"] if (clip is None or c["id"] == clip) and c["start"] < at < Q.end_of(c)), None)
@@ -189,6 +197,7 @@ def place(seq: dict, shot: str, duration: int, track: str = "V1") -> dict:
     """A shot of the plan that has no clip, put on the end of the film for the length its contract gives it."""
     out = Q.copy_of(seq)
     t = Q.video(out, track)
+    _main_only(t)
     if t["locked"]:
         raise SystemExit(f"The track {t['id']} is locked. Unlock it to edit.")
     _frame_ok(out, duration)
@@ -266,6 +275,91 @@ def track_set(seq: dict, track: str, **flags) -> dict:
     return _finish(out)
 
 
+def _upgrade(out: dict) -> dict:
+    out.setdefault("version", 2)
+    return out
+
+
+def _broll_clip(out: dict, clip: str) -> tuple[dict, dict]:
+    t, c = Q.find(out, clip)
+    if Q.role_of(t) != "broll":
+        raise SystemExit("That clip is part of the film itself: edit it with the film's edits.")
+    if t["locked"]:
+        raise SystemExit(f"The track {t['id']} is locked. Unlock it to edit.")
+    return t, c
+
+
+def broll_track_add(seq: dict, sources: dict | None = None) -> dict:
+    out = Q.copy_of(seq)
+    if len(Q.broll_tracks(out)) >= Q.MAX_BROLL_TRACKS:
+        raise SystemExit(f"There can be at most {Q.MAX_BROLL_TRACKS} B-roll tracks.")
+    out["tracks"].append({"id": Q.next_track_id(out), "kind": "video", "role": "broll", "locked": False, "hidden": False, "muted": False, "clips": []})
+    return _finish(_upgrade(out), sources)
+
+
+def broll_track_remove(seq: dict, track: str, sources: dict | None = None) -> dict:
+    out = Q.copy_of(seq)
+    t = Q.video(out, track)
+    if Q.role_of(t) != "broll":
+        raise SystemExit("Only a B-roll track can be removed.")
+    if t["clips"]:
+        raise SystemExit("This track still has clips. Take them out first.")
+    out["tracks"] = [x for x in out["tracks"] if x["id"] != track]
+    if not Q.broll_tracks(out):
+        out.pop("version", None)                                  # back to a plain film: an older app reads it again
+    return _finish(out, sources)
+
+
+def broll_place(seq: dict, track: str, source: str, start: int, duration: int, source_in: int = 0, fx: dict | None = None, sources: dict | None = None) -> dict:
+    """A cutaway from a source laid over the film. It never lengthens the film, never overlaps another cutaway on its track, and for a video stays inside the source."""
+    out = Q.copy_of(seq)
+    t = Q.video(out, track)
+    if Q.role_of(t) != "broll":
+        raise SystemExit("Cutaways go on a B-roll track.")
+    if t["locked"]:
+        raise SystemExit(f"The track {t['id']} is locked. Unlock it to edit.")
+    _frame_ok(out, start, duration, source_in)
+    if duration <= 0:
+        raise SystemExit("A clip cannot be empty.")
+    if not isinstance(source, str) or not source:
+        raise SystemExit("Choose which picture or video this cutaway shows.")
+    if sources is not None and source not in sources:
+        raise SystemExit("That source is not there.")
+    t["clips"].append({"id": Q.new_id(out, "b"), "shot": "", "source": source, "start": start, "source_in": source_in, "duration": duration, "take": None, "fx": Q.clean_fx(fx, strict=True)})
+    return _finish(out, sources)
+
+
+def broll_set(seq: dict, clip: str, start: int | None = None, duration: int | None = None, source_in: int | None = None, fx: dict | None = None, track: str | None = None,
+              sources: dict | None = None) -> dict:
+    """Move, retime, re-cut or restyle one cutaway (and optionally move it to another B-roll track). What is not given stays as it was; `fx` replaces only the controls it names."""
+    out = Q.copy_of(seq)
+    t, c = _broll_clip(out, clip)
+    for name, v in (("start", start), ("duration", duration), ("source_in", source_in)):
+        if v is not None:
+            _frame_ok(out, v)
+            c[name] = v
+    if c["duration"] <= 0:
+        raise SystemExit("A clip cannot be empty.")
+    if fx is not None:
+        c["fx"] = {**c.get("fx", {}), **Q.clean_fx(fx, strict=True)}
+    if track and track != t["id"]:
+        dest = Q.video(out, track)
+        if Q.role_of(dest) != "broll":
+            raise SystemExit("Cutaways go on a B-roll track.")
+        if dest["locked"]:
+            raise SystemExit(f"The track {dest['id']} is locked. Unlock it to edit.")
+        t["clips"] = [x for x in t["clips"] if x["id"] != c["id"]]
+        dest["clips"].append(c)
+    return _finish(out, sources)
+
+
+def broll_delete(seq: dict, clip: str, sources: dict | None = None) -> dict:
+    out = Q.copy_of(seq)
+    t, c = _broll_clip(out, clip)
+    t["clips"] = [x for x in t["clips"] if x["id"] != c["id"]]
+    return _finish(out, sources)
+
+
 def snap_to(points: list[int], at: int, tolerance: int) -> int:
     """The nearest of `points` within `tolerance` ticks of `at`, else `at` itself. A tie goes to the earlier point."""
     best = None
@@ -276,7 +370,7 @@ def snap_to(points: list[int], at: int, tolerance: int) -> int:
     return at if best is None else best
 
 
-def run(seq: dict, op: str, p: dict) -> dict:
+def run(seq: dict, op: str, p: dict, sources: dict | None = None) -> dict:
     """One named operation with its parameters (all ticks and ids), as the door calls it."""
     if op == "split":
         return split(seq, p["at"], p.get("clip"), p.get("track", "V1"))
@@ -300,6 +394,16 @@ def run(seq: dict, op: str, p: dict) -> dict:
         return range_set(seq, p["start"], p["end"], p.get("name", ""), p.get("range"))
     if op == "range_remove":
         return range_remove(seq, p["range"])
+    if op == "broll_track_add":
+        return broll_track_add(seq, sources)
+    if op == "broll_track_remove":
+        return broll_track_remove(seq, p["track"], sources)
+    if op == "broll_place":
+        return broll_place(seq, p["track"], p["source"], p["start"], p["duration"], p.get("source_in", 0), p.get("fx"), sources)
+    if op == "broll_set":
+        return broll_set(seq, p["clip"], p.get("start"), p.get("duration"), p.get("source_in"), p.get("fx"), p.get("track"), sources)
+    if op == "broll_delete":
+        return broll_delete(seq, p["clip"], sources)
     if op == "track_set":
         return track_set(seq, p["track"], **{k: p[k] for k in ("locked", "hidden", "muted") if k in p})
     raise SystemExit("Unknown edit.")

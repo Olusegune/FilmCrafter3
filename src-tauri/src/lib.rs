@@ -2180,7 +2180,7 @@ async fn grading(app: AppHandle, dir: String, action: String, data: Value) -> Re
 /// edit record; takes, shot contracts and the screenplay are never touched, and nothing is sent anywhere.
 #[tauri::command]
 async fn editing(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
-    const ACTIONS: [&str; 6] = ["sequence_get", "edit", "place_missing", "snap", "undo", "redo"];
+    const ACTIONS: [&str; 9] = ["sequence_get", "edit", "place_missing", "snap", "undo", "redo", "sources", "source_add", "source_remove"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }

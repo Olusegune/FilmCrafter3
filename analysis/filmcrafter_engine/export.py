@@ -273,7 +273,9 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
         ft = _editing.Q.fps_of(cut).frame_ticks
         total_frames = cut["length"] // ft
         duration = total_frames / FPS
-        for track in cut["tracks"]:
+        if _editing.Q.broll_tracks(cut):
+            edit_notes.append("This film has B-roll (cutaways). This version of the export does not draw it yet, so it is not in the finished film.")
+        for track in _editing.Q.main_tracks(cut):
             if track["hidden"]:
                 continue
             for c in track["clips"]:
@@ -287,7 +289,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
                 cursor = f1
         if cursor < total_frames:
             segments.append(("gap", None, None, total_frames - cursor, None))
-        placed = {c["shot"] for t in cut["tracks"] for c in t["clips"]}
+        placed = {c["shot"] for t in _editing.Q.main_tracks(cut) for c in t["clips"]}
         gone = [sh["id"] for sh, _ in shots if sh["id"] not in placed]
         if gone:
             edit_notes.append(f"{len(gone)} shot{'s are' if len(gone) != 1 else ' is'} not in the cut ({', '.join(gone[:4])}{'...' if len(gone) > 4 else ''}): place {'them' if len(gone) != 1 else 'it'} to put {'them' if len(gone) != 1 else 'it'} in the film.")

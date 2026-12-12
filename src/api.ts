@@ -530,9 +530,11 @@ export type GradingState = {
 };
 export type GradingAction = "state" | "set_grade" | "clear_grade" | "lut_import" | "lut_remove" | "lut_favorite" | "preset_save" | "preset_apply" | "preset_delete" | "undo" | "redo" | "preview";
 /** The film's cut (editing.py): clips on a track, in whole ticks (254,016,000,000 a second) and whole frames; `_s` fields are seconds for showing. */
-export type CutClip = { id: string; shot: string; start: number; source_in: number; duration: number; take: string | null; start_s: number; duration_s: number; source_in_s: number; start_frame: number; frames: number };
-export type CutTrack = { id: string; kind: "video"; locked: boolean; hidden: boolean; muted: boolean; clips: CutClip[] };
-export type Cut = { stored: boolean; notes?: string[]; unplaced: string[]; orphans: string[]; can_undo: boolean; can_redo: boolean; history: { rev: number; at: number; what: string }[];
+export type CutFx = { opacity?: number; x?: number; y?: number; scale?: number; fit?: "cover" | "contain"; blend?: "normal" };
+export type CutSource = { id: string; kind: "still" | "video"; name: string; file: string; sha256: string; bytes: number; w: number; h: number; ticks: number; seconds: number; fps: number | null; audio: boolean; used: string[] };
+export type CutClip = { id: string; shot: string; source?: string; fx?: CutFx; start: number; source_in: number; duration: number; take: string | null; start_s: number; duration_s: number; source_in_s: number; start_frame: number; frames: number };
+export type CutTrack = { id: string; kind: "video"; role?: "main" | "broll"; locked: boolean; hidden: boolean; muted: boolean; clips: CutClip[] };
+export type Cut = { stored: boolean; sources?: CutSource[]; notes?: string[]; unplaced: string[]; orphans: string[]; can_undo: boolean; can_redo: boolean; history: { rev: number; at: number; what: string }[];
   sequence: { fps: number[]; frame_ticks: number; ticks_per_second: number; length: number; length_s: number; tracks: CutTrack[]; markers: { id: string; at: number; at_s: number; name: string }[];
     ranges: { id: string; start: number; end: number; start_s: number; end_s: number; name: string }[] } };
 export type CutOp = "split" | "trim" | "delete" | "move" | "roll" | "close_gap" | "place" | "marker_set" | "marker_remove" | "range_set" | "range_remove" | "track_set";
@@ -558,7 +560,7 @@ export type SeriesState = { plan: SeriesPlan | null; exists: boolean; note: stri
 export type SeasonFilms = { made: { n: number; title: string; dir: string }[]; kept: { n: number; title: string; dir: string }[]; folder: string };
 export type SeriesReport = { episodes: number; total_seconds: number; written: number; cliffhangers: number; cast: Record<string, number[]>; places: Record<string, number[]>; budget_total_usd: number | null; season_budget_usd: number | null;
   notes: { level: string; episode: number | null; what: string }[] };
-export type CutAction = "sequence_get" | "edit" | "place_missing" | "snap" | "undo" | "redo";
+export type CutAction = "sequence_get" | "edit" | "place_missing" | "snap" | "undo" | "redo" | "sources" | "source_add" | "source_remove";
 export type ColourMatchState = { enabled: boolean; strength: number; reference: string | null; analysed: number | null; adjusted: number;
   rows: { shot: string; distance: number; bright: number; adjusted: boolean; is_reference: boolean }[];
   cast: boolean; cast_strength: number; cast_seen: { u: number; v: number; size: number; label: string; noticeable: boolean } | null; cast_fix: { u: number; v: number } | null;
