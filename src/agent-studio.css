@@ -28,3 +28,10 @@
 
 .agent-shell { grid-template-columns: 68px minmax(0, 1fr); }
 .agent-shell > .film-rail { grid-row: 1 / span 2; }
+
+/* Agent proposals (AgentProposals.tsx) */
+.agent-proposals { margin: 10px 24px; max-height: 38vh; overflow: auto; border: 1px solid rgba(128, 118, 104, .25); border-radius: 8px; padding: 10px 14px; }
+.agent-proposals h2 { font-size: 15px; margin: 0 0 4px; }
+.agent-proposals h2 span { color: var(--gold, #b8934a); font-weight: 400; margin-left: 8px; }
+.agent-proposal { border-top: 1px solid rgba(128, 118, 104, .18); padding: 8px 0; }
+.agent-proposal ul { margin: 4px 0; }

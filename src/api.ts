@@ -272,6 +272,8 @@ export const api = {
   charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
   /** A character's reference package (refpackage.py): master, panels, approval, sending to shots. Only `queue` is paid, and it is confirmed on screen first. */
   refPackage: <T = RefPackageState>(dir: string, action: RefPackageAction, data: Record<string, unknown> = {}) => paidInvoke<T>("ref_package", dir, action, data, "target"),
+  /** What an agent has proposed (agenttools.py). The agent cannot apply; only this call, from the person's click, does. */
+  agentProposals: <T = AgentProposalList>(dir: string, action: "list" | "apply" | "reject", data: Record<string, unknown> = {}) => invoke<T>("agent_proposals", { action, target: dir, data }),
   /** Coverage proposals (coverage.py). Free and local; accepting adds one planned shot and makes nothing. */
   coverage: <T = CoverageState>(dir: string, action: "state" | "accept" | "dismiss" | "restore", data: Record<string, unknown> = {}) => invoke<T>("shot_coverage", { action, target: dir, data }),
   /** Incoming Blender shot packages (shotpackage.py). Free and local; nothing here queues a render or changes a take. */
@@ -760,6 +762,8 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
 export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type AgentToolProposal = { id: string; tool: string; summary: string; changes: { field: string; from: unknown; to: unknown }[]; why: string; actor: string; status: "pending" | "applied" | "rejected" | "stale" | "failed"; created: number; message: string };
+export type AgentProposalList = { pending: AgentToolProposal[]; decided: AgentToolProposal[]; note: string; outcome?: string; message?: string };
 export type CoverageProposal = { id: string; scene: number; kind: "establishing" | "closeup" | "reaction" | "insert" | "cutin"; subject: string; title: string; why: string; evidence: string[]; after: string | null; basis: string; blocked: string;
   draft: { title: string; story_purpose: string; camera: { framing: string }; characters: { name: string }[]; props: { name: string }[]; generation: { duration: number } } };
 export type CoverageState = { scenes: { scene: number; shots: number; seconds: number; basis: string; framings: string[]; more: number; grid: { id: string; framing: string; people: string[]; seconds: number }[] }[];

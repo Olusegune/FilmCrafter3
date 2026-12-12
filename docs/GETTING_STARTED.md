@@ -205,6 +205,21 @@ For each scene, the app compares your shots with the scene's own people, words a
 - **Not needed** hides a suggestion; *Hidden suggestions* brings it back.
 - If the scene changed since the suggestion was shown, it is refused and the list reloads. A scene with the most shots one scene holds cannot take another (the button says so).
 
+
+### Letting an AI agent look and suggest
+
+An AI agent that speaks MCP can be connected to **one film**. It can read the story's shots, coverage, cut and spending limits, and it can **propose**: a change to a shot, a coverage shot, a piece of B-roll, a marker. It cannot change the film, spend money, sign anything or approve its own suggestions.
+
+**Where you decide:** *Studio → Agent Studio → Agent proposals* (it appears once an agent has suggested something). Each shows what would change and why. **Approve** applies it through the same steps as doing it yourself (a B-roll or marker change can be undone in the Cut bar); **Reject** leaves everything as it was. If what a suggestion was made from has changed since, it is marked out of date and not applied.
+
+To connect one, from a source checkout (the installed app does not yet provide a command for this):
+
+```
+python -m filmcrafter_engine.agenttools serve "<film folder>" --actor agent:name
+```
+
+Give only an agent you trust to read your script access: whatever it reads goes to that agent's model.
+
 ### New models appear by themselves
 
 The model lists are asked for again every few hours, and **refresh** in a model picker asks at once. Kie.ai and fal.ai publish their lists openly. With your key saved, Google (Veo, Gemini and Nano Banana pictures) and OpenAI (GPT Image) are asked which models you can use, and newer ones are added to the built-in ones. A new model may not have a published price, or may ask for something FilmCrafter doesn't send yet; in that case it says so before anything is billed. BytePlus publishes no list, so its models arrive with app updates, as do wholly new kinds of model.

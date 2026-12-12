@@ -187,11 +187,16 @@ def _age(b: dict, now: float) -> int:
     return n
 
 
-def status(d: str) -> dict:
-    with safeio.locked(_book_path(d)):
+def status(d: str, save: bool = True) -> dict:
+    """`save=False` only looks: an overdue reservation is shown as uncertain without writing that down."""
+    if save:
+        with safeio.locked(_book_path(d)):
+            b = _book(d)
+            if _age(b, time.time()):
+                _save(d, b)
+    else:
         b = _book(d)
-        if _age(b, time.time()):
-            _save(d, b)
+        _age(b, time.time())
     a = agreement(d)
     committed = committed_usd(d)
     held = round(sum(r["usd"] for r in b["reservations"] if r["state"] in HOLDS), 2)

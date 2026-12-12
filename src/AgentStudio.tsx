@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AgentImpact, type AgentStudioState, type DirectorStyle, type LoadedProject } from "./api";
 import { DirectorChat } from "./DirectorChat";
+import { AgentProposals } from "./AgentProposals";
 import "./agent-studio.css";
 
 const STATUS: Record<string, string> = { not_started: "Not started", ready: "Ready", working: "Working", needs_approval: "Needs approval", complete: "Complete", failed: "Failed", paused: "Paused" };
@@ -80,6 +81,7 @@ export function AgentStudio({ project, onManual, onHome, rail }: { project: Load
       <button className="btn ghost" disabled={busy} onClick={() => run(state.paused ? "resume" : "pause")}>{state.paused ? "▶ Resume" : "Ⅱ Pause"}</button>
       <span className="agent-saved">● Saved</span>
     </header>
+    <AgentProposals dir={project.dir} onChanged={load} />
     {!hasPlan && state.analysis?.status !== "proposed" ? <main className="agent-intake">
       <section>
         <WorkspaceArtwork id="fc-agent" size={104} />
