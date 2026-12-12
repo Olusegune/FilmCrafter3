@@ -120,6 +120,7 @@ export function RefPackage({ dir, entry, onClose, onChanged }: { dir: string; en
                 <input className="text-input" maxLength={600} value={inferred} onChange={(e) => setInferred(e.target.value)} placeholder="Tall and slim, dark trousers, brown boots…" /></label>}
               <label className="cp-keep"><input type="checkbox" checked={onlyThem} onChange={(e) => setOnlyThem(e.target.checked)} /> This picture shows {entry.name} and nobody else</label>
               <label className="cp-keep"><input type="checkbox" checked={stylized} onChange={(e) => setStylized(e.target.checked)} /> It is a stylised design (cartoon, painted, 3D…): keep its own art style</label>
+              {(!file || !onlyThem || (shows.length < SHOWS.length && !inferred.trim())) && <p className="dim" role="note">To approve: {!file ? "choose a picture" : !onlyThem ? `confirm the picture shows ${entry.name} and nobody else` : "say what to draw for the parts it does not show"}.</p>}
               <div className="sheet-actions">
                 {st?.master && <button className="btn ghost" onClick={() => setChoosing(false)}>Keep the current master</button>}
                 <div style={{ flex: 1 }} />

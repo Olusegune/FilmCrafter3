@@ -189,7 +189,7 @@ Lay pictures and videos over the film for a while: a street outside the window, 
 2. **Add a B-roll track.** A higher track is drawn over a lower one. You can hide or lock a track; a hidden track is not drawn anywhere.
 3. **Place it:** choose the track and the source, the time (it starts at the playhead) and how long. Then change a cutaway's start, length, where it starts inside a video, opacity, size, position and fit (fill the frame, or show the whole picture) with **Apply**.
 
-Rules, each explained in the panel when it stops you: a cutaway never makes the film longer, cannot run past its end, cannot overlap another on the same track, and a video cutaway cannot be longer than the video. B-roll has no sound of its own. The finished film and every preview draw B-roll the same way, and **Undo** takes any change back. Cutaways cut in and out (no fades yet). The film's own lane only shows the film's shots.
+Rules, each explained in the panel when it stops you: a cutaway never makes the film longer, cannot run past its end, cannot overlap another on the same track, and a video cutaway cannot be longer than the video. B-roll has no sound of its own. The finished film and the **Preview** button show B-roll; the main player, which plays each shot's own file, does not. **Undo** takes any change back. Cutaways cut in and out (no fades yet). The film's own lane only shows the film's shots.
 
 Older versions of the app do not know B-roll: a film with B-roll opened and saved there loses its cutaways.
 

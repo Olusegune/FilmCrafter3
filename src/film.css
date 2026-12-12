@@ -1414,3 +1414,4 @@
 /* Supervised batches (Batches.tsx) */
 .bt-sheet section, .bt-batch { border-top: 1px solid rgba(128, 118, 104, .2); padding: 8px 0; }
 .bt-shots { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 140px; overflow: auto; margin-top: 6px; }
+.bt-sheet fieldset, .library-sheet fieldset, .rp-sheet fieldset, .sheet fieldset { border: 1px solid rgba(128, 118, 104, .25); border-radius: 8px; }

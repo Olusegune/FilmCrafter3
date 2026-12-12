@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Sheet } from "./Sheet";
@@ -34,7 +35,7 @@ function ClipRow({ c, track, src, s }: { c: CutClip; track: { id: string; locked
 }
 
 /**
- * B-roll: pictures and videos laid over the film on tracks of their own. They never lengthen the film, change a shot or a take, and have no sound of their own. The finished film and every preview draw them the same way.
+ * B-roll: pictures and videos laid over the film on tracks of their own. They never lengthen the film, change a shot or a take, and have no sound of their own. The finished film and the rendered Preview show them; the main player does not.
  * Everything here is one named edit through the cut (so Undo covers it); the sources are copied into the film and the originals are never touched.
  */
 export function BrollPanel({ s, time, onClose }: { s: CutState; time: number; onClose: () => void }) {
@@ -61,10 +62,11 @@ export function BrollPanel({ s, time, onClose }: { s: CutState; time: number; on
   };
 
   return (
+    createPortal(      // out of the timeline, whose playhead would otherwise draw over the panel
     <Sheet label="B-roll" className="library-sheet br-sheet" onDismiss={onClose}>
       <div className="vs-head"><h2>B-roll <span className="dim">cutaways laid over the film</span></h2><div style={{ flex: 1 }} />
         <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-      <p className="sub">Pictures and videos shown over the film for a while. Free: nothing is made or sent. They never make the film longer, change a shot or a take, and have no sound of their own (a video's sound is not used). The finished film and every preview draw them the same way, and Undo takes any change back.</p>
+      <p className="sub">Pictures and videos shown over the film for a while. Free: nothing is made or sent. They never make the film longer, change a shot or a take, and have no sound of their own (a video's sound is not used). The finished film and the Preview button show them; the main player, which plays each shot's own file, does not. Undo takes any change back.</p>
       {s.err && <p className="error-text" role="alert">{s.err}</p>}
 
       <section aria-label="Library"><h3>Library</h3>
@@ -105,6 +107,6 @@ export function BrollPanel({ s, time, onClose }: { s: CutState; time: number; on
         {!reason && src?.kind === "video" && <p className="dim">A video cutaway cannot be longer than the video ({clockTime(src.seconds)}).</p>}
         <p className="dim">“At” starts at the playhead. A cutaway cannot go past the end of the film or overlap another on its track.</p>
       </section>
-    </Sheet>
+    </Sheet>, document.body)
   );
 }

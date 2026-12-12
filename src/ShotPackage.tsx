@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Sheet } from "./Sheet";
@@ -39,6 +40,7 @@ export function ShotPackage({ dir, initialShot, onClose }: { dir: string; initia
   const revisions = [...(st?.revisions ?? [])].reverse();
 
   return (
+    createPortal(      // its own layer: opened from DirectorCam's panel, which would otherwise clip it
     <Sheet label="Rough animation from Blender" className="library-sheet sp-sheet" onDismiss={onClose}>
       <div className="vs-head"><h2>Rough animation from Blender</h2><div style={{ flex: 1 }} />
         <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
@@ -101,6 +103,6 @@ export function ShotPackage({ dir, initialShot, onClose }: { dir: string; initia
             <li>Other shots that share its characters, places or props: {impact.shots_sharing_assets.length ? impact.shots_sharing_assets.join(", ") : "none"}</li>
             <li className="dim">{impact.changes_nothing}</li></ul>
         </section>)}
-    </Sheet>
+    </Sheet>, document.body)
   );
 }

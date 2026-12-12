@@ -15,16 +15,18 @@ const state = (batches: Batch[] = [], signed = true): BatchesState => ({ batches
 type Sent = { cmd: string; action: string; data: Record<string, unknown>; token?: string };
 const calls: Sent[] = [];
 let cur: BatchesState;
+const FLUX = { label: "Flux", provider: "fal", model: "m1" };
+let cloud = [FLUX];
 const backend = (cmd: string, a: { action: string; data: Record<string, unknown>; spendToken?: string }) => {
   if (cmd === "confirm_action") return Promise.resolve("tok");
   calls.push({ cmd, action: a.action, data: a.data ?? {}, token: a.spendToken });
-  if (cmd === "routing") return Promise.resolve({ image: [{ label: "Flux", provider: "fal", model: "m1" }], video: [] });
+  if (cmd === "routing") return Promise.resolve({ image: cloud, video: [] });
   if (cmd === "agreements") return Promise.resolve({ agreement: { revision: 7 } });
   return Promise.resolve(cur);
 };
 const show = (s: BatchesState) => { cur = s; invoke.mockImplementation(backend); render(<Batches dir="/film" onClose={() => {}} />); };
 const sent = (cmd: string, action: string) => calls.filter((c) => c.cmd === cmd && c.action === action);
-afterEach(() => { cleanup(); invoke.mockReset(); calls.length = 0; });
+afterEach(() => { cleanup(); invoke.mockReset(); calls.length = 0; cloud = [FLUX]; });
 
 describe("supervised batches", () => {
   it("starts nothing by being opened", async () => {
@@ -77,5 +79,23 @@ describe("supervised batches", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("S01-01 did not render");
     expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
     expect(sent("batches", "step")).toHaveLength(0);
+  });
+
+  it("says why nothing can be chosen or signed when no service is set up", async () => {
+    cloud = [];
+    show(state([], false));
+    expect(await screen.findByText(/No model can make pictures yet/)).toBeInTheDocument();
+    expect(screen.getByText(/nothing to sign a limit for/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign limit" })).toBeDisabled();
+  });
+
+  it("offers your own ComfyUI workflows, which the cloud list does not have", async () => {
+    cloud = [];
+    show({ ...state([], false), local: [{ provider: "comfyui", model: "wf1", label: "My workflow (your ComfyUI, free)", kind: "image" }] });
+    await screen.findByRole("option", { name: "My workflow (your ComfyUI, free)" });
+    fireEvent.change(screen.getByLabelText("With"), { target: { value: "comfyui|wf1" } });
+    fireEvent.click(screen.getByRole("button", { name: "All without a picture (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Price this batch" }));
+    await waitFor(() => expect(sent("batches", "create")[0].data).toMatchObject({ provider: "comfyui", model: "wf1" }));
   });
 });

@@ -49,7 +49,7 @@ export function Batches({ dir, onClose, onChanged }: { dir: string; onClose: () 
   const ag: AgreementState = st?.agreement ?? {};
   const terms = ag.agreement;
   const signed = !!ag.binding;
-  const options = models[kind].filter((m) => PAID.includes(m.provider) || m.provider === "comfyui");
+  const options: Model[] = [...models[kind].filter((m) => PAID.includes(m.provider)), ...(st?.local ?? []).filter((m) => m.kind === kind)];
   const chosen = options.find((m) => `${m.provider}|${m.model}` === choice);
   const without = (st?.shots ?? []).filter((s) => !s.has.includes(kind)).map((s) => s.id);
   const paidServices = [...new Set([...models.image, ...models.video].map((m) => m.provider).filter((p) => PAID.includes(p)))];
@@ -76,12 +76,14 @@ export function Batches({ dir, onClose, onChanged }: { dir: string; onClose: () 
         <label>Total limit ($) <input type="number" min="1" max="500" value={cap} onChange={(e) => setCap(e.target.value)} /></label>{" "}
         <label>Most at a time ($) <input type="number" min="0.5" value={most} onChange={(e) => setMost(e.target.value)} /></label>{" "}
         <button type="button" className="btn small" disabled={busy || !paidServices.length || !(Number(cap) >= 1)} onClick={() => void sign()} title={paidServices.length ? "Covers: " + paidServices.join(", ") : "No cloud service is set up"}>Sign limit</button>
+        {!paidServices.length && <p className="dim" role="note">No cloud service is set up, so there is nothing to sign a limit for. Add a service key in Settings.</p>}
       </section>
 
       <section aria-label="New batch">
         <h3>New batch</h3>
         <label>Make <select value={kind} onChange={(e) => { setKind(e.target.value as "image" | "video"); setChoice(""); setPicked([]); }}><option value="image">Pictures</option><option value="video">Video</option></select></label>{" "}
         <label>With <select value={choice} onChange={(e) => setChoice(e.target.value)}><option value="">Choose a model</option>{options.map((m) => <option key={`${m.provider}|${m.model}`} value={`${m.provider}|${m.model}`}>{m.label}</option>)}</select></label>
+        {st && !options.length && <p className="dim" role="note">No model can make {kind === "image" ? "pictures" : "video"} yet. Add a service key in Settings, or a ComfyUI workflow in Settings → ComfyUI.</p>}
         {st && st.shots.length === 0 && <p className="dim">There are no shots yet: make the shot list first.</p>}
         {st && st.shots.length > 0 && (
           <fieldset><legend>Shots</legend>

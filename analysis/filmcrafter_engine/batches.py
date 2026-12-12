@@ -334,7 +334,16 @@ def status(d: str) -> dict:
         agreement = A.status(d, save=False)
     except SystemExit as e:
         agreement = {"error": str(e)}
-    return {"batches": _load(d)["batches"][::-1], "agreement": agreement, "shots": _shots(d)}
+    return {"batches": _load(d)["batches"][::-1], "agreement": agreement, "shots": _shots(d), "local": _local()}
+
+
+def _local() -> list[dict]:
+    """The person's own ComfyUI workflows: free, and not part of the cloud model list."""
+    try:
+        from . import comfy
+        return [{"provider": "comfyui", "model": w["model"], "label": f"{w['title']} (your ComfyUI, free)", "kind": w["kind"]} for w in comfy.workflows() if w.get("kind") in KINDS]
+    except (SystemExit, Exception):                                    # noqa: BLE001  (no ComfyUI set up)
+        return []
 
 
 def _shots(d: str) -> list[dict]:
