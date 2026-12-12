@@ -206,6 +206,16 @@ For each scene, the app compares your shots with the scene's own people, words a
 - If the scene changed since the suggestion was shown, it is refused and the list reloads. A scene with the most shots one scene holds cannot take another (the button says so).
 
 
+### Making several shots in a batch
+
+**Where:** *Make → Batches…*
+
+1. **Sign a spending limit** (a total, and the most for one go). Signing spends nothing. Free ComfyUI batches don't need it.
+2. Choose pictures or video, a model, and the shots, then **Price this batch**. A model with no published price can't be used here.
+3. **Approve and start** shows the estimated total. Shots are then made **one at a time**, and only while the Batches window is open.
+
+A failure, an unknown outcome, a changed price or the limit **stops the batch** for you to look; nothing is retried by itself. **Pause** queues nothing more. **Stop** cancels a shot that hasn't been sent; one already with the service can't be recalled and may be billed. If a shot's outcome is unknown, settle it in the render list before resuming. A copied or restored film does not carry a batch on. Figures are estimates; the service's bill is what counts.
+
 ### Letting an AI agent look and suggest
 
 An AI agent that speaks MCP can be connected to **one film**. It can read the story's shots, coverage, cut and spending limits, and it can **propose**: a change to a shot, a coverage shot, a piece of B-roll, a marker. It cannot change the film, spend money, sign anything or approve its own suggestions.

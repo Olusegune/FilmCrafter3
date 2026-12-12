@@ -1410,3 +1410,7 @@
 .cv-head { display: flex; gap: 8px; align-items: baseline; }
 .cv-kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold, #b8934a); }
 .cv-hidden { display: flex; gap: 10px; align-items: center; padding: 2px 0; }
+
+/* Supervised batches (Batches.tsx) */
+.bt-sheet section, .bt-batch { border-top: 1px solid rgba(128, 118, 104, .2); padding: 8px 0; }
+.bt-shots { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 140px; overflow: auto; margin-top: 6px; }

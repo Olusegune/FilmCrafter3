@@ -6,6 +6,7 @@ import { api, errorText, type ExportResult, type InterchangeResult, type MakeSho
 import { ask } from "./ask";
 import { FilmStrip } from "./FilmStrip";
 import { Coverage } from "./Coverage";
+import { Batches } from "./Batches";
 import { EXPORT_FORMATS, formatFor } from "./exportFormats";
 import { VoiceoverSheet } from "./VoiceoverSheet";
 import { CostForecast } from "./CostForecast";
@@ -41,6 +42,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
   const [st, setSt] = useState<MakeStatus | null>(null);
   const [busy, setBusy] = useState("");
   const [coverage, setCoverage] = useState(false);
+  const [batches, setBatches] = useState(false);
   const [err, setErr] = useState("");
   const [note, setNote] = useState("");
   const [result, setResult] = useState<ExportResult | null>(null);
@@ -167,11 +169,13 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
         onClose={() => setTrying(null)} onChanged={load} />}
       {dropped}
       {coverage && <Coverage dir={dir} onClose={() => setCoverage(false)} onChanged={() => void load()} />}
+      {batches && <Batches dir={dir} onClose={() => { setBatches(false); void load(); }} />}
       <div className="mk-head">
         {tab !== "deliver" ? <div className="cw-tabs" role="tablist">{TABS.filter((x) => x.id !== "deliver").map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => onTab(x.id)}>{x.label}
           <span className="dim"> {st.counts[x.id as "storyboard" | "keyframe" | "video"]}/{st.counts.shots}</span></button>)}</div> : <h2 className="mk-title">Export</h2>}
         <div style={{ flex: 1 }} />
         {tab !== "deliver" && <button className="btn small ghost" onClick={() => setCoverage(true)} title="What each scene may be missing: suggestions you accept or dismiss. Nothing is made.">Coverage…</button>}
+        {tab !== "deliver" && <button className="btn small ghost" onClick={() => setBatches(true)} title="Make several shots one at a time, inside a spending limit you sign. You see the price first.">Batches…</button>}
         {st.active > 0 && <span className="mk-active" role="status">Making {st.active}…</span>}
       </div>
       {tab !== "deliver" && <FilmStrip dir={dir} rd={rd} shots={st.shots} selected={picked} onChanged={() => void load()}

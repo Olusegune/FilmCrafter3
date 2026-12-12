@@ -225,7 +225,7 @@ const TRACKED: Record<string, string[]> = {
 };
 export function isTracked(command: string, action: string): boolean { return TRACKED[command]?.includes(action) ?? false; }
 /** The paid queues outside queueRender (the shell's PAID_ACTIONS). Screens show the price and ask before calling these; the one-use token is for exactly this request. */
-const PAID_ACTIONS = new Set(["compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue", "ref_package:queue"]);
+const PAID_ACTIONS = new Set(["batches:start", "agreements:sign", "agreements:resolve", "compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue", "ref_package:queue"]);
 
 async function paidInvoke<T>(command: string, dir: string, action: string, data: Record<string, unknown>, as: "dir" | "target" = "dir"): Promise<T> {
   if (!PAID_ACTIONS.has(`${command}:${action}`)) return invoke<T>(command, { [as]: dir, action, data });
@@ -272,6 +272,10 @@ export const api = {
   charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
   /** A character's reference package (refpackage.py): master, panels, approval, sending to shots. Only `queue` is paid, and it is confirmed on screen first. */
   refPackage: <T = RefPackageState>(dir: string, action: RefPackageAction, data: Record<string, unknown> = {}) => paidInvoke<T>("ref_package", dir, action, data, "target"),
+  /** Supervised batches (batches.py). `start` (also resume) is the person's yes to the whole list and is confirmed like a paid queue. `dir` is the film. */
+  batches: <T = BatchesState>(dir: string, action: "status" | "create" | "start" | "step" | "pause" | "stop", data: Record<string, unknown> = {}) => paidInvoke<T>("batches", dir, action, data, "target"),
+  /** The film's spending agreement (agreements.py). Proposing changes nothing that can be spent; signing and settling are confirmed. */
+  agreements: <T = unknown>(dir: string, action: "status" | "propose" | "sign" | "resolve", data: Record<string, unknown> = {}) => paidInvoke<T>("agreements", dir, action, data, "target"),
   /** What an agent has proposed (agenttools.py). The agent cannot apply; only this call, from the person's click, does. */
   agentProposals: <T = AgentProposalList>(dir: string, action: "list" | "apply" | "reject", data: Record<string, unknown> = {}) => invoke<T>("agent_proposals", { action, target: dir, data }),
   /** Coverage proposals (coverage.py). Free and local; accepting adds one planned shot and makes nothing. */
@@ -762,6 +766,10 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
 export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type AgreementState = { agreement?: { status: string; revision: number; cap_usd: number; batch_max_usd: number; retry_limit: number; providers: string[]; kinds: string[] }; binding?: boolean; committed_usd?: number; held_usd?: number; room_usd?: number; uncertain?: { id: string; usd: number; why: string }[]; error?: string };
+export type BatchItem = { shot: string; usd: number; state: "waiting" | "sending" | "queued" | "done" | "failed" | "uncertain" | "skipped" | "stopped"; note: string };
+export type Batch = { id: string; provider: string; model: string; kind: "image" | "video"; state: "draft" | "running" | "paused" | "blocked" | "done" | "stopped"; why: string; usd: number; items: BatchItem[] };
+export type BatchesState = { batches: Batch[]; agreement: AgreementState; shots: { id: string; scene: number; has: string[] }[] };
 export type AgentToolProposal = { id: string; tool: string; summary: string; changes: { field: string; from: unknown; to: unknown }[]; why: string; actor: string; status: "pending" | "applied" | "rejected" | "stale" | "failed"; created: number; message: string };
 export type AgentProposalList = { pending: AgentToolProposal[]; decided: AgentToolProposal[]; note: string; outcome?: string; message?: string };
 export type CoverageProposal = { id: string; scene: number; kind: "establishing" | "closeup" | "reaction" | "insert" | "cutin"; subject: string; title: string; why: string; evidence: string[]; after: string | null; basis: string; blocked: string;

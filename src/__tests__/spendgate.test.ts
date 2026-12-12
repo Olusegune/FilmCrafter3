@@ -44,6 +44,9 @@ describe("the other paid queues", () => {
     ["hand_fix", () => api.handFix("/p", "queue", { shot: "S1" })],
     ["refgen", () => api.refgen("/p", "queue", { ids: ["a"] })],
     ["ref_package", () => api.refPackage("/p", "queue", { id: "c", panels: ["turnaround.front"], provider: "kie", confirmed: true })],
+    ["batches", () => api.batches("/p", "start", { id: "b", usd: 2, confirmed: true })],
+    ["agreements", () => api.agreements("/p", "sign", { confirmed: true, revision: 1 })],
+    ["agreements", () => api.agreements("/p", "resolve", { id: "r", outcome: "charged", confirmed: true })],
     ["char_picture", () => api.charPicture("/p", "queue", { id: "c", provider: "kie", confirmed: true })],
   ];
 

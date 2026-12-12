@@ -60,8 +60,9 @@ fn spend_key(dir: &str, provider: &str, kind: &str, shots: &[String], model: Opt
 }
 
 /// The paid queues that do not go through `queue_render`.
-const PAID_ACTIONS: [(&str, &str); 8] = [("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
-                                         ("hand_fix", "queue"), ("refgen", "queue"), ("char_picture", "queue"), ("ref_package", "queue")];
+const PAID_ACTIONS: [(&str, &str); 11] = [("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
+                                         ("hand_fix", "queue"), ("refgen", "queue"), ("char_picture", "queue"), ("ref_package", "queue"),
+                                             ("batches", "start"), ("agreements", "sign"), ("agreements", "resolve")];
 
 fn action_key(dir: &str, command: &str, action: &str, data: &Value) -> String {
     json!(["action", dir, command, action, data]).to_string()
@@ -121,8 +122,8 @@ fn confirm_action(dir: String, command: String, action: String, data: Value) -> 
     if !PAID_ACTIONS.contains(&(command.as_str(), action.as_str())) {
         return Err("Unknown paid action.".into());
     }
-    // a character's picture is asked for from the film itself, which may have no render folder yet
-    let dir = if command == "char_picture" || command == "ref_package" { film_dir(&dir)? } else { project_dir(&dir)? }.to_string_lossy().to_string();
+    // a character's picture, a batch and the agreement are asked for from the film itself, which may have no render folder yet
+    let dir = if ["char_picture", "ref_package", "batches", "agreements"].contains(&command.as_str()) { film_dir(&dir)? } else { project_dir(&dir)? }.to_string_lossy().to_string();
     if data["provider"].as_str().is_some_and(spend_free) {
         return Ok(String::new());
     }
@@ -2409,6 +2410,41 @@ async fn char_picture(app: AppHandle, target: String, action: String, data: Valu
     Ok(res)
 }
 
+/// Supervised batches (filmcrafter_engine.batches). `start` (also resume) always needs the one-use token, whatever the data says; the rest only reads, stops, or queues what was approved.
+#[tauri::command]
+async fn batches(app: AppHandle, action: String, target: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
+    const ACTIONS: [&str; 6] = ["status", "create", "start", "step", "pause", "stop"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown action.".into());
+    }
+    let d = film_dir(&target)?.to_string_lossy().to_string();
+    if action == "start" {
+        redeem_spend(spend_token.as_deref(), &action_key(&d, "batches", &action, &data))?;
+    }
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.batches".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
+    let app2 = app.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "batches", &args, &provider_env())).await.map_err(err)??;
+    if action == "step" {
+        ensure_renderer(app, Path::new(&d).join("render").to_string_lossy().to_string());
+    }
+    Ok(res)
+}
+
+/// The spending agreement (filmcrafter_engine.agreements), the filmmaker's side only. Signing, and settling money whose fate is unknown, need the one-use token.
+#[tauri::command]
+async fn agreements(app: AppHandle, action: String, target: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
+    const ACTIONS: [&str; 4] = ["status", "propose", "sign", "resolve"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown action.".into());
+    }
+    let d = film_dir(&target)?.to_string_lossy().to_string();
+    if action == "sign" || action == "resolve" {
+        redeem_spend(spend_token.as_deref(), &action_key(&d, "agreements", &action, &data))?;
+    }
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.agreements".into(), action, d, "--data".into(), data.to_string()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "agreements", &args, &[])).await.map_err(err)?
+}
+
 /// The filmmaker's side of the agent tools (filmcrafter_engine.agenttools): list | apply | reject. An agent can only file proposals; applying one needs the person's click. Free and local.
 #[tauri::command]
 async fn agent_proposals(app: AppHandle, action: String, target: String, data: Value) -> Result<Value, String> {
@@ -3071,7 +3107,7 @@ pub fn run() {
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
-            save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
+            save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
