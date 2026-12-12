@@ -1391,3 +1391,15 @@
 .sp-revhead { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .sp-video { width: 100%; max-width: 640px; border-radius: 6px; background: #000; }
 .sp-rev.superseded, .sp-rev.rejected { opacity: .7; }
+
+/* B-roll (BrollPanel.tsx) */
+.br-sheet h3 { margin: 16px 0 6px; font-size: 15px; }
+.br-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.br-source { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.br-track { border-top: 1px solid rgba(128, 118, 104, .18); padding: 8px 0; }
+.br-trackhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.br-clip { padding: 6px 0; }
+.br-cliphead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.br-fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 4px; }
+.br-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.br-field input[type=number] { width: 84px; }

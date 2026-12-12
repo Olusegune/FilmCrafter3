@@ -176,8 +176,22 @@ Plan a shot's camera and timing in Blender, export it as a `.shotbridge` package
 - It is free. Importing never renders, spends money, or changes a take. Takes already made for the shot are listed so you can judge whether they were made against an older rough animation.
 - A package that is damaged, has files it did not list, wrong checksums, a video that does not match what it says (size, frame rate, length), or a `.blend` file is refused, with the reason, and nothing is left behind.
 - The package's frame rate is shown next to the film's. Nothing is stretched or retimed.
-- The camera data is **guidance only**: no model here takes a camera path as data, so a provider is never made to follow it. Object labels are kept and shown; nothing is placed from them.
+- The camera data is **guidance only**: no model here takes a camera path as data, so a provider is never made to follow it. Object labels are kept and shown; nothing is placed from them.
 
+
+### B-roll (cutaways over the film)
+
+**Where:** *Studio → the Cut bar above the timeline → More → B-roll…*
+
+Lay pictures and videos over the film for a while: a street outside the window, an insert of a letter, a map. Everything is free and local.
+
+1. **Add a picture or video…** puts it in the library (it is copied into the film; your original is not touched). A source that a cutaway uses cannot be removed until those cutaways are taken out.
+2. **Add a B-roll track.** A higher track is drawn over a lower one. You can hide or lock a track; a hidden track is not drawn anywhere.
+3. **Place it:** choose the track and the source, the time (it starts at the playhead) and how long. Then change a cutaway's start, length, where it starts inside a video, opacity, size, position and fit (fill the frame, or show the whole picture) with **Apply**.
+
+Rules, each explained in the panel when it stops you: a cutaway never makes the film longer, cannot run past its end, cannot overlap another on the same track, and a video cutaway cannot be longer than the video. B-roll has no sound of its own. The finished film and every preview draw B-roll the same way, and **Undo** takes any change back. Cutaways cut in and out (no fades yet). The film's own lane only shows the film's shots.
+
+Older versions of the app do not know B-roll: a film with B-roll opened and saved there loses its cutaways.
 
 ### New models appear by themselves
 
