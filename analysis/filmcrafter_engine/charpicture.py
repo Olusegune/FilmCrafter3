@@ -10,7 +10,6 @@ beside it, marked so shots are given the ones that fit (sheetmatch.py, make.py).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import sys
@@ -19,6 +18,7 @@ from . import bible as B
 from . import refgen, safeio
 from . import sheetmatch as SM
 from .make import HEADING_NOT_A_TIME
+from .safe import sha1
 from .safe import file_name, file_part
 
 
@@ -78,7 +78,7 @@ MAX_FACE_REFS = 2
 def shape_mark(words: str) -> str:
     """A short mark of a shape's words ('' for a natural shape)."""
     words = " ".join(str(words or "").split())
-    return hashlib.sha1(words.encode("utf-8")).hexdigest()[:12] if words else ""
+    return sha1(words.encode("utf-8")).hexdigest()[:12] if words else ""
 
 
 def _words(ch: dict) -> str:
