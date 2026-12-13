@@ -44,3 +44,6 @@ Built from `b5902d8`. The `.exe` was installed and launched after the final buil
 |---|---|
 | FilmCrafter_0.62.1_x64-setup.exe | 286FA19A35A3C04C98EB263EEB175D658702D5A3EBAAA7CE0DCBEADD40BD3AEC |
 | FilmCrafter_0.62.1_x64_en-US.msi | 79D73A49ABA0F67D20B34702F3D92BBE0F5562524B18EE50AC0C1B4F8C02D269 |
+
+## GitHub checks
+Build run 18 on `6aa45b3` (installers off): checks, engine tests (Windows, macOS), first-run engine setup (Windows, macOS) and the macOS compile passed; one of 359 browser tests failed because it did not wait for lazily loaded pictures. The test now waits (5 of 5 local repeats passed).
