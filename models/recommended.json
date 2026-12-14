@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "sequence": 1,
+  "published": "2026-12-13",
+  "expires": "2027-03-13",
+  "min_app": "0.62.1",
+  "notes": "",
+  "families": {},
+  "prefs": {
+    "balanced/video": [
+      [
+        "wan",
+        [
+          "kie",
+          "fal"
+        ]
+      ],
+      [
+        "hailuo",
+        [
+          "kie",
+          "fal"
+        ]
+      ],
+      [
+        "kling",
+        [
+          "kie",
+          "fal"
+        ]
+      ]
+    ],
+    "balanced/image": [
+      [
+        "nano-banana",
+        [
+          "kie",
+          "fal",
+          "google"
+        ]
+      ]
+    ],
+    "premium/video": [
+      [
+        "seedance",
+        [
+          "kie",
+          "fal"
+        ]
+      ],
+      [
+        "veo",
+        [
+          "kie",
+          "google",
+          "fal"
+        ]
+      ],
+      [
+        "kling",
+        [
+          "kie",
+          "fal"
+        ]
+      ]
+    ],
+    "premium/image": [
+      [
+        "gpt-image",
+        [
+          "kie",
+          "openai",
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana",
+        [
+          "kie",
+          "fal",
+          "google"
+        ]
+      ]
+    ]
+  }
+}
