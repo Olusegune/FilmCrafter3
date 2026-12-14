@@ -82,7 +82,7 @@ def compose(d: str, cut: dict, main_video: str, w: int, h: int, fps: int, base: 
     L = layers(d, cut, base, kept, notes, fps)
     if not L:
         return main_video
-    key = hashlib.sha1(repr([main_video, os.path.getmtime(main_video), os.path.getsize(main_video), w, h, fps, [(x["sha"], x["f0"], x["frames"], x["src_in"], sorted(x["fx"].items()), x["kind"]) for x in L], enc]).encode()).hexdigest()[:12]
+    key = hashlib.sha1(repr([main_video, os.path.getmtime(main_video), os.path.getsize(main_video), w, h, fps, [(x["sha"], x["f0"], x["frames"], x["src_in"], sorted(x["fx"].items()), x["kind"]) for x in L], enc]).encode(), usedforsecurity=False).hexdigest()[:12]
     out = os.path.join(work, f"broll_{key}.mp4")
     if os.path.exists(out):
         return out

@@ -85,7 +85,7 @@ def _render_dir(d: str) -> str:
 
 
 def _hash(value) -> str:
-    return hashlib.sha1(json.dumps(value, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(json.dumps(value, sort_keys=True, ensure_ascii=False).encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
 
 
 def _text(v, n: int) -> str:

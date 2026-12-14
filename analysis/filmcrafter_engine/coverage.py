@@ -47,7 +47,7 @@ def _decisions(d: str) -> dict:
 
 
 def _pid(scene: int, kind: str, subject: str) -> str:
-    return hashlib.sha1(f"{scene}|{kind}|{subject.lower()}".encode()).hexdigest()[:10]
+    return hashlib.sha1(f"{scene}|{kind}|{subject.lower()}".encode(), usedforsecurity=False).hexdigest()[:10]
 
 
 def _contracts(d: str) -> list[dict]:
@@ -62,8 +62,9 @@ def _contracts(d: str) -> list[dict]:
 
 def _basis(shots: list[dict]) -> str:
     """What the scene's shots are, as far as coverage is concerned: a change to any of it makes an earlier proposal stale."""
-    return hashlib.sha1(json.dumps([[c["id"], c["camera"].get("framing"), [x["name"] for x in c["characters"]], [x["speaker"] for x in c["dialogue"]], [p["name"] for p in c["props"]], c["generation"]["duration"]]
-                                   for c in shots]).encode()).hexdigest()[:12]
+    raw = json.dumps([[c["id"], c["camera"].get("framing"), [x["name"] for x in c["characters"]], [x["speaker"] for x in c["dialogue"]], [p["name"] for p in c["props"]], c["generation"]["duration"]]
+                      for c in shots]).encode()
+    return hashlib.sha1(raw, usedforsecurity=False).hexdigest()[:12]
 
 
 def _names(c: dict) -> list[str]:
