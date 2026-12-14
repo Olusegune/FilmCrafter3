@@ -2075,6 +2075,8 @@ class Store:
             else:
                 for j in ([only] if only is not None else self.data["jobs"]):
                     if j["id"] not in idx:
+                        if j.get("state") == "queued":
+                            j.setdefault("queued_in", _here(self.dir))     # where it was confirmed: a copy of the folder does not send it
                         disk["jobs"].append(j)
                     elif j.get("updated", 0) >= disk["jobs"][idx[j["id"]]].get("updated", 0):
                         disk["jobs"][idx[j["id"]]] = j
@@ -2544,6 +2546,27 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
     return made
 
 
+def _here(d: str) -> str:
+    return os.path.normcase(os.path.realpath(d))
+
+
+HELD_COPY = "Not sent: this film folder was copied or moved, so what was waiting in it was not sent or charged. Queue it again if you want it made."
+HELD_RESTORE = "Not sent: this waited in an older snapshot that was put back, and it may already have been made. Queue it again if you want it."
+
+
+def hold_queued(d: str, why: str) -> int:
+    """Cancel everything still waiting to be sent in this film or render project. Used after unpacking or restoring, so that opening the result never spends by itself."""
+    held = 0
+    for folder in (d, os.path.join(d, "render")):
+        if not os.path.isfile(os.path.join(folder, "jobs.json")):
+            continue
+        store = Store(folder)
+        for j in [x for x in store.jobs if x.get("state") == "queued"]:
+            store.update(j, state="dismissed", error=why)
+            held += 1
+    return held
+
+
 def run(d: str, poll_every: float = 6.0) -> None:
     """Drive every active job to completion. Safe to start again after a crash or restart."""
     store = Store(d)
@@ -2571,6 +2594,9 @@ def run(d: str, poll_every: float = 6.0) -> None:
         while True:
             with open(lock, "w") as f:
                 f.write(str(os.getpid()))
+            for j in [x for x in store.jobs if x["state"] == "queued" and x.get("queued_in") not in (None, _here(d))]:
+                store.update(j, state="dismissed", error=HELD_COPY)               # the folder was copied or moved since this was confirmed
+                emit(event="job", job=j)
             active = [j for j in store.jobs if j["state"] in ACTIVE
                       and not (j["state"] == "queued" and j["provider"] in paused)]
             if not active:
@@ -3535,7 +3561,7 @@ def resolve(d: str, job_id: str, action: str) -> dict:
     if not j:
         raise SystemExit("That render job no longer exists.")
     if action == "retry" and j["state"] in ("failed", "uncertain"):
-        store.update(j, state="queued", error=None, provider_job_id=None)
+        store.update(j, state="queued", queued_in=_here(d), error=None, provider_job_id=None)
     elif action == "recheck" and j["state"] in ("failed", "uncertain") and j.get("provider_job_id"):
         # the provider already has this render: ask it again for the result (never sends or pays twice)
         store.update(j, state="submitted", error=None, error_kind=None)

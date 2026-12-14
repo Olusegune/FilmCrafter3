@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 from .safe import sha1 as _sha1
+from . import safeio
 from . import transitions
 import json
 import os
@@ -372,29 +373,35 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
                                        sh and (sh.get("visual_prompt") or sh.get("beats")), *(["trim", src_in] if src_in else []), *(["focus", focus] if focus != 0.5 else [])], default=str).encode()).hexdigest()[:12]
         out = os.path.join(work, f"{i:04d}_{key}.mp4")
         if not os.path.exists(out):
-            fades = _fades(tin, tout, frames, tin_s, tout_s)
-            if src and take.get("media_kind") == "image":
-                _run(["-loop", "1", "-framerate", str(FPS), "-i", src, "-vf", ken_burns(motion, frames, w, h, drift) + (f",{grade}" if grade else "") + fades,
-                      "-frames:v", str(frames), *enc, out + ".tmp.mp4"])
-            elif src:
-                loop = ["-stream_loop", "-1"] if own_clip else []   # your own short clip repeats to fill the shot
-                hold = "" if own_clip else ",tpad=stop_mode=clone:stop=-1"   # a take shorter than its shot holds its last frame
-                cut_in = f",trim=start_frame={src_in},setpts=PTS-STARTPTS" if src_in else ""     # frame-exact, counted on the film's own 24 frames, not a time that could land half a frame off
-                _run([*loop, "-i", src, "-vf", fill + cut_in + (f",{grade}" if grade else "") + hold + fades, "-frames:v", str(frames), *enc, out + ".tmp.mp4"])
-            else:
-                img = out + ".png"
-                if sh:
-                    slate(img, w, h, sh, sc)
+            try:
+                fades = _fades(tin, tout, frames, tin_s, tout_s)
+                if src and take.get("media_kind") == "image":
+                    _run(["-loop", "1", "-framerate", str(FPS), "-i", src, "-vf", ken_burns(motion, frames, w, h, drift) + (f",{grade}" if grade else "") + fades,
+                          "-frames:v", str(frames), *enc, out + ".tmp.mp4"])
+                elif src:
+                    loop = ["-stream_loop", "-1"] if own_clip else []   # your own short clip repeats to fill the shot
+                    hold = "" if own_clip else ",tpad=stop_mode=clone:stop=-1"   # a take shorter than its shot holds its last frame
+                    cut_in = f",trim=start_frame={src_in},setpts=PTS-STARTPTS" if src_in else ""     # frame-exact, counted on the film's own 24 frames, not a time that could land half a frame off
+                    _run([*loop, "-i", src, "-vf", fill + cut_in + (f",{grade}" if grade else "") + hold + fades, "-frames:v", str(frames), *enc, out + ".tmp.mp4"])
                 else:
-                    from PIL import Image
-                    Image.new("RGB", (w, h), (0, 0, 0)).save(img)
-                _run(["-loop", "1", "-framerate", str(FPS), "-i", img, "-vf", f"setsar=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-                      "-frames:v", str(frames), *enc, out + ".tmp.mp4"])
-                os.remove(img)
-            if tin not in ("cut", "black", "white") and parts:   # dissolve, wipe, slide, whip or zoom from the end of the previous shot
-                _enter(parts[-1], out + ".tmp.mp4", frames, enc, tin, tin_s, w, h)
-            _check_frames(out + ".tmp.mp4", frames)
-            os.replace(out + ".tmp.mp4", out)
+                    img = out + ".png"
+                    if sh:
+                        slate(img, w, h, sh, sc)
+                    else:
+                        from PIL import Image
+                        Image.new("RGB", (w, h), (0, 0, 0)).save(img)
+                    _run(["-loop", "1", "-framerate", str(FPS), "-i", img, "-vf", f"setsar=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                          "-frames:v", str(frames), *enc, out + ".tmp.mp4"])
+                    os.remove(img)
+                if tin not in ("cut", "black", "white") and parts:   # dissolve, wipe, slide, whip or zoom from the end of the previous shot
+                    _enter(parts[-1], out + ".tmp.mp4", frames, enc, tin, tin_s, w, h)
+                _check_frames(out + ".tmp.mp4", frames)
+                os.replace(out + ".tmp.mp4", out)
+            except RuntimeError as e:                     # say which shot and which file, not only what ffmpeg said
+                if not src:
+                    raise
+                raise SystemExit(f"Shot {sh['id']} could not be put into the film: its file {os.path.basename(src)} can't be read (it may be damaged). "
+                                 f"Choose another take for that shot, or make it again, then export. ({e})")
         rendered += 1 if src else 0
         if sh:
             at = (base + sum(s[3] for s in segments[:i])) / FPS
@@ -439,10 +446,10 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     except Exception as e:                                    # never lose the film over its extra sound: say so and carry on with the soundtrack as it was
         planned = {"error": f"The planned sound could not be mixed ({type(e).__name__}); the film was made without it."}
     length = sum(s[3] for s in segments) / FPS if win else duration
-    _run(["-f", "concat", "-safe", "0", "-i", listfile] + (["-ss", f"{base / FPS:.4f}"] if win else []) + ["-i", song,
-          "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
-          "-t", f"{length:.3f}", "-movflags", "+faststart", out_path + ".part.mp4"])
-    os.replace(out_path + ".part.mp4", out_path)
+    with safeio.staged(out_path, out_path + ".part.mp4") as part:
+        _run(["-f", "concat", "-safe", "0", "-i", listfile] + (["-ss", f"{base / FPS:.4f}"] if win else []) + ["-i", song,
+              "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
+              "-t", f"{length:.3f}", "-movflags", "+faststart", part])
     from . import overlays   # on-screen text, drawn over the finished picture (one more pass, only when there is any)
     from . import captions
     if any(o.get("enabled", True) for o in overlays.load(d)) or captions.load(d)["enabled"]:
