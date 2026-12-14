@@ -297,14 +297,17 @@ mockIPC((cmd, a) => {
         default: return dcPlan;
       }
     case "film_blender": return { found: false, path: "", version: "", note: "Blender was not found. It is optional: FilmCrafter draws 3D sets without it." };
-    case "agent_studio": return { version: 1, paused: false, current: "direction", updated: now,
+    case "agent_studio": {
+      const st = { version: 1, paused: false, current: "direction", updated: now,
       brief: { story: "A young man faces the memories he has avoided and chooses to come home.", style: "Cinematic storybook", duration: "3–4 minutes", aspect: "2.39:1", budget_limit: 30, checkin_mode: "balanced", checkpoints: ["story", "direction", "first_scene", "preview"] },
       stages: ["story", "direction", "storyboard", "first_scene", "scenes", "audio", "preview", "export"].map((id, i) => ({ id, label: ["Story & shot plan", "Cast & visual direction", "Storyboard & keyframes", "First scene preview", "Remaining scenes", "Voices & sound", "Preview cut", "Final review & export"][i], state: i === 0 ? "complete" : i === 1 ? "needs_approval" : "not_started" })),
       approvals: [{ id: "ap1", stage: "story", at: now - 60, asset_versions: ["plan-v1"] }], revisions: [], activity: [{ id: "a1", at: now, kind: "plan", text: "Cast and visual direction are ready to review." }, { id: "a2", at: now - 60, kind: "approval", text: "Story and shot plan approved." }],
       existing: { scenes: 2, shots: 8 }, spending: { actual: 3.33, committed: 0, limit: 30, pricing_known: true }, jobs: { ready: 3, working: 0, failed: 0 },
       inbox: [{ id: "in1", kind: "approval", stage: "direction", title: "Review before FilmCrafter continues", detail: "Cast and visual direction are ready to review.", priority: 1, action: "review" as const }],
       orchestration: { status: "waiting", next_action: "Review the cast and visual direction", blockers: [], active_jobs: 0, evidence: {}, safe_to_continue: true, message: "Waiting for your review. Nothing paid has been submitted." },
-      first_scene_proof: { state: "blocked", scene: null, shots: [], requires_cost_review: false, can_start_local: false, blockers: [] } };
+      first_scene_proof: { state: "blocked", scene: null, shots: [], requires_cost_review: false, can_start_local: false, blockers: [] } }
+      return scene === "agentintake" ? { ...st, current: "story", stages: st.stages.map((s) => ({ ...s, state: "not_started" })), inbox: [], analysis: undefined } : st;
+    }
     case "director_style": return { current: "ryan-coogler", styles: [
       { id: "ryan-coogler", name: "Ryan Coogler", region: "North America", origin: "USA · grounded, kinetic, community-centred", known_for: "Warm community, intimate faces, mythic scale", palette: ["gold", "deep green"], traits: { camera: "Long moving takes through lived-in places; steady close-ups for feeling.", light: "Warm natural light on skin and golden-hour exteriors.", editing: "Cut for the emotional beat.", movement: "Grounded physical action.", design: "Culturally specific places and wardrobe." } },
       { id: "christopher-nolan", name: "Christopher Nolan", region: "North America", origin: "UK and USA · large-format practical spectacle", known_for: "Large-format scale and temporal precision", palette: ["steel blue", "amber"], traits: { camera: "Large-format wides, controlled dolly movement and deep staging.", light: "Hard directional daylight and strong practical sources.", editing: "Parallel action converges with exact timing.", movement: "Physical weight and purpose." } },
@@ -838,6 +841,7 @@ const take = (id: string, _shot: string, n: number, over: Record<string, unknown
 const card = (children: ReactNode, width = 480) => <div className="sheet glass" style={{ width }}>{children}</div>;
 const scenes: Record<string, () => ReactNode> = {
   agentstudio: () => <AgentStudio project={{ dir: DIR, ...(renderFixture as object), directed: null, jobs: reviewJobs.slice(0, 3), keyframes: {}, concepts: null, treatment: null, song_path: DIR + "/soundtrack.wav", doc: null } as never} onHome={noop} onManual={noop} />,
+  agentintake: () => <AgentStudio project={{ dir: DIR, ...(renderFixture as object), directed: null, jobs: reviewJobs.slice(0, 3), keyframes: {}, concepts: null, treatment: null, song_path: DIR + "/soundtrack.wav", doc: null } as never} onHome={noop} onManual={noop} />,
   directorstyle: () => <DirectorStyleSheet dir={DIR} onClose={noop} />,
   fidelity: () => <FidelitySheet dir="f1" shot="S01-04" onClose={noop} onChanged={noop} />,
   exportsheet: () => <ExportSheet dir="f1" projectAspect="16:9" shots={6} rendered={6} onClose={noop} />,
