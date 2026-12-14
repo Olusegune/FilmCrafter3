@@ -36,3 +36,5 @@ To undo a change, publish a **new** version, with a higher `sequence`, holding t
 - `min_app`: the oldest app version the list is for.
 - `families`: new models, with their id at each provider.
 - `prefs`: for `balanced` and `premium` pictures and videos, the order Auto tries families and providers in.
+- `lipsync`: the lip-sync model at fal and Kie. A film that has already been lip-synced keeps its model; FilmCrafter 0.63.0 and older ignore this line.
+- **Cheapest** mode picks the lowest real price among the app's proven models and the models this list names.

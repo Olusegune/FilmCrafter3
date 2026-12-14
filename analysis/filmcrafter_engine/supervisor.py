@@ -95,12 +95,12 @@ def collect(d: str) -> list[dict]:
         # 2c. lip-sync check of the take in use
         ls = (take or {}).get("lipsync_check") or {}
         if ls.get("verdict") == "off" and not (take.get("review") or {}).get("lipsync_accepted"):
-            from .render import AUTO_LIPSYNC, _lipsync_provider
+            from .render import _lipsync_provider, lipsync_model
             lp = _lipsync_provider()
             add(sid, "lip-sync check", "major", "Mouth out of sync with the vocal", ls.get("detail", ""),
                 ls.get("fix", "") or "Run a lip-sync pass on this take.", "lipsync", take["id"],
                 ["accept", "ignore", "regenerate"] if lp else ["accept", "ignore"])
-            items[-1]["render"] = {"provider": lp, "model": AUTO_LIPSYNC.get(lp)} if lp else None
+            items[-1]["render"] = {"provider": lp, "model": lipsync_model(lp, d)} if lp else None
         # 3. renders that failed or can't be confirmed
         latest = max(mine, key=lambda j: j["created"], default=None)
         if latest and latest["state"] in ("failed", "uncertain") and not (take and take["created"] > latest["created"]):

@@ -74,3 +74,12 @@ def test_signing_refuses_a_broken_list_and_a_missing_key(tmp_path, monkeypatch):
 def test_the_committed_list_is_valid():
     with open(S.FILE, encoding="utf-8") as f:
         assert recommend.problems(json.load(f)) == []
+
+
+def test_the_built_in_list_names_the_lipsync_models_and_finds_newer_ones():
+    from filmcrafter_engine.render import AUTO_LIPSYNC
+    doc = S.built_in(TODAY)
+    assert doc["lipsync"] == AUTO_LIPSYNC
+    new, summary = S.propose(doc, {"fal": ["fal-ai/sync-lipsync/v4", "fal-ai/sync-lipsync/v2"]}, TODAY)
+    assert new["lipsync"]["fal"] == "fal-ai/sync-lipsync/v4" and new["lipsync"]["kie"] == AUTO_LIPSYNC["kie"] and "lip-sync" in summary
+    assert recommend.problems(new) == []

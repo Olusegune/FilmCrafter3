@@ -36,6 +36,7 @@ CHECK_EVERY = 24 * 3600
 MAX_BYTES = 256 * 1024
 MODES = ("balanced", "premium")
 KINDS = ("image", "video")
+LIPSYNC_PROVIDERS = ("fal", "kie")             # the providers whose lip-sync models the render path can drive
 PROVIDERS = ("fal", "kie", "google", "openai", "byteplus")
 MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,159}$")
 FAMILY_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -92,6 +93,13 @@ def problems(doc) -> list[str]:
         for p, m in ids.items():
             if p not in PROVIDERS or not isinstance(m, str) or not MODEL_ID.fullmatch(m):
                 out.append(f"family {fid}: {p!r} is not a provider with a valid model id")
+    lips = doc.get("lipsync", {})
+    if not isinstance(lips, dict):
+        out.append("lipsync must be an object")
+    else:
+        for p, m in lips.items():
+            if p not in LIPSYNC_PROVIDERS or not isinstance(m, str) or not MODEL_ID.fullmatch(m):
+                out.append(f"lipsync: {p!r} is not fal or kie with a valid model id")
     prefs = doc.get("prefs") or {}
     if not isinstance(prefs, dict):
         return out + ["prefs must be an object"]
@@ -170,6 +178,21 @@ def _fetch(url: str) -> bytes:
     return data
 
 
+def _why(e: Exception) -> tuple[str | None, bool]:
+    """(what went wrong in plain words, whether the list simply has not been published yet). Not published yet is not a fault."""
+    code = getattr(getattr(e, "response", None), "status_code", None)
+    if code == 404:
+        return None, True
+    if isinstance(e, ValueError):
+        return str(e)[:200], False
+    name = type(e).__name__
+    if code:
+        return f"the download failed (the site answered {code})", False
+    if "Timeout" in name or "Connection" in name:
+        return "no internet connection, or the site did not answer", False
+    return f"could not download the recommendations ({name})", False
+
+
 def check(force: bool = False, fetch=None, now: float | None = None) -> dict:
     """Download, check and keep the recommendations (at most once a day unless forced). Never raises: a failure is reported and changes nothing."""
     now = time.time() if now is None else now
@@ -183,7 +206,7 @@ def check(force: bool = False, fetch=None, now: float | None = None) -> dict:
         sig = (fetch or _fetch)(url + ".sig")
         doc = accept(body, sig, have)
         if have and doc["sequence"] == have["sequence"]:
-            st.update(checked=int(now), error=None)
+            st.update(checked=int(now), error=None, unpublished=False)
         else:
             body_p, sig_p, _ = _paths()
             os.makedirs(_dir(), exist_ok=True)
@@ -193,9 +216,10 @@ def check(force: bool = False, fetch=None, now: float | None = None) -> dict:
             with safeio.staged(body_p) as tmp:
                 with open(tmp, "wb") as f:
                     f.write(body)
-            st.update(checked=int(now), error=None, updated=int(now))
-    except Exception as e:      # no network, a refused file: keep what was there
-        st.update(checked=int(now), error=str(e)[:200] if isinstance(e, ValueError) else f"could not download the recommendations ({type(e).__name__})")
+            st.update(checked=int(now), error=None, updated=int(now), unpublished=False)
+    except Exception as e:      # no network, a refused file, nothing published yet: keep what was there
+        why, unpublished = _why(e)
+        st.update(checked=int(now), error=why, unpublished=unpublished)
     _save_state(st)
     return status()
 
@@ -229,6 +253,25 @@ def prefs() -> dict:
     return out
 
 
+def lipsync() -> dict:
+    """The lip-sync model per provider: built-in, replaced where the recommendations name a newer one (when they are followed)."""
+    from .render import AUTO_LIPSYNC
+    return {**AUTO_LIPSYNC, **((((current() if following() else None) or {}).get("lipsync")) or {})}
+
+
+def reviewed(provider: str, model: str) -> bool:
+    """The followed recommendations name this model (in Auto's order or for lip-sync): a person checked it before it was signed. Cheapest may then pick it
+    although this version of the app has not proven it."""
+    doc = current() if following() else None
+    if not doc:
+        return False
+    if (doc.get("lipsync") or {}).get(provider) == model:
+        return True
+    fams = families()
+    return any((fams.get(fam) or {}).get(provider) == model and provider in provs
+               for order in (doc.get("prefs") or {}).values() for fam, provs in order)
+
+
 def sequence() -> int:
     return (current() or {}).get("sequence", 0) if following() else 0
 
@@ -237,7 +280,7 @@ def status() -> dict:
     doc, st = current(), _state()
     return {"source": "published" if doc else "built-in", "sequence": (doc or {}).get("sequence", 0), "published": (doc or {}).get("published"),
             "expires": (doc or {}).get("expires"), "notes": (doc or {}).get("notes", ""), "checked": st.get("checked"), "updated": st.get("updated"),
-            "error": st.get("error"), "follow": following()}
+            "error": st.get("error"), "unpublished": bool(st.get("unpublished")) and not doc, "follow": following()}
 
 
 def main(argv: list[str]) -> int:

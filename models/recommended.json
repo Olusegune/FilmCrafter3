@@ -6,6 +6,10 @@
   "min_app": "0.62.1",
   "notes": "",
   "families": {},
+  "lipsync": {
+    "fal": "fal-ai/sync-lipsync/v3",
+    "kie": "volcengine/video-to-video-lip-sync"
+  },
   "prefs": {
     "balanced/video": [
       [
