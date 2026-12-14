@@ -119,7 +119,7 @@ def _pid(kind: str, *parts) -> str:
 # ---------------------------------------------------------------- the rules
 
 def _clips(cut: dict) -> list[dict]:
-    return sorted((c for t in cut["tracks"] if not t["hidden"] and not t["locked"] for c in t["clips"]), key=lambda c: c["start"])
+    return sorted((c for t in cut["tracks"] if ED.Q.role_of(t) == "main" and not t["hidden"] and not t["locked"] for c in t["clips"]), key=lambda c: c["start"])
 
 
 def propose(d: str, recipe_id: str = DEFAULT_RECIPE, scene: int | None = None, only: str | None = None) -> dict:

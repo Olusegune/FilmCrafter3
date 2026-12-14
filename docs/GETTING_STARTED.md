@@ -149,7 +149,86 @@ Every entry under **Cast & World** has **Create a picture…** beside its **Pict
 
 ![Create a picture of a character](img/cast-picture.png)
 
+
 **In the video:** keyframes and video made afterwards (from the next time you open Make) are given the picture made for the shape that is on, and the shape in words. Change the shape and the app goes back to your own pictures until you make a new one for it. Keyframes and video already made don't change. A video made from a keyframe starts from that picture, so make the keyframe again first. Models follow shape only loosely: check the picture before paying for video.
+
+### Reference package for a character
+
+**Where:** *Cast & World → Characters →* pick a character *→ Pictures → Reference package…* (it is greyed out until the character has a picture; the reason shows when you hover).
+
+A reference package is a careful set of pictures of one character, all drawn from a **master** you approve: turnaround (front, side, back…), expressions, poses and details. It works the same for a character you imported, one made in the app and a stylised (cartoon, painted, 3D) design.
+
+1. **Master.** Choose one of the character's own pictures, say what it shows, confirm it shows only this character and, if it does not show everything, describe what to draw for the rest.
+2. **Panels.** Tick the panels you want. Each is its own picture with its own price; you see the total and confirm before anything is sent. A finished picture is only a **proposal**: **Approve** it or **Reject** it. Making a panel again adds a new version; the approved one stays until you approve the new one, and every version is kept at full size.
+3. **Send to shots.** An approved panel can be sent to shots. It becomes one of the character's pictures and the usual matching decides which shots get it (an angry face is not sent to a calm shot). **Take out of shots** removes it again; no file is deleted. Nothing already approved in a shot or take is changed.
+4. **Assemble a sheet here** puts the approved panels of a sheet in one picture to look at, on your computer. It costs nothing and never overwrites an earlier sheet.
+5. **What changing the master touches** lists panels drawn from an earlier master and the shots that mention the character. Changing the master never regenerates, un-approves or re-sends anything by itself.
+
+A drawn picture is not proof that the face, body or outfit match the master. Look at each one before you approve it.
+
+
+### Rough animation from Blender (shot packages)
+
+**Where:** *DirectorCam → Rough animation from Blender…*
+
+Plan a shot's camera and timing in Blender, export it as a `.shotbridge` package, and bring it in here as a **reference to look at**. Choose the shot, then **Choose a package…**: the app shows what is inside (frames, frame rate, camera, labels, warnings) before anything is copied. **Add as a new revision** keeps it; each import is a numbered revision and earlier ones stay. A revision waits for you: **Accept** one (the earlier accepted revision is kept as *replaced*) or **Reject** it.
+
+- It is free. Importing never renders, spends money, or changes a take. Takes already made for the shot are listed so you can judge whether they were made against an older rough animation.
+- A package that is damaged, has files it did not list, wrong checksums, a video that does not match what it says (size, frame rate, length), or a `.blend` file is refused, with the reason, and nothing is left behind.
+- The package's frame rate is shown next to the film's. Nothing is stretched or retimed.
+- The camera data is **guidance only**: no model here takes a camera path as data, so a provider is never made to follow it. Object labels are kept and shown; nothing is placed from them.
+
+
+### B-roll (cutaways over the film)
+
+**Where:** *Studio → the Cut bar above the timeline → More → B-roll…*
+
+Lay pictures and videos over the film for a while: a street outside the window, an insert of a letter, a map. Everything is free and local.
+
+1. **Add a picture or video…** puts it in the library (it is copied into the film; your original is not touched). A source that a cutaway uses cannot be removed until those cutaways are taken out.
+2. **Add a B-roll track.** A higher track is drawn over a lower one. You can hide or lock a track; a hidden track is not drawn anywhere.
+3. **Place it:** choose the track and the source, the time (it starts at the playhead) and how long. Then change a cutaway's start, length, where it starts inside a video, opacity, size, position and fit (fill the frame, or show the whole picture) with **Apply**.
+
+Rules, each explained in the panel when it stops you: a cutaway never makes the film longer, cannot run past its end, cannot overlap another on the same track, and a video cutaway cannot be longer than the video. B-roll has no sound of its own. The finished film and the **Preview** button show B-roll; the main player, which plays each shot's own file, does not. **Undo** takes any change back. Cutaways cut in and out (no fades yet). The film's own lane only shows the film's shots.
+
+Older versions of the app do not know B-roll: a film with B-roll opened and saved there loses its cutaways.
+
+
+### Coverage suggestions
+
+**Where:** *Make → the tabs row → Coverage…*
+
+For each scene, the app compares your shots with the scene's own people, words and props and suggests what may be missing, each with the reason and the evidence: an opening wide, a close-up for someone with two or more lines who never gets one, a reaction for someone who is there but never on their own, a detail shot of a prop that is never shown close up, or something to cut to in a ten-second single shot. These are plain rules, a starting point and not a verdict.
+
+- **Looking changes nothing.** Free and local.
+- **Add this shot** adds one *planned* shot (framing, people, place and props filled in, a note saying where it came from). No picture or video is made, no money is spent, and no existing shot, take or approval changes. It is not in the cut until you place it.
+- **Not needed** hides a suggestion; *Hidden suggestions* brings it back.
+- If the scene changed since the suggestion was shown, it is refused and the list reloads. A scene with the most shots one scene holds cannot take another (the button says so).
+
+
+### Making several shots in a batch
+
+**Where:** *Make → Batches…*
+
+1. **Sign a spending limit** (a total, and the most for one go). Signing spends nothing. Free ComfyUI batches don't need it.
+2. Choose pictures or video, a model, and the shots, then **Price this batch**. A model with no published price can't be used here.
+3. **Approve and start** shows the estimated total. Shots are then made **one at a time**, and only while the Batches window is open.
+
+A failure, an unknown outcome, a changed price or the limit **stops the batch** for you to look; nothing is retried by itself. **Pause** queues nothing more. **Stop** cancels a shot that hasn't been sent; one already with the service can't be recalled and may be billed. If a shot's outcome is unknown, settle it in the render list before resuming. A copied or restored film does not carry a batch on. Figures are estimates; the service's bill is what counts.
+
+### Letting an AI agent look and suggest
+
+An AI agent that speaks MCP can be connected to **one film**. It can read the story's shots, coverage, cut and spending limits, and it can **propose**: a change to a shot, a coverage shot, a piece of B-roll, a marker. It cannot change the film, spend money, sign anything or approve its own suggestions.
+
+**Where you decide:** *Studio → Agent Studio → Agent proposals* (it appears once an agent has suggested something). Each shows what would change and why. **Approve** applies it through the same steps as doing it yourself (a B-roll or marker change can be undone in the Cut bar); **Reject** leaves everything as it was. If what a suggestion was made from has changed since, it is marked out of date and not applied.
+
+To connect one, from a source checkout (the installed app does not yet provide a command for this):
+
+```
+python -m filmcrafter_engine.agenttools serve "<film folder>" --actor agent:name
+```
+
+Give only an agent you trust to read your script access: whatever it reads goes to that agent's model.
 
 ### New models appear by themselves
 

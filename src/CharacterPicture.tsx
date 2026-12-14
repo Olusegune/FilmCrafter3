@@ -28,7 +28,7 @@ export function shapeTags(ch: BibleCharacter): string[] {
 }
 
 /** Which provider and model to use, and what each provider offers. */
-function usePictureModel() {
+export function usePictureModel() {
   const [provider, setProvider] = useState<string>("kie");
   const [model, setModel] = useState(AUTO_IMAGE_MODEL.kie);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
@@ -48,7 +48,7 @@ function usePictureModel() {
 }
 
 /** The provider buttons and the model list. What is marked as chosen is the model that will really make the picture: an editing model with no picture to edit gives way to its text-to-image version. */
-function ModelChoice({ m, est }: { m: ReturnType<typeof usePictureModel>; est: CharPictureEstimate | null }) {
+export function ModelChoice({ m, est }: { m: ReturnType<typeof usePictureModel>; est: { uses?: { model: string; title: string }[] } | null }) {
   const runs = est?.uses?.length === 1 ? est.uses[0] : null;
   const shown = runs?.model ?? m.model;
   let catalog = m.catalog;

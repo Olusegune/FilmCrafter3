@@ -35,6 +35,7 @@ import time
 from . import safeio
 
 SCHEMA = 2                   # 2: the sequence (the film's cut) and a redo list join the grades; a file of schema 1 reads as it is and is written as 2 by the next change
+BROLL_SCHEMA = 3             # written only while the film (or its undo history) holds B-roll: an older FilmCrafter rewrites a sequence without it, so it must refuse the file instead
 SPACES = ("rec709", "srgb", "log", "hdr_pq", "hdr_hlg", "dci_p3", "other")
 PICTURE_SPACE = "rec709"
 MAX_LUT_BYTES = 24 * 1024 * 1024
@@ -96,7 +97,7 @@ def clean_grade(raw) -> dict:
 
 def _refuse_newer(s) -> None:
     """A record made by a newer FilmCrafter is never read halfway or written over."""
-    if isinstance(s, dict) and isinstance(s.get("schema"), int) and not isinstance(s.get("schema"), bool) and s["schema"] > SCHEMA:
+    if isinstance(s, dict) and isinstance(s.get("schema"), int) and not isinstance(s.get("schema"), bool) and s["schema"] > BROLL_SCHEMA:
         raise SystemExit("This film's edit record was made by a newer FilmCrafter. Update FilmCrafter to open it; nothing has been changed.")
 
 
@@ -133,7 +134,10 @@ def restore(cur: dict, snap: dict) -> None:
 
 
 def _out(cur: dict) -> dict:
-    return {**cur["_extra"], "schema": SCHEMA, "revision": cur["revision"], "grades": cur["grades"], "luts": cur["luts"], "presets": cur["presets"], "history": cur["history"]}
+    out = {**cur["_extra"], "schema": SCHEMA, "revision": cur["revision"], "grades": cur["grades"], "luts": cur["luts"], "presets": cur["presets"], "history": cur["history"]}
+    if '"role": "broll"' in json.dumps(out):          # a quote typed into a name is escaped, so this matches only a track's own role
+        out["schema"] = BROLL_SCHEMA
+    return out
 
 
 def _save(d: str, change, what: str, keep_redo: bool = False) -> dict:

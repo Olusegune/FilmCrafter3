@@ -12,6 +12,7 @@ import * as I from "./icons";
 import { LookThumb } from "./Looks";
 import { ShapeSection } from "./shape/ShapeSection";
 import { PlaceSet } from "./PlaceSet";
+import { RefPackage } from "./RefPackage";
 import { PictureViewer } from "./PictureViewer";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { SetBuilder } from "./SetBuilder";
@@ -231,6 +232,7 @@ function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, on
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<number | null>(null);
   const [making, setMaking] = useState(false);
+  const [packaging, setPackaging] = useState(false);
   useEffect(() => { if (openMaker) { setMaking(true); onMakerOpened(); } }, [openMaker]);     // eslint-disable-line react-hooks/exhaustive-deps
   const root = useRef<HTMLDivElement>(null);
   const jump = (part: string) => {
@@ -314,7 +316,8 @@ function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, on
 
       <section className="cw-pics">
         <div className="cw-picshead"><h3>Pictures</h3>
-          <button type="button" className="btn sm cw-makepic" onClick={() => setMaking(true)}><I.Sparkle size={13} /> Create a picture…</button></div>
+          <button type="button" className="btn sm cw-makepic" onClick={() => setMaking(true)}><I.Sparkle size={13} /> Create a picture…</button>
+          {kind === "character" && <button type="button" className="btn sm cw-makepic" disabled={!item.media.length} title={item.media.length ? "Approve a master picture, then make and approve turnaround, expression and pose panels" : "Add or make a picture first: the package is drawn from it"} onClick={() => setPackaging(true)}>Reference package…</button>}</div>
         <div className="cw-media">
           {item.media.map((m, i) => (
             <figure key={m.path}>{gone.includes(m.path)
@@ -327,6 +330,7 @@ function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, on
                 <button className="link" onClick={() => run(() => api.bible("remove_media", dir, { kind, id: item.id, path: m.path }))}>remove</button></figcaption></figure>))}
           <button className="cw-addpic" onClick={addPicture}>+ Add pictures…</button>
         </div>
+        {packaging && <RefPackage dir={dir} entry={item} onClose={() => setPackaging(false)} onChanged={() => void run(() => api.bible("get", dir))} />}
         {making && <PictureSheet dir={dir} kind={kind} entry={item} rev={rev} onClose={() => setMaking(false)} onUsed={() => void run(() => api.bible("get", dir))} />}
         {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={item.media.map((m) => ({ src: api.mediaUrl(`${dir}/${m.path}`), title: `${item.name} · ${m.label}`, note: m.kind === "master" ? "Master sheet" : m.kind }))} />}
         {bad.length > 0 && <div className="error-text" role="alert">{bad.length === 1 ? "A picture wasn't added." : `${bad.length} pictures weren't added.`}<ul>{bad.map((x) => <li key={x}>{x}</li>)}</ul></div>}

@@ -2,7 +2,10 @@ import { keyText } from "./platform";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorText, type Cut, type CutAction, type CutClip } from "./api";
 import { clipAt, clipName, clockTime, cutNotes, frameSeconds, nearest, snapPoints, SNAP_PX } from "./cutMath";
+import { BrollPanel } from "./BrollPanel";
 import "./cut.css";
+
+export type { CutClip, CutFx, CutSource } from "./api";
 
 export const CUT_H = 76;                                                     // the lane: a toolbar row and a row of clips
 
@@ -39,7 +42,7 @@ export function useCut(dir: string, enabled: boolean, time: number) {
 
   const clipFor = useCallback((): CutClip | null => {
     if (!cut) return null;
-    const all = cut.sequence.tracks.flatMap((t) => t.clips);
+    const all = cut.sequence.tracks.filter((t) => t.role !== "broll").flatMap((t) => t.clips);
     return all.find((c) => c.id === selected) ?? clipAt(cut, timeRef.current);
   }, [cut, selected]);
 
@@ -76,7 +79,7 @@ export function useCut(dir: string, enabled: boolean, time: number) {
     } catch (e) { setErr(errorText(e)); setInfo(""); } finally { setBusy(false); }
   }, [dir]);
 
-  return { cut, err, setErr, info, setInfo, proxy, busy, selected, setSelected, ripple, setRipple, snap, setSnap, run, edit, key, reload: load };
+  return { dir, cut, err, setErr, info, setInfo, proxy, busy, selected, setSelected, ripple, setRipple, snap, setSnap, run, edit, key, reload: load };
 }
 export type CutState = ReturnType<typeof useCut>;
 
@@ -86,6 +89,7 @@ type Drag = { kind: "in" | "out" | "move" | "roll"; clip: CutClip; at: number; f
 export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: { s: CutState; pps: number; top: number; time: number; width: number; onSeek: (t: number) => void; free: { start: number }[]; onSuggest?: () => void }) {
   const { cut } = s;
   const [drag, setDrag] = useState<Drag>(null);
+  const [broll, setBroll] = useState(false);
   const lane = useRef<HTMLDivElement>(null);
   const fs = cut ? frameSeconds(cut) : 1 / 24;
 
@@ -124,8 +128,9 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
 
   if (!cut) return <div className="tl-cut" style={{ top, height: CUT_H }}><div className="tl-cutbar"><span className="dim">{s.err || "Reading the cut…"}</span></div></div>;
   const notes = cutNotes(cut, free);
-  const locked = cut.sequence.tracks.some((t) => t.locked);
-  const sel = cut.sequence.tracks.flatMap((t) => t.clips).find((c) => c.id === s.selected) ?? null;
+  const main = cut.sequence.tracks.filter((t) => t.role !== "broll");
+  const locked = main.some((t) => t.locked);
+  const sel = main.flatMap((t) => t.clips).find((c) => c.id === s.selected) ?? null;
   const edited = cut.stored;
   return (
     <div className="tl-cut" style={{ top, height: CUT_H, width: Math.max(width, cut.sequence.length_s * pps) }} role="group" aria-label="The cut">
@@ -142,8 +147,9 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
             <button type="button" className="btn small" onClick={() => void s.key("trim_in")} disabled={s.busy || locked} title="Trim the start of the chosen clip to the playhead (Q)">Trim start to playhead</button>
             <button type="button" className="btn small" onClick={() => void s.key("trim_out")} disabled={s.busy || locked} title="Trim the end of the chosen clip to the playhead (W)">Trim end to playhead</button>
             <button type="button" className="btn small" onClick={() => sel && void s.edit("close_gap", { clip: sel.id })} disabled={s.busy || locked || !sel} title="Bring the chosen clip, and what follows, back to the clip before it">Close the gap before it</button>
+            <button type="button" className="btn small" onClick={() => setBroll(true)} title="Pictures and videos laid over the film (cutaways)">B-roll…</button>
             <button type="button" className="btn small" onClick={() => void s.key("marker")} disabled={s.busy} title="Put a marker at the playhead (B)">Marker</button>
-            <button type="button" className="btn small" onClick={() => void s.edit("track_set", { track: cut.sequence.tracks[0].id, locked: !locked })} disabled={s.busy} aria-pressed={locked}>{locked ? "Unlock the track" : "Lock the track"}</button>
+            <button type="button" className="btn small" onClick={() => void s.edit("track_set", { track: main[0].id, locked: !locked })} disabled={s.busy} aria-pressed={locked}>{locked ? "Unlock the track" : "Lock the track"}</button>
             <button type="button" className="btn small" onClick={() => void s.proxy("build")} disabled={s.busy} title="Make small copies of big clips so the player scrubs smoothly. The finished film never uses them.">Make preview copies of big clips</button>
             <button type="button" className="btn small" onClick={() => void s.proxy("clear")} disabled={s.busy} title="Remove the preview copies (your takes are not touched)">Remove preview copies</button>
             <label><input type="checkbox" checked={s.ripple} onChange={(e) => s.setRipple(e.target.checked)} /> Ripple: what follows moves with an edit</label>
@@ -157,8 +163,9 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
         {(cut.notes?.length ?? 0) > 0 && <span className="tl-cuterr" role="status">{cut.notes![0]}</span>}
         {!s.err && notes.length > 0 && <span className="tl-cutnote" role="status">{notes[0]}{notes.length > 1 ? ` (+${notes.length - 1} more)` : ""}</span>}
       </div>
+      {broll && <BrollPanel s={s} time={time} onClose={() => setBroll(false)} />}
       <div className="tl-cutclips" ref={lane} style={{ width: Math.max(width, cut.sequence.length_s * pps) }}>
-        {cut.sequence.tracks.map((t) => t.hidden ? null : t.clips.map((c) => {
+        {main.map((t) => t.hidden ? null : t.clips.map((c) => {
           const dragging = drag && drag.clip.id === c.id ? drag : null;
           const l = dragging && dragging.kind === "move" ? dragging.at : dragging && dragging.kind === "in" ? dragging.at : c.start_s;
           const r = dragging && (dragging.kind === "out" || dragging.kind === "roll") ? dragging.at : dragging && dragging.kind === "move" ? dragging.at + c.duration_s : c.start_s + c.duration_s;

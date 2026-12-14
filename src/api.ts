@@ -225,7 +225,7 @@ const TRACKED: Record<string, string[]> = {
 };
 export function isTracked(command: string, action: string): boolean { return TRACKED[command]?.includes(action) ?? false; }
 /** The paid queues outside queueRender (the shell's PAID_ACTIONS). Screens show the price and ask before calling these; the one-use token is for exactly this request. */
-const PAID_ACTIONS = new Set(["compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue"]);
+const PAID_ACTIONS = new Set(["batches:start", "agreements:sign", "agreements:resolve", "compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue", "ref_package:queue"]);
 
 async function paidInvoke<T>(command: string, dir: string, action: string, data: Record<string, unknown>, as: "dir" | "target" = "dir"): Promise<T> {
   if (!PAID_ACTIONS.has(`${command}:${action}`)) return invoke<T>(command, { [as]: dir, action, data });
@@ -270,6 +270,18 @@ export const api = {
     paidInvoke<T>("refgen", dir, action, data),
   /** A picture of a character from Cast & World (charpicture.py). `dir` is the film; `queue` is paid and confirmed on screen first. */
   charPicture: <T = CharPictures>(dir: string, action: "estimate" | "queue" | "status" | "use" | "discard", data: Record<string, unknown> = {}) => paidInvoke<T>("char_picture", dir, action, data, "target"),      // `target`: a film folder, as the other film commands call it
+  /** A character's reference package (refpackage.py): master, panels, approval, sending to shots. Only `queue` is paid, and it is confirmed on screen first. */
+  refPackage: <T = RefPackageState>(dir: string, action: RefPackageAction, data: Record<string, unknown> = {}) => paidInvoke<T>("ref_package", dir, action, data, "target"),
+  /** Supervised batches (batches.py). `start` (also resume) is the person's yes to the whole list and is confirmed like a paid queue. `dir` is the film. */
+  batches: <T = BatchesState>(dir: string, action: "status" | "create" | "start" | "step" | "pause" | "stop", data: Record<string, unknown> = {}) => paidInvoke<T>("batches", dir, action, data, "target"),
+  /** The film's spending agreement (agreements.py). Proposing changes nothing that can be spent; signing and settling are confirmed. */
+  agreements: <T = unknown>(dir: string, action: "status" | "propose" | "sign" | "resolve", data: Record<string, unknown> = {}) => paidInvoke<T>("agreements", dir, action, data, "target"),
+  /** What an agent has proposed (agenttools.py). The agent cannot apply; only this call, from the person's click, does. */
+  agentProposals: <T = AgentProposalList>(dir: string, action: "list" | "apply" | "reject", data: Record<string, unknown> = {}) => invoke<T>("agent_proposals", { action, target: dir, data }),
+  /** Coverage proposals (coverage.py). Free and local; accepting adds one planned shot and makes nothing. */
+  coverage: <T = CoverageState>(dir: string, action: "state" | "accept" | "dismiss" | "restore", data: Record<string, unknown> = {}) => invoke<T>("shot_coverage", { action, target: dir, data }),
+  /** Incoming Blender shot packages (shotpackage.py). Free and local; nothing here queues a render or changes a take. */
+  shotPackage: <T = ShotPackageState>(dir: string, action: "check" | "import" | "state" | "review" | "impact" | "guidance", data: Record<string, unknown> = {}) => invoke<T>("shot_package", { action, target: dir, data }),
   stylebible: (dir: string, action: "read" | "set_scene" | "set_shot" | "set_shot_options", data: Record<string, unknown> = {}) => invoke<StyleBibleRead>("stylebible", { dir, action, data }),
   lighting: <T = LightingPlan>(dir: string, action: "plan" | "apply" | "undo" | "moods", data: Record<string, unknown> = {}) => invoke<T>("lighting", { dir, action, data }),
   camera: <T = ShotCamera>(dir: string, action: "vocab" | "get" | "set" | "reset" | "suggest" | "suggest_apply", data: Record<string, unknown> = {}) => invoke<T>("camera", { dir, action, data }),
@@ -527,9 +539,11 @@ export type GradingState = {
 };
 export type GradingAction = "state" | "set_grade" | "clear_grade" | "lut_import" | "lut_remove" | "lut_favorite" | "preset_save" | "preset_apply" | "preset_delete" | "undo" | "redo" | "preview";
 /** The film's cut (editing.py): clips on a track, in whole ticks (254,016,000,000 a second) and whole frames; `_s` fields are seconds for showing. */
-export type CutClip = { id: string; shot: string; start: number; source_in: number; duration: number; take: string | null; start_s: number; duration_s: number; source_in_s: number; start_frame: number; frames: number };
-export type CutTrack = { id: string; kind: "video"; locked: boolean; hidden: boolean; muted: boolean; clips: CutClip[] };
-export type Cut = { stored: boolean; notes?: string[]; unplaced: string[]; orphans: string[]; can_undo: boolean; can_redo: boolean; history: { rev: number; at: number; what: string }[];
+export type CutFx = { opacity?: number; x?: number; y?: number; scale?: number; fit?: "cover" | "contain"; blend?: "normal" };
+export type CutSource = { id: string; kind: "still" | "video"; name: string; file: string; sha256: string; bytes: number; w: number; h: number; ticks: number; seconds: number; fps: number | null; audio: boolean; used: string[] };
+export type CutClip = { id: string; shot: string; source?: string; fx?: CutFx; start: number; source_in: number; duration: number; take: string | null; start_s: number; duration_s: number; source_in_s: number; start_frame: number; frames: number };
+export type CutTrack = { id: string; kind: "video"; role?: "main" | "broll"; locked: boolean; hidden: boolean; muted: boolean; clips: CutClip[] };
+export type Cut = { stored: boolean; sources?: CutSource[]; notes?: string[]; unplaced: string[]; orphans: string[]; can_undo: boolean; can_redo: boolean; history: { rev: number; at: number; what: string }[];
   sequence: { fps: number[]; frame_ticks: number; ticks_per_second: number; length: number; length_s: number; tracks: CutTrack[]; markers: { id: string; at: number; at_s: number; name: string }[];
     ranges: { id: string; start: number; end: number; start_s: number; end_s: number; name: string }[] } };
 export type CutOp = "split" | "trim" | "delete" | "move" | "roll" | "close_gap" | "place" | "marker_set" | "marker_remove" | "range_set" | "range_remove" | "track_set";
@@ -555,7 +569,7 @@ export type SeriesState = { plan: SeriesPlan | null; exists: boolean; note: stri
 export type SeasonFilms = { made: { n: number; title: string; dir: string }[]; kept: { n: number; title: string; dir: string }[]; folder: string };
 export type SeriesReport = { episodes: number; total_seconds: number; written: number; cliffhangers: number; cast: Record<string, number[]>; places: Record<string, number[]>; budget_total_usd: number | null; season_budget_usd: number | null;
   notes: { level: string; episode: number | null; what: string }[] };
-export type CutAction = "sequence_get" | "edit" | "place_missing" | "snap" | "undo" | "redo";
+export type CutAction = "sequence_get" | "edit" | "place_missing" | "snap" | "undo" | "redo" | "sources" | "source_add" | "source_remove";
 export type ColourMatchState = { enabled: boolean; strength: number; reference: string | null; analysed: number | null; adjusted: number;
   rows: { shot: string; distance: number; bright: number; adjusted: boolean; is_reference: boolean }[];
   cast: boolean; cast_strength: number; cast_seen: { u: number; v: number; size: number; label: string; noticeable: boolean } | null; cast_fix: { u: number; v: number } | null;
@@ -753,6 +767,32 @@ export type BibleCharacter = { id: string; name: string; role: string; age: stri
   wardrobe: { id: string; name: string; notes: string }[]; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type CharPicturePeople = { people: ({ id: string; name: string } & CharPictures)[]; working: boolean };
 export type CharPictureEstimate = { count?: number; people?: { id: string; name: string }[]; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[]; prompt: string; face_pictures: number; shaped: boolean; pictures?: string[] };
+export type AgreementState = { agreement?: { status: string; revision: number; cap_usd: number; batch_max_usd: number; retry_limit: number; providers: string[]; kinds: string[] }; binding?: boolean; committed_usd?: number; held_usd?: number; room_usd?: number; uncertain?: { id: string; usd: number; why: string }[]; error?: string };
+export type BatchItem = { shot: string; usd: number; state: "waiting" | "sending" | "queued" | "done" | "failed" | "uncertain" | "skipped" | "stopped"; note: string };
+export type Batch = { id: string; provider: string; model: string; kind: "image" | "video"; state: "draft" | "running" | "paused" | "blocked" | "done" | "stopped"; why: string; usd: number; items: BatchItem[] };
+export type BatchesState = { batches: Batch[]; agreement: AgreementState; shots: { id: string; scene: number; has: string[] }[]; local?: { provider: string; model: string; label: string; kind: "image" | "video" }[] };
+export type AgentToolProposal = { id: string; tool: string; summary: string; changes: { field: string; from: unknown; to: unknown }[]; why: string; actor: string; status: "pending" | "applied" | "rejected" | "stale" | "failed"; created: number; message: string };
+export type AgentProposalList = { pending: AgentToolProposal[]; decided: AgentToolProposal[]; note: string; outcome?: string; message?: string };
+export type CoverageProposal = { id: string; scene: number; kind: "establishing" | "closeup" | "reaction" | "insert" | "cutin"; subject: string; title: string; why: string; evidence: string[]; after: string | null; basis: string; blocked: string;
+  draft: { title: string; story_purpose: string; camera: { framing: string }; characters: { name: string }[]; props: { name: string }[]; generation: { duration: number } } };
+export type CoverageState = { scenes: { scene: number; shots: number; seconds: number; basis: string; framings: string[]; more: number; grid: { id: string; framing: string; people: string[]; seconds: number }[] }[];
+  proposals: CoverageProposal[]; dismissed: CoverageProposal[]; accepted: { id: string; shot: string; kind: string; title: string }[]; note: string; changes_nothing: string; added?: string; next?: string };
+export type ShotPackageRevision = { n: number; status: "imported" | "accepted" | "rejected" | "superseded"; package_id: string; format: string; archive_sha256: string; source_name: string; dir: string; imported_at: number;
+  created_by: { tool: string; blenderVersion?: string }; timing: { package_fps: number[]; film_fps?: number[]; frames: number; seconds: number }; camera: boolean; camera_name: string | null; stills: number;
+  assignments: { objectName: string; assetId: string; role: string; known: boolean; name: string }[]; unknown_assets: string[]; cues: { frame: number; text: string }[]; warnings: string[]; video_checked: boolean; video_exists: boolean; note: string; reviewed_at: number | null };
+export type ShotPackageState = { shot: string; accepted: number | null; revisions: ShotPackageRevision[]; note: string; imported?: number; impact?: ShotPackageImpact };
+export type ShotPackageImpact = { shot: string; revision: number | null; takes: { job: string; state: string; created: number }[]; shots_sharing_assets: string[]; changes_nothing: string };
+export type ShotPackageCheck = { shot: { id: string; name?: string }; format: string; created_by: { tool: string; blenderVersion?: string }; timing: { package_fps: number[]; film_fps?: number[]; frames: number; seconds: number }; camera: boolean;
+  camera_name: string | null; stills: number; assignments: { objectName: string; assetId: string; role: string }[]; cues: number; warnings: string[]; note: string };
+export type RefPackageAction = "state" | "master" | "estimate" | "queue" | "adopt" | "approve" | "reject" | "route" | "sheet" | "impact";
+export type RefPackageVersion = { v: number; file: string; sha256: string; job: string; design: number | null; model?: string; provider?: string; status: "proposed" | "approved" | "rejected" | "superseded"; note?: string; at: number };
+export type RefPackageRow = { panel: string; label: string; status: "not_started" | "generating" | "ready_to_add" | "review" | "approved" | "failed"; outdated: boolean; versions: RefPackageVersion[]; approved: number | null;
+  in_shots: boolean; routed_version: number | null; unseen_in_master: string[]; can_make: boolean; disabled_reason: string | null; job: { id: string; state: string; error: string | null } | null };
+export type RefPackageState = { character: { id: string; name: string }; master: { n: number; file: string; shows: string[]; inferred: string; origin: string; stylized: boolean } | null; master_ok: boolean; master_history: number;
+  pictures: { path: string; label: string; kind: string }[]; notice: string;
+  sheets: { id: string; title: string; panels: RefPackageRow[]; contact_sheets: { file: string; panels: string[]; at: number }[] }[] };
+export type RefPackageEstimate = { count: number; usd: number | null; basis: string; title: string; model: string; panels: string[]; note: string; kie_credits_est?: number; uses?: { model: string; title: string; count: number }[] };
+export type RefPackageImpact = { outdated_panels: string[]; routed_panels: string[]; routed_out_of_date: string[]; shots_mentioning_character: string[]; changes_nothing: string };
 export type CharPictures = { pictures: { job: string; state: string; output: string | null; error: string | null; model: string; provider: string; cost: number | null; cost_unit: string | null; view: string; what?: string; label?: string; used: boolean; old_shape: boolean }[]; working: boolean; queued?: string };
 export type BibleEnvironment = { id: string; name: string; description: string; notes: string; spatial: Record<string, string>; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };
 export type BibleProp = { id: string; name: string; description?: string; notes: string; states: BibleState[]; media: BibleMedia[]; scenes: number[]; source: string };

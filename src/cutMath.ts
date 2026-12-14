@@ -9,7 +9,7 @@ export const frameSeconds = (cut: Cut): number => cut.sequence.frame_ticks / cut
 /** The times a dragged edge or clip can snap to: the film's start and end, every other clip's edges, the markers and the playhead. De-duplicated and sorted. */
 export function snapPoints(cut: Cut, exceptClip: string | null, playhead: number | null): number[] {
   const s = new Set<number>([0, cut.sequence.length_s]);
-  for (const t of cut.sequence.tracks) for (const c of t.clips) if (c.id !== exceptClip) { s.add(c.start_s); s.add(c.start_s + c.duration_s); }
+  for (const t of cut.sequence.tracks) if (t.role !== "broll") for (const c of t.clips) if (c.id !== exceptClip) { s.add(c.start_s); s.add(c.start_s + c.duration_s); }
   for (const m of cut.sequence.markers) s.add(m.at_s);
   if (playhead != null) s.add(playhead);
   return [...s].sort((a, b) => a - b);
@@ -45,7 +45,7 @@ export function cutNotes(cut: Cut, free: { start: number }[] = []): string[] {
 export function applyCut<T extends { id: string; start: number; end: number }>(items: T[], cut: Cut | null, origin = false): (T & { src_in?: number })[] {
   if (!cut || !cut.stored) return items;
   const by = new Map<string, CutClip[]>();
-  for (const t of cut.sequence.tracks) if (!t.hidden) for (const c of t.clips) by.set(c.shot, [...(by.get(c.shot) ?? []), c]);
+  for (const t of cut.sequence.tracks) if (!t.hidden && t.role !== "broll") for (const c of t.clips) by.set(c.shot, [...(by.get(c.shot) ?? []), c]);
   const out: (T & { src_in?: number })[] = [];
   for (const it of items) {
     const cs = (by.get(it.id) ?? []).sort((a, b) => a.start - b.start);
@@ -67,6 +67,6 @@ export const clipName = (c: CutClip): string => `${c.shot} from ${clockTime(c.st
 
 /** The clip a time falls in (the first, if the cut has more than one track), or null. */
 export function clipAt(cut: Cut, t: number): CutClip | null {
-  for (const tr of cut.sequence.tracks) for (const c of tr.clips) if (t >= c.start_s && t < c.start_s + c.duration_s) return c;
+  for (const tr of cut.sequence.tracks) if (tr.role !== "broll") for (const c of tr.clips) if (t >= c.start_s && t < c.start_s + c.duration_s) return c;
   return null;
 }
