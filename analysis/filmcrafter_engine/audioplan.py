@@ -58,7 +58,7 @@ def _caps(rd: str, tier: str) -> dict:
     try:
         from . import render, routing
         project = safeio.read_json(os.path.join(rd, "project.json"), {}) or {}
-        pk = routing.pick(project, "video")
+        pk = routing.pick(project, "video", rd)
         if not pk.get("provider"):
             return out
         man = render.manifest(pk["provider"], pk["model"])
@@ -76,7 +76,7 @@ def _video_cost(rd: str, ids: list[str]) -> dict | None:
     try:
         from . import render, routing
         project = safeio.read_json(os.path.join(rd, "project.json"), {}) or {}
-        pk = routing.pick(project, "video")
+        pk = routing.pick(project, "video", rd)
         if not pk.get("provider"):
             return None
         e = render.estimate(rd, ids, pk["provider"], pk["model"], "video")

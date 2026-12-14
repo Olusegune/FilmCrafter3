@@ -57,7 +57,7 @@ def _keyframe_source(d: str, img: dict | None) -> dict | None:
     from .routing import pick, settings
     p = _read(os.path.join(d, "project.json"), {}) or {}
     if settings(p)["mode"] == "hybrid":
-        k = pick(p, "image")
+        k = pick(p, "image", d)
         return k if k.get("provider") else None
     return {"provider": "comfyui", "model": img["model"], "free": True} if img else None
 

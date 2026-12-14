@@ -1,0 +1,45 @@
+name: Propose recommended models
+
+# Once a week, read the providers' public model lists (free: nothing is rendered or paid) and, when a newer version of a model FilmCrafter recommends is offered or the
+# list is about to expire, open a pull request that changes models/recommended.json. Nothing reaches installed apps until a person merges it.
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". Optional secret FAL_KEY lets it read fal's full list.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: models-propose
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r analysis/requirements-engine.txt
+      - id: p
+        name: Read the providers' lists
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: python scripts/recommendations.py propose
+      - name: Open the pull request
+        if: steps.p.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch="models/proposal-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add models/recommended.json
+          git commit -m "models: recommended list $(python -c 'import json;print(json.load(open("models/recommended.json"))["sequence"])')"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "Recommended models: weekly proposal" --body-file models/proposal.md || gh pr edit "$branch" --body-file models/proposal.md

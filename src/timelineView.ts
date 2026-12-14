@@ -13,6 +13,11 @@ export const HEIGHT_MAX = 1200;
 export const COMPACT_HEIGHT = 170;
 /** The height of a shot card in the Film strip: one size, so a picture is never squashed or stretched. */
 export const STRIP_CARD_H = 112;
+export const STRIP_CARD_MIN = 56;
+/** The Film strip's card height: one calm size on any window at least FULL_STRIP_HEIGHT tall (the app's former minimum, which it was designed for). A shorter
+ *  window (a laptop at 125% or 150%) takes the shortfall out of the cards, never below STRIP_CARD_MIN, so the player keeps its room. */
+export const FULL_STRIP_HEIGHT = 660;
+export const stripCardHeight = (windowHeight: number) => Math.max(STRIP_CARD_MIN, STRIP_CARD_H - Math.max(0, Math.round(FULL_STRIP_HEIGHT - windowHeight)));
 const MAX_KEY = 300;
 
 const keyFor = (dir: string) => `pf-tl:${String(dir).slice(0, MAX_KEY)}`;

@@ -208,6 +208,20 @@ def _replace(src: str, dst: str) -> None:
             time.sleep(0.05)
 
 
+@contextmanager
+def staged(dest: str, tmp: str | None = None):
+    """Write a big file beside `dest` and put it in place only when it is whole. A failure (a full disk, a stopped program) removes the half-written file and leaves `dest` as it was."""
+    tmp = tmp or dest + ".part"
+    try:
+        yield tmp
+        os.replace(tmp, dest)
+    finally:
+        try:
+            os.remove(tmp)                                    # gone already after a successful replace
+        except OSError:
+            pass
+
+
 def _swap_in(path: str, data: bytes) -> None:
     """Put these bytes at `path` atomically, with a temporary file in the same folder. The temporary file never outlives a failure."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)

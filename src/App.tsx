@@ -42,6 +42,9 @@ export default function App() {
   useEffect(checkEngine, [checkEngine]);
   const say = useCallback((t: string) => { setToast(t); setTimeout(() => setToast(""), 1800); }, []);
 
+  // Once a day at most (the engine keeps the time), read the signed list of recommended models; it changes no film by itself.
+  useEffect(() => { if (engine?.ready) api.recommendations("check").catch(() => {}); }, [engine?.ready]);
+
   // First paint is done: swap the splash window for this one.
   useEffect(() => { api.appReady().catch(() => {}); }, []);
 

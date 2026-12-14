@@ -20,14 +20,14 @@ import { needsAttention, ReviewSheet } from "./Review";
 import { ComposeTab } from "./Compose";
 import { LightingSheet } from "./Lighting";
 import { readFlag, writeFlag } from "./panelState";
-import { attentionStarts, COMPACT_HEIGHT, HEIGHT_MAX, HEIGHT_MIN, PPS_MAX, PPS_MIN, readLayout, STRIP_CARD_H, stepAttention, writeLayout } from "./timelineView";
+import { attentionStarts, COMPACT_HEIGHT, HEIGHT_MAX, HEIGHT_MIN, PPS_MAX, PPS_MIN, readLayout, stepAttention, stripCardHeight, writeLayout } from "./timelineView";
 import { QueueChip, RenderQueueSheet, useQueue } from "./RenderQueue";
 import { batchOutcome } from "./queueMath";
 import { KeyframePanel } from "./Keyframe";
 import { addMediaToTimeline, OwnMediaPanel, StillPreview } from "./OwnMedia";
 import { ContinuitySheet, ShotContinuity } from "./Continuity";
 import { PerformanceSheet, ShotPerformance } from "./Performance";
-import { RouteChip, RoutingSheet, useRouting } from "./Routing";
+import { ModelUpgrade, RouteChip, RoutingSheet, useRouting } from "./Routing";
 import { ShotRefs } from "./ShotRefs";
 import { SupervisorSheet } from "./Supervisor";
 import { CleanupSheet } from "./Cleanup";
@@ -247,7 +247,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const [directorStyleOpen, setDirectorStyleOpen] = useState(false);
   useEffect(() => { const f = () => setDlOpen(true); window.addEventListener("pf-open-directions", f); return () => window.removeEventListener("pf-open-directions", f); }, []);
   useEffect(() => { const f = () => setSupOpen(true); window.addEventListener("pf-open-supervisor", f); return () => window.removeEventListener("pf-open-supervisor", f); }, []);
-  const { route } = useRouting(project.dir);
+  const { route, reloadRoute } = useRouting(project.dir);
   useEffect(() => {
     const on = () => setScriptOpen(true);
     window.addEventListener("pf-open-script", on);
@@ -851,6 +851,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}><button className="btn" onClick={() => setNight({ ...night, finished: null })}>OK</button></div></div>}
       {routeOpen && <RoutingSheet dir={project.dir} onClose={() => setRouteOpen(false)} />}
       {kfTools && <KeyframeTools dir={project.dir} onClose={() => setKfTools(false)} onChanged={() => { reloadBoard(); api.loadProject(project.dir).then((p) => { if (p.keyframes) setKeyframes(p.keyframes); }).catch(() => {}); window.dispatchEvent(new Event("pf-shot-changed")); }} />}
+      {route && <ModelUpgrade dir={project.dir} route={route} onChanged={() => void reloadRoute()} floating />}
       {route && !route.online && <div className="offline-banner" role="status">Offline: cloud renders wait until you are back online. Your own media,
         moving stills, continuity, acting and export all keep working{route.brain.local ? ", and so does the local AI brain" : ""}.</div>}
       {songError && <div className="toast glass" role="alert" style={{ borderColor: "rgba(239,107,115,0.4)" }}>
@@ -1221,6 +1222,8 @@ function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, se
     const f = await openDialog({ filters: [{ name: "Picture or text sign", extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
     if (typeof f === "string") await addLayer({ image: f, y: 0.5, width: 0.3, anim: "zoom_in" });
   };
+  const [winH, setWinH] = useState(window.innerHeight);
+  useEffect(() => { const f = () => setWinH(window.innerHeight); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   const room = Math.round(window.innerHeight * 0.45);                          // the timeline never takes more than this, so the player keeps its room on a small window
   useEffect(() => { if (!compact && !sized && laneN > 0 && fullHeight < Math.min(400, room)) setHeight(Math.min(400, room)); }, [laneN > 0]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1269,8 +1272,10 @@ function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, se
   const voiceH = voiceN ? VHEAD_H + voiceRows * VLANE_H + 10 : 0;
   const cutH = cutOn ? CUT_H + 8 : 0;
   const reserve = edit ? cutH + 28 + Math.min(Math.max(1, laneN), 3) * LANE_H + 18 + (voiceN ? VHEAD_H + voiceRows * VLANE_H + 10 : 0) + cueH : 28 + 18;      // the transition row and up to three layer lanes fit without scrolling; more lanes scroll
-  const shown = !edit ? 34 + 136 + reserve + STRIP_CARD_H : Math.max(Math.min(height, Math.round(window.innerHeight * 0.6)), compact || sized ? 0 : 34 + 136 + reserve + CARD_MIN);      // unless the person chose a height, never so short that the shot pictures are slivers
-  const cardH = !edit ? STRIP_CARD_H : Math.max(compact || sized ? 40 : CARD_MIN, shown - 34 - 136 - reserve);
+  // the Film strip keeps one size, but on a window shorter than 660 pixels (a laptop at 125% or 150%) its pictures shrink so the player keeps its room
+  const stripCard = stripCardHeight(winH);
+  const shown = !edit ? 34 + 136 + reserve + stripCard : Math.max(Math.min(height, Math.round(window.innerHeight * 0.6)), compact || sized ? 0 : 34 + 136 + reserve + CARD_MIN);      // unless the person chose a height, never so short that the shot pictures are slivers
+  const cardH = !edit ? stripCard : Math.max(compact || sized ? 40 : CARD_MIN, shown - 34 - 136 - reserve);
   // top to bottom: sections, waveform, lyrics, the layer lanes (overlay tracks sit above the video, as in an editor), the shots, the transition handles
   const laneTop = 118 + cutH, lanesH = edit ? Math.max(1, laneN) * LANE_H + 10 : 6, shotsTop = laneTop + lanesH, transTop = shotsTop + cardH + 6, voiceTop = transTop + 28;
   return (

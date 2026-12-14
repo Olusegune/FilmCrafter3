@@ -193,6 +193,8 @@ def restore(d: str, name: str) -> dict:
             os.makedirs(os.path.dirname(target), exist_ok=True)
             safeio._swap_in(target, data)
             done += 1
+    from . import render
+    render.hold_queued(d, render.HELD_RESTORE)
     return {"restored": os.path.basename(name), "files": done, "kept_as_is": skipped, "undo": before.get("latest")}
 
 

@@ -341,6 +341,7 @@ fn run_engine_result(app: &AppHandle, job: &str, args: &[String], envs: &[(&str,
         .current_dir(engine_dir())
         .env("PYTHONPATH", engine_dir())
         .env("PYTHONIOENCODING", "utf-8")
+        .env("FILMCRAFTER_APP_VERSION", env!("CARGO_PKG_VERSION"))   // the engine refuses model recommendations meant for a newer app
         .env("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -2015,6 +2016,19 @@ async fn model_registry(app: AppHandle, action: String, target: Option<String>, 
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "registry", &args, &provider_env())).await.map_err(err)?
 }
 
+/// Recommended models (filmcrafter_engine.recommend): a small signed list, read at most once a day, of which models Auto should use. Reads one public file; sends nothing about
+/// the user and never changes a film.
+#[tauri::command]
+async fn recommendations(app: AppHandle, action: String, force: Option<bool>) -> Result<Value, String> {
+    const ACTIONS: [&str; 4] = ["status", "check", "follow", "unfollow"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown action.".into());
+    }
+    let mut args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.recommend".into(), action];
+    if force.unwrap_or(false) { args.push("--force".into()); }
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "recommend", &args, &[])).await.map_err(err)?
+}
+
 /// Before the app is updated: keep a snapshot of every recent film's own records and a copy of the app's settings (filmcrafter_engine.preupdate). Free and local; it only adds copies and
 /// never touches a film, a key or the program. To be called by the update flow before anything is installed.
 #[tauri::command]
@@ -3108,7 +3122,7 @@ pub fn run() {
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
-            set_onboarding, adopt_script, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
+            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

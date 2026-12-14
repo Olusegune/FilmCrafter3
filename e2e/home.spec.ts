@@ -31,8 +31,9 @@ test.describe("the Home screen", () => {
     const cards = page.locator(".hm-presets .hm-pcard");
     await expect(cards).toHaveCount(6);
     await expect(page.locator(".hm-presets img.hm-thumb")).toHaveCount(6);
-    const broken = await page.locator(".hm-presets img.hm-thumb").evaluateAll((els) => els.filter((e) => !(e as HTMLImageElement).complete || (e as HTMLImageElement).naturalWidth === 0).length);
-    expect(broken).toBe(0);
+    for (const img of await page.locator(".hm-presets img.hm-thumb").all()) await img.scrollIntoViewIfNeeded();    // they load lazily: bring each into view, then wait for it
+    await expect.poll(() => page.locator(".hm-presets img.hm-thumb").evaluateAll((els) => els.filter((e) => !(e as HTMLImageElement).complete || (e as HTMLImageElement).naturalWidth === 0).length), { timeout: 30_000 }).toBe(0);
+    await expect(page.locator(".hm-presets img.hm-thumb")).toHaveCount(6);    // a picture that fails is swapped for a placeholder, so all six must still be pictures
     await cards.first().getByRole("button").click();
     const sheet = page.getByRole("dialog", { name: "Vertical Micro-Drama" });
     await expect(sheet).toBeVisible();

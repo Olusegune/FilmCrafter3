@@ -37,3 +37,5 @@ mock-data/
 .claude/
 test-results/
 playwright-report/
+models/proposal.md
+models/recommended.json.sig

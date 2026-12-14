@@ -422,6 +422,7 @@ export const api = {
   filmMaterials: <T = MaterialsPlan>(action: "scan" | "apply" | "review" | "history", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_materials", { action, target, data }),
   filmSpending: (target: string) => invoke<SpendingSummary>("film_spending", { action: "summary", target }),
   filmOutdated: (target: string) => invoke<OutdatedReport>("film_outdated", { target }),
+  recommendations: (action: "status" | "check" | "follow" | "unfollow" = "status", force = false) => invoke<RecommendStatus>("recommendations", { action, force }),
   registry: <T = RegistryStatus>(action: "status" | "list" | "refresh" | "in_use" = "status", target: string | null = null, data: Record<string, unknown> = {}) => invoke<T>("model_registry", { action, target, data }),
   prepareUpdate: (version: string) => invoke<{ version: string; films: { film: string; ok: boolean; why: string }[]; settings: string[]; summary: string }>("prepare_update", { version }),
   filmAudio: <T = AudioLibrary>(action: "list" | "import" | "update" | "approve" | "remove" | "restore", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_audio", { action, target, data }),
@@ -929,6 +930,8 @@ export type SpendingSummary = { lines: SpendLine[]; totals: { unit: string; unit
 export type MixPreview = { file: string; seconds: number; cues: number; skipped: { cue: string; why: string }[]; ducked?: boolean; solo: string | null; voices: boolean; whole?: boolean };
 export type OutdatedReport = { takes: { shot: string; take: string; kind: "voice_changed" | "voice_removed" | "voice_added"; why: string; speakers: string[]; kept: boolean; options: string[]; note: string }[];
   cues: { id: string; scene: number; shot: string | null; name: string; why: string; codes: string[] }[]; film: { export: string; changed: string[]; why: string } | null; unchecked_takes: number; clean: boolean };
+export type RecommendStatus = { source: "published" | "built-in"; sequence: number; published: string | null; expires: string | null; notes: string;
+  checked: number | null; updated: number | null; error: string | null; follow: boolean };
 export type RegistryStatus = { models: number; providers: Record<string, { refreshed: number | null; stale: boolean; last_error: string | null }>; note: string };
 export type RegistryRefresh = { results: Record<string, { ok: boolean; models?: number; error?: string }>; kept: string };
 export type ModelWarnings = { models: { provider: string; model: string; name: string; used_for: string[]; approved: boolean; deprecation: string; availability: string; known: boolean }[];

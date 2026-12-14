@@ -710,3 +710,10 @@ button.link { background: none; border: 0; color: var(--signal); cursor: pointer
 .transport .volume input[type=range]:not(.scrub)::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -4px; border-radius: 50%; background: var(--frost, #f4f7fa); border: 2px solid var(--gold, #e8b45c); box-shadow: none; }
 .transport .volume input[type=range]:not(.scrub):focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(232, 180, 92, 0.35); }
 .transport .scrub { border-radius: 999px; }
+
+/* a newer recommended model, offered for this film (Routing.tsx ModelUpgrade) */
+.model-upgrade { border: 1px solid rgba(245,180,80,0.35); border-radius: 10px; padding: 10px 12px; margin: 10px 0; display: grid; gap: 8px; }
+.model-upgrade p { margin: 0; }
+.model-upgrade .mu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.model-upgrade .mu-row > span { flex: 1 1 260px; }
+.model-upgrade.floating { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 40; margin: 0; width: min(720px, calc(100vw - 32px)); background: rgba(30,26,20,0.94); }
