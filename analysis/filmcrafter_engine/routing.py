@@ -123,9 +123,50 @@ def _comfy_flow(kind: str) -> dict | None:
         return None
 
 
-def pick(project: dict, kind: str = "video") -> dict:
-    """What 'Auto' renders with in this project's mode: {provider, model, label, free} or {provider: None, reason}."""
-    from .router import FAMILIES, VERIFIED, available
+AUTO_FAILS = 2                      # failures of this kind ("model gone", "request refused") before Auto stops using a film's model
+_GONE = ("unavailable", "invalid")
+
+
+def _film_jobs(d: str | None) -> list[dict]:
+    return ((_read(os.path.join(d, "jobs.json"), {}) or {}).get("jobs") or []) if d else []
+
+
+def _job_kind(j: dict) -> str:
+    return "image" if j.get("kind") in ("image", "asset") else str(j.get("kind") or "video")
+
+
+def film_model(project: dict, d: str | None, kind: str, families: dict) -> dict | None:
+    """The model this film already uses for Auto: the one chosen in it (routing.auto), else the one its latest picture or video was made with. None for a film
+    that has made nothing of this kind yet, which then simply follows the recommendations."""
+    chosen = ((project.get("routing") or {}).get("auto") or {}).get(kind)
+    if chosen and chosen.get("provider") and chosen.get("model"):
+        return chosen
+    known = {(p, m) for f in families.values() if f.get("kind") == kind for p, m in f.items() if p not in ("label", "kind")}
+    made = [j for j in _film_jobs(d) if _job_kind(j) == kind and j.get("state") not in ("dismissed",) and (j.get("provider"), j.get("model")) in known]
+    if not made:
+        return None
+    j = max(made, key=lambda x: x.get("created") or 0)
+    return {"provider": j["provider"], "model": j["model"]}
+
+
+def failing(d: str | None, provider: str, model: str) -> bool:
+    """The provider has twice said this model is gone or refused the request: stop choosing it by itself."""
+    return sum(1 for j in _film_jobs(d) if j.get("provider") == provider and j.get("model") == model and j.get("state") == "failed"
+               and j.get("error_kind") in _GONE) >= AUTO_FAILS
+
+
+def _label(families: dict, provider: str, model: str) -> str:
+    fam = next((f for f in families.values() if f.get(provider) == model), {})
+    return fam.get("label") or model.split("/")[-1]
+
+
+def pick(project: dict, kind: str = "video", d: str | None = None) -> dict:
+    """What 'Auto' renders with in this project's mode: {provider, model, label, free} or {provider: None, reason}.
+    With the film's folder `d`, a film that has already made something keeps its model: a newer recommended one is offered (`upgrade`), never switched to by
+    itself, and a model the provider no longer takes falls back to the recommended one (`fell_back_from`)."""
+    from .router import VERIFIED, available
+    from . import recommend
+    FAMILIES = recommend.families()
     mode = settings(project)["mode"]
     pin = ((project.get("routing") or {}).get("pins") or {}).get(kind if kind in ("image", "video") else "video")
     if pin and mode != "local" and not (mode == "hybrid" and kind == "video") and available(pin.get("provider", "")):
@@ -157,12 +198,30 @@ def pick(project: dict, kind: str = "video") -> dict:
         if c:
             return {**c, "mode": mode}
         mode = "balanced"   # no priced proven model reachable: fall back to Balanced's order
-    for fam, provs in PREFS[(mode, k)]:
+    rec = None
+    for fam, provs in recommend.prefs()[(mode, k)]:
         for p in provs:
-            m = FAMILIES[fam].get(p)
-            if m and available(p):
-                return {"provider": p, "model": m, "label": FAMILIES[fam]["label"], "free": False, "mode": settings(project)["mode"],
-                        "verified": bool(VERIFIED.get((p, m))), "price_usd": shot_price(p, m)}
+            m = (FAMILIES.get(fam) or {}).get(p)
+            if m and available(p) and not failing(d, p, m):
+                rec = {"provider": p, "model": m, "label": FAMILIES[fam]["label"], "free": False, "mode": settings(project)["mode"],
+                       "verified": bool(VERIFIED.get((p, m))), "price_usd": shot_price(p, m)}
+                break
+        if rec:
+            break
+    have = film_model(project, d, k, FAMILIES)
+    if have and (not rec or (have["provider"], have["model"]) != (rec["provider"], rec["model"])):
+        if available(have["provider"]) and not failing(d, have["provider"], have["model"]):
+            out = {"provider": have["provider"], "model": have["model"], "label": _label(FAMILIES, have["provider"], have["model"]), "free": False,
+                   "mode": settings(project)["mode"], "verified": bool(VERIFIED.get((have["provider"], have["model"]))),
+                   "price_usd": shot_price(have["provider"], have["model"]), "kept": True}
+            seq = recommend.sequence()
+            if rec and have.get("declined_seq") != seq:
+                out["upgrade"] = {**{x: rec[x] for x in ("provider", "model", "label", "price_usd", "verified")}, "sequence": seq}
+            return out
+        if rec:
+            return {**rec, "fell_back_from": _label(FAMILIES, have["provider"], have["model"])}
+    if rec:
+        return rec
     return {"provider": None, "mode": mode, "free": False, "reason": "Add a fal.ai, Kie.ai or OpenAI key in Settings to render."}
 
 
@@ -287,7 +346,7 @@ def status(d: str) -> dict:
         brain = {"provider": "openai"}
     return {**s, "modes": [{"id": k, **v} for k, v in MODES.items()], "spent_usd": used,
             "remaining_usd": round(s["budget_usd"] - used, 2) if s["budget_usd"] else None, "online": net,
-            "video": pick(project, "video"), "image": pick(project, "image"),
+            "video": pick(project, "video", d), "image": pick(project, "image", d), "recommended": __import__("filmcrafter_engine.recommend", fromlist=["status"]).status(),
             "pins": (project.get("routing") or {}).get("pins") or {}, "consistency": consistency(d), "auto_retry": bool((project.get("routing") or {}).get("auto_retry")),
             "brain": {"provider": brain["provider"], "local": brain["provider"] != "openai"},
             "works_offline": ["Moving stills and your own media", "Transitions, camera moves, acting micro-motion",
@@ -311,11 +370,29 @@ def set_(d: str, data: dict) -> dict:
         if x.get("clear"):
             pins.pop(x["kind"], None)
         else:
-            from .router import FAMILIES
-            if not any(f.get(x.get("provider")) == x.get("model") and f.get("kind") == x["kind"] for f in FAMILIES.values()):
+            from .recommend import families
+            if not any(f.get(x.get("provider")) == x.get("model") and f.get("kind") == x["kind"] for f in families().values()):
                 raise SystemExit("That model isn't in FilmCrafter's list for this kind.")
             pins[x["kind"]] = {"provider": x["provider"], "model": x["model"]}
         r["pins"] = pins
+    if "auto_model" in data:   # {"kind": "image"|"video", "use": "recommended"|"keep", "confirmed": bool}: the answer to an offered newer model
+        x = data["auto_model"] or {}
+        if x.get("kind") not in ("image", "video") or x.get("use") not in ("recommended", "keep"):
+            raise SystemExit("Choose to use the recommended model or keep the current one, for pictures or videos.")
+        now = pick(p, x["kind"], d)
+        up = now.get("upgrade")
+        if not up:
+            raise SystemExit("There is no newer recommended model to decide on.")
+        auto = dict(r.get("auto") or {})
+        if x["use"] == "keep":
+            auto[x["kind"]] = {"provider": now["provider"], "model": now["model"], "declined_seq": up["sequence"]}
+        else:
+            old, new = now.get("price_usd"), up.get("price_usd")
+            if (new is None or (old is not None and new > old)) and not x.get("confirmed"):
+                said = "an unknown price" if new is None else f"${new:.2f}"
+                raise SystemExit(f"{up['label']} costs {said} a shot (now {'an unknown price' if old is None else f'${old:.2f}'}). Confirm to switch.")
+            auto[x["kind"]] = {"provider": up["provider"], "model": up["model"]}
+        r["auto"] = auto
     if "auto_retry" in data:   # retry failed videos on a cheaper proven model without asking (retrycheap.py)
         if data["auto_retry"]:
             r["auto_retry"] = True
@@ -358,7 +435,7 @@ def main(argv: list[str]) -> int:
             from .modelblurbs import ONE_MODEL_ADVICE
             res = {"video": models("video"), "image": models("image"), "advice": ONE_MODEL_ADVICE}
         else:
-            res = pick(_read(os.path.join(a.project, "project.json"), {}), x.get("kind", "video"))
+            res = pick(_read(os.path.join(a.project, "project.json"), {}), x.get("kind", "video"), a.project)
         print(json.dumps({"event": "result", "data": res}), flush=True)
         return 0
     except SystemExit as e:

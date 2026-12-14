@@ -210,11 +210,11 @@ def test_the_video_price_for_the_spoken_shots_is_shown_or_honestly_absent(film, 
     import filmcrafter_engine.render as Rn
     import filmcrafter_engine.routing as Ro
     monkeypatch.setattr(Rn, "estimate", fake)
-    monkeypatch.setattr(Ro, "pick", lambda project, kind: {"provider": "kie", "model": "m", "label": "Model M"})
+    monkeypatch.setattr(Ro, "pick", lambda project, kind, d=None: {"provider": "kie", "model": "m", "label": "Model M"})
     r = A.report(film)
     spoken = [x["shot"] for x in r["shots"] if x["route"] in ("needs_voice", "audio_in", "post_sync", "native")]
     assert r["video_cost"] == {"usd": 3.2, "usd_known": 3.2, "unknown": 0, "shots": len(spoken), "lipsync_shots": 1, "model": "Model M"} and seen["ids"] == spoken
-    monkeypatch.setattr(Ro, "pick", lambda project, kind: {})
+    monkeypatch.setattr(Ro, "pick", lambda project, kind, d=None: {})
     assert A.report(film)["video_cost"] is None, "no model chosen: nothing guessed"
-    monkeypatch.setattr(Ro, "pick", lambda project, kind: (_ for _ in ()).throw(RuntimeError("x")))
+    monkeypatch.setattr(Ro, "pick", lambda project, kind, d=None: (_ for _ in ()).throw(RuntimeError("x")))
     assert A.report(film)["video_cost"] is None, "a price that cannot be worked out is left out, the plan still shows"
