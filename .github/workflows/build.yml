@@ -19,8 +19,8 @@ jobs:
     name: Checks (TypeScript, Rust, Python)
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx tsc --noEmit
@@ -35,7 +35,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - run: python -m compileall -q analysis/filmcrafter_engine
 
@@ -47,8 +47,8 @@ jobs:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       # the film workflow needs only these (checked in a clean environment on Windows): story, Bible, shots, making, continuity, hand-off, and a real FFmpeg export
       - run: pip install pytest requests pillow numpy soundfile imageio-ffmpeg pyyaml keyring pypdf fal-client openai opentimelineio otio-cmx3600-adapter
@@ -58,8 +58,8 @@ jobs:
     name: Browser tests (mocked backend)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install chromium
@@ -69,11 +69,11 @@ jobs:
     name: macOS compile check
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci && npx vite build
       - name: cargo build (errors published as annotations)
@@ -105,11 +105,11 @@ jobs:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci && npx vite build
       - name: Download, verify and install the engine as a new user would
@@ -132,8 +132,8 @@ jobs:
     env:
       WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - name: Import the Windows code-signing certificate (only when the WINDOWS_CERTIFICATE secret exists)
         if: matrix.os == 'windows-latest' && env.WINDOWS_CERTIFICATE != ''
