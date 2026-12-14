@@ -186,10 +186,17 @@ describe("a calm Film strip, and the voices in the Video tab", () => {
     expect(studio).toContain('className="tl-mode"');
     expect(studio).toContain("{edit && <div className=\"tl-resize\"");
     expect(studio).toContain("{edit && <LayerLanes");
-    expect(studio).toMatch(/const cardH = !edit \? STRIP_CARD_H/);
-    expect(studio).toMatch(/const shown = !edit \? 34 \+ 136 \+ reserve \+ STRIP_CARD_H/);
-    const { readLayout, writeLayout, STRIP_CARD_H } = await import("../timelineView");
+    expect(studio).toMatch(/const stripCard = stripCardHeight\(winH\)/);
+    expect(studio).toMatch(/const cardH = !edit \? stripCard/);
+    expect(studio).toMatch(/const shown = !edit \? 34 \+ 136 \+ reserve \+ stripCard/);
+    const { readLayout, writeLayout, STRIP_CARD_H, STRIP_CARD_MIN, stripCardHeight } = await import("../timelineView");
     expect(STRIP_CARD_H).toBeGreaterThanOrEqual(96);
+    for (const h of [660, 720, 900, 1080]) expect(stripCardHeight(h)).toBe(STRIP_CARD_H);     // one fixed height on an ordinary window
+    for (const h of [560, 576, 614]) {                                                             // a short window: smaller cards, the player keeps its room
+      expect(stripCardHeight(h)).toBeLessThan(STRIP_CARD_H);
+      expect(stripCardHeight(h)).toBeGreaterThanOrEqual(STRIP_CARD_MIN);
+    }
+    expect(stripCardHeight(300)).toBe(STRIP_CARD_MIN);
     const mem: Record<string, string> = {};
     const store = { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; } };
     expect(readLayout("film-a", store).edit).toBeUndefined();            // a film starts in the Film strip

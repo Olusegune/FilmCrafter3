@@ -2754,6 +2754,7 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
     if j.get("kind") == "image":
         ref_files = [r for r in ref_files if not r["label"].startswith("set and props") and r.get("media", "image") == "image"]
         ref_files += _previous_shot_ref(d, j["plan"], plan, j["shot_id"])
+        ref_files += _style_anchor_ref(d, j["plan"], plan, j["shot_id"], project, ref_files)
         if j.get("frame") == "end":
             from . import frames
             shot = frames.end_still_prompt(shot, (_read(os.path.join(d, "shots.json"), {}).get(j["shot_id"]) or {}).get("end_state", ""))
@@ -2855,6 +2856,34 @@ def _previous_shot_ref(d: str, plan_name: str, plan: dict, shot_id: str) -> list
         prev_look = None
     return [{"label": f"the previous shot of this scene (match its set and light, and the clothes of {who} only; do not copy anyone else from it, not its framing)",
              "path": p, "kind": "continuity", "media": "image", "sheet": False, **({"look": prev_look} if prev_look else {})}]
+
+
+def _style_anchor_ref(d: str, plan_name: str, plan: dict, shot_id: str, project: dict, have: list[dict]) -> list[dict]:
+    """In a stylised look, the film's first approved keyframe in the same look, sent as a reference for HOW the picture is drawn only, so that shots in scenes
+    with other people or places stay in one style. Last in line, so a model that takes few references drops it first. Off with look.anchor: false (or look.guard: false)."""
+    from . import styleguard
+    look = project.get("look") or {}
+    if isinstance(look, dict) and (look.get("anchor") is False or look.get("guard") is False):
+        return []
+    scene_no = next((sc.get("number") for sc in plan.get("scenes", []) if any(x.get("id") == shot_id for x in sc.get("shots", []))), None)
+    if scene_no is None:
+        return []
+    lid = resolve_look(project, scene_no, shot_id)["id"]
+    if styleguard.family(lid) != "stylised":
+        return []
+    kfs = (_read(os.path.join(d, "keyframes.json"), {}) or {}).get(plan_name, {})
+    sent = {os.path.normcase(os.path.abspath(r["path"])) for r in have if r.get("path")}
+    for sc in sorted(plan.get("scenes", []), key=lambda x: x.get("number") or 0):
+        for sh in sorted(sc.get("shots", []), key=lambda x: x.get("start", 0)):
+            ref = kfs.get(sh.get("id"))
+            if sh.get("id") == shot_id or not (isinstance(ref, str) and ref.startswith("project:")):
+                continue
+            path = os.path.join(d, ref[8:])
+            if not os.path.isfile(path) or os.path.normcase(os.path.abspath(path)) in sent or resolve_look(project, sc.get("number"), sh["id"])["id"] != lid:
+                continue
+            return [{"label": "style reference only: match how this picture is drawn (line, shading, colour palette, texture); do not copy its people, place or framing",
+                     "path": path, "kind": "style", "media": "image", "sheet": False, "look": lid}]
+    return []
 
 
 def _with_movement(d: str, shot: dict) -> dict:
@@ -3608,6 +3637,7 @@ def preview(d: str, shot_id: str, provider: str, model: str | None, overrides: d
              if kind != "image" or (not r["label"].startswith("set and props") and r.get("media", "image") == "image")]
     if kind == "image":
         files += _previous_shot_ref(d, plan_name, plan, shot_id)
+        files += _style_anchor_ref(d, plan_name, plan, shot_id, project, files)
     if kf:
         files = [r for r in files if not r.get("sheet")]
     files, dropped = library.fit_to_model(files, ref_limits(man, bool(kf)))
