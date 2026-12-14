@@ -1,0 +1,50 @@
+name: Publish recommended models
+
+# When models/recommended.json changes on main (a merged proposal), sign it and put it, with its signature, on the `models` branch, where installed apps read it
+# once a day. Needs the repository secret RECOMMEND_SIGNING_KEY. Publishes no release and builds nothing.
+on:
+  push:
+    branches: [main]
+    paths: [models/recommended.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: models-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r analysis/requirements-engine.txt
+      - name: Newer than what is published
+        run: python scripts/recommendations.py check-published
+      - name: Sign
+        env:
+          RECOMMEND_SIGNING_KEY: ${{ secrets.RECOMMEND_SIGNING_KEY }}
+        run: python scripts/recommendations.py sign
+      - name: Put it on the models branch
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pub="$RUNNER_TEMP/pub"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$url" models >/dev/null; then
+            git clone --quiet --depth 1 --branch models "$url" "$pub"
+          else
+            git init --quiet -b models "$pub"
+          fi
+          cp models/recommended.json models/recommended.json.sig "$pub/"
+          cd "$pub"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recommended.json recommended.json.sig
+          git commit --quiet -m "recommended models $(python -c 'import json;print(json.load(open("recommended.json"))["sequence"])')"
+          git push --quiet "$url" HEAD:models
