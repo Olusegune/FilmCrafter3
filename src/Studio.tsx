@@ -27,7 +27,7 @@ import { KeyframePanel } from "./Keyframe";
 import { addMediaToTimeline, OwnMediaPanel, StillPreview } from "./OwnMedia";
 import { ContinuitySheet, ShotContinuity } from "./Continuity";
 import { PerformanceSheet, ShotPerformance } from "./Performance";
-import { RouteChip, RoutingSheet, useRouting } from "./Routing";
+import { ModelUpgrade, RouteChip, RoutingSheet, useRouting } from "./Routing";
 import { ShotRefs } from "./ShotRefs";
 import { SupervisorSheet } from "./Supervisor";
 import { CleanupSheet } from "./Cleanup";
@@ -247,7 +247,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const [directorStyleOpen, setDirectorStyleOpen] = useState(false);
   useEffect(() => { const f = () => setDlOpen(true); window.addEventListener("pf-open-directions", f); return () => window.removeEventListener("pf-open-directions", f); }, []);
   useEffect(() => { const f = () => setSupOpen(true); window.addEventListener("pf-open-supervisor", f); return () => window.removeEventListener("pf-open-supervisor", f); }, []);
-  const { route } = useRouting(project.dir);
+  const { route, reloadRoute } = useRouting(project.dir);
   useEffect(() => {
     const on = () => setScriptOpen(true);
     window.addEventListener("pf-open-script", on);
@@ -851,6 +851,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}><button className="btn" onClick={() => setNight({ ...night, finished: null })}>OK</button></div></div>}
       {routeOpen && <RoutingSheet dir={project.dir} onClose={() => setRouteOpen(false)} />}
       {kfTools && <KeyframeTools dir={project.dir} onClose={() => setKfTools(false)} onChanged={() => { reloadBoard(); api.loadProject(project.dir).then((p) => { if (p.keyframes) setKeyframes(p.keyframes); }).catch(() => {}); window.dispatchEvent(new Event("pf-shot-changed")); }} />}
+      {route && <ModelUpgrade dir={project.dir} route={route} onChanged={() => void reloadRoute()} floating />}
       {route && !route.online && <div className="offline-banner" role="status">Offline: cloud renders wait until you are back online. Your own media,
         moving stills, continuity, acting and export all keep working{route.brain.local ? ", and so does the local AI brain" : ""}.</div>}
       {songError && <div className="toast glass" role="alert" style={{ borderColor: "rgba(239,107,115,0.4)" }}>

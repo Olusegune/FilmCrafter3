@@ -5,7 +5,9 @@ import { api, errorText, type EngineEvent } from "./api";
 import * as I from "./icons";
 import { ask } from "./ask";
 
-export type Pick = { provider: string | null; model?: string; label?: string; free: boolean; mode: string; reason?: string; verified?: boolean; price_usd?: number | null; pinned?: boolean };
+export type Upgrade = { provider: string; model: string; label: string; price_usd: number | null; verified: boolean; sequence: number };
+export type Pick = { provider: string | null; model?: string; label?: string; free: boolean; mode: string; reason?: string; verified?: boolean; price_usd?: number | null; pinned?: boolean;
+  kept?: boolean; upgrade?: Upgrade; fell_back_from?: string };
 type ModelRow = { label: string; provider: string; model: string; price_usd: number | null; verified: boolean; strength?: string; consider?: string; watch?: string };
 export type RouteStatus = { mode: "cheapest" | "hybrid" | "local" | "balanced" | "premium"; budget_usd: number | null; chosen: boolean; spent_usd: number;
   remaining_usd: number | null; online: boolean; modes: { id: string; label: string; blurb: string }[];
@@ -30,6 +32,44 @@ export function useRouting(dir: string) {
 }
 
 const fmt = (n: number) => `$${n.toFixed(2)}`;
+
+const price = (n: number | null | undefined, kind: "image" | "video") => n == null ? "an unknown price" : `$${n.toFixed(2)} a ${kind === "image" ? "picture" : "5-second shot"}`;
+const KIND_WORD = { image: "pictures", video: "videos" } as const;
+
+/** A newer recommended model for a film that already uses another: offered, never switched to by itself. A dearer or unpriced one asks first, with both prices. */
+export function ModelUpgrade({ dir, route, onChanged, floating = false }: { dir: string; route: RouteStatus; onChanged: () => void; floating?: boolean }) {
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const decide = async (kind: "image" | "video", use: "recommended" | "keep") => {
+    const p = route[kind], up = p.upgrade!;
+    let confirmed = false;
+    if (use === "recommended" && (up.price_usd == null || (p.price_usd != null && up.price_usd > p.price_usd))) {
+      if (!(await ask(`Switch ${KIND_WORD[kind]} to ${up.label}?\n\n${up.label} costs ${price(up.price_usd, kind)}; ${p.label} costs ${price(p.price_usd, kind)}.\n\n` +
+        `Only new ${KIND_WORD[kind]} use it. Approved takes and work already waiting stay as they are.`, { ok: "Switch" }))) return;
+      confirmed = true;
+    }
+    setBusy(true); setErr("");
+    try { const r = await api.routing<RouteStatus>(dir, "set", { auto_model: { kind, use, confirmed } }); cache.set(dir, r); onChanged(); }
+    catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+  };
+  const rows = (["image", "video"] as const).filter((k) => route[k].upgrade || route[k].fell_back_from);
+  if (!rows.length) return null;
+  return (
+    <div className={`model-upgrade${floating ? " floating glass" : ""}`} role="status">
+      {rows.map((k) => {
+        const p = route[k];
+        if (!p.upgrade) return <p key={k}>{p.fell_back_from} stopped working at the provider, so this film's new {KIND_WORD[k]} now use {p.label}.</p>;
+        return (
+          <div key={k} className="mu-row">
+            <span>A newer recommended model for {KIND_WORD[k]}: <b>{p.upgrade.label}</b>, {price(p.upgrade.price_usd, k)} (this film uses {p.label}, {price(p.price_usd, k)}).</span>
+            <button className="btn small" disabled={busy} onClick={() => void decide(k, "recommended")}>Use it</button>
+            <button className="btn ghost small" disabled={busy} onClick={() => void decide(k, "keep")}>Keep {p.label}</button>
+          </div>);
+      })}
+      {err && <p className="error-text" role="alert">{err}</p>}
+    </div>
+  );
+}
 
 /** Plan & budget: Local First / Balanced / Premium, the project budget, and what works offline. */
 export function RoutingSheet({ dir, onClose }: { dir: string; onClose: () => void }) {
@@ -60,6 +100,7 @@ export function RoutingSheet({ dir, onClose }: { dir: string; onClose: () => voi
           <span className="k">Keyframes render with</span><span>{pickText(route.image)}</span>
           <span className="k">AI brain</span><span>{route.brain.local ? "A local model on this computer (free)" : "OpenAI (small cost per plan or check)"}</span>
         </div>
+        <ModelUpgrade dir={dir} route={route} onChanged={reloadRoute} />
         <ModelPicker dir={dir} route={route} onChanged={reloadRoute} />
         <AutoRetry dir={dir} route={route} onChanged={reloadRoute} />
         <h3 className="perf-h">Project budget</h3>
