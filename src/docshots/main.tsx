@@ -419,6 +419,7 @@ mockIPC((cmd, a) => {
       const left = { ...bibleView, characters: keep(bibleView.characters), environments: keep(bibleView.environments), props: keep(bibleView.props) };
       return { ...left, counts: { characters: left.characters.length, environments: left.environments.length, props: left.props.length, characters_with_pictures: left.characters.length } };
     }
+    case "recommendations": return { source: "published", sequence: 3, published: "2026-12-10", expires: "2027-03-10", notes: "", checked: 1797100000, updated: 1797100000, error: null, follow: true };
     case "model_registry": return x.action === "in_use" ? { models: [], warnings: [] } : x.action === "refresh" ? { results: { elevenlabs: { ok: true, models: 6 }, kie: { ok: false, error: "no network" } }, kept: "Anything that could not be refreshed keeps what it had." }
       : { models: 32, providers: { elevenlabs: { refreshed: now - 86400, stale: false, last_error: null }, kie: { refreshed: null, stale: true, last_error: null }, openrouter: { refreshed: null, stale: true, last_error: null } }, note: "" };
     case "film_outdated": return { takes: [{ shot: "S01-03", take: "v1", kind: "voice_changed", why: "The voice was replaced after this take was made, so the mouth may not match it.", speakers: ["Lila"], kept: false, options: ["lipsync_pass", "new_take"], note: "" }], cues: [], film: null, unchecked_takes: 2, clean: false };

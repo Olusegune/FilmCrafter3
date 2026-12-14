@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, errorText, type RegistryRefresh, type RegistryStatus } from "./api";
+import { api, errorText, type RecommendStatus, type RegistryRefresh, type RegistryStatus } from "./api";
 
 const NAMES: Record<string, string> = { elevenlabs: "ElevenLabs voices", kie: "Kie.ai models", openrouter: "OpenRouter writing models" };
 const when = (t: number | null) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "never");
@@ -24,6 +24,37 @@ export function ModelsRow() {
       {st && <ul className="mr-list">{Object.entries(st.providers).map(([p, v]) => <li key={p}><b>{NAMES[p] ?? p}</b> <span className="dim">last read {when(v.refreshed)}{v.stale ? " · worth refreshing" : ""}</span>
         {v.last_error && <span className="error-text"> could not be read last time: {v.last_error}</span>}</li>)}</ul>}
       {res && <p className="dim">{Object.entries(res.results).map(([p, r]) => `${NAMES[p] ?? p}: ${r.ok ? `${r.models} models` : `not changed (${r.error})`}`).join(" · ")}. {res.kept}</p>}
+      {err && <p className="error-text" role="alert">{err}</p>}
+    </div>
+  );
+}
+
+/**
+ * Settings: the signed list of recommended models that "Auto" follows. Read at most once a day from the project's public GitHub page (nothing about you is sent). New films use it;
+ * a film that has already made pictures or videos is asked before it moves to a newer model. Switched off, Auto uses the lists built into this version.
+ */
+export function RecommendedRow() {
+  const [st, setSt] = useState<RecommendStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => { api.recommendations().then(setSt).catch((e) => setErr(errorText(e))); }, []);
+  const run = async (action: "check" | "follow" | "unfollow") => {
+    setBusy(true); setErr("");
+    try { setSt(await api.recommendations(action, action === "check")); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+  };
+  const date = (s: string | null) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
+  return (
+    <div className="field upd">
+      <label style={{ display: "flex", justifyContent: "space-between" }}><span>Recommended models <span className="opt">which models Auto uses, updated without a new version</span></span></label>
+      <div className="upd-row">
+        <button className="btn" onClick={() => void run("check")} disabled={busy || !st?.follow}>{busy ? "Checking…" : "Check now"}</button>
+        <label className="ov-check upd-auto" title="Reads one public file once a day. Nothing about you is sent. A film that already has pictures or videos asks before it changes model.">
+          <input type="checkbox" checked={!!st?.follow} disabled={busy || !st} onChange={(e) => void run(e.target.checked ? "follow" : "unfollow")} /> Follow the recommendations</label>
+      </div>
+      {st && <p className="dim">{st.source === "published" && st.follow
+        ? `Using recommendation list ${st.sequence}, published ${date(st.published)}.${st.notes ? ` ${st.notes}` : ""}`
+        : "Using the models built into this version."}{st.checked ? ` Last checked ${when(st.checked)}.` : ""}</p>}
+      {st?.error && st.follow && <p className="error-text">The last check changed nothing: {st.error}.</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
     </div>
   );

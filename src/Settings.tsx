@@ -3,7 +3,7 @@ import { UpdateRow } from "./Updates";
 import { highContrast, setHighContrast } from "./comfort";
 import { ProblemReport } from "./ProblemReport";
 import { Sheet } from "./Sheet";
-import { ModelsRow } from "./ModelsRow";
+import { ModelsRow, RecommendedRow } from "./ModelsRow";
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, type Diagnosis, errorText, type Brain, type KeyStatus, type ProviderStatus } from "./api";
@@ -55,6 +55,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
         <LocalModelsPanel />
         <UpdateRow />
         <ModelsRow />
+        <RecommendedRow />
         <ProblemReport />
     </Sheet>
   );
