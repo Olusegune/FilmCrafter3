@@ -1,7 +1,7 @@
 """Review (PRD §27): check each finished take and surface only useful feedback.
 
 Two tiers:
-  technical  — always, local and free: long enough for its shot, no black/frozen stretches, decodable.
+  technical  — always, local and free: long enough for its shot, no black/frozen stretches, decodable; in a stylised look, no drift towards photographic detail.
   visual     — when an OpenAI key is available: frames from the part of the take that will actually be
                used, compared against the character sheet, the shot contract and the project look.
 Results are stored on the job (`review`) so they survive restarts and never cost twice.
@@ -85,6 +85,41 @@ def technical(path: str, need: float) -> list[dict]:
     if any(f < need for f in info["frozen"]):
         issues.append({"kind": "technical", "severity": "minor", "detail": "The picture freezes inside the part that's used.", "fix": ""})
     return issues
+
+
+DETAIL_RATIO = 1.8          # the last frame has this many times the fine detail of the first ...
+DETAIL_FLOOR = 6.0          # ... and enough of it to see (mean change from a blurred copy, 0-255): a flat drawn picture gaining a little grain is not flagged
+
+
+def _detail(path: str, t: float) -> float | None:
+    """How much fine detail (texture, grain, photographic surface) one frame has: the mean difference between its brightness and a blurred copy."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    with tempfile.TemporaryDirectory() as tmp:
+        f = os.path.join(tmp, "f.png")
+        subprocess.run([ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, t):.2f}", "-i", path, "-frames:v", "1", "-vf", "scale=320:-2", f],
+                       creationflags=NO_WINDOW)
+        if not os.path.exists(f):
+            return None
+        with Image.open(f) as im:
+            g = im.convert("L")
+            a = np.asarray(g, dtype=np.float32)
+            b = np.asarray(g.filter(ImageFilter.GaussianBlur(2)), dtype=np.float32)
+    return float(np.abs(a - b).mean())
+
+
+def style_drift(path: str, need: float, look_id: str | None) -> list[dict]:
+    """Free and local, for drawn, modelled and crafted looks: a take that starts in the film's style and ends far more photographic (a video model drifting
+    towards real footage). Compares the take's own first and last used frames, so the shot's content is the same; flagged as minor, for a person to judge."""
+    from .styleguard import family
+    if family(look_id) != "stylised":
+        return []
+    first, last = _detail(path, 0.1), _detail(path, need - 0.15)
+    if first is None or last is None or last < DETAIL_FLOOR or last < first * DETAIL_RATIO:
+        return []
+    return [{"kind": "look", "severity": "minor",
+             "detail": "The picture may drift from the film's look: it ends with much more fine, photographic detail than it starts with.",
+             "fix": "Keep the drawn or modelled style of the first frame all the way through; no photographic texture or film grain."}]
 
 
 def _frames_at(path: str, need: float, n: int = 3) -> list[tuple[float, str]]:
@@ -172,6 +207,12 @@ def review_job(d: str, job: dict, project: dict, shot: dict) -> dict:
     take = os.path.join(d, job["output"])
     need = shot["end"] - shot["start"]
     issues = technical(take, need)
+    if not any(i["severity"] == "major" for i in issues):
+        try:
+            from .render import resolve_look
+            issues += style_drift(take, need, resolve_look(project, shot.get("scene"), shot.get("id"))["id"])
+        except Exception:      # a free extra check never stops the review
+            pass
     result = {"technical": issues, "visual": None, "reviewed": True}
     if not any(i["severity"] == "major" for i in issues):
         try:

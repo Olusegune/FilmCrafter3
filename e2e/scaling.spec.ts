@@ -31,6 +31,20 @@ for (const scale of [1.25, 1.5]) {
   }
 }
 
+// The smallest window the app allows (tauri.conf.json minWidth/minHeight): it must fit a 1366x768 laptop at 125%, which leaves about 1093x576 CSS pixels under the taskbar.
+test.describe("the smallest window, 960x560", () => {
+  test.use({ viewport: { width: 960, height: 560 }, deviceScaleFactor: 1.25 });
+  for (const name of SCREENS) {
+    test(`${name} draws with no script error and no sideways scroll`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await open(page, name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test("every dialog keeps Tab inside it", async ({ page }) => {
   test.setTimeout(600_000);
   const escaped: string[] = [];
