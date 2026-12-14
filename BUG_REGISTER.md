@@ -20,11 +20,11 @@ Branch `stabilize/rc-0.62.1`, from `main` at `49ae8c1`.
 | ID | Severity | Issue |
 |---|---|---|
 | RC-07 | Medium | Installers are unsigned, so Windows SmartScreen will warn. |
-| RC-08 | Medium | The version is still 0.62.1, the same as `main`. Two different builds share a number; bump it before distributing. |
+| RC-08 | Medium | Fixed in 0.63.0: the version was 0.62.1, the same as `main`. |
 | RC-09 | Medium | GitHub workflows run only when started by hand. Nothing was enabled. |
 | RC-10 | Low | Jobs queued by an earlier version carry no folder stamp: copying such a folder by hand can still send them (unpack and restore are covered). |
 | RC-11 | Low | Moving or renaming a film folder by hand now cancels its waiting jobs; queue them again. |
-| RC-12 | Low | The minimum window (1100×660) is larger than a 1366×768 screen at 125% scaling. Not checked in the installed app. |
+| RC-12 | Low | Fixed in 0.63.0: the minimum window is 960×560 (it was 1100×660, larger than 1366×768 at 125%). Tested in the browser at 960×560; not checked in the installed app. |
 | RC-13 | Low | After the app is force-closed, engine processes run a few more seconds. |
 
 One `cargo test` compile failed once after the serde_json update; a clean rerun and the release gate passed. Cause unknown.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.63.0 (2026-12-13)
+
+New:
+- **Newer models without a new app.** Auto can follow a small signed list of recommended models that is checked at most once a day. New films use the recommended models. A film that already has pictures or videos keeps its model, and Studio offers the newer one with **Use it** or **Keep**; a model that costs more, or has no price, asks first and shows both prices. A model that stops working at the provider is replaced by the next one. Pinned models never move. **Settings > Recommended models** has **Check now** and a switch to stay on the built-in list.
+- **One style across a stylised film.** In drawn, modelled or crafted looks, each new picture is also sent the film's first approved picture in the same look, as a reference for style only (not its people, place or framing). Turn it off per film with `look.anchor: false`.
+- **Look-drift check**, free and local: in those looks, a take that turns photographic between its first and last frames is flagged, with a ready **Fix** wording. It never starts a render by itself.
+- **Smaller screens**: the window can be as small as 960×560, so the app fits a 1366×768 laptop at 125%. On short windows the Film strip's pictures shrink so the player keeps its room.
+
+Fixed:
+- Work waiting to be sent could be sent, and billed, again from a copied folder, an unpacked `.filmpack` or a restored snapshot. Waiting work now belongs to its folder and is cancelled anywhere else. Work queued by an earlier version has no such mark, so a folder copied by hand can still send it.
+- Running out of disk space while packing, snapshotting or exporting could leave a half-written file. Files are now written in full before they replace the old one.
+- A damaged clip in an export now names its shot and file, and **Export** no longer says "Ready" when a chosen take's file is missing.
+- Security updates to development tools and `serde_json`.
+
 ## 0.62.1 (2026-12-03)
 
 New:
