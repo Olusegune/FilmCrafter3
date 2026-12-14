@@ -21,7 +21,7 @@ Branch `stabilize/rc-0.62.1`, from `main` at `49ae8c1`.
 |---|---|---|
 | RC-07 | Medium | Installers are unsigned, so Windows SmartScreen will warn. |
 | RC-08 | Medium | Fixed in 0.63.0: the version was 0.62.1, the same as `main`. |
-| RC-09 | Medium | GitHub workflows run only when started by hand. Nothing was enabled. |
+| RC-09 | Medium | Fixed on 14 Dec 2026: the Build workflow runs by itself on every pull request into `main` and every push to `main` (checks and engine tests only). Installers and the security audit are still started by hand. |
 | RC-10 | Low | Jobs queued by an earlier version carry no folder stamp: copying such a folder by hand can still send them (unpack and restore are covered). |
 | RC-11 | Low | Moving or renaming a film folder by hand now cancels its waiting jobs; queue them again. |
 | RC-12 | Low | Fixed in 0.63.0: the minimum window is 960×560 (it was 1100×660, larger than 1366×768 at 125%). Tested in the browser at 960×560, and in the installed 0.64.0 on 14 Dec 2026: the window reports a 960×560 minimum to Windows and every main screen fits it (Agent Studio's new-film form needed a fix in 0.64.0). |
