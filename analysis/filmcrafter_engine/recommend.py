@@ -276,11 +276,20 @@ def sequence() -> int:
     return (current() or {}).get("sequence", 0) if following() else 0
 
 
+def _shown_error(st: dict) -> str | None:
+    """0.63.0 saved every failed download as "could not download the recommendations (HTTPError)", which also covers "nothing published yet".
+    Its wording is not shown again; the next check says what really happened."""
+    e = st.get("error")
+    if "unpublished" not in st and isinstance(e, str) and e.startswith("could not download the recommendations ("):
+        return None
+    return e
+
+
 def status() -> dict:
     doc, st = current(), _state()
     return {"source": "published" if doc else "built-in", "sequence": (doc or {}).get("sequence", 0), "published": (doc or {}).get("published"),
             "expires": (doc or {}).get("expires"), "notes": (doc or {}).get("notes", ""), "checked": st.get("checked"), "updated": st.get("updated"),
-            "error": st.get("error"), "unpublished": bool(st.get("unpublished")) and not doc, "follow": following()}
+            "error": _shown_error(st), "unpublished": bool(st.get("unpublished")) and not doc, "follow": following()}
 
 
 def main(argv: list[str]) -> int:

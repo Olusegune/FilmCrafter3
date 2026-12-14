@@ -13,7 +13,7 @@ New:
 - **Cheapest** also considers models on the recommended list, not only the ones this version has proven.
 
 Fixed:
-- **Settings > Recommended models** said "could not download the recommendations (HTTPError)" while no list had been published. It now says plainly that none has been published yet, and real download problems are said in plain words.
+- **Settings > Recommended models** said "could not download the recommendations (HTTPError)" while no list had been published. It now says plainly that none has been published yet, and real download problems are said in plain words. The old message saved by 0.63.0 is not shown after upgrading.
 - Agent Studio's layout broke in a narrow window when the film rail was hidden.
 
 Note: a film with B-roll is saved in a newer format. FilmCrafter 0.63.0 and older refuse to open it rather than silently removing the B-roll.
