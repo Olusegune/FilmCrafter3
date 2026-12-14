@@ -284,3 +284,13 @@ def test_nothing_published_yet_is_not_an_error():
 def test_download_problems_are_said_in_plain_words(e, words):
     st = RC.check(force=True, fetch=_raise(e))
     assert words in st["error"] and not st["unpublished"]
+
+
+def test_an_upgrade_does_not_show_the_old_download_message():
+    """0.63.0 saved "nothing published yet" as an HTTPError; 0.64.0 must not show that wording, but a real refusal stays."""
+    RC._save_state({"checked": 1765600000, "error": "could not download the recommendations (HTTPError)"})
+    assert RC.status()["error"] is None
+    RC._save_state({"checked": 1765600000, "error": "the signature does not match"})
+    assert RC.status()["error"] == "the signature does not match"
+    RC.check(force=True, fetch=_raise(ConnectionError_()))
+    assert "no internet connection" in RC.status()["error"]

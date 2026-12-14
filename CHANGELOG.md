@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.64.0 (2026-12-14)
+
+New:
+- **Reference packages for characters** in **Cast & World**: a master picture and panels for each character, approved by you and sent to the shots they appear in.
+- **Blender shot packages**: check, import and review a shot made in Blender, from **Director camera > Rough animation from Blender**.
+- **B-roll** over the film, in previews and in the export: **Cut bar > More > B-roll**.
+- **Coverage suggestions** per scene, in **Make > Coverage**.
+- **Agent Studio**: an AI agent can look at the film and suggest changes, which you approve one by one. It cannot spend anything.
+- **Supervised batches** in **Make > Batches**: a run of shots inside a spending limit you sign, which you can stop at any time.
+- **Lip-sync follows the recommended models** too. A film that has already been lip-synced keeps its model, so mouths match from shot to shot.
+- **Cheapest** also considers models on the recommended list, not only the ones this version has proven.
+
+Fixed:
+- **Settings > Recommended models** said "could not download the recommendations (HTTPError)" while no list had been published. It now says plainly that none has been published yet, and real download problems are said in plain words. The old message saved by 0.63.0 is not shown after upgrading.
+- Agent Studio's layout broke in a narrow window when the film rail was hidden, and its new-film form scrolled sideways in the smallest window.
+
+Note: a film with B-roll is saved in a newer format. FilmCrafter 0.63.0 and older refuse to open it rather than silently removing the B-roll.
+
 ## 0.63.0 (2026-12-13)
 
 New:
