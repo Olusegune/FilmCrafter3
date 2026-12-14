@@ -33,6 +33,8 @@
 .agent-shell { grid-template-rows: 58px auto minmax(0, 1fr); }
 .agent-shell > .film-rail { grid-row: 1 / span 3; }
 .agent-shell > main { grid-row: 3; }
+.agent-shell > :not(.film-rail) { grid-column: -2 / -1; }                                    /* header, proposals and workspace in the last column, with or without the film rail */
+.agent-shell:not(:has(> .film-rail)) { grid-template-columns: minmax(0, 1fr); }
 .agent-proposals { grid-row: 2; margin: 10px 24px; max-height: 38vh; overflow: auto; border: 1px solid rgba(128, 118, 104, .25); border-radius: 8px; padding: 10px 14px; }
 .agent-proposals h2 { font-size: 15px; margin: 0 0 4px; }
 .agent-proposals h2 span { color: var(--gold, #b8934a); font-weight: 400; margin-left: 8px; }
