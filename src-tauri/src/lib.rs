@@ -340,6 +340,7 @@ fn run_engine_result(app: &AppHandle, job: &str, args: &[String], envs: &[(&str,
         .current_dir(engine_dir())
         .env("PYTHONPATH", engine_dir())
         .env("PYTHONIOENCODING", "utf-8")
+        .env("FILMCRAFTER_APP_VERSION", env!("CARGO_PKG_VERSION"))   // the engine refuses model recommendations meant for a newer app
         .env("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

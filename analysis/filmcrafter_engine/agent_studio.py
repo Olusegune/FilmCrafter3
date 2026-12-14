@@ -261,7 +261,7 @@ def _first_scene_proof(d):
     from .golden import status as golden_status
     from .routing import batch_usd, pick
     project = _project(d)
-    image, video = pick(project, "image"), pick(project, "video")
+    image, video = pick(project, "image", d), pick(project, "video", d)
     try:
         golden = golden_status(d).get("shots", [])
     except (KeyError, TypeError, ValueError):
