@@ -55,6 +55,7 @@ export function RecommendedRow() {
         ? `Using recommendation list ${st.sequence}, published ${date(st.published)}.${st.notes ? ` ${st.notes}` : ""}`
         : "Using the models built into this version."}{st.checked ? ` Last checked ${when(st.checked)}.` : ""}</p>}
       {st?.error && st.follow && <p className="error-text">The last check changed nothing: {st.error}.</p>}
+      {st?.unpublished && st.follow && <p className="dim">No recommendations have been published yet, so Auto uses the models built into this version.</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
     </div>
   );

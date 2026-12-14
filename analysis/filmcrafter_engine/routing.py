@@ -69,14 +69,15 @@ def shot_price(provider: str, model: str) -> float | None:
 
 
 def _cheapest(kind: str, providers: tuple = ("kie", "fal")) -> dict | None:
-    from .router import FAMILIES, VERIFIED, available
+    from .router import VERIFIED, available
+    from . import recommend
     best = None
-    for fam in FAMILIES.values():
+    for fam in recommend.families().values():                           # built-in families and any the followed recommendations add
         if fam.get("kind") != kind:
             continue
         for p in providers:
             m = fam.get(p)
-            if not m or not available(p) or not VERIFIED.get((p, m)):   # proven models only: cheap must still work
+            if not m or not available(p) or not (VERIFIED.get((p, m)) or recommend.reviewed(p, m)):   # proven, or checked and signed: cheap must still work
                 continue
             usd = shot_price(p, m)
             if usd is not None and (best is None or usd < best["price_usd"]):

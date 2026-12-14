@@ -44,9 +44,10 @@ def save(doc: dict, path: str = FILE) -> None:
 
 
 def built_in(today: dt.date) -> dict:
+    from filmcrafter_engine.render import AUTO_LIPSYNC
     from filmcrafter_engine.routing import PREFS
     return {"schema": recommend.SCHEMA, "sequence": 1, "published": today.isoformat(), "expires": (today + dt.timedelta(days=LIFETIME_DAYS)).isoformat(),
-            "min_app": "0.62.1", "notes": "", "families": {},
+            "min_app": "0.62.1", "notes": "", "families": {}, "lipsync": dict(AUTO_LIPSYNC),
             "prefs": {f"{m}/{k}": [[fam, list(p)] for fam, p in order] for (m, k), order in PREFS.items() if m in recommend.MODES}}
 
 
@@ -133,6 +134,13 @@ def propose(doc: dict, lists: dict[str, list[str]], today: dt.date) -> tuple[dic
                         found.append(f"- **{key}**: `{p}` `{cand}` (newer than `{cur}`)")
         if additions:
             new["prefs"][key] = additions + order
+    from filmcrafter_engine.render import AUTO_LIPSYNC
+    for p, cur in {**AUTO_LIPSYNC, **doc.get("lipsync", {})}.items():          # lip-sync: one model per provider, the newest version replaces it
+        cands = newer(cur, lists.get(p, []))
+        if cands:
+            best = max(cands, key=lambda c: _words(c)[1])
+            new.setdefault("lipsync", {})[p] = best
+            found.append(f"- **lip-sync**: `{p}` `{best}` (newer than `{cur}`)")
     expiring = dt.date.fromisoformat(doc["expires"]) - today <= dt.timedelta(days=RENEW_WITHIN_DAYS)
     if not found and not expiring:
         return None, "Nothing newer was found and the list does not expire soon."

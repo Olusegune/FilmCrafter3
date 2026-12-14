@@ -543,10 +543,33 @@ def default_model(provider: str, kind: str = "video") -> str:
         if not flows:
             raise SystemExit("Add a ComfyUI workflow in Settings → ComfyUI first.")
         return flows[0]["model"]
-    table = {"image": AUTO_IMAGE, "lipsync": AUTO_LIPSYNC}.get(kind, AUTO)
+    table = {"image": AUTO_IMAGE, "lipsync": {p: lipsync_model(p) for p in AUTO_LIPSYNC}}.get(kind, AUTO)
     if provider not in table:
         raise SystemExit(f"{provider} has no automatic {kind} model; choose one in Director Mode.")
     return table[provider]
+
+
+def lipsync_model(provider: str, d: str | None = None) -> str | None:
+    """The lip-sync model for `provider`. A film keeps the one its lip-sync passes already used (mouths match from shot to shot) unless the provider has
+    twice refused it; otherwise the recommended one (recommend.lipsync), checked first: a model whose input schema does not load, or that does not take a
+    video to re-sync, is skipped for the built-in one."""
+    from . import recommend, routing
+    builtin = AUTO_LIPSYNC.get(provider)
+    if d:
+        jobs = (_read(os.path.join(d, "jobs.json"), {"jobs": []}) or {"jobs": []}).get("jobs", [])
+        used = [j for j in jobs if j.get("kind") == "lipsync" and j.get("provider") == provider and j.get("model") and j.get("state") != "failed"]
+        if used:
+            m = max(used, key=lambda j: j.get("created", 0))["model"]
+            if not routing.failing(d, provider, m):
+                return m
+    rec = recommend.lipsync().get(provider)
+    if rec and rec != builtin:
+        try:
+            if (manifest(provider, rec).get("caps") or {}).get("kind") == "lipsync" and not (d and routing.failing(d, provider, rec)):
+                return rec
+        except (Exception, SystemExit):
+            pass
+    return builtin
 
 
 def manifest(provider: str, model: str, refresh: bool = False) -> dict:
@@ -3274,7 +3297,7 @@ def _auto_lipsync(d: str, store: Store, j: dict) -> None:
     if not prov or not wants_lipsync_pass(d, project, plan, shot):
         return
     child = {"id": uuid.uuid4().hex[:12], "shot_id": j["shot_id"], "plan": j["plan"], "source_shots": j.get("source_shots", []),
-             "shot_start": j["shot_start"], "shot_end": j["shot_end"], "provider": prov, "model": AUTO_LIPSYNC[prov],
+             "shot_start": j["shot_start"], "shot_end": j["shot_end"], "provider": prov, "model": lipsync_model(prov, d),
              "kind": "lipsync", "source_job": j["id"], "auto": True, "overrides": {}, "fix_notes": [], "look": j.get("look"),
              "state": "queued", "provider_job_id": None, "attempts": 0, "created": int(time.time()), "updated": int(time.time()),
              "output": None, "error": None, "cost": None}
@@ -3533,7 +3556,7 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
                 crowded_native.append(sid)       # more speech than the shot holds: the model rushes it or cuts it off
         if lip_prov and wants_lipsync_pass(d, project, plan, shot):
             lip_shots += 1
-            lman = manifest(lip_prov, AUTO_LIPSYNC[lip_prov])
+            lman = manifest(lip_prov, lipsync_model(lip_prov, d))
             secs = payload.get(man["roles"].get("duration", "duration"), 5)
             le = estimate_payload(lip_prov, lman["model"], {**lman, "roles": {**lman["roles"], "duration": "duration"}}, {"duration": secs})
             if e["usd"] is not None and le["usd"] is not None:

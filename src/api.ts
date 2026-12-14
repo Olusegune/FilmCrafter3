@@ -891,7 +891,7 @@ export type MixPreview = { file: string; seconds: number; cues: number; skipped:
 export type OutdatedReport = { takes: { shot: string; take: string; kind: "voice_changed" | "voice_removed" | "voice_added"; why: string; speakers: string[]; kept: boolean; options: string[]; note: string }[];
   cues: { id: string; scene: number; shot: string | null; name: string; why: string; codes: string[] }[]; film: { export: string; changed: string[]; why: string } | null; unchecked_takes: number; clean: boolean };
 export type RecommendStatus = { source: "published" | "built-in"; sequence: number; published: string | null; expires: string | null; notes: string;
-  checked: number | null; updated: number | null; error: string | null; follow: boolean };
+  checked: number | null; updated: number | null; error: string | null; unpublished?: boolean; follow: boolean };
 export type RegistryStatus = { models: number; providers: Record<string, { refreshed: number | null; stale: boolean; last_error: string | null }>; note: string };
 export type RegistryRefresh = { results: Record<string, { ok: boolean; models?: number; error?: string }>; kept: string };
 export type ModelWarnings = { models: { provider: string; model: string; name: string; used_for: string[]; approved: boolean; deprecation: string; availability: string; known: boolean }[];

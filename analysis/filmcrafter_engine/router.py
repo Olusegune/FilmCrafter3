@@ -143,7 +143,7 @@ def equivalent(provider: str, model: str, kind: str = "video", to: str | None = 
             continue
         if fam and fam.get(p):
             return {"provider": p, "model": fam[p], "label": fam["label"], "same_family": True}
-        auto = {"image": render.AUTO_IMAGE, "lipsync": render.AUTO_LIPSYNC}.get(kind, render.AUTO)
+        auto = {"image": render.AUTO_IMAGE, "lipsync": {x: render.lipsync_model(x) for x in render.AUTO_LIPSYNC}}.get(kind, render.AUTO)
         if auto.get(p):
             return {"provider": p, "model": auto[p], "label": "Auto", "same_family": False}
     return None

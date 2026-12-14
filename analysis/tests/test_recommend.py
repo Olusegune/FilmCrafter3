@@ -107,7 +107,7 @@ def test_no_network_keeps_what_was_there():
     def down(url):
         raise ConnectionError("offline")
     st = RC.check(force=True, fetch=down)
-    assert st["sequence"] == 2 and "could not download" in st["error"]
+    assert st["sequence"] == 2 and "no internet connection" in st["error"] and not st["unpublished"]
 
 
 def test_a_kept_file_changed_on_this_computer_is_ignored():
@@ -200,3 +200,87 @@ def test_switched_off_auto_uses_the_built_in_lists_and_downloads_nothing(tmp_pat
     d = film(tmp_path)
     assert routing.pick(project(d), "image", d)["model"] == "fal-ai/nano-banana/edit"
     assert RC.set_following(True)["follow"] and RC.prefs()[("balanced", "image")][0][0] == "nano-banana-3"
+
+
+# ------------------------------------------------------------------ lip-sync and Cheapest follow the list too
+
+from filmcrafter_engine import render as R   # noqa: E402
+
+NEW_LIP = "fal-ai/sync-lipsync/v4"
+
+
+def lip_manifest(kind="lipsync"):
+    return lambda provider, model, refresh=False: {"model": model, "caps": {"kind": kind}, "roles": {}}
+
+
+def test_lipsync_uses_the_built_in_model_until_a_list_names_another(monkeypatch):
+    monkeypatch.setattr(R, "manifest", lip_manifest())
+    assert R.lipsync_model("fal") == R.AUTO_LIPSYNC["fal"]
+    publish(doc(lipsync={"fal": NEW_LIP}))
+    assert R.lipsync_model("fal") == NEW_LIP and R.lipsync_model("kie") == R.AUTO_LIPSYNC["kie"]
+    RC.set_following(False)
+    assert R.lipsync_model("fal") == R.AUTO_LIPSYNC["fal"]
+
+
+@pytest.mark.parametrize("manifest", [lip_manifest("video"), lambda *a, **k: (_ for _ in ()).throw(SystemExit("schema did not load"))])
+def test_a_recommended_lipsync_model_that_does_not_check_out_is_skipped(monkeypatch, manifest):
+    monkeypatch.setattr(R, "manifest", manifest)
+    publish(doc(lipsync={"fal": NEW_LIP}))
+    assert R.lipsync_model("fal") == R.AUTO_LIPSYNC["fal"]
+
+
+def test_a_lipsynced_film_keeps_its_model_until_the_provider_refuses_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "manifest", lip_manifest())
+    publish(doc(lipsync={"fal": NEW_LIP}))
+    old = R.AUTO_LIPSYNC["fal"]
+    d = film(tmp_path, [job(old, kind="lipsync")])
+    assert R.lipsync_model("fal", d) == old
+    d = film(tmp_path, [job(old, kind="lipsync"), job(old, "failed", "lipsync", "unavailable", 2), job(old, "failed", "lipsync", "unavailable", 3)])
+    assert R.lipsync_model("fal", d) == NEW_LIP
+
+
+@pytest.mark.parametrize("bad", [{"google": NEW_LIP}, {"fal": "bad id with spaces"}, ["fal"]])
+def test_a_list_with_a_bad_lipsync_entry_is_refused(bad):
+    assert RC.problems(doc(lipsync=bad))
+
+
+def test_cheapest_may_pick_a_model_the_followed_list_names(monkeypatch):
+    prices = {"fal-ai/nano-banana/edit": 0.04, "fal-ai/nano-banana-3/edit": 0.03}
+    monkeypatch.setattr(routing, "shot_price", lambda p, m: prices.get(m))
+    assert routing._cheapest("image", ("fal",))["model"] != "fal-ai/nano-banana-3/edit"   # unknown to this app: not proven, not picked
+    publish(doc())
+    assert routing._cheapest("image", ("fal",))["model"] == "fal-ai/nano-banana-3/edit"
+    RC.set_following(False)
+    assert routing._cheapest("image", ("fal",))["model"] != "fal-ai/nano-banana-3/edit"
+
+
+class _HTTPError(Exception):
+    def __init__(self, code):
+        super().__init__(f"{code}")
+        self.response = type("R", (), {"status_code": code})()
+
+
+class ConnectionError_(Exception):
+    pass
+
+
+ConnectionError_.__name__ = "ConnectionError"
+
+
+def _raise(e):
+    def f(url):
+        raise e
+    return f
+
+
+def test_nothing_published_yet_is_not_an_error():
+    st = RC.check(force=True, fetch=_raise(_HTTPError(404)))
+    assert st["error"] is None and st["unpublished"] is True and st["source"] == "built-in"
+    st = publish(doc())
+    assert st["unpublished"] is False and st["error"] is None
+
+
+@pytest.mark.parametrize("e,words", [(_HTTPError(503), "answered 503"), (ConnectionError_(), "no internet connection")])
+def test_download_problems_are_said_in_plain_words(e, words):
+    st = RC.check(force=True, fetch=_raise(e))
+    assert words in st["error"] and not st["unpublished"]

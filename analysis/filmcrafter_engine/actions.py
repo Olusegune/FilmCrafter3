@@ -146,11 +146,12 @@ def parse(d: str, text: str, selected: str | None = None, playhead: float | None
     provider = router.find_provider(text)
     try:
         if kind == "lipsync":
-            from .render import AUTO_LIPSYNC
+            from .render import AUTO_LIPSYNC, lipsync_model
             p = provider or next((x for x in ("fal", "kie") if router.available(x)), None)
             if not p or p not in AUTO_LIPSYNC:
                 raise SystemExit("Lip-sync needs a fal.ai or Kie.ai key in Settings.")
-            route = {"provider": p, "model": AUTO_LIPSYNC[p], "label": "Lip-sync", "verified": router.VERIFIED.get((p, AUTO_LIPSYNC[p]))}
+            m = lipsync_model(p, d)
+            route = {"provider": p, "model": m, "label": "Lip-sync", "verified": router.VERIFIED.get((p, m))}
         else:
             if family and router.FAMILIES[family]["kind"] == "image":
                 kind = "image"
