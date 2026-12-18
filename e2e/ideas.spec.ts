@@ -34,6 +34,28 @@ test.describe("a film's own picture on Home", () => {
   });
 });
 
+test.describe("the Export button stays in reach", () => {
+  for (const [w, h] of [[960, 560], [1366, 768]] as const) {
+    test(`at ${w}x${h} the Export button is on screen without scrolling, and stays there when the sheet scrolls`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/docshots.html?scene=exportsheet");
+      await calm(page);
+      const button = page.getByRole("button", { name: "Export video" });
+      const inView = async () => {
+        const b = await button.boundingBox(), s = await page.locator(".sheet").boundingBox();
+        return !!b && !!s && b.y >= s.y && b.y + b.height <= s.y + s.height + 1 && b.y + b.height <= h;
+      };
+      expect(await inView()).toBe(true);
+      await page.locator(".sheet").evaluate((el) => { el.scrollTop = el.scrollHeight / 2; });
+      expect(await inView()).toBe(true);
+      await page.locator(".sheet").evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      expect(await inView()).toBe(true);
+      await button.click();                                   // and it still works
+      await expect(page.locator(".export-ready")).toContainText("Your film is ready.");
+    });
+  }
+});
+
 test.describe("the ready screen after an export", () => {
   const exportIt = async (page: Page, scene: string) => {
     await page.goto(`/docshots.html?scene=${scene}`);

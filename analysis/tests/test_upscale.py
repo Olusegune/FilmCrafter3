@@ -160,6 +160,33 @@ def test_an_upscaled_take_is_added_chosen_for_export_and_the_original_take_can_b
     assert library.shot_state(d)["S01-01"]["approved"] == "v1"
 
 
+KIE_NOTE = "URL of the video to upscale (File URL after upload, not file content; Accepted types: video/mp4, video/quicktime, video/x-matroska; Max size: 50.0MB)"
+
+
+@pytest.mark.parametrize("note,expect", [(KIE_NOTE, 50 * 1024 ** 2), ("Max size: 512KB", 512 * 1024), ("maximum file size 1.5 GB", int(1.5 * 1024 ** 3)), ("The video to upscale", None), ("", None)])
+def test_the_size_limit_is_read_from_the_tools_own_words(note, expect):
+    assert U.size_limit(kie("topaz/video-upscale", f("video_url", required=True, description=note)), "video") == expect
+
+
+def test_a_take_bigger_than_the_tool_takes_is_refused_before_it_is_uploaded(proj, monkeypatch):
+    d, out = proj
+    monkeypatch.setattr(R, "manifest", lambda prov, model, refresh=False: kie("topaz/video-upscale", f("video_url", required=True, description="Max size: 1KB")))
+    open(os.path.join(d, "generations", "v1.mp4"), "wb").write(b"v" * 2048)
+    fake = Fake(out)
+    with pytest.raises(SystemExit) as e:
+        U.start(d, "kie-topaz-video", "take", None, "v1", 2, fake)
+    assert "nothing was charged" in str(e.value) and "at most" in str(e.value)
+    assert fake.uploaded == [] and fake.submitted == [] and U.load(d) == []          # nothing uploaded, sent or recorded as waiting
+
+
+def test_a_take_within_the_limit_is_sent_as_before(proj, monkeypatch):
+    d, out = proj
+    monkeypatch.setattr(R, "manifest", lambda prov, model, refresh=False: kie("topaz/video-upscale", f("video_url", required=True, description=KIE_NOTE), f("upscale_factor", enum=["1", "2", "4"])))
+    fake = Fake(out)
+    U.start(d, "kie-topaz-video", "take", None, "v1", 2, fake)
+    assert len(fake.uploaded) == 1 and len(fake.submitted) == 1
+
+
 def test_only_a_finished_video_take_can_be_upscaled(proj):
     d, out = proj
     for job, why in (("nope", "finished take"), (None, "finished take")):

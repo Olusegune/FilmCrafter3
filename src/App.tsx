@@ -17,6 +17,7 @@ import type { StoryKind } from "./api";
 import type { StudioSheet } from "./guideSteps";
 import "./styles.css";
 import "./motion.css";
+import { offerRecovery } from "./recover";
 
 type View =
   | { name: "home" }
@@ -58,6 +59,7 @@ export default function App() {
         setToast("");
       }
       if (await api.isFilm(dir)) { setView({ name: "film", dir: filmDirOfDoc(dir) }); return; }
+      if (await offerRecovery(dir) && await api.isFilm(dir)) { setView({ name: "film", dir: filmDirOfDoc(dir) }); return; }   // a film that lost film.json: put it back from its own backup first
       const p = await api.loadProject(dir);
       if ((p.project as { film?: boolean }).film) { setView({ name: "studio", project: p }); return; }     // a film's render project saved on its own (File, Save as One File) opens in the Studio
       setError(LEGACY);                              // FilmCrafter opens films; a music-video project belongs in PULSEFRAME

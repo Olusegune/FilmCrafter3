@@ -72,6 +72,15 @@ def test_a_picture_cutaway_appears_on_exactly_its_frames_and_nothing_else_change
     assert n(got["path"]) == 1
 
 
+def test_the_export_check_does_not_call_a_picture_cutaway_a_frozen_picture(film, media):
+    t = setup(film, media, "red")
+    put(film, t, "b1", 0.5, 3.0)                                             # a still picture for 3 s: longer than the check's frozen-picture threshold
+    got = E.build(film, "youtube")
+    what = [(f["level"], f["what"]) for f in got["check"]["findings"]]
+    assert not any("does not move" in w for _, w in what), what
+    assert any(l == "note" and "B-roll" in w for l, w in what), what
+
+
 def test_the_shots_own_frames_outside_the_cutaway_are_untouched(film, media, tmp_path):
     plain = export(film)
     t = setup(film, media, "red")
