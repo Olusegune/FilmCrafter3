@@ -209,3 +209,20 @@ describe("the emotional arc check", () => {
     expect(await screen.findByText(/at least two scenes/)).toBeInTheDocument();
   });
 });
+
+describe("a breakdown field", () => {
+  const row = (field: PField) => <FieldRow id="t" label="May mean" field={field} onSave={() => {}} onReset={() => {}} onKeep={() => {}} />;
+  it("keeps what you type when the screen redraws with the same words, and takes new words from the engine", () => {
+    const { rerender } = render(row(f("A draft")));
+    const box = screen.getByLabelText("May mean") as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: "My own words" } });
+    rerender(row(f("A draft")));
+    expect(box.value).toBe("My own words");
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    rerender(row(f("My own words", "you", "your edit")));
+    expect(box.value).toBe("My own words");
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    rerender(row(f("A new draft")));
+    expect(box.value).toBe("A new draft");
+  });
+});

@@ -38,7 +38,9 @@ export function FieldRow({ id, label, hint, field, onSave, onReset, onKeep, busy
   id: string; label: string; hint?: string; field: PField; onSave: (v: string) => void; onReset: () => void; onKeep: () => void; busy?: boolean;
 }) {
   const [text, setText] = useState(field.value);
-  useEffect(() => setText(field.value), [field.value, field.source]);
+  // Follow a new value from the engine during render, not in an effect: an effect runs after the first paint, so a key typed before it ran was overwritten by the value the box already had.
+  const [shownFor, setShownFor] = useState(`${field.source}\u0000${field.value}`);
+  if (shownFor !== `${field.source}\u0000${field.value}`) { setShownFor(`${field.source}\u0000${field.value}`); setText(field.value); }
   const dirty = text !== field.value;
   const mine = field.source === "you";
   return (
