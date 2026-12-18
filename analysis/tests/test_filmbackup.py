@@ -139,6 +139,78 @@ def test_a_damaged_film_json_is_reported_kept_and_recovered_from_its_bak_never_t
     assert open(p, "rb").read() == b"{broken"                          # left exactly as it was
 
 
+# ---------------------------------------------------------------- a folder that lost film.json (a copy that stopped part way)
+def lose(d, *rels):
+    for r in rels:
+        os.remove(os.path.join(d, *r.split("/")))
+
+
+def test_a_film_that_has_its_main_file_is_not_offered_recovery(tmp_path):
+    d = film(tmp_path)
+    filmbackup.make(d)
+    assert filmbackup.missing(d) == {"available": False}
+    with pytest.raises(SystemExit, match="not missing"):
+        filmbackup.recover(d)
+
+
+def test_a_lost_main_file_is_put_back_with_what_else_is_missing_and_nothing_there_is_overwritten(tmp_path):
+    d = film(tmp_path)
+    filmbackup.make(d)
+    j = lambda p, o: (tmp_path / "My Film" / p).write_text(json.dumps(o), encoding="utf-8")
+    j("voice/cast.json", {"people": {"Lila": {"voice": "newer"}}})          # changed after the backup: must be kept as it is now
+    lose(d, "film.json", "script/versions/v001.json")
+    offer = filmbackup.missing(d)
+    assert offer["available"] is True and offer["files"] == 2 and offer["at"] > 0
+    res = filmbackup.recover(d)
+    assert res["recovered"] == 2
+    assert json.loads((tmp_path / "My Film" / "film.json").read_text())["title"] == "My Film"
+    assert json.loads((tmp_path / "My Film" / "script" / "versions" / "v001.json").read_text()) == {"text": "INT. ROOM"}
+    assert json.loads((tmp_path / "My Film" / "voice" / "cast.json").read_text())["people"]["Lila"]["voice"] == "newer"
+    assert (tmp_path / "My Film" / "shots_media" / "a.mp4").read_bytes() == b"\0" * 100                # media untouched
+    assert filmbackup.missing(d) == {"available": False}                                               # it is a film again
+
+
+def test_the_newest_whole_backup_is_used_and_a_damaged_newer_one_is_passed_over(tmp_path):
+    d = film(tmp_path)
+    filmbackup.make(d)
+    (tmp_path / "My Film" / "film.json").write_text(json.dumps({"story": {"original": "v001"}, "title": "Second"}), encoding="utf-8")
+    filmbackup.make(d)
+    newest = os.path.join(d, "backups", filmbackup.list_backups(d)[0]["name"])
+    with zipfile.ZipFile(newest) as z:
+        items = {n: z.read(n) for n in z.namelist()}
+    items["files/film.json"] = b'{"title": "tampered"}'                                                # no longer matches its SHA-256
+    with zipfile.ZipFile(newest, "w") as z:
+        for n, b in items.items():
+            z.writestr(n, b)
+    lose(d, "film.json")
+    filmbackup.recover(d)
+    assert json.loads((tmp_path / "My Film" / "film.json").read_text())["title"] == "My Film"          # from the older, whole backup
+
+
+def test_no_usable_backup_means_no_offer_and_nothing_changes(tmp_path):
+    d = film(tmp_path)
+    lose(d, "film.json")
+    assert filmbackup.missing(d) == {"available": False}
+    with pytest.raises(SystemExit, match="no whole backup"):
+        filmbackup.recover(d)
+    assert not os.path.exists(os.path.join(d, "film.json"))
+
+
+def test_waiting_work_is_not_sent_after_a_recovery(tmp_path):
+    d = film(tmp_path)
+    filmbackup.make(d)
+    lose(d, "film.json")
+    held = []
+    import filmcrafter_engine.render as R
+    orig = R.hold_queued
+    R.hold_queued = lambda folder, why: held.append((folder, why)) or 0
+    try:
+        filmbackup.recover(d)
+    finally:
+        R.hold_queued = orig
+    assert held == [(d, R.HELD_RESTORE)]
+
+
 def test_the_cli_reports_in_the_engine_event_format(tmp_path, capsys):
     d = film(tmp_path)
     assert filmbackup.main(["make", d, "cli"]) == 0

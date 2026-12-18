@@ -447,6 +447,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
         planned = {"error": f"The planned sound could not be mixed ({type(e).__name__}); the film was made without it."}
     length = sum(s[3] for s in segments) / FPS if win else duration
     vin = ["-f", "concat", "-safe", "0", "-i", listfile]
+    still_spans: list[tuple[float, float]] = []               # where a picture cutaway stands still on purpose (told to the export check)
     if edited and _editing.Q.broll_tracks(cut) and not animatic:           # the film's cutaways, laid over the assembled picture (broll_compose.py: the same for the finished film and every preview)
         from . import broll_compose
         emit(event="progress", stage="laying B-roll over the film", progress=0.925)
@@ -455,6 +456,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
             _run([*vin, "-c:v", "copy", assembled + ".tmp.mp4"])
             os.replace(assembled + ".tmp.mp4", assembled)
         composed = broll_compose.compose(d, cut, assembled, w, h, FPS, base, sum(s[3] for s in segments), work, enc, _run, edit_notes)
+        still_spans = [(L["f0"] / FPS, (L["f0"] + L["frames"]) / FPS) for L in broll_compose.layers(d, cut, base, sum(s[3] for s in segments), [], FPS) if L["kind"] == "still"]
         if composed != assembled:
             vin = ["-i", composed]
     elif edited and _editing.Q.broll_tracks(cut):
@@ -484,7 +486,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     try:                                                      # the finished file is read back once and compared with what was asked for; a check that cannot run never costs the film
         from . import exportcheck
         emit(event="progress", stage="checking the finished film", progress=0.99)
-        check = exportcheck.verify(out_path, duration, fps=FPS, expect_sound=bool(song and os.path.isfile(song)), draft=rendered < shot_count)
+        check = exportcheck.verify(out_path, duration, fps=FPS, expect_sound=bool(song and os.path.isfile(song)), draft=rendered < shot_count, stills=still_spans)
     except Exception as e:
         check = {"ok": None, "checked": False, "findings": [{"level": "note", "what": f"The finished film could not be checked ({type(e).__name__})."}]}
     emit(event="progress", stage="done", progress=1.0)

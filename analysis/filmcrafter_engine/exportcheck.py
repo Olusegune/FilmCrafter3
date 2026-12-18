@@ -20,6 +20,7 @@ LENGTH_SLACK = 0.12          # seconds the picture may differ from the length as
 SOUND_SLACK = 0.35           # seconds the sound may differ from the picture (the audio codec pads a little)
 BLACK_MIN = 1.0              # a black stretch this long is worth a look
 FREEZE_MIN = 2.5             # so is a frozen one
+STILL_SLACK = 0.25           # a frozen stretch this close to a picture cutaway's edges is the cutaway
 TIMEOUT = 900
 
 
@@ -41,9 +42,19 @@ def _pairs(starts: list[float], ends: list[float], durations: list[float] | None
     return out
 
 
-def verify(path: str, expected_seconds: float, *, fps: int = 24, expect_sound: bool | None = None, draft: bool = False) -> dict:
+def _uncovered(a: float, b: float, covered: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The parts of a..b that none of `covered` explains (each widened by STILL_SLACK, since the detector's edges are not frame-exact)."""
+    parts = [(a, b)]
+    for c0, c1 in sorted(covered):
+        c0, c1 = c0 - STILL_SLACK, c1 + STILL_SLACK
+        parts = [q for x, y in parts for q in ((x, min(y, c0)), (max(x, c1), y)) if q[1] - q[0] > 0]
+    return parts
+
+
+def verify(path: str, expected_seconds: float, *, fps: int = 24, expect_sound: bool | None = None, draft: bool = False,
+           stills: list[tuple[float, float]] | None = None) -> dict:
     """What the finished file really holds, and what is wrong with it. `expect_sound` is True when the export laid voices, cues or a song; `draft` is True when some shots are slates (a frozen
-    picture is then expected and is not called a fault)."""
+    picture is then expected and is not called a fault). `stills` are the seconds where a picture (not a video) is laid over the film as B-roll: the picture is meant to stand still there."""
     findings: list[dict] = []
 
     def add(level: str, what: str, where: tuple[float, float] | None = None):
@@ -84,8 +95,14 @@ def verify(path: str, expected_seconds: float, *, fps: int = 24, expect_sound: b
         fr_e.append(end_of_film)
     freeze = _pairs(fr_s, fr_e)
     if freeze and not draft:
+        explained = 0.0
         for a, b in freeze[:10]:
-            add("look", f"The picture does not move from {a:.1f} s to {b:.1f} s.", (a, b))
+            left = [q for q in _uncovered(a, b, stills or []) if q[1] - q[0] >= FREEZE_MIN]
+            explained += (b - a) - sum(y - x for x, y in _uncovered(a, b, stills or []))
+            for x, y in left:
+                add("look", f"The picture does not move from {x:.1f} s to {y:.1f} s.", (x, y))
+        if explained >= 0.5:
+            add("note", f"The picture stands still for {explained:.1f} s where a picture is laid over the film as B-roll (expected).")
     elif freeze and draft:
         add("note", f"{len(freeze)} still stretch{'es' if len(freeze) > 1 else ''} (expected: some shots are still slates in this draft).")
     if audio:

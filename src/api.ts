@@ -357,6 +357,8 @@ export const api = {
   frames: <T = unknown>(dir: string, action: "get" | "set" | "start" | "chain" | "support" | "options" | "choose" | "use_image" | "use_start" | "extend_info",
                         data: Record<string, unknown> = {}) => noteChange("frames", action, invoke<T>("frames", { dir, action, data })),
   isFilm: (path: string) => invoke<boolean>("is_film", { path }),
+  /** A film folder that lost its film.json: is there a whole backup to put it back from (`apply` false), or put it back (`apply` true). Never overwrites a file. */
+  recoverFilm: (path: string, apply: boolean) => invoke<{ available?: boolean; at?: number; files?: number; recovered?: number }>("recover_film", { path, apply }),
   shots: <T = ShotsView>(action: "get" | "breakdown" | "shot" | "set" | "add" | "duplicate" | "delete" | "move" | "merge" | "split" | "suggest" | "command" | "principles" | "blocking", target: string, data: Record<string, unknown> = {}) =>
     invoke<T>("film_shots", { action, target, data }),
   voice: <T = VoiceStatus>(action: "status" | "match" | "import" | "remove", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_voice", { action, target, data }),

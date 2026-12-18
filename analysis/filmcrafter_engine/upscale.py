@@ -97,6 +97,29 @@ def build_payload(man: dict, media: str, url: str, factor: int) -> dict:
     return {k: v for k, v in payload.items() if v is not None and k in fields}
 
 
+SIZE_NOTE = re.compile(r"max(?:imum)?\s*(?:file\s*)?size\s*[:=]?\s*([\d.]+)\s*(KB|MB|GB)\b", re.I)
+
+
+def size_limit(man: dict, media: str) -> int | None:
+    """The largest file, in bytes, that the tool's own schema says its picture or video field takes (Kie writes "Max size: 50.0MB"), or None when it states none."""
+    for f in man["inputs"]:
+        if MEDIA_NAME[media].match(f["name"]):
+            m = SIZE_NOTE.search(f.get("description") or "")
+            if m:
+                return int(float(m.group(1)) * {"KB": 1024, "MB": 1024 ** 2, "GB": 1024 ** 3}[m.group(2).upper()])
+    return None
+
+
+def check_size(man: dict, media: str, path: str) -> None:
+    """Refuse a file the tool says it will not take, before it is uploaded or anything is charged."""
+    limit = size_limit(man, media)
+    size = os.path.getsize(path)
+    if limit and size > limit:
+        mb = lambda n: f"{n / 1024 ** 2:.1f} MB"
+        raise SystemExit(f"Not sent (nothing was charged). This {'video' if media == 'video' else 'picture'} is {mb(size)}, and {man.get('title') or man.get('model')} "
+                         f"takes at most {mb(limit)}. Choose a shorter take, or another upscaler.")
+
+
 def _pick_factor(f: dict, factor: int):
     enum = f.get("enum")
     typ = f.get("type")
@@ -159,6 +182,7 @@ def start(d: str, tool_id: str, kind: str, shot: str | None = None, job: str | N
             raise SystemExit("Choose a finished take to upscale.")
         shot, src_path, src_id = src["shot_id"], _local(d, src["output"]), src["id"]
     man = R.manifest(t["provider"], t["model"])
+    check_size(man, t["media"], src_path)
     p = provider or R.PROVIDERS[t["provider"]]()
     url = R._upload_cached(d, p, src_path)
     payload = build_payload(man, t["media"], url, factor)

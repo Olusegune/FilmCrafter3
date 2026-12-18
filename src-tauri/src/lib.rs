@@ -2682,6 +2682,27 @@ async fn film_backup(app: AppHandle, action: String, target: String, name: Optio
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "film_backup", &args, &[])).await.map_err(err)?
 }
 
+/// The folder of a film that has lost its film.json but still has its backups folder. Only a folder or a `.filmcrafter` document is accepted.
+fn film_to_recover(path: &str) -> Option<PathBuf> {
+    let p = PathBuf::from(path);
+    let dir = if p.is_file() {
+        if !p.extension().and_then(|x| x.to_str()).is_some_and(|x| x.eq_ignore_ascii_case(DOC_EXT)) { return None; }
+        p.parent()?.to_path_buf()
+    } else {
+        p
+    };
+    (dir.is_dir() && !dir.join("film.json").exists() && dir.join("backups").is_dir()).then_some(dir)
+}
+
+/// Check (`apply` false) or carry out (`apply` true) putting back a film's lost records from its own newest whole backup. Never overwrites a file; free and local.
+#[tauri::command]
+async fn recover_film(app: AppHandle, path: String, apply: bool) -> Result<Value, String> {
+    let Some(dir) = film_to_recover(&path) else { return Ok(json!({"available": false})) };
+    let action = if apply { "recover" } else { "missing" };
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.filmbackup".into(), action.into(), dir.to_string_lossy().into()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "film_backup", &args, &[])).await.map_err(err)?
+}
+
 /// Open a .filmpack file (or a .pulse from an earlier version): unpack it into the projects folder under a new name and return that folder.
 #[tauri::command]
 async fn open_pulse(app: AppHandle, path: String) -> Result<String, String> {
@@ -3121,7 +3142,7 @@ pub fn run() {
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
-            save_project, save_project_as, pack_film, backups, film_backup, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
+            save_project, save_project_as, pack_film, backups, film_backup, recover_film, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
@@ -3262,6 +3283,25 @@ mod tests {
             assert!(require_spend(None, "d", command, action, &json!({"provider": "comfyui"})).is_ok(), "local work is free");
         }
         assert!(require_spend(None, "d", "refgen", "estimate", &json!({"provider": "kie"})).is_ok(), "looking is free");
+    }
+
+    #[test]
+    fn only_a_film_folder_without_its_main_file_and_with_backups_is_offered_recovery() {
+        let d = std::env::temp_dir().join(format!("fc-recover-{}", new_token().unwrap()));
+        fs::create_dir_all(d.join("backups")).unwrap();
+        let doc = d.join("My Film.filmcrafter");
+        fs::write(&doc, "{}").unwrap();
+        assert_eq!(film_to_recover(&d.to_string_lossy()), Some(d.clone()), "the folder");
+        assert_eq!(film_to_recover(&doc.to_string_lossy()), Some(d.clone()), "its document");
+        let other = d.join("notes.txt");
+        fs::write(&other, "x").unwrap();
+        assert_eq!(film_to_recover(&other.to_string_lossy()), None, "any other file is not a way in");
+        fs::write(d.join("film.json"), "{}").unwrap();
+        assert_eq!(film_to_recover(&d.to_string_lossy()), None, "a film that has its main file");
+        fs::remove_file(d.join("film.json")).unwrap();
+        fs::remove_dir_all(d.join("backups")).unwrap();
+        assert_eq!(film_to_recover(&d.to_string_lossy()), None, "no backups folder");
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Fixed:
+- **A film that lost its main file can be put back.** If `film.json` is gone (for example a copy that stopped part way), opening the film offers to put the missing records back from the film's own newest whole backup. Nothing in the folder is overwritten, no picture, video or sound is touched, and anything that was waiting to be sent is not sent.
+- **The Export button stays in view.** It used to scroll below the list of shapes, captions and on-screen text, out of sight on a small window.
+- **Picture B-roll is no longer called a frozen picture.** The check after an export said "The picture does not move" for a still picture laid over the film as a cutaway longer than 2.5 seconds. It now says the still is expected there, and still flags a frozen stretch anywhere else.
+- **An upscale that the service would refuse for its size is stopped before the upload.** Kie's Topaz video upscaler takes at most 50 MB. The limit is read from each tool's own published details, and nothing is uploaded or charged.
+
 ## 0.64.0 (2026-12-14)
 
 New:

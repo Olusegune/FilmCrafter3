@@ -11,6 +11,7 @@ a restore first takes a snapshot of the current state (so it can be undone), wri
 puts back the voice ledger (it records what was spent: going back in time must not hide spending). Nothing here touches the network or the media.
 
   python -m filmcrafter_engine.filmbackup make|list|verify|restore <film_dir> [name]
+  python -m filmcrafter_engine.filmbackup missing|recover <folder>     (a film folder that has lost film.json: put back what is missing from its newest whole backup)
 """
 from __future__ import annotations
 
@@ -198,10 +199,69 @@ def restore(d: str, name: str) -> dict:
     return {"restored": os.path.basename(name), "files": done, "kept_as_is": skipped, "undo": before.get("latest")}
 
 
+def _recovery_source(d: str) -> dict | None:
+    """The newest backup that is whole (every file matches its SHA-256) and holds a readable film.json, or None."""
+    for b in list_backups(d):
+        if b.get("damaged"):
+            continue
+        try:
+            info = verify(d, b["name"])
+            if "film.json" not in info["files"]:
+                continue
+            with zipfile.ZipFile(os.path.join(_root(d), b["name"])) as z:
+                json.loads(z.read("files/film.json").decode("utf-8-sig"))
+        except (SystemExit, OSError, KeyError, ValueError, zipfile.BadZipFile):
+            continue
+        return info
+    return None
+
+
+def _absent(d: str, files: list[str]) -> list[str]:
+    return [rel for rel in files if not os.path.exists(os.path.join(d, *rel.split("/")))]
+
+
+def missing(d: str) -> dict:
+    """Whether a folder that lost its film.json can get it back from its own backups. Changes nothing."""
+    if _is_film(d):
+        return {"available": False}
+    src = _recovery_source(d)
+    if not src:
+        return {"available": False}
+    return {"available": True, "at": src["at"], "backup": src["name"], "files": len(_absent(d, src["files"]))}
+
+
+def recover(d: str) -> dict:
+    """Put back the records a film folder has lost, from its newest whole backup. A file that is there is never overwritten (only what is missing is written), film.json goes
+    last (until it is there the folder is not a film, so a stop part way can simply be run again), and nothing that was waiting to be sent is sent afterwards. A missing voice ledger is
+    put back too: an older record of what was spent hides less than none."""
+    if _is_film(d):
+        raise SystemExit("This film is not missing its main file. Nothing was changed.")
+    src = _recovery_source(d)
+    if not src:
+        raise SystemExit("There is no whole backup of this film in its folder. Nothing was changed.")
+    real = os.path.realpath(d)
+    put: list[str] = []
+    with zipfile.ZipFile(os.path.join(_root(d), src["name"])) as z:
+        for rel in sorted(_absent(d, src["files"]), key=lambda r: r == "film.json"):
+            target = os.path.realpath(os.path.join(d, *rel.split("/")))
+            if not target.startswith(real + os.sep):
+                continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            try:
+                with open(target, "xb") as out:                     # "x": never over a file that appeared in the meantime
+                    out.write(z.read("files/" + rel))
+            except FileExistsError:
+                continue
+            put.append(rel)
+    from . import render
+    render.hold_queued(d, render.HELD_RESTORE)
+    return {"recovered": len(put), "at": src["at"], "backup": src["name"]}
+
+
 def main(argv: list[str]) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="filmbackup")
-    ap.add_argument("action", choices=["make", "list", "verify", "restore"])
+    ap.add_argument("action", choices=["make", "list", "verify", "restore", "missing", "recover"])
     ap.add_argument("film")
     ap.add_argument("name", nargs="?", default="")
     a = ap.parse_args(argv)
@@ -211,6 +271,8 @@ def main(argv: list[str]) -> int:
             res = make(d, a.name or "auto")
         elif a.action == "list":
             res = {"backups": list_backups(d)}
+        elif a.action in ("missing", "recover"):
+            res = missing(d) if a.action == "missing" else recover(d)
         elif not a.name:
             raise SystemExit("Choose which backup.")
         elif a.action == "verify":

@@ -50,6 +50,32 @@ def test_a_frozen_stretch_is_a_look_in_a_finished_film_and_a_note_in_a_draft(tmp
     assert not any("does not move" in w for _, w in levels(d)) and any(l == "note" and "still" in w for l, w in levels(d))
 
 
+def frozen_middle(tmp_path):
+    """10 s of moving picture whose frames 48 to 191 (2 s to 8 s) are one held frame."""
+    return make(tmp_path / "mid.mp4", seconds=10, extra_vf="loop=loop=143:size=1:start=48,trim=end_frame=240,setpts=N/24/TB")
+
+
+def test_a_still_where_a_picture_cutaway_sits_is_expected_not_a_problem(tmp_path):
+    p = frozen_middle(tmp_path)
+    plain = X.verify(p, 10.0, expect_sound=True)
+    assert any(l == "look" and "does not move" in w for l, w in levels(plain)), levels(plain)          # the stretch is really there
+    r = X.verify(p, 10.0, expect_sound=True, stills=[(2.0, 8.0)])
+    assert not any("does not move" in w for _, w in levels(r)), levels(r)
+    assert any(l == "note" and "B-roll" in w and "expected" in w for l, w in levels(r)), levels(r)
+
+
+def test_a_still_that_runs_well_past_its_picture_cutaway_is_still_flagged(tmp_path):
+    r = X.verify(frozen_middle(tmp_path), 10.0, expect_sound=True, stills=[(2.0, 4.0)])           # the cutaway explains 2 s of the 6
+    look = [f for f in r["findings"] if f["level"] == "look" and "does not move" in f["what"]]
+    assert len(look) == 1 and 3.9 < look[0]["from"] < 4.5 and look[0]["to"] > 7.5, r["findings"]
+
+
+def test_a_short_leftover_beside_a_picture_cutaway_is_not_flagged():
+    assert X._uncovered(2.0, 8.0, [(2.0, 8.0)]) == []
+    assert X._uncovered(1.9, 8.1, [(2.0, 8.0)]) == []                                             # the detector's edges are not frame-exact
+    assert X._uncovered(0.0, 10.0, [(2.0, 4.0), (6.0, 8.0)]) == [(0.0, 1.75), (4.25, 5.75), (8.25, 10.0)]
+
+
 def test_no_sound_is_said_and_silent_sound_is_a_look(tmp_path):
     none = X.verify(make(tmp_path / "mute.mp4", sound=False), 6.0, expect_sound=True)
     assert any(l == "look" and "no sound track" in w for l, w in levels(none))
