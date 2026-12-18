@@ -1,6 +1,7 @@
 name: Build
 
-# Runs by itself on every pull request into main and every push to main: the checks and engine tests only, never the installers.
+# Runs by itself on every pull request into main and every push to main: the checks and engine tests only, never the installers, and on Windows and Linux only.
+# The repository is private, where a macOS minute counts ten times against the free allowance, so the macOS jobs run only when the build is started by hand.
 # Installers are built only when started by hand from the Actions tab ("Run workflow" with "Build Windows and macOS installers" ticked), or for a v* tag started by hand.
 # Pushing a tag starts nothing, so a release is never made by itself.
 on:
@@ -49,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["windows-latest", "macos-latest"]') || fromJSON('["windows-latest"]') }}   # macOS only when started by hand
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -72,6 +73,7 @@ jobs:
 
   macos-compile:
     name: macOS compile check
+    if: github.event_name == 'workflow_dispatch'                              # macOS only when started by hand (the installers, which need it, are too)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -107,7 +109,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["windows-latest", "macos-latest"]') || fromJSON('["windows-latest"]') }}   # macOS only when started by hand
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
