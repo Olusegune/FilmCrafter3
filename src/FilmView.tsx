@@ -9,6 +9,8 @@ import { CastWorld } from "./CastWorld";
 import { ShotLab } from "./ShotLab";
 import { MakeFilm, type MakeTab } from "./MakeFilm";
 import { FirstFilm } from "./FirstFilm";
+import { NoticeCentre } from "./NoticeCentre";
+import { notify } from "./notices";
 import { FilmRail, railSteps } from "./FilmRail";
 import type { StudioSheet } from "./guideSteps";
 import { NextStep } from "./NextStep";
@@ -24,6 +26,7 @@ import { LADDER, ladderAt, minutes, neighbours, openAdvice, sceneLine, stageBadg
 export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { dir: string; onHome: () => void; onSettings: () => void; onStudio?: (renderDir: string, sheet?: StudioSheet) => void; initialStage?: string }) {
   const [f, setF] = useState<FilmStatus | null>(null);
   const [err, setErr] = useState("");
+  useEffect(() => { if (err) notify({ title: "That did not work", text: err, tone: "error" }); }, [err]);     // kept in the notification centre too
   const [busy, setBusy] = useState("");
   const [writing, setWriting] = useState(false);
   const [scene, setScene] = useState<number | null>(null);
@@ -102,7 +105,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
 
   return (
     <div className="film-shell">
-    <FilmRail steps={railSteps({ pro: studio, progress, active: activeId, go: goStage })} onHome={onHome} onSettings={onSettings} hasShots={hasShots} onTool={(id) => { if (onStudio) void toStudio(id); }} />
+    <FilmRail steps={railSteps({ pro: studio, progress, active: activeId, go: goStage })} onHome={onHome} onSettings={onSettings} hasShots={hasShots} onTool={(id) => { if (onStudio) void toStudio(id); }} bell={<NoticeCentre />} />
     <div className="film">
       <header className="film-top">
         <button className="btn ghost sm" onClick={onHome}>‹ Home</button>

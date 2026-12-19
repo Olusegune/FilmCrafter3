@@ -39,8 +39,8 @@ const moreStored = (): boolean => { try { return localStorage.getItem("pf-rail-m
  * (a tick when a step is done, a dot on the one to do next), the tools, a More/Fewer switch for the less common tools, and Settings. What a tool does is decided by the screen it is pressed on:
  * the timeline Studio opens it in place, any other screen takes you to the Studio with it open.
  */
-export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTool, badges, alwaysMore }: {
-  steps: RailStep[]; onHome: () => void; onSettings?: () => void; onTool: (id: ToolId) => void; hasShots: boolean; activeTool?: ToolId | null; badges?: Partial<Record<ToolId, number>>; alwaysMore?: boolean;
+export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTool, badges, alwaysMore, bell }: {
+  steps: RailStep[]; onHome: () => void; onSettings?: () => void; onTool: (id: ToolId) => void; hasShots: boolean; activeTool?: ToolId | null; badges?: Partial<Record<ToolId, number>>; alwaysMore?: boolean; bell?: ReactNode;
 }) {
   const [more, setMore] = useState(moreStored);
   const toggle = () => setMore((v) => { try { localStorage.setItem("pf-rail-more", v ? "0" : "1"); } catch { /* remembering it is a convenience only */ } return !v; });
@@ -56,6 +56,7 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
     <nav className="rail film-rail" aria-label="Main">
       <div className="logo"><I.Mark size={26} /></div>
       <button data-k="home" onClick={onHome} title="Home: all your films"><I.Home /><span>Home</span></button>
+      {bell}                                                              {/* at the top, under Home: on a short window the rail scrolls, and what needs you must never be below the fold */}
       <div className="rail-sep" role="separator" />
       {steps.map((it) => (
         <button key={it.id} data-k={it.id} className={[it.active ? "active" : "", it.done ? "done" : "", it.next ? "next" : ""].filter(Boolean).join(" ")} disabled={it.disabled} onClick={it.onClick}

@@ -151,7 +151,8 @@ export default function App() {
       {restoring && (current || filmDir) && <BackupsSheet dir={current?.dir ?? null} filmDir={filmDir} onClose={() => setRestoring(false)}
                                              onRestored={() => { setRestoring(false); if (current) openProject(current.dir); else if (filmDir) window.location.reload(); say("Restored. The state before is kept as a backup."); }} />}
       {error && <div className="toast glass" role="alert"><div className="t" style={{ color: "var(--error)" }}>Could not open</div>
-        <div className="s">{error}</div><div style={{ textAlign: "right", marginTop: 10 }}><button className="btn" onClick={() => setError("")}>OK</button></div></div>}
+        <div className="s">{error}</div><div className="toast-acts"><button className="btn ghost" onClick={() => setError("")}>Dismiss</button>
+        <button className="btn primary" onClick={() => { setError(""); void chooseProject(); }}>Open another…</button></div></div>}
     </>
   );
 }

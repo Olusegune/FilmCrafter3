@@ -34,8 +34,8 @@ test.describe("the Studio's header", () => {
 });
 
 test.describe("the rail", () => {
-  const CLOSED = ["Home", "Story", "Cast", "Studio", "Export", "Project", "Library", "Looks", "Review", "AI Agent", "More", "Settings"];
-  const names = (page: Page) => page.locator(".rail button").evaluateAll((bs) => bs.map((b) => (b.textContent ?? "").trim()));
+  const CLOSED = ["Home", "Notices", "Story", "Cast", "Studio", "Export", "Project", "Library", "Looks", "Review", "AI Agent", "More", "Settings"];
+  const names = (page: Page) => page.locator(".rail button").evaluateAll((bs) => bs.map((b) => (b.querySelector("span")?.textContent ?? b.textContent ?? "").trim()));
   test("shows the path first (Studio, Review, Export) and keeps the other tools behind More", async ({ page }) => {
     await open(page, "studio");
     expect(await names(page)).toEqual(CLOSED);
@@ -93,4 +93,26 @@ test.describe("Connections", () => {
     expect(Math.max(...heights)).toBeLessThan(24);                                                      // one line
     await expect(page.getByRole("button", { name: /^Remove the .* key$/ }).first()).toBeVisible();
   });
+});
+
+test.describe("the notification centre", () => {
+  for (const [w, h] of [[960, 560], [1440, 800]] as const) {
+    test(`the bell, and the list it opens, fit the window at ${w}×${h}, and a failed shot opens from it`, async ({ page }) => {
+      await open(page, "studionotices", w, h);
+      await page.waitForTimeout(800);
+      const bell = page.locator('.rail [data-k="notices"]');
+      const vb = await bell.boundingBox();
+      expect(vb && vb.y >= 0 && vb.y + vb.height <= h, "the bell is on screen without scrolling the rail").toBe(true);
+      await bell.click();
+      const list = page.getByRole("dialog", { name: "Notices" });
+      await expect(list).toBeVisible();
+      const lb = (await list.boundingBox())!;
+      expect(lb.x >= 0 && lb.y >= 0 && lb.x + lb.width <= w && lb.y + lb.height <= h, "the list is inside the window").toBe(true);
+      await expect(list.getByText(/did not render/).first()).toBeVisible();
+      await page.screenshot({ path: `../shots/notices-${w}.png` });
+      await list.getByRole("button", { name: "Open the shot" }).first().click();
+      await expect(list).toHaveCount(0);
+      await expect(page.locator(".inspector")).toBeVisible();
+    });
+  }
 });

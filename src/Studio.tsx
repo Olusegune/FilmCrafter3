@@ -75,6 +75,9 @@ import { isRenderDir } from "./filmPaths";
 import { ask } from "./ask";
 import { needsSeek, seekForSelection, shotToShow } from "./playerMath";
 import { AgentStudio } from "./AgentStudio";
+import { NoticeCentre, type Need } from "./NoticeCentre";
+import { notify } from "./notices";
+import { shotNeeds } from "./needs";
 
 type Selection = { kind: "shot"; id: string } | { kind: "section"; index: number } | null;
 
@@ -111,6 +114,9 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const [volume, setVolume] = useState(() => { try { const v = Number(localStorage.getItem("pf-volume")); return Number.isFinite(v) && localStorage.getItem("pf-volume") !== null ? v : 0.9; } catch { return 0.9; } });
   const [muted, setMuted] = useState(false);
   const [songError, setSongError] = useState("");
+  const [songPath, setSongPath] = useState<string | null>(project.song_path);           // a soundtrack chosen again from the "Can't play" message plays at once, without reopening the film
+  const [songTry, setSongTry] = useState(0);                                             // the same file name chosen again is loaded again
+  useEffect(() => setSongPath(project.song_path), [project.song_path]);
   const [sel, setSel] = useState<Selection>(null);
   // Production Review's "Open Director Mode" (read once for this project)
   const [director, setDirector] = useState(() => {
@@ -330,6 +336,21 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     api.shotHistory(project.dir, which).then((h) => { setHist(h); seenHist.current = new Set([...(seenHist.current ?? []), ...h.undo.map((e) => e.id)]); say(`${which === "undo" ? "Undone" : "Redone"}: ${h.label ?? "change"}`); afterHistory(); }).catch((err) => say(errorText(err)));
   };
   const [mediaNote, setMediaNote] = useState("");
+  // The soundtrack's own fix, offered where it went wrong: choose the file again. It is copied into the film exactly as Make > Sound does, and plays at once.
+  const chooseSoundtrack = async () => {
+    const f = await openDialog({ multiple: false, filters: [{ name: "Audio", extensions: ["wav", "mp3", "m4a", "flac", "aac", "ogg"] }] });
+    if (typeof f !== "string") return;
+    try {
+      await api.make("soundtrack", filmDirOfRender(project.dir), { file: f });
+      const p = await api.loadProject(project.dir);
+      setSongError(""); setSongPath(p.song_path); setSongTry((n) => n + 1);
+      notify({ title: "Soundtrack", text: "The new soundtrack is in place." });
+    } catch (e) { setSongError(errorText(e)); }
+  };
+  // Every message shown here is also kept in the notification centre, with the same way forward, so one that is dismissed or missed is not lost.
+  useEffect(() => { if (songError) notify({ title: "Can't play", text: songError, tone: "error", actions: isFilm ? [{ label: "Choose the soundtrack…", run: () => chooseSoundtrack() }] : undefined }); }, [songError]);    // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mediaNote) notify({ title: "Your media", text: mediaNote }); }, [mediaNote]);
+  useEffect(() => { if (error) notify({ title: "That did not work", text: error, tone: "error" }); }, [error]);
   const [mediaMenu, setMediaMenu] = useState(false);
   const stillable = (board?.shots ?? []).filter((b) => b.keyframe && !b.preview && !b.locked).length;
   const boardShot = useMemo(() => new Map((board?.shots ?? []).map((b) => [b.id, b])), [board]);
@@ -375,20 +396,20 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   }, [project.dir, project.jobs, mergeJobs]);
 
   useEffect(() => {
-    if (!project.song_path) return;
-    const a = new Audio(api.mediaUrl(project.song_path));
+    if (!songPath) return;
+    const a = new Audio(api.mediaUrl(songPath));
     a.preload = "auto";
     audio.current = a;
     a.onended = () => setPlaying(false);
     a.onerror = () => setSongError((isFilm ? "The soundtrack can't be played. It may have been moved or deleted from the film's folder." : "The song file can't be played. It may have been moved or deleted from the project folder."));
     a.oncanplay = () => setSongError("");
     return () => { a.pause(); audio.current = null; };
-  }, [project.song_path]);
+  }, [songPath, songTry]);
 
   useEffect(() => {
     if (audio.current) audio.current.volume = muted ? 0 : volume;
     try { localStorage.setItem("pf-volume", String(volume)); } catch { /* optional */ }
-  }, [volume, muted, project.song_path]);
+  }, [volume, muted, songPath]);
 
   useEffect(() => {
     let raf = 0;
@@ -544,8 +565,12 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     }
   };
   const railProgress = useRailProgress(isFilm ? filmDirOfRender(project.dir) : null);
+  const openShot = (id: string) => { if (workspace === "agent") chooseWorkspace("manual"); setSel({ kind: "shot", id }); setInspector(true); };
+  const needs: Need[] = shotNeeds(shots, latest, takes, (id) => boardShot.get(id)?.keyframe_check).map((n) => ({
+    id: n.id, title: n.title, text: n.text, tone: n.kind === "failed" ? "error" : "info",
+    action: n.kind === "review" ? { label: "Open Review", run: () => openTool("review") } : { label: "Open the shot", run: () => openShot(n.shot) } }));
   const rail = <FilmRail hasShots={!!plan} onHome={onHome} onSettings={onSettings} onTool={openTool} alwaysMore={director || (layersOpen && workspace !== "agent")} activeTool={workspace === "agent" ? "agent" : layersOpen ? "layers" : null}
-                         badges={{ review: shots.filter((s) => needsAttention(takes.get(s.id))).length }}
+                         badges={{ review: shots.filter((s) => needsAttention(takes.get(s.id))).length }} bell={<NoticeCentre needs={needs} />}
                          steps={railSteps({ pro: director, progress: railProgress, active: "make", disabled: plan ? undefined : { export: "Needs a shot plan first: press Direct My Video." },
                                             go: (id) => { if (id === "export") setExporting(true); else if (id === "make") { if (workspace === "agent") chooseWorkspace("manual"); } else if (onFilm) onFilm(id); } })} />;
   if (workspace === "agent") return <AgentStudio project={{ ...project, jobs }} onHome={onHome} onSettings={onSettings} rail={rail} onManual={() => chooseWorkspace("manual")} />;
@@ -847,27 +872,28 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       {toastMsg && <div className="toast glass mini" role="status">{toastMsg}</div>}
       {undoOffer && !toastMsg && <div className="toast glass mini undo-toast" role="status">{undoOffer} <button className="btn small" onClick={() => stepHist("undo")}>Undo</button> <span className="dim">{keyText("Ctrl+Shift+U")}</span></div>}
       {night && !night.active && night.finished && night.export && (Date.now() / 1000 - night.finished < 86400) &&
-        <div className="toast glass" role="status"><div className="t">Overnight render finished</div><div className="s">{night.export.split(/[\\/]/).pop()}</div>
+        <div className="toast glass side" role="status"><div className="t">Overnight render finished</div><div className="s">{night.export.split(/[\\/]/).pop()}</div>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}><button className="btn" onClick={() => setNight({ ...night, finished: null })}>OK</button></div></div>}
       {routeOpen && <RoutingSheet dir={project.dir} onClose={() => setRouteOpen(false)} />}
       {kfTools && <KeyframeTools dir={project.dir} onClose={() => setKfTools(false)} onChanged={() => { reloadBoard(); api.loadProject(project.dir).then((p) => { if (p.keyframes) setKeyframes(p.keyframes); }).catch(() => {}); window.dispatchEvent(new Event("pf-shot-changed")); }} />}
       {route && <ModelUpgrade dir={project.dir} route={route} onChanged={() => void reloadRoute()} floating />}
       {route && !route.online && <div className="offline-banner" role="status">Offline: cloud renders wait until you are back online. Your own media,
         moving stills, continuity, acting and export all keep working{route.brain.local ? ", and so does the local AI brain" : ""}.</div>}
-      {songError && <div className="toast glass" role="alert" style={{ borderColor: "rgba(239,107,115,0.4)" }}>
+      {songError && <div className="toast glass side" role="alert" style={{ borderColor: "rgba(239,107,115,0.4)" }}>
         <div className="t" style={{ color: "var(--error)" }}>Can't play</div><div className="s">{songError}</div>
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}><button className="btn" onClick={() => setSongError("")}>OK</button></div>
+        <div className="toast-acts">
+          <button className="btn ghost" onClick={() => setSongError("")}>Not now</button>
+          {isFilm && <button className="btn primary" onClick={() => void chooseSoundtrack()}>Choose the soundtrack…</button>}</div>
       </div>}
-      {mediaNote && <div className="toast glass" role="status">
+      {mediaNote && <div className="toast glass side" role="status">
         <div className="t">Your media</div><div className="s">{mediaNote}</div>
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}><button className="btn" onClick={() => setMediaNote("")}>OK</button></div>
+        <div className="toast-acts"><button className="btn" onClick={() => setMediaNote("")}>Dismiss</button></div>
       </div>}
       {error && (
-        <div className="toast glass" role="alert" style={{ borderColor: "rgba(239,107,115,0.4)" }}>
-          <div className="t" style={{ color: "var(--error)" }}>Direction stopped</div>
+        <div className="toast glass side" role="alert" style={{ borderColor: "rgba(239,107,115,0.4)" }}>
+          <div className="t" style={{ color: "var(--error)" }}>That did not work</div>
           <div className="s">{error}</div>
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
-            <button className="btn" onClick={() => setError("")}>OK</button></div>
+          <div className="toast-acts"><button className="btn" onClick={() => setError("")}>Dismiss</button></div>
         </div>
       )}
       {!focus && <FilmGuide project={{ ...project, jobs }} onOpen={() => chooseWorkspace("agent")} />}
