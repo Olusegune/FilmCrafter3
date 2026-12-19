@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Palette, filterPalette, type Command } from "../Palette";
+import { Palette, arrangePalette, filterPalette, groupOf, type Command, type PaletteRow } from "../Palette";
 
 const run = vi.fn();
 const cmds: Command[] = [
@@ -49,5 +49,45 @@ describe("command palette", () => {
     expect((html.match(/role="option"/g) ?? []).length).toBe(3);
     expect(html).toContain("<kbd>Ctrl+E</kbd>");
     expect(html).toContain('aria-selected="true"');                 // the first one is chosen, so Enter does something
+  });
+
+  const shown = (rows: PaletteRow[]) => rows.map((r) => (r.kind === "head" ? `# ${r.label}` : r.kind === "cmd" ? r.c.id : `shot ${r.s.id}`));
+  const all: Command[] = [
+    { id: "export", label: "Export the film", run }, { id: "director", label: "Ask the Director", run }, { id: "settings", label: "Settings", run },
+    { id: "broll", label: "B-roll: lay a picture or video over the film", run }, { id: "review", label: "Review", run }, { id: "batches", label: "Run shots as a batch", run },
+    { id: "odd", label: "Something new", group: "Sound", run },
+  ];
+
+  it("with nothing typed, lists each command under its group, groups in a fixed order and unknown groups last", () => {
+    expect(shown(arrangePalette("", all, shots))).toEqual([
+      "# Ask and direct", "director", "# Make", "batches", "# Check and review", "review", "# Edit and finish", "export", "broll", "# App", "settings", "# Sound", "odd",
+    ]);
+    expect(groupOf({ id: "never-heard-of", label: "x", run })).toBe("App");
+  });
+
+  it("puts the recently used commands first under Recent, newest first, and not again in their groups", () => {
+    expect(shown(arrangePalette("", all, shots, ["broll", "gone", "settings"])).slice(0, 4)).toEqual(["# Recent", "broll", "settings", "# Ask and direct"]);
+    const rest = shown(arrangePalette("", all, shots, ["broll", "settings"]));
+    expect(rest.filter((x) => x === "broll" || x === "settings")).toHaveLength(2);
+    expect(rest).not.toContain("# App");                               // its only command is under Recent
+  });
+
+  it("once something is typed, one ranked list with no headings, a recent command first among equals, then shots", () => {
+    const two: Command[] = [{ id: "a", label: "Open the cast", run }, { id: "b", label: "Open the story", run }];
+    expect(shown(arrangePalette("open", two, shots))).toEqual(["a", "b"]);
+    expect(shown(arrangePalette("open", two, shots, ["b"]))).toEqual(["b", "a"]);
+    expect(shown(arrangePalette("01-04", all, shots))).toEqual(["shot S01-04"]);
+  });
+
+  it("the buried features can be found by what they do", () => {
+    expect(filterPalette("over the film", all, []).commands.map((c) => c.id)).toEqual(["broll"]);
+    expect(filterPalette("batch", all, []).commands.map((c) => c.id)).toEqual(["batches"]);
+  });
+
+  it("draws group headings that cannot be chosen, and chooses the first command", () => {
+    const html = renderToStaticMarkup(<Palette commands={all} shots={[]} onShot={() => {}} onClose={() => {}} />);
+    expect((html.match(/role="presentation"/g) ?? []).length).toBe(6);
+    expect((html.match(/role="option"/g) ?? []).length).toBe(7);
+    expect(html.indexOf('aria-selected="true"')).toBeGreaterThan(html.indexOf("Ask and direct"));
   });
 });
