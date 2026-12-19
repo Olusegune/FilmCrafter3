@@ -116,3 +116,30 @@ test.describe("the notification centre", () => {
     });
   }
 });
+
+test.describe("the command palette", () => {
+  for (const [w, h] of [[960, 560], [1440, 800]] as const) {
+    test(`is grouped, fits at ${w}×${h}, finds B-roll by what it does, and puts it under Recent once used`, async ({ page }) => {
+      await open(page, "studio", w, h);
+      await page.evaluate(() => localStorage.removeItem("pf-palette-recent"));
+      await page.waitForTimeout(800);
+      await page.keyboard.press("Control+Shift+P");
+      const pal = page.getByRole("dialog", { name: "Command palette" });
+      await expect(pal).toBeVisible();
+      const heads = await pal.locator(".pl-group").allInnerTexts();
+      expect(heads.map((x) => x.toLowerCase())).toEqual(["ask and direct", "make", "check and review", "story and cast", "edit and finish", "view", "app"]);
+      const b = (await pal.boundingBox())!;
+      expect(b.y >= 0 && b.y + b.height <= h && b.x >= 0 && b.x + b.width <= w, "the palette is inside the window").toBe(true);
+      await page.screenshot({ path: `../shots/palette-${w}.png` });
+      await page.keyboard.type("over the film");
+      await expect(pal.getByRole("option").first()).toHaveText(/B-roll/);
+      await expect(pal.locator(".pl-group")).toHaveCount(0);
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("dialog", { name: /B-roll/ })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Control+Shift+P");
+      await expect(pal.locator(".pl-group").first()).toHaveText(/Recent/i);
+      await expect(pal.getByRole("option").first()).toHaveText(/B-roll/);
+    });
+  }
+});

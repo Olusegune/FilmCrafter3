@@ -4,6 +4,7 @@
 
 New:
 - **Notices**, the bell at the top of the left rail. It lists what needs you now: shots that did not render, with the first line of the reason; takes Review asks you to look at; keyframes that failed their check. Each line has a button that takes you there. It also keeps every message shown this session, newest first, so one you dismissed or missed is not lost. It is worked out from what the app already knows, costs nothing and changes nothing by itself.
+- **The command palette is grouped** (Ctrl+K, or Ctrl+Shift+P in the Studio): Ask and direct, Make, Check and review, Story and cast, Edit and finish, View and App, with the commands you used last at the top under **Recent**. Once you type, it is one list of the best matches. Features that were buried can now be found by typing what they do: **B-roll**, **Suggest coverage**, **Run shots as a batch**, **Reference packages** and **Agent Studio**.
 - **Messages offer the fix.** "The soundtrack can't be played" now has **Choose the soundtrack…**, which puts the new file in place and plays it at once, beside **Not now**. "Could not open" has **Open another…**. The other messages say **Dismiss** instead of OK.
 
 Fixed:

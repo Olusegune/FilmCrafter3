@@ -11,3 +11,5 @@
 .pl-list kbd { margin-left: auto; }
 .pl-none { color: var(--smoke); cursor: default; }
 .pl-foot { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--smoke); display: flex; gap: 6px; align-items: center; }
+.pl-list li.pl-group { cursor: default; padding: 10px 12px 4px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); font-weight: 600; }
+.pl-list li.pl-group:first-child { padding-top: 4px; }

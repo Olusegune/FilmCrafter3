@@ -37,3 +37,22 @@ describe("comfort and care", () => {
     expect(screen.getByRole("dialog", { name: "Command palette" })).toBeTruthy();
   });
 });
+
+describe("the palette remembers what you used", () => {
+  it("a command chosen once is listed first under Recent the next time, and the arrow keys skip the headings", async () => {
+    localStorage.removeItem("pf-palette-recent");
+    const ran: string[] = [];
+    const cmds = [{ id: "new", label: "New film", run: () => ran.push("new") }, { id: "settings", label: "Settings and connections", run: () => ran.push("settings") }];
+    render(<AppPalette active commands={cmds} />);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const box = screen.getByRole("combobox");
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(ran).toEqual(["settings"]);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const opts = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(opts[0]).toBe("Settings and connections");
+    expect(screen.getByText("Recent")).toBeTruthy();
+  });
+});

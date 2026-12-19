@@ -78,6 +78,9 @@ import { AgentStudio } from "./AgentStudio";
 import { NoticeCentre, type Need } from "./NoticeCentre";
 import { notify } from "./notices";
 import { shotNeeds } from "./needs";
+import { BrollPanel } from "./BrollPanel";
+import { Coverage } from "./Coverage";
+import { Batches } from "./Batches";
 
 type Selection = { kind: "shot"; id: string } | { kind: "section"; index: number } | null;
 
@@ -336,6 +339,9 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     api.shotHistory(project.dir, which).then((h) => { setHist(h); seenHist.current = new Set([...(seenHist.current ?? []), ...h.undo.map((e) => e.id)]); say(`${which === "undo" ? "Undone" : "Redone"}: ${h.label ?? "change"}`); afterHistory(); }).catch((err) => say(errorText(err)));
   };
   const [mediaNote, setMediaNote] = useState("");
+  const [brollOpen, setBrollOpen] = useState(false);                                    // the features that live deep in a menu, opened straight from the palette
+  const [coverageOpen, setCoverageOpen] = useState(false);
+  const [batchesOpen, setBatchesOpen] = useState(false);
   // The soundtrack's own fix, offered where it went wrong: choose the file again. It is copied into the film exactly as Make > Sound does, and plays at once.
   const chooseSoundtrack = async () => {
     const f = await openDialog({ multiple: false, filters: [{ name: "Audio", extensions: ["wav", "mp3", "m4a", "flac", "aac", "ogg"] }] });
@@ -812,6 +818,9 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       {motionOpen && <MotionGraphicsSheet dir={project.dir} time={time} onClose={closeThen(setMotionOpen)} onChanged={reloadBoard} />}
       {presetsOpen && <PresetsSheet dir={project.dir} onClose={() => setPresetsOpen(false)} onChanged={() => { reloadBoard(); onReload(); }} />}
       {smartOpen && <SmartEditorSheet dir={project.dir} onClose={closeThen(setSmartOpen)} onChanged={reloadBoard} />}
+      {brollOpen && cutState.cut && <BrollPanel s={cutState} time={time} onClose={() => setBrollOpen(false)} />}
+      {coverageOpen && isFilm && <Coverage dir={filmDirOfRender(project.dir)} onClose={() => setCoverageOpen(false)} />}
+      {batchesOpen && isFilm && <Batches dir={filmDirOfRender(project.dir)} onClose={() => setBatchesOpen(false)} onChanged={() => api.loadProject(project.dir).then((p) => p.jobs && mergeJobs(p.jobs)).catch(() => {})} />}
       {colorOpen && <ColorStudioSheet dir={project.dir} onClose={closeThen(setColorOpen)} onChanged={() => { reloadBoard(); window.dispatchEvent(new Event("pf-cut-changed")); }} />}
       {previewOpen && <PreviewSheet dir={project.dir} from={time} duration={map?.duration ?? 0} onClose={() => setPreviewOpen(false)} />}
       {frameOpen && <InsertFrameSheet dir={project.dir} shot={sel?.kind === "shot" ? sel.id : undefined} onClose={() => setFrameOpen(false)}
@@ -830,6 +839,11 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           plan && board && { id: "select", label: "Select & review", hint: "Choose shots, approve keyframes, pay for video where it is right", run: () => setSelecting(true) },
           plan && { id: "preview", label: "Preview the next seconds", hint: "A small quick version with layers and sound", run: () => { if (playing) toggle(); setPreviewOpen(true); } },
           plan && { id: "export", label: "Export the film", keys: keyText("Ctrl+E"), run: () => setExporting(true) },
+          isFilm && !!cutState.cut && { id: "broll", label: "B-roll: lay a picture or video over the film", hint: "Also in the cut bar, under More", run: () => setBrollOpen(true) },
+          isFilm && plan && { id: "coverage", label: "Suggest coverage for each scene", hint: "Free: suggestions you accept or dismiss, nothing is made", run: () => setCoverageOpen(true) },
+          isFilm && plan && { id: "batches", label: "Run shots as a batch", hint: "Inside a spending limit you sign, with the price first", run: () => setBatchesOpen(true) },
+          isFilm && onFilm && { id: "refpackages", label: "Reference packages for characters", hint: "In Cast & World, on each character", run: () => onFilm("cast") },
+          { id: "agent-studio", label: "Agent Studio", hint: "Guided production with milestone approvals", run: () => chooseWorkspace("agent") },
           plan && { id: "layers", label: layersOpen ? "Close the Layers panel" : "Open the Layers panel", hint: "Text, pictures, shapes drawn over the film", keys: "Y", run: () => setLayersOpen((v) => !v) },
           plan && { id: "motion", label: "Motion graphics", hint: "Titles, lower thirds, callouts and cards, added at the playhead", run: () => setMotionOpen(true) },
           plan && { id: "presets", label: "Presets", hint: "Stack a style, acting, editing, colour and delivery in one go; make a vertical version", run: () => setPresetsOpen(true) },
