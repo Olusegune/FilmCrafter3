@@ -505,3 +505,23 @@
 .sheet.look-sheet { display: flex; flex-direction: column; }
 .sheet.look-sheet > * { flex: none; }
 .sheet.look-sheet .look-scroll { flex: 1 1 auto; min-height: 180px; max-height: none; }
+
+/* Messages: their way forward on the right, the quiet choice first. */
+.toast-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* The notification centre: opens beside the rail, above everything but a question being asked. */
+.notice-centre { position: fixed; left: 84px; bottom: 16px; z-index: 60; width: min(380px, calc(100vw - 100px)); max-height: min(70vh, calc(100vh - 32px)); overflow: auto;
+  border-radius: 14px; padding: var(--sp-4); border: 1px solid var(--line-strong); background: rgb(23, 27, 34); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5); text-align: left; }
+.notice-centre header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
+.notice-centre h3 { margin: 0; font-size: 15px; }
+.notice-centre .nc-head { margin: var(--sp-3) 0 var(--sp-2); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); font-weight: 600; }
+.notice-centre ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notice-centre li { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); display: grid; gap: 4px; justify-items: start; }
+.notice-centre li.bad { border-color: rgba(239, 107, 115, 0.35); }
+.notice-centre .nc-t { font-weight: 600; font-size: 13px; }
+.notice-centre .nc-s { font-size: 12.5px; color: var(--smoke); overflow-wrap: anywhere; }
+.notice-centre .nc-when { font-weight: 400; color: var(--smoke); font-size: 11.5px; margin-left: 4px; }
+.notice-centre .nc-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.notice-centre .nc-empty { margin: 0; font-size: 12.5px; }
+/* A message in the Studio waits in the lower right, above the help button, instead of over the timeline and the cut bar: it is kept in Notices too, so it never has to be in the way. */
+.toast.side { left: auto; right: 16px; bottom: 92px; transform: none; max-width: min(440px, calc(100vw - 120px)); }

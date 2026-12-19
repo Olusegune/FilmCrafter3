@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+New:
+- **Notices**, the bell at the top of the left rail. It lists what needs you now: shots that did not render, with the first line of the reason; takes Review asks you to look at; keyframes that failed their check. Each line has a button that takes you there. It also keeps every message shown this session, newest first, so one you dismissed or missed is not lost. It is worked out from what the app already knows, costs nothing and changes nothing by itself.
+- **Messages offer the fix.** "The soundtrack can't be played" now has **Choose the soundtrack…**, which puts the new file in place and plays it at once, beside **Not now**. "Could not open" has **Open another…**. The other messages say **Dismiss** instead of OK.
+
 Fixed:
 - **A film that lost its main file can be put back.** If `film.json` is gone (for example a copy that stopped part way), opening the film offers to put the missing records back from the film's own newest whole backup. Nothing in the folder is overwritten, no picture, video or sound is touched, and anything that was waiting to be sent is not sent.
 - **The Export button stays in view.** It used to scroll below the list of shapes, captions and on-screen text, out of sight on a small window.
