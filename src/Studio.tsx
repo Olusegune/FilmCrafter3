@@ -79,6 +79,7 @@ import { NoticeCentre, type Need } from "./NoticeCentre";
 import { notify } from "./notices";
 import { shotNeeds } from "./needs";
 import { BrollPanel } from "./BrollPanel";
+import { LookPlace } from "./LookPlace";
 import { Coverage } from "./Coverage";
 import { Batches } from "./Batches";
 
@@ -254,6 +255,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   }, []);
   const [dlOpen, setDlOpen] = useState(false);
   const [directorStyleOpen, setDirectorStyleOpen] = useState(false);
+  const [lookPlaceOpen, setLookPlaceOpen] = useState(false);                             // Look: the film's look, Looks, the library and Director style, in one place
   useEffect(() => { const f = () => setDlOpen(true); window.addEventListener("pf-open-directions", f); return () => window.removeEventListener("pf-open-directions", f); }, []);
   useEffect(() => { const f = () => setSupOpen(true); window.addEventListener("pf-open-supervisor", f); return () => window.removeEventListener("pf-open-supervisor", f); }, []);
   const { route, reloadRoute } = useRouting(project.dir);
@@ -554,6 +556,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       case "project": setWorkspace("manual"); setSel(null); setInspector(true); break;
       case "library": setLibraryOpen(true); break;
       case "looks": setDlOpen(true); break;
+      case "look": setLookPlaceOpen(true); break;
       case "review": setReviewing(true); break;
       case "agent": chooseWorkspace("agent"); break;
       case "supervisor": setSupOpen(true); break;
@@ -575,7 +578,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const needs: Need[] = shotNeeds(shots, latest, takes, (id) => boardShot.get(id)?.keyframe_check).map((n) => ({
     id: n.id, title: n.title, text: n.text, tone: n.kind === "failed" ? "error" : "info",
     action: n.kind === "review" ? { label: "Open Review", run: () => openTool("review") } : { label: "Open the shot", run: () => openShot(n.shot) } }));
-  const rail = <FilmRail hasShots={!!plan} onHome={onHome} onSettings={onSettings} onTool={openTool} alwaysMore={director || (layersOpen && workspace !== "agent")} activeTool={workspace === "agent" ? "agent" : layersOpen ? "layers" : null}
+  const rail = <FilmRail hasShots={!!plan} onHome={onHome} onSettings={onSettings} onTool={openTool} alwaysMore={director || (layersOpen && workspace !== "agent")} activeTool={workspace === "agent" ? "agent" : lookPlaceOpen ? "look" : layersOpen ? "layers" : null}
                          badges={{ review: shots.filter((s) => needsAttention(takes.get(s.id))).length }} bell={<NoticeCentre needs={needs} />}
                          steps={railSteps({ pro: director, progress: railProgress, active: "make", disabled: plan ? undefined : { export: "Needs a shot plan first: press Direct My Video." },
                                             go: (id) => { if (id === "export") setExporting(true); else if (id === "make") { if (workspace === "agent") chooseWorkspace("manual"); } else if (onFilm) onFilm(id); } })} />;
@@ -595,7 +598,6 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           </div>
           {filmSwitch}
           <button className="btn ghost" onClick={() => chooseWorkspace("agent")} title="Guided production with milestone approvals">Agent Studio</button>
-          <button className="btn ghost" onClick={() => setDirectorStyleOpen(true)} title="Optional camera, lens, light and pace traits from a worldwide filmmaker">Director style</button>
           <div className="grow" />
           {!(isFilm && narrowBar) && <div className="mode-toggle" role="group" aria-label="Mode">
             <button className={!director ? "on" : ""} onClick={() => setDirector(false)}>Simple</button>
@@ -827,6 +829,8 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                                       onDone={(id) => { setFrameOpen(false); onReload(); if (id) setSel({ kind: "shot", id }); }} />}
       {cleanOpen && <CleanupSheet dir={project.dir} onClose={() => setCleanOpen(false)} onChanged={mediaChanged} />}
       {dlOpen && <DirectionLibrarySheet dir={project.dir} onClose={() => setDlOpen(false)} onApplied={onReload} />}
+      {lookPlaceOpen && <LookPlace lookLabel={lookName(styles, look)} onLook={() => setLookOpen(true)} onLooks={() => setDlOpen(true)} onLibrary={() => setLibraryOpen(true)}
+                                   onDirectorStyle={() => setDirectorStyleOpen(true)} onClose={() => setLookPlaceOpen(false)} />}
       {directorStyleOpen && <DirectorStyleSheet dir={project.dir} onClose={() => setDirectorStyleOpen(false)} onChanged={onReload} />}
       {supOpen && <SupervisorSheet dir={project.dir} onClose={() => setSupOpen(false)} onChanged={mediaChanged}
                                    onReview={(id) => { setSel({ kind: "shot", id }); setViewing(id); }} />}
@@ -859,6 +863,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           plan && { id: "lighting", label: "Light the story", hint: "Read each shot's mood and plan the light to match (free)", run: () => setLightOpen(true) },
           { id: "library", label: "Reference library", hint: "Characters, places, props", run: () => setLibraryOpen(true) },
           { id: "directions", label: "Directions", run: () => setDlOpen(true) },
+          { id: "look", label: "Look", hint: "The film's look, Looks and directions, the library and Director style", run: () => openTool("look") },
           { id: "director-style", label: "Director style", hint: "Optional camera, lens, light, pace and performance traits", run: () => setDirectorStyleOpen(true) },
           { id: "project", label: "Project page", hint: "Title, tempo, cast, look", run: () => { setSel(null); setInspector(true); } },
           { id: "play", label: playing ? "Pause" : "Play", keys: "Space", run: toggle },

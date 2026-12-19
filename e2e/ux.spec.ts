@@ -34,7 +34,7 @@ test.describe("the Studio's header", () => {
 });
 
 test.describe("the rail", () => {
-  const CLOSED = ["Home", "Notices", "Story", "Cast", "Studio", "Export", "Project", "Library", "Looks", "Review", "AI Agent", "More", "Settings"];
+  const CLOSED = ["Home", "Notices", "Story", "Cast", "Studio", "Export", "Review", "Look", "AI Agent", "More", "Settings"];
   const names = (page: Page) => page.locator(".rail button").evaluateAll((bs) => bs.map((b) => (b.querySelector("span")?.textContent ?? b.textContent ?? "").trim()));
   test("shows the path first (Studio, Review, Export) and keeps the other tools behind More", async ({ page }) => {
     await open(page, "studio");
@@ -140,6 +140,26 @@ test.describe("the command palette", () => {
       await page.keyboard.press("Control+Shift+P");
       await expect(pal.locator(".pl-group").first()).toHaveText(/Recent/i);
       await expect(pal.getByRole("option").first()).toHaveText(/B-roll/);
+    });
+  }
+});
+
+test.describe("Look", () => {
+  for (const [w, h] of [[960, 560], [1440, 800]] as const) {
+    test(`one place for how the film looks, inside the window at ${w}×${h}, and each line opens its sheet`, async ({ page }) => {
+      await open(page, "studio", w, h);
+      await page.waitForTimeout(800);
+      await expect(page.locator(".topbar").getByRole("button", { name: "Director style" })).toHaveCount(0);
+      await page.locator('.rail [data-k="look"]').click();
+      const look = page.getByRole("dialog", { name: "Look" });
+      await expect(look).toBeVisible();
+      await expect(look.getByRole("listitem")).toHaveCount(4);
+      const b = (await look.boundingBox())!;
+      expect(b.y >= 0 && b.y + b.height <= h + 1 && b.x >= 0 && b.x + b.width <= w, "Look is inside the window").toBe(true);
+      await page.screenshot({ path: `../shots/look-${w}.png` });
+      await look.getByRole("button", { name: "Choose a style" }).click();
+      await expect(look).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: /Director style/i })).toBeVisible();
     });
   }
 });

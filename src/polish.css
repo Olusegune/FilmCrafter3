@@ -525,3 +525,14 @@
 .notice-centre .nc-empty { margin: 0; font-size: 12.5px; }
 /* A message in the Studio waits in the lower right, above the help button, instead of over the timeline and the cut bar: it is kept in Notices too, so it never has to be in the way. */
 .toast.side { left: auto; right: 16px; bottom: 92px; transform: none; max-width: min(440px, calc(100vw - 120px)); }
+
+/* Look: one place for how the film looks. */
+.sheet.look-place { width: min(620px, 94vw); }
+.look-place .lp-intro { margin: 0 0 var(--sp-3); }
+.look-place .lp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.look-place .lp-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.look-place .lp-ic { color: var(--signal); display: grid; place-items: center; }
+.look-place .lp-text { display: grid; gap: 2px; min-width: 0; }
+.look-place .lp-text .dim { font-size: 12.5px; }
+.look-place .lp-moved { color: var(--signal-bright); }
+@media (max-width: 700px) { .look-place .lp-list li { grid-template-columns: 28px minmax(0, 1fr); } .look-place .lp-list li .btn { grid-column: 2; justify-self: start; } }

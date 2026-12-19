@@ -10,7 +10,7 @@ const GROUP_OF: Record<string, (typeof GROUPS)[number]> = {
   director: "Ask and direct", "agent-studio": "Ask and direct", "director-style": "Ask and direct", directions: "Ask and direct", supervisor: "Ask and direct", acting: "Ask and direct",
   render: "Make", select: "Make", frame: "Make", "one-model": "Make", batches: "Make", coverage: "Make", "go-studio": "Make",
   review: "Check and review", continuity: "Check and review", "next-flag": "Check and review", "check-hands": "Check and review", preview: "Check and review",
-  refpackages: "Story and cast", library: "Story and cast", project: "Story and cast", "go-story": "Story and cast", "go-cast": "Story and cast", "go-shots": "Story and cast",
+  look: "Story and cast", refpackages: "Story and cast", library: "Story and cast", project: "Story and cast", "go-story": "Story and cast", "go-cast": "Story and cast", "go-shots": "Story and cast",
   layers: "Edit and finish", motion: "Edit and finish", presets: "Edit and finish", smart: "Edit and finish", color: "Edit and finish", colour: "Edit and finish", clean: "Edit and finish",
   broll: "Edit and finish", lighting: "Edit and finish", export: "Edit and finish", "undo-shot": "Edit and finish", "redo-shot": "Edit and finish",
   play: "View", mute: "View", focus: "View", inspector: "View", timeline: "View", "timeline-compact": "View", simple: "View", "director-mode": "View",
