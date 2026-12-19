@@ -229,6 +229,8 @@ def estimate(d: str, ids: list[str], provider: str, model: str, redo: list[str] 
 def price(d: str, chosen: list[dict], provider: str, model: str) -> dict:
     """What making these pictures would cost on a model. Each needs `prompt`, `refs` and `kind`."""
     from . import render as R
+    from . import rendering
+    rendering.attach_to_candidates(_read(os.path.join(d, "project.json"), {}) or {}, chosen)   # Rendering & Shading: part of what is priced and queued (Off: untouched)
     asked = R.manifest(provider, model)
     used: dict[str, int] = {}
     for c in chosen:                                     # a picture with nothing to look at uses the text-to-image version of the model
@@ -329,6 +331,7 @@ def new_job(c: dict, provider: str, model: str, aspect: str | None, draft: bool 
     return {"id": uuid.uuid4().hex[:12], "shot_id": f"asset:{c['id']}", "plan": "asset", "source_shots": [], "shot_start": 0, "shot_end": 0,
             "provider": provider, "model": model, "kind": "asset", "asset_id": c["id"], "asset_kind": c["kind"], "asset_name": c["name"],
             "asset_prompt": c["prompt"], "asset_refs": c["refs"], "asset_aspect": aspect, "asset_draft": bool(draft), "overrides": {}, "fix_notes": [], "look": None,
+            **({"rendering": c["rendering"]} if isinstance(c.get("rendering"), dict) else {}),       # the treatment as it was when this was queued: a retry sends the same words
             "state": "queued", "provider_job_id": None, "attempts": 0, "created": int(time.time()), "updated": int(time.time()),
             "output": None, "error": None, "cost": None}
 
@@ -338,6 +341,16 @@ def build_payload(d: str, p, j: dict, man: dict) -> dict:
     from . import render as R
     roles = man["roles"]
     payload: dict = {roles.get("prompt", "prompt"): j["asset_prompt"]}
+    snap = j.get("rendering") if isinstance(j.get("rendering"), dict) else None
+    if snap:                                                           # rendering.py: light and surfaces, from the snapshot taken at queue time
+        from . import rendering
+        pk = roles.get("prompt", "prompt")
+        limit = next((f.get("max_length") for f in man["inputs"] if f["name"] == pk), None) or R.known_prompt_limit(man.get("model", ""))
+        longer = rendering.add_to_prompt(payload[pk], snap)
+        if not limit or len(longer.encode("utf-8")) <= limit:          # at the model's limit, the picture's own description wins
+            payload[pk] = longer
+        if snap.get("avoid") and "negative_prompt" in roles:            # a negative phrase only where the model has a field for it
+            payload[roles["negative_prompt"]] = snap["avoid"]
     refs = []
     for r in j.get("asset_refs") or []:
         path = os.path.join(d, r["path"])

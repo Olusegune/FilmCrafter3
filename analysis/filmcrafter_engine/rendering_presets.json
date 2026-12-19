@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "category": "Rendering & Shading",
+  "defaultMode": "off",
+  "strength": 100,
+  "bands": {
+    "0": "omit",
+    "1-25": "subtle",
+    "26-55": "moderate",
+    "56-80": "pronounced",
+    "81-100": "strong"
+  },
+  "note": "Creative weights that describe a desired appearance. No renderer is involved, and results vary by model.",
+  "controls": {
+    "globalIllumination": {
+      "phrase": "indirect light bouncing between surfaces",
+      "plain": "How much light bounces between surfaces and fills shadows with the colour of what is nearby.",
+      "label": "Bounced light"
+    },
+    "subsurfaceScattering": {
+      "phrase": "light diffusing through thin translucent surfaces",
+      "plain": "How much light seems to glow through thin skin, ears, fingers or leaves.",
+      "label": "Glowing translucency",
+      "needs": [
+        "skin"
+      ],
+      "skip_if": "\\b(?:matte plastic|metal|stone|wooden)\\b"
+    },
+    "ambientOcclusion": {
+      "phrase": "soft contact shadows in creases",
+      "plain": "How dark the small contact shadows are in creases and where objects meet.",
+      "label": "Contact shadows",
+      "skip_if": "\\bflat (?:light|lighting)\\b"
+    },
+    "caustics": {
+      "phrase": "focused light patterns through glass or water",
+      "plain": "Bright patterns of light focused through glass, water or gems.",
+      "label": "Light through glass and water",
+      "needs": [
+        "optical"
+      ],
+      "skip_if": "\\b(?:no caustics|no reflections?)\\b"
+    },
+    "specular": {
+      "phrase": "reflective highlights",
+      "plain": "How strong and sharp the shiny highlights are.",
+      "label": "Shiny highlights",
+      "skip_if": "\\b(?:matte|no (?:shine|gloss|reflections?))\\b"
+    },
+    "detail": {
+      "phrase": "fine surface texture",
+      "plain": "How much fine texture the surfaces show: pores, weave, grain.",
+      "label": "Surface detail"
+    },
+    "volumetrics": {
+      "phrase": "light scattering in the air",
+      "plain": "Beams and haze: light that can be seen in the air.",
+      "label": "Light in the air",
+      "skip_if": "\\b(?:no (?:haze|fog|smoke|beams?)|clear air|crystal[- ]clear air)\\b"
+    },
+    "bloom": {
+      "phrase": "soft glow around bright highlights",
+      "plain": "A soft glow that spreads from the brightest highlights.",
+      "label": "Glow",
+      "skip_if": "\\b(?:no (?:bloom|glow)|without (?:bloom|glow)|sharp highlights only)\\b"
+    }
+  },
+  "presets": [
+    {
+      "id": "feature",
+      "name": "Feature Animation",
+      "inspiration": "RenderMan",
+      "description": "Rounded forms, velvet-soft occlusion, peach indirect bounce, warm translucent edges on skin and lavender shadows.",
+      "basePrompt": "Soft sculpted feature-animation shading and rounded tonal transitions",
+      "controls": {
+        "globalIllumination": 80,
+        "subsurfaceScattering": 70,
+        "ambientOcclusion": 40,
+        "caustics": 10,
+        "specular": 40,
+        "detail": 30,
+        "volumetrics": 20,
+        "bloom": 10
+      },
+      "card": "/rendering/cards/feature.webp"
+    },
+    {
+      "id": "daylight",
+      "name": "Architectural Daylight",
+      "inspiration": "V-Ray",
+      "description": "Crisp neutral midday sun through glazing, diagonal window shadows, strong realistic reflected daylight, polished brass, clear amber glass and sharp refractive caustics.",
+      "basePrompt": "Crisp daylight with neutral whites and clean shadow boundaries",
+      "controls": {
+        "globalIllumination": 80,
+        "subsurfaceScattering": 50,
+        "ambientOcclusion": 50,
+        "caustics": 80,
+        "specular": 50,
+        "detail": 60,
+        "volumetrics": 20,
+        "bloom": 10
+      },
+      "card": "/rendering/cards/daylight.webp"
+    },
+    {
+      "id": "portrait",
+      "name": "Cinematic Portrait",
+      "inspiration": "Arnold",
+      "description": "Intimate low-key portrait, deep charcoal shadows, single warm side softbox, skin microtexture and fine flyaway fibers with subtle subsurface warmth.",
+      "basePrompt": "Low-key portrait shading with gentle highlight rolloff",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 90,
+        "ambientOcclusion": 40,
+        "caustics": 0,
+        "specular": 50,
+        "detail": 80,
+        "volumetrics": 10,
+        "bloom": 0
+      },
+      "card": "/rendering/cards/portrait.webp"
+    },
+    {
+      "id": "spectral",
+      "name": "Spectral Glass",
+      "inspiration": "Octane",
+      "description": "Vivid cyan and violet spectral dispersion, luminous glass and dazzling prismatic caustic light ribbons on adjacent surfaces, deep midnight shadows.",
+      "basePrompt": "Spectral dispersion and jewel-like color separation",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 30,
+        "ambientOcclusion": 30,
+        "caustics": 90,
+        "specular": 80,
+        "detail": 90,
+        "volumetrics": 40,
+        "bloom": 80
+      },
+      "card": "/rendering/cards/spectral.webp"
+    },
+    {
+      "id": "natural",
+      "name": "Natural Bounce",
+      "inspiration": "Cycles",
+      "description": "Earthy olive skylight, soft overcast neutral light, gently bounced diffuse light, matte fabric weave, subdued reflections and natural surface roughness.",
+      "basePrompt": "Natural earthy shading with soft overcast gradients",
+      "controls": {
+        "globalIllumination": 80,
+        "subsurfaceScattering": 60,
+        "ambientOcclusion": 40,
+        "caustics": 0,
+        "specular": 30,
+        "detail": 60,
+        "volumetrics": 10,
+        "bloom": 0
+      },
+      "card": "/rendering/cards/natural.webp"
+    },
+    {
+      "id": "polish",
+      "name": "Glossy Contrast",
+      "inspiration": "Redshift",
+      "description": "Glossy luxury finish, electric crimson rim light against a dark background, broad polished specular highlights and strong cool fill.",
+      "basePrompt": "High contrast polished surfaces and colored edge lighting",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 40,
+        "ambientOcclusion": 30,
+        "caustics": 10,
+        "specular": 80,
+        "detail": 50,
+        "volumetrics": 20,
+        "bloom": 40
+      },
+      "card": "/rendering/cards/polish.webp"
+    },
+    {
+      "id": "atmosphere",
+      "name": "Volumetric Epic",
+      "inspiration": "Unreal Engine",
+      "description": "Dramatic blue hour, strong slanting golden sun shafts in cool blue volumetric mist, sharp rim silhouette and atmospheric depth.",
+      "basePrompt": "Cinematic separation of warm edges and cool depths",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 50,
+        "ambientOcclusion": 30,
+        "caustics": 10,
+        "specular": 40,
+        "detail": 70,
+        "volumetrics": 90,
+        "bloom": 30
+      },
+      "card": "/rendering/cards/atmosphere.webp"
+    },
+    {
+      "id": "soft",
+      "name": "Soft Interior",
+      "inspiration": "Corona",
+      "description": "High key airy cream daylight, broad milky indirect bounce, pale limestone surroundings, soft penumbra and delicate pastel warmth.",
+      "basePrompt": "Airy high-key shading with pale diffuse gradients",
+      "controls": {
+        "globalIllumination": 90,
+        "subsurfaceScattering": 60,
+        "ambientOcclusion": 30,
+        "caustics": 10,
+        "specular": 20,
+        "detail": 50,
+        "volumetrics": 10,
+        "bloom": 20
+      },
+      "card": "/rendering/cards/soft.webp"
+    },
+    {
+      "id": "layers",
+      "name": "Atmospheric Detail",
+      "inspiration": "Karma",
+      "description": "Layered smoky turquoise atmosphere, suspended gold dust catching narrow directional light and intricate weathered, finely textured materials.",
+      "basePrompt": "Layered atmospheric perspective and weathered surfaces",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 50,
+        "ambientOcclusion": 40,
+        "caustics": 0,
+        "specular": 40,
+        "detail": 90,
+        "volumetrics": 80,
+        "bloom": 40
+      },
+      "card": "/rendering/cards/layers.webp"
+    },
+    {
+      "id": "studio",
+      "name": "Precision Studio",
+      "inspiration": "KeyShot",
+      "description": "Clean pale silver studio sweep, reflective molded enamel and satin surfaces, precise rectangular softbox reflections, controlled product lighting.",
+      "basePrompt": "Precise studio shading with clean softbox shapes",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 20,
+        "ambientOcclusion": 30,
+        "caustics": 0,
+        "specular": 80,
+        "detail": 30,
+        "volumetrics": 0,
+        "bloom": 0
+      },
+      "card": "/rendering/cards/studio.webp"
+    },
+    {
+      "id": "ink",
+      "name": "Stylized NPR",
+      "inspiration": "",
+      "description": "Bold indigo ink linework, flat cel-shaded planes, graphic two-tone shadows, dry brush hatching and printed gouache texture.",
+      "basePrompt": "Ink contours, cel shading and dry brush hatching",
+      "controls": {
+        "globalIllumination": 20,
+        "subsurfaceScattering": 0,
+        "ambientOcclusion": 20,
+        "caustics": 0,
+        "specular": 10,
+        "detail": 20,
+        "volumetrics": 0,
+        "bloom": 0
+      },
+      "card": "/rendering/cards/ink.webp",
+      "avoid": "photographic skin pores, soft airbrushed gradients",
+      "restyles": true
+    },
+    {
+      "id": "clay",
+      "name": "Clay Render",
+      "inspiration": "",
+      "description": "Unpainted monochrome matte warm grey clay maquette across every object including eyes, hair and background, strong contact occlusion and sculpted tool marks.",
+      "basePrompt": "Unpainted monochrome matte clay sculpture",
+      "controls": {
+        "globalIllumination": 70,
+        "subsurfaceScattering": 0,
+        "ambientOcclusion": 90,
+        "caustics": 0,
+        "specular": 0,
+        "detail": 20,
+        "volumetrics": 0,
+        "bloom": 0
+      },
+      "card": "/rendering/cards/clay.webp",
+      "avoid": "painted colours, glossy plastic, photographic skin",
+      "drops_colour": true
+    },
+    {
+      "id": "pbr",
+      "name": "PBR Cinematic",
+      "inspiration": "",
+      "description": "Physically plausible wet materials, tiny rain droplets, detailed surface roughness, subtle Fresnel edge reflections, slate blue overcast storm light.",
+      "basePrompt": "Plausible material roughness and grazing-angle reflections",
+      "controls": {
+        "globalIllumination": 60,
+        "subsurfaceScattering": 50,
+        "ambientOcclusion": 40,
+        "caustics": 10,
+        "specular": 80,
+        "detail": 90,
+        "volumetrics": 20,
+        "bloom": 10
+      },
+      "card": "/rendering/cards/pbr.webp"
+    },
+    {
+      "id": "miniature",
+      "name": "Miniature Diorama",
+      "inspiration": "",
+      "description": "Handcrafted stop-motion miniature, tangible needle felt fibers, stitched textile seams, tiny model scenery, a shallow macro focal plane and warm practical lights.",
+      "basePrompt": "Handcrafted miniature texture and macro focus falloff",
+      "controls": {
+        "globalIllumination": 70,
+        "subsurfaceScattering": 0,
+        "ambientOcclusion": 50,
+        "caustics": 0,
+        "specular": 10,
+        "detail": 70,
+        "volumetrics": 10,
+        "bloom": 10
+      },
+      "card": "/rendering/cards/miniature.webp"
+    }
+  ],
+  "advanced": {
+    "roughness": {
+      "label": "Surface roughness",
+      "phrase": "natural variation in surface roughness",
+      "plain": "How uneven and worn surfaces look, from glassy-smooth to rough."
+    },
+    "sheen": {
+      "label": "Fabric sheen",
+      "phrase": "soft fabric sheen at grazing angles",
+      "plain": "The soft shine on cloth where it catches light at an angle.",
+      "needs": [
+        "fabric"
+      ]
+    },
+    "refraction": {
+      "label": "Bending light",
+      "phrase": "light bending through transparent materials",
+      "plain": "How clearly glass and water bend what is behind them.",
+      "needs": [
+        "optical"
+      ]
+    },
+    "hair": {
+      "label": "Hair strands",
+      "phrase": "fine individual hair strands catching the light",
+      "plain": "Visible strands and flyaway fibres in hair.",
+      "needs": [
+        "hair"
+      ]
+    },
+    "skinTexture": {
+      "label": "Skin texture",
+      "phrase": "natural skin texture with fine pores",
+      "plain": "Visible pores and fine skin texture.",
+      "needs": [
+        "skin"
+      ]
+    },
+    "atmosphericDepth": {
+      "label": "Distance haze",
+      "phrase": "atmospheric depth with softly hazed distance",
+      "plain": "How much the far background fades into haze.",
+      "skip_if": "\\b(?:no haze|clear air)\\b"
+    }
+  },
+  "subjects": {
+    "optical": "\\b(?:glass|water|crystal|gem(?:s|stone)?|jar|bottle|vase|liquid|wine|ice|prism|lens|pool|puddle|rain|window|windows|glazing|orb|marble|sphere|jewel(?:s|lery)?|diamond|aquarium|fountain)\\b",
+    "fabric": "\\b(?:silk|satin|velvet|dress|gown|jacket|coat|cloth|fabric|costume|robe|shirt|suit|scarf|cape|garment|tunic)\\b",
+    "hair": "\\b(?:hair|curls|braids?|afro|ponytail|beard|fur|mane)\\b"
+  }
+}

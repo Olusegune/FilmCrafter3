@@ -146,7 +146,8 @@ def retry(d: str, job_id: str, provider: str, model: str, auto: bool = False) ->
         raise SystemExit("Choose one of the models offered for this render.")
     j = _job(d, job_id)
     store = Store(d)
-    made = enqueue(d, [j["shot_id"]], provider, model, {}, j.get("fix_notes") or [], j.get("kind", "video"), j.get("source_job"))
+    pin = {"_rendering": j.get("rendering")} if j.get("kind") == "image" else {}     # the retry asks for the same Rendering & Shading words as the first try (none if it had none)
+    made = enqueue(d, [j["shot_id"]], provider, model, pin, j.get("fix_notes") or [], j.get("kind", "video"), j.get("source_job"))
     for m in made:
         store.update(m, retry_of=job_id, retry_note=f"Retried on {pick['label']} after {j['model'].split('/')[-1]} failed.", **({"auto_retried": True} if auto else {}))
     mine = next((x for x in store.jobs if x["id"] == job_id), None)

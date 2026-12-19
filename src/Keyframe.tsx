@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, AUTO_IMAGE_MODEL, errorText, type CatalogItem, type Job, type KeyStatus, type Manifest, type Shot } from "./api";
+import { api, AUTO_IMAGE_MODEL, errorText, type CatalogItem, type Job, type KeyStatus, type Manifest, type RenderingDelta, type Shot } from "./api";
 import { useRouting } from "./Routing";
 import { ModelPicker } from "./ModelPicker";
 import { openUpscale } from "./UpscaleSheet";
@@ -10,6 +10,7 @@ import { FormatRow } from "./FormatRow";
 import { saveFrame, sentShape } from "./frame";
 import * as I from "./icons";
 import { HandFix } from "./HandFix";
+import { Rerender } from "./Rerender";
 
 /**
  * Keyframe first: a still of the shot (cheap, fast) that the user approves before paying for video.
@@ -33,6 +34,8 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [confirm, setConfirm] = useState(false);
   const [fixHand, setFixHand] = useState(false);              // Fix a hand: redraw only the marked part of the approved keyframe
+  const [rerender, setRerender] = useState(false);            // Re-render image: the whole keyframe again with a Rendering & Shading treatment
+  const [shade, setShade] = useState<RenderingDelta | null>(null);
   const [error, setError] = useState("");
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [auto, setAuto] = useState<Record<string, unknown>>({});
@@ -62,8 +65,8 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
   useEffect(() => {
     let live = true;
     api.renderPreview(dir, shot.id, provider, model, settled, "image")
-      .then((r) => { if (live) { setManifest(r.manifest); setAuto(r.payload); setTold(String(r.payload[r.manifest.roles.prompt ?? "prompt"] ?? "")); setRefs(r.references ?? []); } })
-      .catch(() => { if (live) { setManifest(null); setAuto({}); setTold(""); setRefs([]); } });
+      .then((r) => { if (live) { setManifest(r.manifest); setAuto(r.payload); setTold(String(r.payload[r.manifest.roles.prompt ?? "prompt"] ?? "")); setRefs(r.references ?? []); setShade(r.rendering ?? null); } })
+      .catch(() => { if (live) { setManifest(null); setAuto({}); setTold(""); setRefs([]); setShade(null); } });
     return () => { live = false; };
   }, [dir, shot.id, provider, model, settled, frame, quality]);
   const est = useEstimate(dir, [shot.id], provider, model, "image", [frame, quality]);
@@ -99,6 +102,7 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
           <div className="kf-hero-actions">
             <span className="dim num kf-meta">{shownJob!.model.split("/").slice(-2).join("/")}</span>
             {inUse && approved && <button className="link" onClick={() => setFixHand(true)} title="Redraw only a hand, and leave the rest of the picture alone">Fix a hand…</button>}
+            {inUse && approved && <button className="link" onClick={() => setRerender(true)} title="The same picture with a Rendering & Shading treatment, made from the picture itself">Re-render…</button>}
             {inUse && <button className="link" onClick={() => approve(null)}>Stop using this keyframe</button>}
             {inUse && <button className="link" onClick={() => openFidelity(shot.id)} title="Measure sharpness, noise and compression, and tidy this picture for free (the original is kept)">Check quality…</button>}
             {inUse && <button className="link" onClick={() => openUpscale({ kind: "keyframe", shot: shot.id })} title="Make this keyframe sharper and larger (Topaz, Recraft…)">Upscale…</button>}
@@ -165,6 +169,19 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
           <p className="dim kf-fix-hint">This is built from the shot, the Production Bible, the library and the camera &amp; lighting choices. To change the shot's wording, edit the shot's details above; to steer this remake, use the box above.</p>
         </details>
       )}
+      {shade && (
+        <details className="set-card kf-prompt kf-shading">
+          <summary><I.Light size={14} /> Rendering &amp; Shading: {shade.name}{shade.source === "shot" ? " (this shot)" : shade.source === "scene" ? " (this scene)" : ""}</summary>
+          <p className="dim kf-fix-hint">Added to the words for this keyframe ({shade.note}):</p>
+          {shade.added.map((a) => <p key={a} className="kf-added">+ {a}</p>)}
+          {!shade.kept && <p className="rs-note warn">The prompt is at this model's length limit, so the treatment was left out to keep the story's own words.</p>}
+          {shade.skipped.length > 0 && <p className="dim kf-fix-hint">Left out here: {shade.skipped.map((s) => s.why).filter((w, i, all) => all.indexOf(w) === i).join("; ")}.</p>}
+          {shade.locked && <p className="dim kf-fix-hint">The film's treatment is locked.</p>}
+          <details><summary className="dim">Before and after</summary>
+            <p className="dim kf-fix-hint">Without Rendering &amp; Shading:</p><pre className="kf-pre">{shade.before}</pre>
+            <p className="dim kf-fix-hint">With it:</p><pre className="kf-pre">{shade.after}</pre></details>
+        </details>
+      )}
       {error && <div className="error-text">{error}</div>}
       <DockSlot tab="keyframe">
         <DockBar chips={<>
@@ -198,6 +215,7 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
         </div>
       )}
       {fixHand && approved && <HandFix dir={dir} shot={shot.id} image={approved.replace(/^project:/, "")} onClose={() => setFixHand(false)} />}
+      {rerender && approved && <Rerender dir={dir} shot={shot.id} original={approved.replace(/^project:/, "")} onClose={() => setRerender(false)} />}
       {confirm && <ConfirmRender count={1} seconds={0} provider={provider} model={model} kind="image"
                                  onCancel={() => setConfirm(false)} onConfirm={make} dir={dir} shots={[shot.id]} modelId={model} />}
     </div>

@@ -55,6 +55,9 @@ import { FirstFilm } from "../FirstFilm";
 import { ExportSheet } from "../Export";
 import { FidelitySheet } from "../FidelitySheet";
 import presetsBuiltin from "../../analysis/filmcrafter_engine/presets_builtin.json";
+import rsData from "../../analysis/filmcrafter_engine/rendering_presets.json";
+import { RenderingShading } from "../RenderingShading";
+import { Rerender } from "../Rerender";
 import { LibrarySheet } from "../Board";
 import { Home } from "../Home";
 import { Settings } from "../Settings";
@@ -522,6 +525,43 @@ mockIPC((cmd, a) => {
       if (x.action === "options") return { shots: {}, active: 0 };
       return null;
     case "hand_fix": return x.action === "plan" ? { model: { label: "Nano Banana", price_usd: 0.03 }, variants: 1, usd_est: 0.03 } : null;
+    case "rendering": {
+      const d = (x.data ?? {}) as { scope?: string; key?: string; level?: RSMockEntry | null; shot?: string; scene?: number; kind?: string; name?: string; id?: string; mode?: string; preset?: string; strength?: number; overrides?: Record<string, number | null>; colour_policy?: string };
+      if (x.action === "registry") return rsRegistryMock();
+      if (x.action === "preview") return rsPreview(d);
+      const before = JSON.stringify(rsState.st);
+      if (x.action === "set") {
+        const st = rsState.st;
+        if (d.mode) st.mode = d.mode;
+        if (d.preset) { st.preset = d.preset; if (!d.mode) st.mode = "on"; delete st.overrides; }
+        if (d.strength !== undefined) st.strength = d.strength;
+        if (d.overrides) st.overrides = { ...(st.overrides ?? {}), ...d.overrides } as Record<string, number>;
+        if (d.colour_policy) st.colour_policy = d.colour_policy;
+      }
+      if (x.action === "set_level" && d.scope && d.key) { const g = ((rsState.st as Record<string, unknown>)[d.scope + "s"] ??= {}) as Record<string, RSMockEntry>; if (d.level) g[d.key] = d.level; else delete g[d.key]; }
+      if (x.action === "reset") delete rsState.st.overrides;
+      if (x.action === "lock") rsState.st.lock = { locked: true, at: 0, frozen: { mode: "on", preset: rsState.st.preset, strength: rsState.st.strength ?? 100, overrides: rsState.st.overrides ?? {} } };
+      if (x.action === "unlock") delete rsState.st.lock;
+      if (x.action === "save_custom" && d.name) { const r = rsResolve(); if (r) rsState.st.custom = [...(rsState.st.custom ?? []), { id: "custom:" + d.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: d.name, basePrompt: r.basePrompt, controls: r.controls, avoid: "", drops_colour: false }]; }
+      if (x.action === "delete_custom") rsState.st.custom = (rsState.st.custom ?? []).filter((c) => c.id !== d.id);
+      if (x.action === "undo") { const last = rsState.past.pop(); if (last !== undefined) rsState.st = JSON.parse(last); }
+      else if (JSON.stringify(rsState.st) !== before) rsState.past.push(before);
+      return rsGet();
+    }
+    case "rerender": {
+      const d = (x.data ?? {}) as { shot?: string; job?: string; colour_policy?: string };
+      const r = rsResolve(1, d.shot);
+      if (x.action === "plan") return r ? { model: "Nano Banana Edit", provider: "kie", model_id: "google/nano-banana-edit", variants: 1, usd_est: 0.02, treatment: r.name, preset: r.preset, strength: r.strength,
+          words: rsPreview({ shot: d.shot, scene: 1, kind: "shot" }).added, avoid: "", skipped: [], keyframe: "s2.png",
+          conflicts: r.preset === "clay" && !d.colour_policy ? [{ why: "Clay Render draws everything in one colour, but this shot's costume colours are to be kept.", options: ["keep", "drop", "cancel"] }] : [],
+          limits: rsData.presets.length ? RR_LIMITS : [], editors: RR_EDITORS }
+        : { model: null, limits: RR_LIMITS, editors: RR_EDITORS, problem: "Choose a Rendering & Shading look first: with none, a re-render would change nothing." };
+      if (x.action === "queue") rrVariants.unshift({ id: "rr1", state: "ready", output: "s3.png", parent: "s2.png", model: "google/nano-banana-edit", provider: "kie", treatment: r?.name ?? "", strength: r?.strength ?? 100, words: "", prompt: "Re-render this exact picture.", accepted: false, rejected: false, error: null, created: 2 });
+      if (x.action === "accept" && rrVariants[0]) rrVariants[0] = { ...rrVariants[0], accepted: true };
+      if (x.action === "revert" && rrVariants[0]) rrVariants[0] = { ...rrVariants[0], accepted: false };
+      if (x.action === "reject" && rrVariants[0]) rrVariants[0] = { ...rrVariants[0], rejected: true };
+      return x.action === "variants" ? rrVariants : {};
+    }
     case "retry_cheaper":
       if (x.action === "alternatives") return { shot: "S01-01", kind: "video", options: [
         { provider: "kie", model: "wan/3-0-video", label: "Wan 3.0", price_usd: 0.35, strength: "Low price.", tried: 0, last_error: "", warning: "" },
@@ -557,6 +597,50 @@ const noop = () => {};
 // a look for one shot: the made-up looks and the one shot that has its own (set in memory, so the select can be tried)
 const sbShots: Record<string, string> = scene === "shotlook-own" ? { "S01-04": "anime" } : {};
 const sbKeep: Record<string, boolean> = {};
+// Rendering & Shading: the real shared data, a small in-memory state (the engine's own compiler is tested in Python; this only gives the screen words to show)
+type RSMockEntry = { mode: string; preset?: string; strength?: number; overrides?: Record<string, number>; colour_policy?: string };
+type RSMockCustom = { id: string; name: string; basePrompt: string; controls: Record<string, number>; avoid: string; drops_colour: boolean };
+type RSMockState = RSMockEntry & { schema?: number; scenes?: Record<string, RSMockEntry>; shots?: Record<string, RSMockEntry>; custom?: RSMockCustom[]; lock?: { locked: boolean; at: number; frozen: RSMockEntry } };
+const rsState: { st: RSMockState; past: string[] } = { st: { schema: 1, mode: "off" }, past: [] };
+const RR_LIMITS = ["Keeping the people, pose, costume, camera and setting the same is attempted, not guaranteed: check the result against the original before using it.",
+  "The original stays where it is. The new picture is added beside it and replaces nothing until you choose it, and you can go back.", "Results vary by model, and a strong look can change surfaces more than a gentle one."];
+const RR_EDITORS = [{ provider: "kie", model: "google/nano-banana-edit", label: "Nano Banana Edit", price_usd: 0.02 }, { provider: "fal", model: "fal-ai/flux-kontext/dev", label: "FLUX Kontext", price_usd: 0.025 }];
+function rsPresets() {
+  return [...rsData.presets.map((p) => ({ ...p, custom: false, drops_colour: !!(p as { drops_colour?: boolean }).drops_colour, controls: p.controls as Record<string, number> })),
+          ...(rsState.st.custom ?? []).map((c) => ({ ...c, inspiration: "", description: "Your saved treatment.", card: null, custom: true }))];
+}
+function rsRegistryMock() {
+  return { schemaVersion: 1, category: rsData.category, note: rsData.note, bands: rsData.bands, controls: rsData.controls, advanced: rsData.advanced, presets: rsPresets() };
+}
+function rsResolve(scene?: number, shot?: string) {
+  const st = rsState.st;
+  const top: RSMockEntry = st.lock?.locked ? st.lock.frozen : st;
+  let cur = top.mode === "on" ? { preset: top.preset, strength: top.strength ?? 100, overrides: { ...(top.overrides ?? {}) }, source: "project" } : null;
+  for (const [lv, src] of [[scene != null ? st.scenes?.[String(scene)] : undefined, "scene"], [shot ? st.shots?.[shot] : undefined, "shot"]] as [RSMockEntry | undefined, string][]) {
+    if (!lv) continue;
+    if (lv.mode === "off") cur = null;
+    else if (lv.mode === "on") cur = { preset: lv.preset, strength: lv.strength ?? 100, overrides: { ...(lv.overrides ?? {}) }, source: src };
+    else if (cur) cur = { ...cur, overrides: { ...cur.overrides, ...(lv.overrides ?? {}) }, source: src };
+  }
+  const p = cur && rsPresets().find((x) => x.id === cur!.preset);
+  if (!cur || !p) return null;
+  const controls = { ...p.controls, ...cur.overrides } as Record<string, number>;
+  return { active: cur.strength > 0, preset: p.id, name: p.name, strength: cur.strength, controls, scaled: controls, explicit: Object.keys(cur.overrides), avoid: "", basePrompt: p.basePrompt,
+           drops_colour: p.drops_colour, source: cur.source, locked: !!st.lock?.locked, colour_policy: st.colour_policy ?? null };
+}
+function rsGet() {
+  return { state: JSON.parse(JSON.stringify(rsState.st)) as RSMockState, resolved: rsResolve(), warnings: [], locked: !!rsState.st.lock?.locked, custom: rsState.st.custom ?? [], can_undo: rsState.past.length > 0, can_redo: false };
+}
+function rsPreview(d: { shot?: string; scene?: number; kind?: string }) {
+  const r = rsResolve(d.scene, d.shot);
+  if (!r || !r.active) return { active: false, before: "", after: "", added: "", avoid: "", skipped: [], left_out: [], preset: null, strength: null };
+  const all = { ...rsData.controls, ...rsData.advanced } as Record<string, { phrase: string }>;
+  const top = Object.entries(r.controls).filter(([k, v]) => (v ?? 0) > 0 && all[k] && (k !== "caustics" || d.kind === "prop")).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const word = (v: number) => { const x = Math.round((v * r.strength) / 100); return x > 80 ? "strong" : x > 55 ? "pronounced" : x > 25 ? "moderate" : "subtle"; };
+  const added = `${r.basePrompt}, ${top.map(([k, v]) => `${word(v)} ${all[k].phrase}`).join(", ")}.`;
+  return { active: true, before: "", after: added, added, avoid: "", skipped: d.kind === "prop" ? [] : [{ control: "caustics", why: "no glass or water in this picture" }], left_out: [], preset: r.name, strength: r.strength };
+}
+const rrVariants: Record<string, unknown>[] = [];
 
 // the Performance Director's made-up film: one scene with two people and a line that may mean more than it says; every edit is kept in memory so the screens can be tried
 type PdField = { value: string; source: "auto" | "you"; from: string };
@@ -887,6 +971,9 @@ const scenes: Record<string, () => ReactNode> = {
   retry: () => <RenderQueueSheet dir={DIR} jobs={queueJobs} shots={shots} onJob={noop} onShow={noop} onReview={noop} onClose={noop} />,
   keyframetools: () => <KeyframeTools dir={DIR} onClose={noop} />,
   handfix: () => <HandFix dir={DIR} shot="S01-02" image="s2.png" onClose={noop} />,
+  shading: () => <RenderingShading dir={DIR} onClose={noop} />,
+  shadingshot: () => <RenderingShading dir={DIR} onClose={noop} at={{ level: "shot", key: "S01-02", scene: 1, label: "This shot (S01-02)" }} />,
+  rerender: () => { if (rsState.st.mode !== "on") rsState.st = { schema: 1, mode: "on", preset: "portrait", strength: 100 }; return <Rerender dir={DIR} shot="S01-02" original="s2.png" onClose={noop} />; },
   planbudget: () => <RoutingSheet dir={DIR} onClose={noop} />,
   selectreview: () => <SelectReview dir={DIR} shots={ids.map((id, i) => ({ id, scene: N > 8 ? Number(id.slice(1, 3)) : 1, start: i * 6, end: i * 6 + 5, framing: ["Close-up", "Wide", "Medium", "Over the shoulder"][i % 4], beat: "", performers: [], status: "ready", locked: false, approved: null, thumb_src: null, thumb_source: "keyframe", preview: null, keyframe: still(i), versions: [], references: [] })) as never} sections={[{ label: "verse", group: "Verse 1", start: 0, end: 24 }, { label: "chorus", group: "Chorus", start: 24, end: 48 }] as never} initial={ids.slice(0, 4)} onClose={noop} onQueued={noop} />,
   compare: () => <div className="sheet glass viewer-sheet" style={{ width: 920 }}><div className="vs-head"><h2 className="num">Shot S01-03</h2></div><CompareLazy /></div>,

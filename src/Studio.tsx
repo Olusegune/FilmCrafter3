@@ -80,6 +80,7 @@ import { notify } from "./notices";
 import { shotNeeds } from "./needs";
 import { BrollPanel } from "./BrollPanel";
 import { LookPlace } from "./LookPlace";
+import { RenderingShading } from "./RenderingShading";
 import { Coverage } from "./Coverage";
 import { Batches } from "./Batches";
 
@@ -255,7 +256,13 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   }, []);
   const [dlOpen, setDlOpen] = useState(false);
   const [directorStyleOpen, setDirectorStyleOpen] = useState(false);
-  const [lookPlaceOpen, setLookPlaceOpen] = useState(false);                             // Look: the film's look, Looks, the library and Director style, in one place
+  const [lookPlaceOpen, setLookPlaceOpen] = useState(false);
+  const [shadingOpen, setShadingOpen] = useState(false);                                 // Rendering & Shading: how light and surfaces look in new pictures
+  const [shadingName, setShadingName] = useState("");
+  useEffect(() => {
+    if (!lookPlaceOpen) return;
+    api.rendering(project.dir, "get").then((r) => setShadingName(r.resolved?.active ? `${r.resolved.name}${r.locked ? " (locked)" : ""}` : "")).catch(() => setShadingName(""));
+  }, [lookPlaceOpen, project.dir]);                             // Look: the film's look, Looks, the library and Director style, in one place
   useEffect(() => { const f = () => setDlOpen(true); window.addEventListener("pf-open-directions", f); return () => window.removeEventListener("pf-open-directions", f); }, []);
   useEffect(() => { const f = () => setSupOpen(true); window.addEventListener("pf-open-supervisor", f); return () => window.removeEventListener("pf-open-supervisor", f); }, []);
   const { route, reloadRoute } = useRouting(project.dir);
@@ -829,7 +836,9 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                                       onDone={(id) => { setFrameOpen(false); onReload(); if (id) setSel({ kind: "shot", id }); }} />}
       {cleanOpen && <CleanupSheet dir={project.dir} onClose={() => setCleanOpen(false)} onChanged={mediaChanged} />}
       {dlOpen && <DirectionLibrarySheet dir={project.dir} onClose={() => setDlOpen(false)} onApplied={onReload} />}
-      {lookPlaceOpen && <LookPlace lookLabel={lookName(styles, look)} onLook={() => setLookOpen(true)} onLooks={() => setDlOpen(true)} onLibrary={() => setLibraryOpen(true)}
+      {shadingOpen && <RenderingShading dir={project.dir} onClose={() => setShadingOpen(false)}
+                                        at={selShotId ? { level: "shot", key: selShotId, scene: shots.find((x) => x.id === selShotId)?.scene ?? null, label: `This shot (${selShotId})` } : undefined} />}
+      {lookPlaceOpen && <LookPlace lookLabel={lookName(styles, look)} shadingLabel={shadingName} onShading={() => setShadingOpen(true)} onLook={() => setLookOpen(true)} onLooks={() => setDlOpen(true)} onLibrary={() => setLibraryOpen(true)}
                                    onDirectorStyle={() => setDirectorStyleOpen(true)} onClose={() => setLookPlaceOpen(false)} />}
       {directorStyleOpen && <DirectorStyleSheet dir={project.dir} onClose={() => setDirectorStyleOpen(false)} onChanged={onReload} />}
       {supOpen && <SupervisorSheet dir={project.dir} onClose={() => setSupOpen(false)} onChanged={mediaChanged}
@@ -864,6 +873,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           { id: "library", label: "Reference library", hint: "Characters, places, props", run: () => setLibraryOpen(true) },
           { id: "directions", label: "Directions", run: () => setDlOpen(true) },
           { id: "look", label: "Look", hint: "The film's look, Looks and directions, the library and Director style", run: () => openTool("look") },
+          { id: "rendering-shading", label: "Rendering & Shading", hint: "How light and surfaces look in new pictures: 14 treatments, strength, lock", run: () => setShadingOpen(true) },
           { id: "director-style", label: "Director style", hint: "Optional camera, lens, light, pace and performance traits", run: () => setDirectorStyleOpen(true) },
           { id: "project", label: "Project page", hint: "Title, tempo, cast, look", run: () => { setSel(null); setInspector(true); } },
           { id: "play", label: playing ? "Pause" : "Play", keys: "Space", run: toggle },

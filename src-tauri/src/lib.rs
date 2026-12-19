@@ -60,7 +60,7 @@ fn spend_key(dir: &str, provider: &str, kind: &str, shots: &[String], model: Opt
 }
 
 /// The paid queues that do not go through `queue_render`.
-const PAID_ACTIONS: [(&str, &str); 11] = [("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
+const PAID_ACTIONS: [(&str, &str); 12] = [("rerender", "queue"), ("compose", "queue_motion"), ("keyframe_set", "remake_run"), ("keyframe_set", "remodel_run"), ("retry_cheaper", "retry"),
                                          ("hand_fix", "queue"), ("refgen", "queue"), ("char_picture", "queue"), ("ref_package", "queue"),
                                              ("batches", "start"), ("agreements", "sign"), ("agreements", "resolve")];
 
@@ -2891,6 +2891,38 @@ async fn stylebible(app: AppHandle, dir: String, action: String, data: Value) ->
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "stylebible", &args, &[])).await.map_err(err)?
 }
 
+/// Rendering & Shading (filmcrafter_engine.rendering, shared with PulseFrame): how light and surfaces look, as words added to picture requests. Free and local: it writes only the
+/// "rendering" settings in project.json (and their undo history) or a saved look's file the person chose; nothing is sent, charged or replaced, and the next picture still shows its price first.
+#[tauri::command]
+async fn rendering(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
+    const ACTIONS: [&str; 17] = ["registry", "get", "set", "set_level", "lock", "unlock", "undo", "redo", "reset", "save_custom", "delete_custom", "export_custom", "import_custom",
+                                 "export_file", "import_file", "preview", "conflicts"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown action.".into());
+    }
+    let d = project_dir(&dir)?.to_string_lossy().to_string();
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.rendering".into(), action, d, "--data".into(), data.to_string()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "rendering", &args, &[])).await.map_err(err)?
+}
+
+/// Re-render Image (filmcrafter_engine.rerender): plan | queue | accept | revert | reject | variants. `plan` is free; `queue` sends the current keyframe to a picture model that can edit
+/// it (the price was shown and confirmed: one-use token) and starts the renderer. The result waits beside the original; accept and revert are undoable steps in the shot history.
+#[tauri::command]
+async fn rerender(app: AppHandle, dir: String, action: String, data: Value, spend_token: Option<String>) -> Result<Value, String> {
+    if !["plan", "queue", "accept", "revert", "reject", "variants"].contains(&action.as_str()) {
+        return Err("Unknown action.".into());
+    }
+    let d = project_dir(&dir)?.to_string_lossy().to_string();
+    require_spend(spend_token.as_deref(), &d, "rerender", &action, &data)?;
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.rerender".into(), action.clone(), d.clone(), "--data".into(), data.to_string()];
+    let app2 = app.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app2, "rerender", &args, &provider_env())).await.map_err(err)??;
+    if action == "queue" {
+        ensure_renderer(app, d);
+    }
+    Ok(res)
+}
+
 // ---------- song-first creative development ----------
 
 /// The AI brain's environment: the OpenAI key, or nothing when a local model (Ollama / LM Studio) is chosen.
@@ -3143,7 +3175,7 @@ pub fn run() {
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, recover_film, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
-            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
+            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

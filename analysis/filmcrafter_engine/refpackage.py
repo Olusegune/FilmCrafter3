@@ -203,7 +203,8 @@ def _candidate(d: str, rd: str, b: dict, it: dict, pkg: dict, panel: str, copy: 
         safeio.copy_whole(os.path.join(d, m["file"]), dst)
     return {"id": f"{PANEL_PREFIX}{panel}__{it['id']}", "name": f"{name}, {SHEETS[sheet][0].lower()}: {label}", "kind": "character", "entry": "character", "view": panel, "what": "",
             "prompt": " ".join(text.split())[:C.MAX_PROMPT], "refs": [{"path": rel, "label": f"the approved design of {name}: the same person; do not copy its layout or add its other views"}],
-            "shape": "", "pack_design": m["n"], "aspect": "1:1" if sheet in SQUARE else "2:3"}
+            "shape": "", "pack_design": m["n"], "aspect": "1:1" if sheet in SQUARE else "2:3",
+            **({"rendering": snap} if (snap := C.rendering_for(project, f"bible_{it['id']}", "character", it)) else {})}
 
 
 def _panels(data: dict) -> list[str]:

@@ -168,6 +168,9 @@ def finish(d: str, store, job: dict) -> None:
     hf = job.get("hand_fix") or {}
     if hf.get("placed") or not job.get("output") or not inside(d, hf.get("source")) or not inside(d, job["output"]):
         return
+    if hf.get("rerender"):                      # rerender.py: the whole picture came back, so there is nothing to lay in; it is kept as it is, beside the original
+        store.update(job, hand_fix={**hf, "placed": True})
+        return
     px = hf.get("box")
     if not (isinstance(px, list) and len(px) == 4 and all(isinstance(v, int) for v in px)):
         raise SystemExit("The fix doesn't say where it goes.")
