@@ -459,6 +459,8 @@ export const api = {
   filmGovernance: <T = unknown>(action: "registry" | "standing" | "activity", target: string) => invoke<T>("film_governance", { action, target }),
   filmVisualDna: <T = unknown>(action: "profile" | "findings", target: string) => invoke<T>("film_visual_dna", { action, target }),
   filmVideoDirector: <T = unknown>(action: "direct" | "shot", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_video_director", { action, target, data }),
+  filmPoseRef: (action: "attach" | "remove" | "status", target: string, data: Record<string, unknown> = {}) => invoke<PoseRefs>("film_pose_ref", { action, target, data }),
+  filmWalkCycles: <T = WalkCycleList>(action: "list" | "add" | "remove" | "use", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_walk_cycles", { action, target, data }),
   filmEnhanceAdvice: (target: string, size?: string) => invoke<EnhanceAdvice>("film_enhance_advice", { target, size: size ?? null }),
   filmPacing: (target: string) => invoke<PacingReport>("film_pacing", { action: "report", target }),
   filmComposition: <T = CompositionGuideData>(action: "guide" | "set", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_composition", { action, target, data }),
@@ -686,9 +688,9 @@ export type FilmStatus = { dir?: string; title: string; aspect_ratio: string; mo
   story: { kind: StoryKind; current: number; locked: number | null; lock_history: { version: number; at: number }[]; as_is: number | null; original: string };
   version: number; text: string; kind: StoryKind; note: string; locked_here: boolean; found: FilmFound; advice: FilmAdvice[]; versions: FilmVersion[]; looks_broken?: boolean; film_look?: FilmLook; film_look_note?: string; original?: string | null };
 /** What the whole film was set up as (Anime or 2D Cartoon, and a look). Not a shot's virtual-production mode (see ProductionMode). */
-export type FilmLookMode = "live" | "anime" | "cartoon";
+export type FilmLookMode = "live" | "anime" | "cartoon" | "3d";
 export type FilmLook = { mode: FilmLookMode; look: string | null; words: string; applied: boolean; name: string };
-export type FilmLookOptions = { modes: { id: FilmLookMode; name: string }[]; looks: Record<"anime" | "cartoon", { n: number; name: string; words: string }[]> };
+export type FilmLookOptions = { modes: { id: FilmLookMode; name: string }[]; looks: Record<"anime" | "cartoon" | "3d", { n: number; name: string; words: string }[]> };
 export type StoryPreview = { kind: StoryKind; words: number; scenes: number; characters: number; locations: number; seconds: number; has_headings: boolean };
 
 // ---------------------------------------------------------------- the Production Bible, Cast and World
@@ -1000,3 +1002,6 @@ export type VisualDnaFindings = { findings: { shot: string; severity: "info" | "
 type VdMod = { label: string; provider: string; model: string };
 export type VdDirect = { aspect: string; flagged: number; caps_checked: string[]; shots: { shot: string; scene: number | string | null; kinds: string[]; seconds: number | null; best: VdMod | null; current: VdMod | null; changes_model: boolean; current_hard: string[]; current_soft: string[]; options: number }[]; not_connected: { label: string; provider: string; note: string }[] };
 export type VdShotRead = { shot: string; best: VdMod | null; changes_model: boolean; models: { label: string; provider: string; model: string; preview: boolean; verified: boolean; key: boolean; documented: boolean; usd: number | null; price_basis: string; hard: string[]; soft: string[]; unknown: string[]; current: boolean; fits: boolean }[]; not_connected: { label: string }[] };
+export type PoseRefs = { plan: string; applied?: boolean; shots?: string[]; poseRefs?: Record<string, string>; shot?: string; note?: string };
+export type WalkCycle = { id: string; name: string; kind: string; frames: string[]; count?: number };
+export type WalkCycleList = { cycles: WalkCycle[]; kinds: string[]; max_frames: number };

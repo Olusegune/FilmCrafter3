@@ -1979,6 +1979,50 @@ async fn film_governance(app: AppHandle, action: String, target: String) -> Resu
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "governance", &args, &[])).await.map_err(err)?
 }
 
+/// Pose and stance pictures (filmcrafter_engine.poseref): a picture of the body position a beat should show, sent with that one shot. Nothing is sent or charged here. The file is checked by the engine.
+#[tauri::command]
+async fn film_pose_ref(app: AppHandle, action: String, target: String, data: Option<Value>) -> Result<Value, String> {
+    const ACTIONS: [&str; 3] = ["attach", "remove", "status"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown pose picture action.".into());
+    }
+    let dir = film_dir(&target)?;
+    let raw = data.unwrap_or_else(|| json!({}));
+    let id = raw.get("id").and_then(|v| v.as_str()).unwrap_or("");
+    if id.len() > 80 || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("That is not a plan id.".into());
+    }
+    let clean = json!({ "id": id, "n": raw.get("n").cloned().unwrap_or(Value::Null), "file": raw.get("file").and_then(|v| v.as_str()).unwrap_or("") });
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.poseref".into(), action, dir.to_string_lossy().into(), "--data".into(), clean.to_string()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "poseref", &args, &[])).await.map_err(err)?
+}
+
+/// Walk-cycle library (filmcrafter_engine.walkcycles): a loop of drawings stored once and used on any beat. Free and local: nothing is rendered, sent or charged. The engine checks every picture.
+#[tauri::command]
+async fn film_walk_cycles(app: AppHandle, action: String, target: String, data: Option<Value>) -> Result<Value, String> {
+    const ACTIONS: [&str; 4] = ["list", "add", "remove", "use"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown walk cycle action.".into());
+    }
+    let dir = film_dir(&target)?;
+    let raw = data.unwrap_or_else(|| json!({}));
+    let safe = |k: &str| -> Result<String, String> {
+        let v = raw.get(k).and_then(|v| v.as_str()).unwrap_or("");
+        if v.len() > 80 || !v.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+            return Err(format!("That is not a valid {k}."));
+        }
+        Ok(v.to_string())
+    };
+    let files: Vec<String> = raw.get("files").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|f| f.as_str()).take(30).map(String::from).collect()).unwrap_or_default();
+    let clean = json!({
+        "id": safe("id")?, "plan": safe("plan")?, "revision": raw.get("revision").cloned().unwrap_or(Value::Null), "n": raw.get("n").cloned().unwrap_or(Value::Null),
+        "name": raw.get("name").and_then(|v| v.as_str()).unwrap_or("").chars().take(60).collect::<String>(),
+        "kind": raw.get("kind").and_then(|v| v.as_str()).unwrap_or("").chars().take(20).collect::<String>(), "files": files,
+    });
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.walkcycles".into(), action, dir.to_string_lossy().into(), "--data".into(), clean.to_string()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "walkcycles", &args, &[])).await.map_err(err)?
+}
+
 /// Visual DNA (filmcrafter_engine.visualdna): the film's look in one place and where a shot may have drifted from it. Free, local and read-only.
 #[tauri::command]
 async fn film_visual_dna(app: AppHandle, action: String, target: String) -> Result<Value, String> {
@@ -3273,7 +3317,7 @@ pub fn run() {
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
-            save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_visual_dna, film_video_director, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
+            save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_pose_ref, film_walk_cycles, film_visual_dna, film_video_director, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())

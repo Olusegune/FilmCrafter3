@@ -161,6 +161,13 @@ def collect(d: str) -> list[dict]:
                     ["accept", "ignore", "fix", "regenerate"] if i["kind"] not in ("blocking", "first frame") else ["accept", "ignore"])
     except Exception:
         pass
+    # 4a. the film's visual DNA (visualdna.py): free checks of what is already on disk. They only flag; accept or ignore.
+    try:
+        from . import visualdna
+        for f in visualdna.findings(d):
+            add(f["shot"], "visual DNA", f["severity"], f["title"], f["detail"], "", f.get("kind", "image"), f["basis"], ["accept", "ignore"])
+    except Exception:                               # noqa: BLE001  an advisory check must never stop the Supervisor
+        pass
     # 4b. a FilmCrafter Producer package import
     rep = (_read(os.path.join(d, "project.json"), {}) or {}).get("producer_import") or {}
     if rep:

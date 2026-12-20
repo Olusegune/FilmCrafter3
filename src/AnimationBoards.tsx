@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
+import { WalkCycles } from "./WalkCycles";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { api, errorText, type ActionPlan, type ActionTypes, type FeelOptions } from "./api";
 import { AnimationFeel, BeatMoves } from "./AnimationFeel";
@@ -43,6 +44,14 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
     show(await api.filmChoreography("attach",dir,{...base,n:beat.n,files:ordered}));
   }
   const base = { id: plan.id, revision: plan.revision };
+  const [poseRefs, setPoseRefs] = useState<Record<string, string>>({});
+  useEffect(() => { if (applied) api.filmPoseRef("status", dir, { id: plan.id }).then((r) => setPoseRefs(r.poseRefs ?? {})).catch(() => setPoseRefs({})); }, [dir, plan.id, applied]);
+  async function pickPose() {
+    const file = await open({ multiple: false, filters: [{ name: "Pose picture", extensions: ["png", "jpg", "jpeg", "webp"] }] });
+    if (typeof file !== "string") return;
+    await api.filmPoseRef("attach", dir, { id: plan.id, n: beat.n, file });
+    setPoseRefs((await api.filmPoseRef("status", dir, { id: plan.id })).poseRefs ?? {});
+  }
   const [feelOpts, setFeelOpts] = useState<FeelOptions | null>(null);
   useEffect(() => { api.filmChoreography<ActionTypes>("types", dir).then((t) => setFeelOpts(t?.feel ?? null)).catch(() => setFeelOpts(null)); }, [dir]);
   return <section aria-label="Animation exposure sheet">
@@ -113,6 +122,12 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
         {movie && <button className="link" onClick={() => void run(async () => {await revealItemInDir(movie);})}>Show MP4</button>}
       </div>
       {movie && <video controls preload="metadata" src={api.mediaUrl(movie)} style={{width:"100%", maxHeight:300}}/>}
+      <WalkCycles dir={dir} plan={plan} beat={beat.n} disabled={dirty} show={show} run={run} />
+      {applied && <div className="cv-actions" aria-label="Pose picture">
+        <button className="btn sm" title="A picture of the body position this beat should show. It goes with this shot only and says: match the position, not the colours, style or face." onClick={() => void run(pickPose)}>{poseRefs[String(beat.n)] ? "Change pose picture" : "Pose picture…"}</button>
+        {poseRefs[String(beat.n)] && <button className="btn sm" onClick={() => void run(async () => { await api.filmPoseRef("remove", dir, { id: plan.id, n: beat.n }); setPoseRefs((await api.filmPoseRef("status", dir, { id: plan.id })).poseRefs ?? {}); })}>Remove pose picture</button>}
+        {poseRefs[String(beat.n)] && <span className="dim">Sent with this shot only. Nothing is rendered or charged.</span>}
+      </div>}
       {paths[selected].length>0 && <button className="btn sm" disabled={dirty} onClick={()=>void run(async()=>show(await api.filmChoreography("attach",dir,{...base,n:beat.n,files:[]})))}>Detach drawings</button>}
       <div className="cv-actions">
         {!confirmStyle ? <button className="btn" disabled={dirty} onClick={()=>confirm(true)}>Use look across project…</button> : <>

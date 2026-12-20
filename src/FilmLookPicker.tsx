@@ -7,6 +7,7 @@ const BLURB: Record<FilmLookMode, string> = {
   live: "Live action, 3D or any other look. You choose the look later, in Rules & style.",
   anime: "Drawn Japanese-style animation. Cast, World, shots and pictures all start in the look you pick.",
   cartoon: "Classic and modern 2D cartoons, with comic timing. Cast, World, shots and pictures all start in the look you pick.",
+  "3d": "Stylized 3D: clay, vinyl toy, papercraft, feature-film and more. Cast, World, shots and pictures start in the look you pick. The Action scene boards are for drawn animation only.",
 };
 
 /**
@@ -30,7 +31,7 @@ export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookC
             <b>{m.name}</b><span>{BLURB[m.id]}</span></button>))}
       </div>
       {value.mode !== "live" && current && <div className="fl-look">
-        <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />
+        {value.mode !== "3d" && <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />}
         <div>
           <label className="field"><span>Look</span>
             <select className="text-input" value={current.name} onChange={(e) => onChange({ mode: value.mode, look: e.target.value })}>

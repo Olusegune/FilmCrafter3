@@ -29,7 +29,7 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
   useEffect(() => {          // a film set up as Anime or 2D Cartoon opens the Action scene in that look (still changeable here)
     api.film<FilmStatus>("status", dir).then((st) => {
       const fl = st.film_look;
-      if (fl && fl.mode !== "live" && fl.look) { setMode(fl.mode); setLook(fl.look); }
+      if (fl && (fl.mode === "anime" || fl.mode === "cartoon") && fl.look) { setMode(fl.mode); setLook(fl.look); }
     }).catch(() => {});
   }, [dir]);
   useEffect(() => { api.filmChoreography<ActionTypes>("types", dir).then(setKinds).catch((e) => setErr(errorText(e))); api.filmChoreography<ActionList>("list", dir).then((l) => setEarlier(l.plans)).catch(() => {}); }, [dir, plan?.id, plan?.status]);
