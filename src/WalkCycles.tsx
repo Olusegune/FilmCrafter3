@@ -35,6 +35,7 @@ export function WalkCycles({ dir, plan, beat, disabled, show, run }: { dir: stri
         <label>Name <input className="text-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label="Cycle name" /></label>
         <label>Kind <select className="text-input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Cycle kind">{(lib?.kinds ?? ["Walk"]).map((k) => <option key={k}>{k}</option>)}</select></label>
         <button className="btn sm" disabled={!name.trim()} onClick={() => void add()}>Add a cycle from drawings…</button>
+        {!name.trim() && <span className="dim">Give the cycle a name first, then choose its drawings in order.</span>}
       </div>
     </details>
   );

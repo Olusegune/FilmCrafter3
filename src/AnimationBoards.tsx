@@ -126,7 +126,7 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
       {applied && <div className="cv-actions" aria-label="Pose picture">
         <button className="btn sm" title="A picture of the body position this beat should show. It goes with this shot only and says: match the position, not the colours, style or face." onClick={() => void run(pickPose)}>{poseRefs[String(beat.n)] ? "Change pose picture" : "Pose picture…"}</button>
         {poseRefs[String(beat.n)] && <button className="btn sm" onClick={() => void run(async () => { await api.filmPoseRef("remove", dir, { id: plan.id, n: beat.n }); setPoseRefs((await api.filmPoseRef("status", dir, { id: plan.id })).poseRefs ?? {}); })}>Remove pose picture</button>}
-        {poseRefs[String(beat.n)] && <span className="dim">Sent with this shot only. Nothing is rendered or charged.</span>}
+        <span className="dim">{poseRefs[String(beat.n)] ? "Sent with this shot only. Nothing is rendered or charged." : "Optional: a picture of the body position this beat should show."}</span>
       </div>}
       {paths[selected].length>0 && <button className="btn sm" disabled={dirty} onClick={()=>void run(async()=>show(await api.filmChoreography("attach",dir,{...base,n:beat.n,files:[]})))}>Detach drawings</button>}
       <div className="cv-actions">

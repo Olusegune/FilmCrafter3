@@ -113,7 +113,10 @@ def judge(cap: dict | None, needs: dict) -> dict:
 def _usd(cap: dict | None, seconds: float):
     per = (cap or {}).get("price_per_second_usd") or {}
     if per:
-        return round(max(per.values()) * seconds, 2), "documented"
+        # The app asks for the shot's length plus a half-second handle for trimming, rounded up to a whole second (render._duration_value), and a take is never shorter than the model's minimum.
+        lo = (cap.get("duration") or [None, None])[0] or 0
+        billed = max(lo, math.ceil(seconds + 0.5))
+        return round(max(per.values()) * billed, 2), "documented"
     return None, "unknown"
 
 

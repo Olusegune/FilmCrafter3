@@ -14,7 +14,7 @@ FAMILIES: dict[str, dict] = {
     "seedance": {"label": "Seedance 2", "kind": "video", "fal": "bytedance/seedance-2.0/reference-to-video", "kie": "bytedance/seedance-2"},
     "kling": {"label": "Kling", "kind": "video", "fal": "fal-ai/kling-video/v3/turbo/pro/image-to-video", "kie": "kling-2.6/image-to-video"},
     # A separate family on purpose: "Kling" keeps meaning the model every saved project already uses. Kling 4.5 is chosen by name (or pinned in Routing) and never by the Balanced or Premium presets.
-    # Kie's id is `kling/v4-5-preview-image-to-video` (it does not list a `kling-4.5-preview/...` model). Not in VERIFIED until a real render has been made.
+    # Kie's id is `kling/v4-5-preview-image-to-video` (it does not list a `kling-4.5-preview/...` model). Verified by a real render on 2026-12-20 (see VERIFIED).
     "kling-4-5": {"label": "Kling 4.5 Preview", "kind": "video", "preview": True, "fal": "kling/v4.5-preview/image-to-video", "kie": "kling/v4-5-preview-image-to-video"},
     "veo": {"label": "Veo 3.1", "kind": "video", "fal": "fal-ai/veo3.1/fast/image-to-video", "google": "veo-3.1-fast-generate-preview"},
     "hailuo": {"label": "MiniMax Hailuo 2.3", "kind": "video", "fal": "fal-ai/minimax/hailuo-2.3/standard/image-to-video",
@@ -64,6 +64,7 @@ VERIFIED = {  # where the real render happened
     ("kie", "hailuo/2-3-image-to-video-standard"): "QA render, shot S04-02",
     ("kie", "google/nano-banana-edit"): "QA render, shot S04-02",
     ("kie", "kling-2.6/image-to-video"): "QA render, shot S04-02",
+    ("kie", "kling-4.5-preview/image-to-video"): "Real render 2026-12-20: 3 s shot, 480p, asked 4 s, 35.2 credits, 848x480 with sound",
     ("openai", "gpt-image-2.5-flare"): "QA keyframe, shot S05-01",
     ("fal", "openai/gpt-image-2.5/flare/edit"): "QA keyframe, shot S05-01",
     ("kie", "gpt/gpt-image-2-5-flare-image-to-image"): "QA keyframe, shot S05-01",

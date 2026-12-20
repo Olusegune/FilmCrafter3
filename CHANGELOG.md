@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Fixed
+- AI and advice: every card's text was squeezed into a 52 px column (it reused the Pacing sheet's list, which reserves that column for a label). Cards now use the full width, and the Go to buttons look like buttons.
+- The kind-of-film cards now fit narrow side panels (one column) as well as wide dialogs (up to four across).
+- Walk cycles and Pose picture say what they need (a cycle name first; a pose picture is optional).
+- Video Director's price now counts the seconds the app actually asks for (shot length plus a half-second trimming handle, rounded up), so it matches the bill.
+- Kling 4.5 Preview on Kie.ai is recorded as verified: one real 3 s shot at 480p was asked as 4 s, cost 35.2 credits (about $0.18), came back 848x480 with sound.
 - The packaged app refused the film-look calls (kind of film: Live action, Anime, 2D Cartoon, Stylized 3D), so the picker never showed. The film door now allows them.
 - Video Director and the other new advice screens said "That isn't a FilmCrafter film" when opened from the Studio, which holds the film's render folder. They now find the film from either folder.
 - New test: every film action a screen uses must be allowed by the Rust side (the mock-backend tests cannot see that).
