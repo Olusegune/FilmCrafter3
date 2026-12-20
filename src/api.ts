@@ -97,11 +97,12 @@ export type ManifestInput = {
 export type Manifest = {
   provider: string; model: string; title: string; category: string; inputs: ManifestInput[];
   roles: Record<string, string>; ref_syntax: string | null;
+  stale?: boolean; note?: string;           // the provider couldn't be reached: settings saved more than a week ago are used, and `note` says so
 };
 export type CatalogItem = { provider: string; model: string; title: string; category: string; sees?: boolean; text?: boolean; rec?: number | null; fresh?: boolean; max_size?: string };
 export const AUTO_MODEL: Record<string, string> = {
   fal: "bytedance/seedance-2.0/reference-to-video",
-  kie: "bytedance/seedance-2",
+  kie: "kling/v3-omni-image-to-video",          // Kie.ai stopped listing Seedance 2 (Dec 2026); the engine's render.AUTO says the same
   google: "veo-3.1-fast-generate-preview",
 };
 export const AUTO_LIPSYNC_MODEL: Record<string, string> = { fal: "fal-ai/sync-lipsync/v3", kie: "volcengine/video-to-video-lip-sync" };

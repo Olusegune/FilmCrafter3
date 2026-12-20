@@ -29,12 +29,14 @@ import requests
 
 UA = {"User-Agent": "FilmCrafter/0.1"}
 CACHE_DIR = os.path.join(os.path.expanduser("~"), ".filmcrafter", "manifests")
+MANIFEST_FRESH = 7 * 86400      # a model's saved description is asked for again after a week (and still used, marked as old, when the provider can't be reached)
+PROVIDER_LABEL = {"kie": "Kie.ai", "fal": "fal.ai"}
 ACTIVE = ("queued", "submitting", "submitted")
 
 # Auto routing (Simple Mode): reference-to-video models keep characters consistent.
 AUTO = {
     "fal": "bytedance/seedance-2.0/reference-to-video",
-    "kie": "bytedance/seedance-2",
+    "kie": "kling/v3-omni-image-to-video",          # Kie.ai stopped listing Seedance 2 (Dec 2026): Kling 3.0 Omni also works from references
     "google": "veo-3.1-fast-generate-preview",
 }
 # Lip-sync pass: re-sync a finished take's mouth to the isolated vocal under the shot.
@@ -243,14 +245,51 @@ def fal_manifest(model: str) -> dict:
     return _finish("fal", model, meta.get("display_name", model), meta.get("category", ""), fields)
 
 
+class KieModelGone(SystemExit):
+    """Kie.ai answered, and its list of models no longer has this one (withdrawn, or renamed). Not a network problem: a saved description is not used to send it."""
+
+
 def _kie_index() -> list[dict]:
-    t = http_get("https://docs.kie.ai/llms.txt").text
+    """Kie.ai's list of image and video models, from its documentation index. A page that did not load, or one with no models in it, is an error, never "no models": otherwise a bad
+    moment at Kie would look as if every model had been withdrawn."""
+    r = http_get("https://docs.kie.ai/llms.txt")
+    if getattr(r, "status_code", 200) != 200:
+        raise RuntimeError(f"Kie.ai's model list did not load (HTTP {r.status_code}).")
     out = []
-    for line in t.splitlines():
+    for line in r.text.splitlines():
         m = re.match(r"- (Video|Image)\s+Models > ([^\[]+)\[([^\]]+)\]\((https://docs\.kie\.ai/market/[^)]+\.md)\)", line)
         if m and "/cn/" not in m.group(4):
             out.append({"kind": m.group(1).lower(), "family": m.group(2).strip(), "title": m.group(3).strip(), "doc": m.group(4)})
+    if not out:
+        raise RuntimeError("Kie.ai's model list came back empty.")
     return out
+
+
+def _kie_doc_for(model: str, index: list[dict]) -> str | None:
+    model = KIE_DOC_NAMES.get(model, model)
+    return next((e["doc"] for e in index if _slug_from_doc(e["doc"]) == model or model.replace("/", "-") in e["doc"]), None)
+
+
+def kie_listed(model: str) -> bool | None:
+    """Does Kie.ai still list this model? True or False from its model list (the one saved within the last few hours, or asked now); None when that can't be known (offline, and
+    no list saved). Reads only."""
+    path = os.path.join(CACHE_DIR, "kie_index.json")
+    index = _read(path, None)
+    if index is None or time.time() - os.path.getmtime(path) >= CATALOG_FRESH:
+        try:
+            index = _kie_index()
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            _write(path, index)
+        except Exception:                                  # noqa: BLE001  (offline: keep what was saved, if anything)
+            pass
+    if not index:
+        return None
+    return _kie_doc_for(model, index) is not None
+
+
+def kie_gone_text(model: str) -> str:
+    return (f"Kie.ai no longer lists the model {model}, so FilmCrafter won't send it there: it may have been withdrawn or renamed. Choose another video model in Routing, or use the "
+            f"same model through another provider if you have a key for one. Nothing was sent and nothing was charged.")
 
 
 def yaml_blocks(md: str) -> list[str]:
@@ -271,10 +310,9 @@ def kie_manifest(model: str, doc: str | None = None) -> dict:
         if requests.head(direct, headers=UA, timeout=20, allow_redirects=True).status_code == 200:
             doc = direct
         else:
-            doc = next((e["doc"] for e in _kie_index() if _slug_from_doc(e["doc"]) == model
-                        or model.replace("/", "-") in e["doc"]), None)
+            doc = _kie_doc_for(model, _kie_index())
         if not doc:
-            raise SystemExit(f"Kie model not found: {model}")
+            raise KieModelGone(kie_gone_text(model))
     md = http_get(doc).text
     blocks = yaml_blocks(md)
     body = None
@@ -586,18 +624,33 @@ def manifest(provider: str, model: str, refresh: bool = False) -> dict:
         return comfy.manifest(model)
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, f"{provider}__{re.sub(r'[^A-Za-z0-9._-]+', '_', model)}.json")
-    if not refresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < 7 * 86400:
+
+    def saved() -> dict:
         with open(path, encoding="utf-8") as f:
             m = json.load(f)
         # Recompute roles so improvements to role detection apply to cached schemas too.
         m = {**_finish(m["provider"], m["model"], m["title"], m.get("category", ""), m["inputs"]), "fetched": m.get("fetched")}
         _remember_alias(provider, model, m)
         return m
-    if provider == "kie":
-        alias = (_read(os.path.join(CACHE_DIR, "kie_aliases.json"), {}) or {}).get(model)
-        m = kie_manifest(alias or model)
-    else:
-        m = fal_manifest(model)
+
+    if not refresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < MANIFEST_FRESH:
+        return saved()
+    try:
+        if provider == "kie":
+            alias = (_read(os.path.join(CACHE_DIR, "kie_aliases.json"), {}) or {}).get(model)
+            m = kie_manifest(alias or model)
+        else:
+            m = fal_manifest(model)
+    except KieModelGone:
+        raise                                              # Kie answered: the model is not there. An old description is not used to send it anyway.
+    except (Exception, SystemExit) as e:                   # noqa: BLE001  offline, or the provider's docs are having a bad moment
+        if not os.path.exists(path):
+            raise
+        m = saved()
+        when = time.strftime("%d %b %Y", time.localtime(m.get("fetched") or os.path.getmtime(path)))
+        name = PROVIDER_LABEL.get(provider, provider)
+        return {**m, "stale": True, "note": f"{name} couldn't be reached just now ({type(e).__name__}), so this model's settings saved on {when} are used. "
+                                              f"They are more than a week old; they are checked again next time."}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(m, f, indent=1, ensure_ascii=False)
     _remember_alias(provider, model, m)
