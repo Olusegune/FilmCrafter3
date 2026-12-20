@@ -1478,18 +1478,23 @@ async fn frames(app: AppHandle, dir: String, action: String, data: Value) -> Res
 fn film_dir(path: &str) -> Result<PathBuf, String> {
     let p = PathBuf::from(path);
     let dir = if p.is_file() { p.parent().map(Path::to_path_buf).unwrap_or(p) } else { p };
-    if dir.join("film.json").exists() { Ok(dir) } else { Err("That isn't a FilmCrafter film.".into()) }
+    if dir.join("film.json").exists() { return Ok(dir); }
+    // The Studio holds the film's render project (the `render` folder inside the film); its screens pass that, so step up to the film.
+    if dir.file_name().is_some_and(|n| n == "render") {
+        if let Some(up) = dir.parent() { if up.join("film.json").exists() { return Ok(up.to_path_buf()); } }
+    }
+    Err("That isn't a FilmCrafter film.".into())
 }
 
 /// Films: a story-first project (filmcrafter_engine.story). `create` makes a new film in the projects folder and `preview` / `read_file` need no film
 /// at all; every other action works on an existing film folder. Reading and advice are free and local; nothing here is sent anywhere.
 #[tauri::command]
 async fn film(app: AppHandle, action: String, target: Option<String>, data: Value) -> Result<Value, String> {
-    const ACTIONS: [&str; 12] = ["create", "status", "preview", "read_file", "add_version", "set_current", "lock", "as_is", "rec_set", "set_mode", "set_aspect", "reread"];
+    const ACTIONS: [&str; 14] = ["create", "status", "preview", "read_file", "add_version", "set_current", "lock", "as_is", "rec_set", "set_mode", "set_aspect", "reread", "set_film_look", "film_look_options"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown film action.".into());
     }
-    let free = ["create", "preview", "read_file"].contains(&action.as_str());
+    let free = ["create", "preview", "read_file", "film_look_options"].contains(&action.as_str());
     let dir = if free { projects_root(&app)? } else { film_dir(target.as_deref().unwrap_or(""))? };
     if !free { remember(&app, &dir); }
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.story".into(), action.clone(), dir.to_string_lossy().into(),
@@ -3337,6 +3342,17 @@ fn load_project_data(d: &Path) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn film_dir_takes_the_film_or_its_render_project() {
+        let d = scratch("filmdir");
+        assert!(film_dir(d.to_str().unwrap()).is_err());
+        fs::write(d.join("film.json"), "{}").unwrap();
+        assert_eq!(film_dir(d.to_str().unwrap()).unwrap(), d);
+        assert_eq!(film_dir(d.join("render").to_str().unwrap()).unwrap(), d);
+        assert!(film_dir(d.join("render").join("keyframes").to_str().unwrap()).is_err());
+        let _ = fs::remove_dir_all(&d);
+    }
 
     fn scratch(tag: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("pf-thumb-{}-{}-{}", tag, std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
