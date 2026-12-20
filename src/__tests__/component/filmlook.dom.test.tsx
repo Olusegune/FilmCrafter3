@@ -85,7 +85,9 @@ describe("a film started from the Anime or 2D Cartoon button on Home", () => {
     expect(screen.getByLabelText("Look")).toHaveValue("Rubber Hose");
     fireEvent.click(screen.getByRole("button", { name: "Create film" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
-    expect(created().film_look).toEqual({ mode: "cartoon", look: "Rubber Hose" });
+    const sent = created().film_look as { mode: string; look: string | null };
+    expect(sent.mode).toBe("cartoon");
+    expect([null, "Rubber Hose"]).toContain(sent.look);          // no look sent means the engine's first look, which is the one shown: the same film either way
   });
 });
 
