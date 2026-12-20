@@ -86,6 +86,10 @@ def recalc(plan):
         n = beat["frames"]
         if type(n) is not int or not 1 <= n <= 720:
             raise SystemExit("Choose 1 to 720 frames.")
+        marks = beat.get("drawingStarts",[])
+        if marks and (not isinstance(marks,list) or len(marks)!=len(beat.get("drawings",[])) or
+                      any(type(x)!=int for x in marks) or marks!=sorted(set(marks)) or marks[0]!=0 or marks[-1]>=n):
+            raise SystemExit(f"Beat {beat['n']} needs one increasing start per drawing, from zero to {n-1}.")
         beat["startFrame"] = cursor
         cursor += n
     plan["totalFrames"] = cursor
@@ -101,14 +105,20 @@ def build(plan, request):
         raise SystemExit("Choose a supported animation look and sequence.")
     a, b = plan["sides"]["a"][0], plan["sides"]["b"][0]
     prop = " ".join(str(request.get("prop") or "").split())[:50] or "pancake"
+    left, right = plan["sides"]["a"], plan["sides"]["b"]
     plan.update(animation=mode, look=look, recipe=recipe, prop=prop, fps=24, revision=0,
-                cut="Original", outcome="draw", warnings=[], people=[a, b],
-                geography=f"{a} on screen left, {b} on screen right. Maintain the axis.")
-    plan["request"] = dict(type="fight", scene=plan["scene"], side_a=[a], side_b=[b],
+                cut="Original", outcome="draw", warnings=[], people=left+right,
+                geography=f"{', '.join(left)} on screen left, {', '.join(right)} on screen right. Maintain the axis.")
+    plan["request"] = dict(type="fight", scene=plan["scene"], side_a=left, side_b=right,
                            animation=mode, look=look, recipe=recipe, prop=prop, place=plan["place"])
     beats = []
     for i, (title, side, frame, length, cue, line) in enumerate(ANIME if mode == "anime" else CARTOON):
         text = RECIPES[mode][recipe].get(i, line).format(a=a, b=b, prop=prop)
+        if i in (0, 3, 6, 8) and len(left+right)>2:
+            if left[1:]:
+                text += " " + ", ".join(left[1:]) + " cover the left flank behind " + a + "."
+            if right[1:]:
+                text += " " + ", ".join(right[1:]) + " hold the right flank behind " + b + "."
         kind = ("establish" if i == 0 else "aftermath" if i == 8 else "insert" if frame == "insert"
                 else "reaction" if "close" in frame else "action")
         beats.append(dict(n=i+1, phase=title, kind=kind, title=title, text=text, actor={"a": a, "b": b}.get(side),
@@ -138,6 +148,8 @@ def alternate(plan, cut):
     if not plan.get("animation") or cut not in CUTS:
         raise SystemExit("Select an animation plan and cut.")
     result = copy.deepcopy(plan)
+    if plan.get("applied"):
+        result["sourceShots"] = list(plan["applied"])
     result.update(parent=plan["id"], cut=cut, applied=[], status="draft", revision=0)
     for beat in result["beats"]:
         original = beat.setdefault("baseFrames", beat["frames"])
@@ -175,16 +187,17 @@ def board_movie(directory, plan, drawings):
                 for beat, paths in zip(plan["beats"], drawings):
                     if not isinstance(paths, list) or not 1 <= len(paths) <= 48:
                         raise SystemExit("Choose 1–48 drawings per beat.")
+                    starts = beat.get("drawingStarts") or [i*beat["exposure"] for i in range(len(paths))]
                     for i, path in enumerate(paths):
-                        if i * beat["exposure"] >= beat["frames"]:
+                        if starts[i] >= beat["frames"]:
                             raise SystemExit("Too many drawings for this exposure.")
                         if not os.path.isfile(path) or Path(path).suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
                             raise SystemExit("Select a local PNG, JPG or WebP drawing.")
                         with Image.open(path, formats=["PNG", "JPEG", "WEBP"]) as im:
                             frame = ImageOps.pad(ImageOps.exif_transpose(im).convert("RGB"), (960, 540)).tobytes()
-                        count = beat["exposure"] if i < len(paths)-1 else beat["frames"]-i*beat["exposure"]
+                        count = (starts[i+1] if i+1<len(paths) else beat["frames"]) - starts[i]
                         for j in range(count):
-                            proc.stdin.write(effect_frame(frame, beat.get("effect"), i*beat["exposure"]+j,
+                            proc.stdin.write(effect_frame(frame, beat.get("effect"), starts[i]+j,
                                                           beat["frames"], beat.get("energy",60)))
                 proc.stdin.close()
                 if proc.wait(timeout=90):
@@ -264,7 +277,7 @@ def conform(d, plan, token=None):
     import os
     from . import sequence_derive as D, grading as G, safeio
     rd = os.path.join(d,"render")
-    ids = plan.get("applied", [])
+    ids = plan.get("applied") or plan.get("sourceShots", [])
     if not ids or len(ids)!=len(plan["beats"]) or len(set(ids))!=len(ids):
         raise SystemExit("Add the shots and sync the film first.")
     seq = D.derive(rd)

@@ -154,3 +154,30 @@ class AnimationTests(unittest.TestCase):
         self.assertFalse(E.current(rd)[1])
         G.redo(rd)
         self.assertEqual(E._view(E.current(rd)[0]),cut)
+
+    def test_group_dialogue_and_drawing_holds(self):
+        from PIL import Image
+        import json
+        p = C.generate(self.d,dict(animation="cartoon",look="Storybook",recipe="Delayed gravity",
+                                  scene=1,side_a=["Mara","Ola"],side_b=["Dov","Kai"]))
+        self.assertEqual(len(p["people"]),4)
+        files=[]
+        for i in range(3):
+            f=Path(self.d,f"drawing{i}.png")
+            Image.new("RGB",(64,64),(i*100,0,0)).save(f)
+            files.append(str(f))
+        args = ["attach",self.d,"--data",json.dumps(dict(id=p["id"],revision=0,n=1,files=files))]
+        self.assertEqual(C.main(args),0)
+        self.assertEqual(C.main(args),1)
+        change=dict(n=1,speaker="Ola",line="Wait for it!",drawingStarts=[0,5,11])
+        p=C.update(self.d,p["id"],dict(revision=1,beats=[change]))
+        self.assertEqual(p["beats"][0]["drawingStarts"],[0,5,11])
+        for bad in ([0,3,3],[0,3],[1,3,4],[0,4,55]):
+            self.assertRaises(SystemExit,C.update,self.d,p["id"],dict(revision=2,beats=[dict(n=1,drawingStarts=bad)]))
+        p=C.apply(self.d,p["id"])["plan"]
+        c=shots._contract(self.d,p["applied"][0])
+        self.assertEqual(c["dialogue"][0]["speaker"],"Ola")
+        self.assertEqual(len(c["characters"]),4)
+        alt = A.alternate(p,"Comedy")
+        self.assertEqual(alt["sourceShots"],p["applied"])
+        self.assertEqual(alt["applied"],[])

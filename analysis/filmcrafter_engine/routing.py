@@ -240,6 +240,8 @@ def batch_usd(d: str, shot_ids: list[str], provider: str, model: str | None, kin
         return round(e["kie_credits_est"] * KIE_USD_PER_CREDIT, 2)
     if e.get("usd") is not None:
         return float(e["usd"])
+    if settings(_read(os.path.join(d, "project.json"), {}))["budget_usd"] is not None:
+        raise SystemExit("Price unavailable for a project with a spending limit. Nothing was sent. Choose a priced model.")
     each = FALLBACK_BIG_PICTURE_USD if e.get("size_unpriced") else FALLBACK_USD.get(kind, 1.0)
     return round((e.get("usd_known") or 0) + each * (e.get("unknown") or len(shot_ids)), 2)
 
@@ -290,7 +292,23 @@ def guard(d: str, shot_ids: list[str], provider: str, model: str | None, kind: s
     if s["budget_usd"] is None:
         return
     from .budget import spent
+    import math
+    from . import safeio
+    jobs = safeio.read_json(os.path.join(d, "jobs.json"), {"jobs":[]})["jobs"]
+    for job in jobs:
+        if job.get("provider") in ("own", "comfyui"):
+            continue
+        if job.get("state") == "uncertain":
+            raise SystemExit("Resolve the uncertain provider charge before spending more.")
+        if job.get("state") in ("ready", "submitted"):
+            provider_id = job.get("provider")
+            charge = job.get("cost" if provider_id=="kie" else "estimate_usd")
+            if (provider_id not in ("kie","fal","byteplus") or
+                    not isinstance(charge,(int,float)) or not math.isfinite(charge) or charge<0):
+                raise SystemExit("An earlier cloud job has no reliable cost. Check its charge before spending more.")
     used = spent(d)["total_usd"] + pending_usd(d)
+    if not all(math.isfinite(n) and n>=0 for n in (need,used,s["budget_usd"])):
+        raise SystemExit("Invalid cost or budget. Nothing was sent.")
     if used + need > s["budget_usd"] + 1e-6:
         raise SystemExit(f"Over budget: this project has spent ${used:.2f} of its ${s['budget_usd']:.2f} budget, and this "
                          f"would add about ${need:.2f}. Nothing was sent. Raise the budget in Plan & budget, or render fewer shots.")

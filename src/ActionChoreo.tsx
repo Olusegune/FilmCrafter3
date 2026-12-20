@@ -60,7 +60,7 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
               setForm({...form,type:"fight"});
             }}>{m === "anime" ? "Anime" : m ? "2D Cartoon" : "Classic action"}</button>)}</div>
         {mode ? <>
-          <p className="why">Plan nine poses for two performers. Adjust the timing and export your drawings locally.</p>
+          <p className="why">Plan nine poses with up to four performers. List each side’s lead first, followed by allies separated by commas. Adjust the timing and export your drawings locally.</p>
           <div className="ac-grid">
             <label className="field">Sequence<select className="text-input" value={recipe} onChange={e=>setRecipe(e.target.value)}>
               {kinds.recipes?.[mode]?.map(x=><option key={x}>{x}</option>)}</select></label>

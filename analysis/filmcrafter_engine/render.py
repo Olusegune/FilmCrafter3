@@ -2484,6 +2484,14 @@ def compile_lipsync(d: str, man: dict, shot: dict, source: dict, overrides: dict
 
 def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overrides: dict | None,
             fix_notes: list[str] | None = None, kind: str = "video", source_job: str | None = None) -> list[dict]:
+    # Serialize the budget check through queue persistence, including cheaper retries.
+    from . import safeio
+    with safeio.locked(os.path.join(d, "enqueue-budget")):
+        return _enqueue_locked(d, shot_ids, provider, model, overrides, fix_notes, kind, source_job)
+
+
+def _enqueue_locked(d: str, shot_ids: list[str], provider: str, model: str | None, overrides: dict | None,
+            fix_notes: list[str] | None = None, kind: str = "video", source_job: str | None = None) -> list[dict]:
     project = _read(os.path.join(d, "project.json"), {})
     plan_name, plan = _load_plan(d)
     model = model or default_model(provider, kind)
@@ -2497,7 +2505,9 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
         # duration setting looks like a picture model, so that distinction is not enforced here.)
         raise SystemExit(f"{man.get('title') or model} makes a lip-synced version of a take that already exists, so it can't {'render a shot as video' if kind == 'video' else 'make a keyframe'}. Choose {'a video' if kind == 'video' else 'an image'} model.")
     from .routing import guard   # Local First refuses paid cloud work; a project budget refuses a batch that won't fit
-    guard(d, shot_ids, provider, man["model"], kind)
+    variants = max(1, min(4, int((overrides or {}).get("_variants", 1)))) if kind == "image" else 1
+    requests = [sid for sid in shot_ids for _ in range(variants)]
+    guard(d, requests, provider, man["model"], kind)
     store = Store(d)
     made = []
     overrides = dict(overrides or {})
@@ -2507,12 +2517,12 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
     custom_prompt = str(overrides.pop("_prompt", "") or "").strip()[:4000]   # compose.py: the filmmaker's own words for what happens
     prompt_only = bool(overrides.pop("_prompt_only", False))
     extend_of, extend_s = overrides.pop("_extend_of", None), overrides.pop("_extend_seconds", None)   # extend.py: a continuation from this take's last frame
-    variants = max(1, min(4, int(overrides.pop("_variants", 1)))) if kind == "image" else 1   # keyframe options to choose from
+    overrides.pop("_variants", None)
     frame_kind = overrides.pop("_frame", "start") if kind == "image" else "start"   # "end": stills for where the shot lands
     hand_fix = overrides.pop("_hand_fix", None) if kind == "image" else None         # handfix.py: redraw one part of the keyframe (the crop is the only reference)
     swap_in = overrides.pop("_swap_in", None)                                         # keyframeset.py: a new keyframe that waits beside the old until it is used
     pinned_rendering = overrides.pop("_rendering", "now")                           # retrycheap.py: a retry asks for the treatment its first try was queued with
-    for sid in [s for s in shot_ids for _ in range(variants)]:
+    for sid in requests:
         if not hand_fix and sum(1 for j in store.jobs if j["shot_id"] == sid and j["plan"] == plan_name and j["provider"] == provider
                and j["model"] == man["model"] and j.get("kind", "video") == kind and j.get("frame", "start") == frame_kind
                and (j.get("rendering") or {}).get("text") == (_job_rendering(project, plan, sid, kind, pinned_rendering) or {}).get("text")

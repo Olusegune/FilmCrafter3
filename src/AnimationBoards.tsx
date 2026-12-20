@@ -22,7 +22,8 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
   const [selected, select] = useState(0);
   const beat = plan.beats[selected];
   const [draft, setDraft] = useState(beat);
-  const dirty = draft !== beat;
+  const [marks, mark] = useState((beat.drawingStarts??[]).join(", "));
+  const dirty = draft !== beat || marks !== (beat.drawingStarts??[]).join(", ");
   const applied = plan.status === "applied";
   const valid = Number.isInteger(draft.frames) && (draft.frames ?? 0) >= 1 && (draft.frames ?? 0) <= 720 && !!draft.text.trim();
   const run = async (fn: () => Promise<void>) => {
@@ -31,7 +32,7 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
     finally { working(""); }
   };
   function show(p: ActionPlan) {
-    change(p); setDraft(p.beats[selected]); setMovie("");
+    change(p); setDraft(p.beats[selected]); mark((p.beats[selected].drawingStarts??[]).join(", ")); setReview(undefined); setMovie("");
   }
   async function pick() {
     const files = await open({ multiple: true, filters: [{ name: "Drawings", extensions: ["png", "jpg", "jpeg", "webp"] }] });
@@ -45,7 +46,7 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
     <p><b>{plan.look} · {plan.cut}</b> — {plan.totalFrames} frames at 24 fps. Shot generation and edit lengths are separate.</p>
     <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
       {plan.beats.map((b,i) => <button key={b.n} className={i === selected ? "btn primary sm" : "btn sm"}
-        disabled={busy || dirty} aria-pressed={i === selected} onClick={() => { select(i); setDraft(b); }}>
+        disabled={busy || dirty} aria-pressed={i === selected} onClick={() => { select(i); setDraft(b); mark((b.drawingStarts??[]).join(", ")); }}>
         {b.n} · {b.title} · {b.frames}f{paths[i].length ? " ✓" : ""}</button>)}
     </div>
     <fieldset disabled={busy} style={{border:"none",margin:"12px 0",padding:0}}>
@@ -63,6 +64,10 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
       <details>
         <summary>Performance, camera and effects</summary>
         <fieldset disabled={applied} className="ac-grid">
+          <label>Speaker<select className="text-input" value={draft.speaker??""} onChange={e=>setDraft({...draft,speaker:e.target.value})}>
+            <option value="">Silent</option>{(plan.people??[]).map(v=><option key={v}>{v}</option>)}
+          </select></label>
+          <label>Dialogue<input className="text-input" maxLength={300} value={draft.line??""} onChange={e=>setDraft({...draft,line:e.target.value})}/></label>
           <label>Key pose<input className="text-input" maxLength={100} value={draft.pose??""} placeholder="Low stance, weight forward" onChange={e=>setDraft({...draft,pose:e.target.value})}/></label>
           <label>Expression<input className="text-input" maxLength={100} value={draft.expression??""} placeholder="Eyes widen before the turn" onChange={e=>setDraft({...draft,expression:e.target.value})}/></label>
           <label>Motion cue<select className="text-input" value={draft.timing??""} onChange={e=>setDraft({...draft,timing:e.target.value})}>
@@ -83,12 +88,16 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
         </fieldset>
         <p>Acting and camera guide new shots. Effects are drawn on board exports and described in generation prompts.</p>
       </details>
+      {!applied && paths[selected].length>1 && <label>Drawing starts · optional frame offsets for mouth poses and holds
+        <input className="text-input" placeholder="0, 4, 7" value={marks} onChange={e=>mark(e.target.value)}/>
+        <small>One start per drawing, beginning at zero. Clear to use the regular exposure.</small></label>}
       {dirty && <div className="cv-actions">
         <button className="btn primary" disabled={!valid} onClick={() => void run(async () => {
-          show(await api.filmChoreography("update",dir,{...base,beats:[{n:beat.n,text:draft.text,sound:draft.sound,frames:draft.frames,exposure:draft.exposure,pose:draft.pose,expression:draft.expression,timing:draft.timing,
+          if (marks.trim() && !/^\d+(?:\s*,\s*\d+)*$/.test(marks.trim())) throw Error("Enter comma-separated frame numbers.");
+          show(await api.filmChoreography("update",dir,{...base,beats:[{n:beat.n,text:draft.text,sound:draft.sound,speaker:draft.speaker,line:draft.line,drawingStarts:marks.trim()?marks.split(",").map(Number):[],frames:draft.frames,exposure:draft.exposure,pose:draft.pose,expression:draft.expression,timing:draft.timing,
               movement:draft.movement,framing:draft.framing,energy:draft.energy,effect:draft.effect}]}));
         })}>Save beat</button>
-        <button className="btn" onClick={() => setDraft(beat)}>Discard</button></div>}
+        <button className="btn" onClick={() => {setDraft(beat); mark((beat.drawingStarts??[]).join(", "));}}>Discard</button></div>}
       <p className="why">Attach local drawings for a silent animatic. Files play in numeric filename order, then hold the last drawing. Copies are saved with your project.</p>
       <div className="cv-actions">
         <button className="btn" disabled={dirty} onClick={() => void run(pick)}>Choose drawings · {paths[selected].length}</button>
@@ -110,7 +119,8 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
           <button className="btn" onClick={()=>confirm(false)}>Cancel</button></>}
       </div>
       {message && <p role="status">{message}</p>}
-      {applied && <div>
+      {(applied || !!plan.sourceShots?.length) && !dirty && <div>
+        {!applied && <p>Reuse the original takes with this timing. Changes to dialogue and art direction require new shots.</p>}
         <p>Sync the film first. Preview trims on an unedited silent timeline. Existing edits and recorded sound are protected.</p>
         <button className="btn" onClick={()=>void run(async()=>setReview(await api.filmChoreography<Review>("conform",dir,base)))}>Preview timeline trims</button>
         {review && !review.committed && <>

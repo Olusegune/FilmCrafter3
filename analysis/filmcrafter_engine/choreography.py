@@ -328,8 +328,8 @@ def generate(d: str, p: dict) -> dict:
     if set(a_names) & set(b_names):
         raise SystemExit("A person can only be on one side.")
     if p.get("animation"):
-        if len(a_names) != 1 or len(b_names) != 1:
-            raise SystemExit("Select one performer for each side.")
+        if len(a_names)+len(b_names)>4:
+            raise SystemExit("Select up to four performers total.")
         plan = AS.build(dict(schema=SCHEMA, id="ch-" + uuid.uuid4().hex[:8], created=int(time.time()),
             type=t, scene=scene, place=_text(p.get("place"), 80) or info["place"], weapon="",
             sides={"a": a_names, "b": b_names}, intensity="heightened", after=info["last"],
@@ -478,6 +478,16 @@ def _update(d: str, pid: str, patch: dict) -> dict:
         if p.get("animation"):
             if patch.get("revision") != p["revision"]:
                 raise SystemExit("Reopen the latest version of this plan.")
+            if "speaker" in ch:
+                if ch["speaker"] and ch["speaker"] not in p["people"]:
+                    raise SystemExit("Choose a performer from this scene.")
+                b["speaker"] = ch["speaker"]
+            if "line" in ch:
+                b["line"] = _text(ch["line"],300)
+            if b.get("line") and not b.get("speaker"):
+                raise SystemExit("Select who speaks the line.")
+            if "drawingStarts" in ch:
+                b["drawingStarts"] = ch["drawingStarts"]
             for field in ("pose","expression","timing"):
                 if field in ch:
                     b[field] = _text(ch[field],100)
@@ -551,6 +561,12 @@ def _apply(d: str, pid: str, after: str | None = None) -> dict:
                  "performance": {"emotional_intention": {"A": f"{A} has the upper hand", "B": f"{B} has the upper hand", "even": "evenly matched, tense"}.get(b["momentum"], ""),
                                  "beats": [beat] if b.get("actor") else []}}
         if p.get("animation"):
+            if b["n"] in (1,4,7,9):
+                patch["characters"] = [{"name": name} for name in p["people"]]
+            if b.get("line"):
+                patch["dialogue"] = [{"speaker": b["speaker"], "line": b["line"]}]
+                if not any(c["name"] == b["speaker"] for c in patch["characters"]):
+                    patch["characters"].append({"name":b["speaker"]})
             patch["action"] = AS.direction(p, b)
             patch["story_purpose"] = f"{p['recipe']} / {b['title']}"
             patch["generation"]["notes"] = f"Board {p['id']} beat {b['n']}, {b['frames']} frames at 24 fps on {b['exposure']}s. Take duration independent."
@@ -603,6 +619,7 @@ def main(argv: list[str]) -> int:
                     if plan["revision"] != x["revision"] or type(n)!=int or not 1<=n<=len(plan["beats"]):
                         raise SystemExit("Reopen this beat.")
                     plan["beats"][n-1]["drawings"] = AS.import_drawings(d,x.get("files"))
+                    plan["beats"][n-1].pop("drawingStarts",None)
                     plan["revision"] += 1
                     safeio.write_json(_path(d,plan["id"]),plan)
                     res = plan
