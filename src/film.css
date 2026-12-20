@@ -1415,3 +1415,18 @@
 .bt-sheet section, .bt-batch { border-top: 1px solid rgba(128, 118, 104, .2); padding: 8px 0; }
 .bt-shots { display: flex; flex-wrap: wrap; gap: 4px 14px; max-height: 140px; overflow: auto; margin-top: 6px; }
 .bt-sheet fieldset, .library-sheet fieldset, .rp-sheet fieldset, .sheet fieldset { border: 1px solid rgba(128, 118, 104, .25); border-radius: 8px; }
+
+/* What kind of film is it? (FilmLookPicker) */
+.fl { border: 0; padding: 0; margin: var(--sp-3, 12px) 0; min-width: 0; }
+.fl > legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.fl-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3, 12px); }
+.fl-mode { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 12px; background: var(--surface, rgba(244, 247, 250, 0.04)); border: 1px solid var(--line, rgba(244, 247, 250, 0.12)); color: inherit; cursor: pointer; }
+.fl-mode span { font-size: 12.5px; opacity: 0.75; }
+.fl-mode:hover { background: var(--surface-hover, rgba(244, 247, 250, 0.07)); }
+.fl-mode.on { border-color: var(--gold, #e8b45c); outline: 1px solid var(--gold, #e8b45c); }
+.fl-mode:focus-visible { outline: 2px solid var(--frost, #9cd0ff); outline-offset: 2px; }
+.fl-look { display: flex; gap: 14px; align-items: flex-start; margin-top: 10px; }
+.fl-look img { border-radius: 8px; flex: none; object-fit: cover; }
+.fl-look > div { flex: 1; min-width: 0; }
+@media (max-width: 640px) { .fl-modes { grid-template-columns: 1fr; } }
+.film-look-chip { margin-left: 10px; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: var(--surface-hover, rgba(244, 247, 250, 0.07)); border: 1px solid var(--gold, #e8b45c); white-space: nowrap; }

@@ -17,6 +17,7 @@ import { NextStep } from "./NextStep";
 import { SpendingSheet } from "./SpendingSheet";
 import { BringMaterials } from "./BringMaterials";
 import { buildSteps, doneCount, guideSeen, nextStep, requiredCount } from "./guideSteps";
+import { FilmLookPicker, type FilmLookChoice } from "./FilmLookPicker";
 import { LADDER, ladderAt, minutes, neighbours, openAdvice, sceneLine, stageBadge, stageDone, stageLabel, STAGES, STORY_KINDS, storyState } from "./storyView";
 
 /**
@@ -110,6 +111,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
       <header className="film-top">
         <button className="btn ghost sm" onClick={onHome}>‹ Home</button>
         <h1 className="film-title" title={f.title}>{f.title}</h1>
+        {f.film_look && f.film_look.mode !== "live" && <span className="film-look-chip" title={f.film_look.words}>{f.film_look.name} · {f.film_look.look}</span>}
         <ol className="film-stages" aria-label="The stages of making a film">
           {STAGES.filter((s) => studio || s.id !== "shots").map((s) => { const badge = stageBadge(s.id, progress), done = stageDone(s.id, progress); return (
             <li key={s.id} className={`${s.id === activeId ? "on" : s.ready ? "ready" : ""} ${done ? "done" : ""}`} title={s.ready ? undefined : "Coming in a later update"} aria-current={s.id === activeId ? "step" : undefined}>
@@ -181,6 +183,8 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
             </div> : <Ladder kind={f.kind} onWrite={() => { setSuggested(null); setWriting(true); }} helping={helping}
               onHelp={async () => { setErr(""); setHelping(true); try { const p = await askForHelp(dir, "story", null, "the next step of your story"); if (p && typeof p.text === "string") { setSuggested({ text: p.text, kind: p.kind as StoryKind }); setWriting(true); } } catch (e) { setErr(errorText(e)); } finally { setHelping(false); } }} />}
           </section>
+
+          <FilmLookSection f={f} busy={!!busy} onApply={(choice) => run("look", () => api.film<FilmStatus>("set_film_look", dir, { mode: choice.mode, look: choice.look }))} />
 
           <section className="film-frame">
             <h2>Frame shape</h2>
@@ -293,5 +297,25 @@ function NewVersion({ dir, from, initial, onClose, onSaved }: { dir: string; fro
         <div className="sheet-actions"><button className="btn ghost" onClick={onClose} disabled={busy}>Cancel</button>
           <button className="btn primary" onClick={save} disabled={busy || !text.trim() || text === from.text && kind === from.kind}>{busy ? "Saving…" : "Save as a new version"}</button></div>
     </Sheet>
+  );
+}
+
+/** The kind of film (Anime, 2D Cartoon or neither) and its look, for a film that already exists. Applying it writes the look into Rules & style; nothing already made is changed. */
+export function FilmLookSection({ f, busy, onApply }: { f: FilmStatus; busy: boolean; onApply: (c: FilmLookChoice) => void }) {
+  const now: FilmLookChoice = { mode: f.film_look?.mode ?? "live", look: f.film_look?.look ?? null };
+  const [draft, setDraft] = useState<FilmLookChoice>(now);
+  useEffect(() => { setDraft(now); }, [now.mode, now.look]);        // eslint-disable-line react-hooks/exhaustive-deps
+  const same = draft.mode === now.mode && draft.look === now.look && (f.film_look?.applied ?? true);
+  return (
+    <section className="film-frame film-look">
+      <h2>Kind of film</h2>
+      <FilmLookPicker value={draft} onChange={setDraft} disabled={busy} />
+      <div className="sheet-actions">
+        <button className="btn sm" disabled={busy || same} onClick={() => onApply(draft)}>{draft.mode === "live" ? "Go back to the ordinary looks" : `Use ${draft.look} for the whole film`}</button>
+      </div>
+      <p className="dim">The look is written into Rules & style, so Cast, World, shots and new pictures start from it. What is already made stays as it was.</p>
+      {f.film_look_note && <p className="cw-note" role="status">{f.film_look_note}</p>}
+      {f.film_look && f.film_look.mode !== "live" && !f.film_look.applied && <p className="cw-note" role="status">The look could not be written into Rules & style yet. Shorten the style notes there, then press the button again.</p>}
+    </section>
   );
 }

@@ -26,6 +26,13 @@ test.describe("the Home screen", () => {
     expect(await calls(page)).toEqual([{ new: {} }, { new: { kind: "idea" } }]);
   });
 
+  test("Anime film and 2D Cartoon film each open a new film already set to that look", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Anime film" }).click();
+    await page.getByRole("button", { name: "2D Cartoon film" }).click();
+    expect(await calls(page)).toEqual([{ new: { kind: "idea", look: "anime" } }, { new: { kind: "idea", look: "cartoon" } }]);
+  });
+
   test("the featured presets all have pictures that load, and each opens its details", async ({ page }) => {
     await open(page);
     const cards = page.locator(".hm-presets .hm-pcard");

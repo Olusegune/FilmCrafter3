@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+import { api, type FilmLookMode, type FilmLookOptions } from "./api";
+
+export type FilmLookChoice = { mode: FilmLookMode; look: string | null };
+
+const BLURB: Record<FilmLookMode, string> = {
+  live: "Live action, 3D or any other look. You choose the look later, in Rules & style.",
+  anime: "Drawn Japanese-style animation. Cast, World, shots and pictures all start in the look you pick.",
+  cartoon: "Classic and modern 2D cartoons, with comic timing. Cast, World, shots and pictures all start in the look you pick.",
+};
+
+/**
+ * What kind of film is it? One choice, made once, that the rest of the film starts from: the look is written into the Bible style, so Cast, World, Shots and the pictures inherit it.
+ * Choosing Anime or 2D Cartoon changes nothing that was already made. Used on the New film screen and, for an existing film, in Story.
+ */
+export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookChoice; onChange: (v: FilmLookChoice) => void; disabled?: boolean }) {
+  const [opts, setOpts] = useState<FilmLookOptions | null>(null);
+  useEffect(() => { api.film<FilmLookOptions>("film_look_options", null).then(setOpts).catch(() => setOpts(null)); }, []);
+  useEffect(() => { if (opts?.modes && value.mode !== "live" && !value.look) onChange({ mode: value.mode, look: opts.looks[value.mode]?.[0]?.name ?? null }); }, [opts, value.mode, value.look]);        // eslint-disable-line react-hooks/exhaustive-deps
+  if (!opts?.modes) return null;
+  const looks = value.mode === "live" ? [] : opts.looks[value.mode];
+  const current = looks.find((l) => l.name === value.look) ?? looks[0];
+  return (
+    <fieldset className="fl" disabled={disabled}>
+      <legend>What kind of film is it?</legend>
+      <div className="fl-modes" role="radiogroup" aria-label="What kind of film is it?">
+        {opts.modes.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={value.mode === m.id} className={`fl-mode ${value.mode === m.id ? "on" : ""}`}
+            onClick={() => onChange({ mode: m.id, look: m.id === "live" ? null : (m.id === value.mode ? value.look : opts.looks[m.id][0]?.name ?? null) })}>
+            <b>{m.name}</b><span>{BLURB[m.id]}</span></button>))}
+      </div>
+      {value.mode !== "live" && current && <div className="fl-look">
+        <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />
+        <div>
+          <label className="field"><span>Look</span>
+            <select className="text-input" value={current.name} onChange={(e) => onChange({ mode: value.mode, look: e.target.value })}>
+              {looks.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</select></label>
+          <p className="dim">{current.words}.</p>
+        </div>
+      </div>}
+    </fieldset>
+  );
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { api, errorText, type AssistKind, type BibleCharacter, type BibleEnvironment, type BibleProp, type BibleView } from "./api";
+import { api, errorText, type FilmLook, type FilmStatus, type AssistKind, type BibleCharacter, type BibleEnvironment, type BibleProp, type BibleView } from "./api";
 import { AssistSheet, askForHelp } from "./AssistSheet";
 import { MANY, MissingPicturesSheet, PictureSheet } from "./CharacterPicture";
 import { ask } from "./ask";
@@ -168,6 +168,8 @@ function RulesStyle({ dir, b, onSave, onHelp, helping }: { dir: string; b: Bible
   }, [b]);
   const dirty = isUnsaved(d, b);
   useEffect(() => { if (dirty) keptDrafts.set(dir, { mine: d, was: draftOf(seen.current) }); else keptDrafts.delete(dir); });
+  const [filmLook, setFilmLook] = useState<FilmLook | null>(null);          // set up as Anime or 2D Cartoon when the film was made (or in Story): this tab starts from it
+  useEffect(() => { api.film<FilmStatus>("status", dir).then((st) => setFilmLook(st.film_look ?? null)).catch(() => setFilmLook(null)); }, [dir, b]);
   const { rules, phil, style, fam, look, genre, princ, custom } = d;                  // fam: the kind of film; look: the exact one; genre: an optional feel on top
   const put = <K extends keyof RulesDraft>(k: K) => (v: RulesDraft[K] | ((old: RulesDraft[K]) => RulesDraft[K])) => setD((m) => ({ ...m, [k]: typeof v === "function" ? (v as (old: RulesDraft[K]) => RulesDraft[K])(m[k]) : v }));
   const setRules = put("rules"), setPhil = put("phil"), setStyle = put("style"), setFam = put("fam"), setLook = put("look"), setGenre = put("genre"), setPrinc = put("princ"), setCustom = put("custom");
@@ -184,6 +186,7 @@ function RulesStyle({ dir, b, onSave, onHelp, helping }: { dir: string; b: Bible
   const toggle = (id: string) => { setCustom(true); setPrinc((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
   return (
     <div className="cw-rules">
+      {filmLook && filmLook.mode !== "live" && <p className="cw-note" role="status">This film is set up as <b>{filmLook.name} · {filmLook.look}</b>, so the style below starts from it and Cast, World and every picture inherit it. Change it in Story, under Kind of film.</p>}
       <div className="cw-helprow"><span className="dim">Stuck? Optional: let the writing helper suggest a visual style, the rules of the world and how the film is made, from your story. You choose what to use.</span>
         <button className="btn ghost sm" onClick={onHelp} disabled={helping}><I.Sparkle size={13} /> {helping ? "Writing…" : "Help me write this"}</button></div>
       <section>

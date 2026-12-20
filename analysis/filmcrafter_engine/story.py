@@ -378,7 +378,7 @@ def _aspect(value) -> str:
     return v
 
 
-def create(root: str, title: str, kind: str, text: str, source_file: str | None = None, aspect_ratio: str = "16:9") -> dict:
+def create(root: str, title: str, kind: str, text: str, source_file: str | None = None, aspect_ratio: str = "16:9", film_look: dict | None = None) -> dict:
     kind = kind if kind in KINDS else "idea"
     aspect_ratio = _aspect(aspect_ratio)
     text = _norm(text)
@@ -406,7 +406,14 @@ def create(root: str, title: str, kind: str, text: str, source_file: str | None 
          "story": {"kind": kind, "current": 1, "locked": None, "lock_history": [], "as_is": None, "original": kept}}
     _write(os.path.join(d, "film.json"), m)
     _write(os.path.join(d, f"{base}.filmcrafter"), {"film": True, "manifest": "film.json"})
-    return {"dir": d, **status(d)}
+    note = ""
+    if isinstance(film_look, dict) and film_look.get("mode") in ("anime", "cartoon"):       # chosen on the New film screen: the film starts in that look
+        try:
+            from . import animation_studio
+            note = animation_studio.set_film_look(d, film_look["mode"], film_look.get("look")).get("note", "")
+        except SystemExit as e:
+            note = str(e)                                                                    # the film is made either way; the look can be chosen again in Story
+    return {"dir": d, **status(d), **({"film_look_note": note} if note else {})}
 
 
 def _versions(d: str) -> list[dict]:
@@ -430,7 +437,7 @@ def status(d: str, version: int | None = None) -> dict:
     return {"title": m["title"], "aspect_ratio": m["aspect_ratio"], "mode": m.get("mode", "simple"), "stage": m["stage"], "created": m["created"],
             "story": st, "version": n, "text": rec["text"], "kind": rec["kind"], "note": rec.get("note", ""), "locked_here": bool(rec.get("locked")),
             "found": an["found"], "advice": an["advice"], "versions": _versions(d), "looks_broken": looks_broken(rec["text"]),
-            "original": _original_file(d)}
+            "original": _original_file(d), "film_look": __import__("filmcrafter_engine.animation_studio", fromlist=["film_look"]).film_look(d)}
 
 
 def _original_file(d: str) -> str | None:
@@ -552,14 +559,14 @@ def rec_set(d: str, version: int, rec_id: str, state: str) -> dict:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-story")
-    ap.add_argument("action", choices=["create", "status", "preview", "read_file", "add_version", "set_current", "lock", "as_is", "rec_set", "set_mode", "set_aspect", "reread"])
+    ap.add_argument("action", choices=["create", "status", "preview", "read_file", "add_version", "set_current", "lock", "as_is", "rec_set", "set_mode", "set_aspect", "set_film_look", "film_look_options", "reread"])
     ap.add_argument("target")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
     x = json.loads(a.data)
     try:
         if a.action == "create":
-            res = create(a.target, x.get("title", ""), x.get("kind", "idea"), x.get("text", ""), x.get("file"), x.get("aspect_ratio", "16:9"))
+            res = create(a.target, x.get("title", ""), x.get("kind", "idea"), x.get("text", ""), x.get("file"), x.get("aspect_ratio", "16:9"), x.get("film_look"))
         elif a.action == "preview":
             res = preview(x.get("kind", "idea"), x.get("text", ""))
         elif a.action == "read_file":
@@ -578,6 +585,11 @@ def main(argv: list[str]) -> int:
             res = reread_original(a.target)
         elif a.action == "set_mode":
             res = set_mode(a.target, str(x.get("mode", "")))
+        elif a.action == "set_film_look":
+            r = __import__("filmcrafter_engine.animation_studio", fromlist=["set_film_look"]).set_film_look(a.target, str(x.get("mode", "")), x.get("look"))
+            res = {**status(a.target), "film_look_note": r.get("note", "")}
+        elif a.action == "film_look_options":
+            res = __import__("filmcrafter_engine.animation_studio", fromlist=["film_look_options"]).film_look_options()
         elif a.action == "set_aspect":
             res = set_aspect(a.target, x.get("aspect_ratio"))
         else:

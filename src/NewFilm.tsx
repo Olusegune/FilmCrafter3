@@ -5,13 +5,14 @@ import { api, errorText, type StoryKind, type StoryPreview } from "./api";
 import * as I from "./icons";
 import { FrameShapes } from "./FrameShapes";
 import { byId, layerChoices, lengthOptions, lengthWords, presetAspect, presetLength, SETUP_LAYERS, setupStack, stackedNames } from "./presetShelf";
+import { FilmLookPicker, type FilmLookChoice } from "./FilmLookPicker";
 import { guessKind, previewLine, STORY_EXT, STORY_KINDS, titleFromFile } from "./storyView";
 
 /**
  * A new film starts with its story, not with a song. Say how the story begins, bring it (paste it, or choose a file), and it is kept exactly as given.
  * FilmCrafter then reads it for scenes, characters and places, and may suggest things; it never rewrites the story.
  */
-export function NewFilm({ file, kind: startKind, preset: presetId, onClose, onCreated }: { file?: string | null; kind?: StoryKind; preset?: string | null; onClose: () => void; onCreated: (dir: string) => void }) {
+export function NewFilm({ file, kind: startKind, preset: presetId, look: startLook, onClose, onCreated }: { file?: string | null; kind?: StoryKind; preset?: string | null; look?: "anime" | "cartoon"; onClose: () => void; onCreated: (dir: string) => void }) {
   const preset = presetId ? byId(presetId) ?? null : null;               // a preset chosen on Home: it sets the film up once the film exists
   const [kind, setKind] = useState<StoryKind | null>(startKind ?? null);
   const [stage, setStage] = useState<"pick" | "write">(startKind || file ? "write" : "pick");
@@ -26,6 +27,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, onClose, onCr
   const [truncated, setTruncated] = useState(false);
   const [length, setLength] = useState<number | null>(null);                 // null: the length the preset aims for
   const [episodes, setEpisodes] = useState(10);
+  const [filmLook, setFilmLook] = useState<FilmLookChoice>({ mode: startLook ?? "live", look: null });          // Anime or 2D Cartoon with a look: the film starts in it
   const [layers, setLayers] = useState<Partial<Record<"visual" | "acting" | "editing" | "color", string>>>({});
   const titled = useRef(false);                                        // the person typed a title: don't replace it with the file name
 
@@ -54,7 +56,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, onClose, onCr
     if (!kind) return;
     setBusy("create"); setErr("");
     try {
-      const r = await api.film<{ dir: string }>("create", null, { title: title.trim() || "Untitled film", kind, text, file: source, aspect_ratio: aspect });
+      const r = await api.film<{ dir: string }>("create", null, { title: title.trim() || "Untitled film", kind, text, file: source, aspect_ratio: aspect, ...(filmLook.mode !== "live" ? { film_look: filmLook } : {}) });
       if (preset) await api.presets(r.dir, "set_pending", { stack: setupStack(preset, layers), setup: { ...(length ? { length } : {}), ...(preset.series ? { episodes } : {}) } }).catch(() => {});       // only remembers the choice (free, local); the film is not changed until you preview and apply it in Presets
       onCreated(r.dir);
     } catch (e) { setErr(errorText(e)); setBusy(""); }
@@ -85,6 +87,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, onClose, onCr
               {STORY_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label.toLowerCase()}</option>)}</select>
             <button className="link" onClick={choose}>{fileName ? "choose a different file" : "or choose a file"}</button>
           </div>
+          <FilmLookPicker value={filmLook} onChange={setFilmLook} disabled={!!busy} />
           {preset && <fieldset className="nf-setup"><legend>Set up from {preset.name}</legend>
             <div className="ly-two">
               <label className="field"><span>Length to aim for</span>

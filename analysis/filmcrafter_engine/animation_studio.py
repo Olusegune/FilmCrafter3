@@ -1,4 +1,5 @@
 """Local animation beat plans. Board exposure and generation length are independent."""
+import os
 
 LOOKS = {'anime': {'Classic Cel': 'Clean contours, two painted shadow values, saturated skies',
     'Cinematic': 'Delicate rim light, painted clouds, layered atmospheric depth',
@@ -362,3 +363,56 @@ def effect_frame(frame, effect, index, total, energy):
             elif effect=="Surprise rays" and i%3==0:
                 draw.polygon([pos(radius),pos(.95),(pos(.95)[0]+14,pos(.95)[1]+9)],fill=(255,202,40,alpha))
     return im.tobytes()
+
+
+# ---- the film's look: chosen once, when the film is made, and read by every later step
+# (stored as `film_look` in film.json; not to be confused with a shot's virtual-production mode)
+
+FILM_LOOK_MODES = ("live", "anime", "cartoon")
+FILM_LOOK_NAMES = {"live": "Live action or other", "anime": "Anime", "cartoon": "2D Cartoon"}
+
+
+def film_look_options():
+    """For the New film screen (no film yet): the modes, and each look with its words. `n` is the look's place in the list, which is also the number of its picture in public/animation/<mode>/."""
+    return {"modes": [{"id": m, "name": FILM_LOOK_NAMES[m]} for m in FILM_LOOK_MODES],
+            "looks": {m: [{"n": i, "name": n, "words": w} for i, (n, w) in enumerate(LOOKS[m].items())] for m in ("anime", "cartoon")}}
+
+
+def film_look(d):
+    """What this film was set up as: {mode, look, words, applied, name}. A film with nothing chosen is 'live' (the app's ordinary looks), so every older film reads the same as before."""
+    from . import safeio
+    rec = (safeio.read_json(os.path.join(d, "film.json"), {}) or {}).get("film_look") or {}
+    mode, look = rec.get("mode"), rec.get("look")
+    if mode not in LOOKS or look not in LOOKS[mode]:
+        return {"mode": "live", "look": None, "words": "", "applied": True, "name": FILM_LOOK_NAMES["live"]}
+    return {"mode": mode, "look": look, "words": LOOKS[mode][look], "applied": bool(rec.get("applied")), "name": FILM_LOOK_NAMES[mode]}
+
+
+def set_film_look(d, mode, look=None):
+    """Choose Anime or 2D Cartoon (and a look) for the whole film. Records the choice, then writes the look into the film's Bible style so Cast, World, Shots and Studio all start from it.
+    Choosing 'live' only clears the record: pictures, the Bible and earlier plans are never changed or deleted by switching."""
+    import time
+    from . import safeio
+    if mode not in FILM_LOOK_MODES:
+        raise SystemExit("Choose Anime, 2D Cartoon, or neither.")
+    path = os.path.join(d, "film.json")
+    film = safeio.read_json(path, None)
+    if not isinstance(film, dict) or "story" not in film:
+        raise SystemExit("That isn't a FilmCrafter film.")
+    if mode == "live":
+        film.pop("film_look", None)
+        safeio.write_json(path, film)
+        return {**film_look(d), "note": "The look already written into the Bible stays as it is; change it in Rules & style."}
+    look = look or next(iter(LOOKS[mode]))
+    if look not in LOOKS[mode]:
+        raise SystemExit("Choose one of the looks listed for " + FILM_LOOK_NAMES[mode] + ".")
+    film["film_look"] = {"mode": mode, "look": look, "applied": False, "set": int(time.time())}
+    safeio.write_json(path, film)                                    # the choice is kept first, so a failure below never loses it
+    note = ""
+    try:
+        set_style(d, {"animation": mode, "look": look})
+        film["film_look"]["applied"] = True
+        safeio.write_json(path, film)
+    except SystemExit as e:
+        note = str(e)
+    return {**film_look(d), "note": note}

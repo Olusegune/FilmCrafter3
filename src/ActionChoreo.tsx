@@ -1,7 +1,7 @@
 import { AnimationBoards } from "./AnimationBoards";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { api, errorText, type ActionList, type ActionPlan, type ActionTypes, type ShotsView } from "./api";
+import { api, errorText, type FilmStatus, type ActionList, type ActionPlan, type ActionTypes, type ShotsView } from "./api";
 import * as I from "./icons";
 import { Sheet } from "./Sheet";
 import { actionWords, beatLabel, momentumWords } from "./choreoWords";
@@ -26,7 +26,14 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
   const sceneShots = useMemo(() => shots.shots.filter((s) => s.scene === form.scene), [shots, form.scene]);
   const sceneNames = useMemo(() => [...new Set([...sceneShots.flatMap((s) => s.characters), ...characters])], [sceneShots, characters]);
   const kind = kinds?.types.find((t) => t.id === form.type);
+  useEffect(() => {          // a film set up as Anime or 2D Cartoon opens the Action scene in that look (still changeable here)
+    api.film<FilmStatus>("status", dir).then((st) => {
+      const fl = st.film_look;
+      if (fl && fl.mode !== "live" && fl.look) { setMode(fl.mode); setLook(fl.look); }
+    }).catch(() => {});
+  }, [dir]);
   useEffect(() => { api.filmChoreography<ActionTypes>("types", dir).then(setKinds).catch((e) => setErr(errorText(e))); api.filmChoreography<ActionList>("list", dir).then((l) => setEarlier(l.plans)).catch(() => {}); }, [dir, plan?.id, plan?.status]);
+  useEffect(() => { if (mode && !recipe && kinds?.recipes?.[mode]?.[0]) setRecipe(kinds.recipes[mode][0]); }, [mode, recipe, kinds]);       // a look chosen for the film still needs a sequence
   useEffect(() => { setAfter(sceneShots[sceneShots.length - 1]?.id ?? ""); }, [sceneShots]);
 
   const split = (v: string) => v.split(/[,;&]|\band\b/).map((x) => x.trim()).filter(Boolean);
