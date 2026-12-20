@@ -85,3 +85,72 @@ class AnimationTests(unittest.TestCase):
                                        "-pix_fmt","rgb24","-f","rawvideo","-"])
         self.assertEqual(len(raw),240*3)
         self.assertEqual([round(raw[i*3]/25) for i in range(131,135)], [4,5,5,6])
+
+    def test_relocation_and_corruption(self):
+        import shutil
+        from PIL import Image
+        src = Path(self.d,"original.png")
+        Image.new("RGB",(64,64),"navy").save(src)
+        p = self.make("cartoon")
+        names = A.import_drawings(self.d,[str(src)]*2)
+        self.assertEqual(names[0],names[1])
+        src.unlink()
+        for beat in p["beats"]:
+            beat["drawings"] = names[:1]
+        dest = Path(self.d).with_name("relocated")
+        shutil.copytree(self.d,dest)
+        paths = A.drawings_for(dest,p)
+        self.assertTrue(Path(paths[0][0]).is_relative_to(dest))
+        Path(paths[0][0]).write_bytes(b"damage")
+        self.assertRaises(SystemExit,A.drawings_for,dest,p)
+        p["beats"][0]["drawings"]=["../film.json"]
+        self.assertRaises(SystemExit,A.drawings_for,dest,p)
+
+    def test_effects_and_style(self):
+        raw = bytes(960*540*3)
+        self.assertEqual(raw,A.effect_frame(raw,"Shock ring",0,2,0))
+        for effect in ["Shock ring","Speed lines","Surprise rays"]:
+            self.assertNotEqual(raw,A.effect_frame(raw,effect,0,2,60))
+        for mode in A.LOOKS:
+            p = self.make(mode)
+            A.set_style(self.d,p)
+            A.set_style(self.d,p)
+            self.assertEqual(bible.load(self.d)["style"]["notes"].count("[Animation look]"),1)
+            ch = dict(n=2,pose="lunge",expression="grin",timing="Overshoot",energy=85,effect="Speed lines",movement="orbit")
+            p = C.update(self.d,p["id"],dict(beats=[ch],revision=0))
+            s = C.apply(self.d,p["id"])["added"][1]
+            c = shots._contract(self.d,s)
+            for phrase in ("lunge","grin","Overshoot","85","Speed lines"):
+                self.assertIn(phrase,c["action"])
+            self.assertEqual(c["camera"]["movement"],"orbit")
+
+    def test_timeline_review_commit_undo_and_protection(self):
+        from filmcrafter_engine import grading as G, safeio, editing as E
+        p = C.apply(self.d,self.make()["id"])["plan"]
+        rd = str(Path(self.d,"render"))
+        ids = ["opening",*p["applied"],"closing"]
+        rows = [dict(id=s,start=i*3,end=(i+1)*3) for i,s in enumerate(ids)]
+        def save(name,data):
+            safeio.write_json(str(Path(rd,name+".json")),data)
+        save("production", dict(scenes=[dict(number=1,shots=rows)]))
+        save("songmap",dict(duration=len(ids)*3))
+        save("soundtrack",dict(kind="file"))
+        self.assertRaises(SystemExit,A.conform,self.d,p)
+        save("soundtrack",dict(kind="silence"))
+        save("voiceover",dict(shots={"closing":[dict(seconds=2)]}))
+        self.assertRaises(SystemExit,A.conform,self.d,p)
+        save("voiceover",dict(shots={}))
+        review = A.conform(self.d,p)
+        self.assertFalse(E.current(rd)[1])
+        self.assertRaises(SystemExit,A.conform,self.d,p,"expired")
+        A.conform(self.d,p,review["token"])
+        self.assertRaises(SystemExit,A.conform,self.d,p,review["token"])
+        cut = E._view(E.current(rd)[0])
+        clips = cut["tracks"][0]["clips"]
+        self.assertEqual(cut["length_s"],16)
+        self.assertEqual((clips[6]["start_frame"],clips[6]["frames"]),(72+132,2))
+        self.assertEqual(clips[-1]["start_frame"],72+240)
+        G.undo(rd)
+        self.assertFalse(E.current(rd)[1])
+        G.redo(rd)
+        self.assertEqual(E._view(E.current(rd)[0]),cut)

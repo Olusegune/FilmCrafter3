@@ -13,7 +13,11 @@ type Props = {
 };
 
 export function AnimationBoards({ dir, plan, busy, change, working, report }: Props) {
-  const [paths, setPaths] = useState<string[][]>(() => plan.beats.map(() => []));
+  const paths = plan.beats.map(b=>b.drawings ?? []);
+  type Review = {token:string; committed:boolean; shortened:number; clips:{shot:string;before:number;frames:number;start:number}[]};
+  const [review, setReview] = useState<Review>();
+  const [message, notify] = useState("");
+  const [confirmStyle, confirm] = useState(false);
   const [movie, setMovie] = useState("");
   const [selected, select] = useState(0);
   const beat = plan.beats[selected];
@@ -34,11 +38,11 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
     if (!files?.length) return;
     if (files.length > 48) throw Error("Select at most 48 drawings for each beat.");
     const ordered = [...files].sort((a,b) => a.localeCompare(b, undefined, { numeric: true }));
-    setPaths(paths.map((v,i) => i === selected ? ordered : v)); setMovie("");
+    show(await api.filmChoreography("attach",dir,{...base,n:beat.n,files:ordered}));
   }
   const base = { id: plan.id, revision: plan.revision };
   return <section aria-label="Animation exposure sheet">
-    <p><b>{plan.look} · {plan.cut}</b> — {plan.totalFrames} frames at 24 fps. Board timing is independent of generated film shots.</p>
+    <p><b>{plan.look} · {plan.cut}</b> — {plan.totalFrames} frames at 24 fps. Shot generation and edit lengths are separate.</p>
     <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
       {plan.beats.map((b,i) => <button key={b.n} className={i === selected ? "btn primary sm" : "btn sm"}
         disabled={busy || dirty} aria-pressed={i === selected} onClick={() => { select(i); setDraft(b); }}>
@@ -56,23 +60,66 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
           {[1,2,3].map(x => <option key={x} value={x}>On {x}s</option>)}</select></label>
         <label className="field">Sound cue<input className="text-input" disabled={applied} value={draft.sound} onChange={e => setDraft({...draft,sound:e.target.value})}/></label>
       </div>
+      <details>
+        <summary>Performance, camera and effects</summary>
+        <fieldset disabled={applied} className="ac-grid">
+          <label>Key pose<input className="text-input" maxLength={100} value={draft.pose??""} placeholder="Low stance, weight forward" onChange={e=>setDraft({...draft,pose:e.target.value})}/></label>
+          <label>Expression<input className="text-input" maxLength={100} value={draft.expression??""} placeholder="Eyes widen before the turn" onChange={e=>setDraft({...draft,expression:e.target.value})}/></label>
+          <label>Motion cue<select className="text-input" value={draft.timing??""} onChange={e=>setDraft({...draft,timing:e.target.value})}>
+            <option value="">Default</option>
+            {(plan.animation==="anime"?["Anticipation","Counterattack","Dodge","Smear into impact","Freeze on contact","Follow-through","Recovery"]:
+              ["Anticipation","Squash and stretch","Overshoot","Delayed gravity","Double take","Elastic walk cycle","Follow-through","Slow settle"]).map(v=><option key={v}>{v}</option>)}
+          </select></label>
+          <label>Camera<select className="text-input" value={draft.movement} onChange={e=>setDraft({...draft,movement:e.target.value})}>
+            {["locked off","tracking","push in","pull out","pan","tilt","dolly","orbit","crane","handheld","rack focus","subject tracking"].map(v=><option key={v}>{v}</option>)}
+          </select></label>
+          <label>Framing<select className="text-input" value={draft.framing} onChange={e=>setDraft({...draft,framing:e.target.value})}>
+            {["establishing","wide","medium","close-up","extreme close-up","over the shoulder","point of view","insert"].map(v=><option key={v}>{v}</option>)}
+          </select></label>
+          <label>Board effect<select className="text-input" value={draft.effect??"None"} onChange={e=>setDraft({...draft,effect:e.target.value})}>
+            {["None","Shock ring","Speed lines","Surprise rays"].map(v=><option key={v}>{v}</option>)}
+          </select></label>
+          <label>Intensity · {draft.energy??60}<input type="range" min={0} max={100} value={draft.energy??60} onChange={e=>setDraft({...draft,energy:Number(e.target.value)})}/></label>
+        </fieldset>
+        <p>Acting and camera guide new shots. Effects are drawn on board exports and described in generation prompts.</p>
+      </details>
       {dirty && <div className="cv-actions">
         <button className="btn primary" disabled={!valid} onClick={() => void run(async () => {
-          show(await api.filmChoreography("update",dir,{...base,beats:[{n:beat.n,text:draft.text,sound:draft.sound,frames:draft.frames,exposure:draft.exposure}]}));
+          show(await api.filmChoreography("update",dir,{...base,beats:[{n:beat.n,text:draft.text,sound:draft.sound,frames:draft.frames,exposure:draft.exposure,pose:draft.pose,expression:draft.expression,timing:draft.timing,
+              movement:draft.movement,framing:draft.framing,energy:draft.energy,effect:draft.effect}]}));
         })}>Save beat</button>
         <button className="btn" onClick={() => setDraft(beat)}>Discard</button></div>}
-      <p className="why">Attach local drawings for a silent animatic. Files play in numeric filename order, then hold the last drawing. Reattach after closing.</p>
+      <p className="why">Attach local drawings for a silent animatic. Files play in numeric filename order, then hold the last drawing. Copies are saved with your project.</p>
       <div className="cv-actions">
-        <button className="btn" onClick={() => void run(pick)}>Choose drawings · {paths[selected].length}</button>
+        <button className="btn" disabled={dirty} onClick={() => void run(pick)}>Choose drawings · {paths[selected].length}</button>
         <button className="btn" disabled={dirty || paths.some(p => !p.length)} onClick={() => void run(async () => {
-          const result = await api.filmChoreography<{path:string}>("boards",dir,{...base,drawings:paths});
+          const result = await api.filmChoreography<{path:string}>("boards",dir,base);
           setMovie(result.path);
         })}>Export boards · 540p</button>
         {movie && <button className="link" onClick={() => void run(async () => {await revealItemInDir(movie);})}>Show MP4</button>}
       </div>
       {movie && <video controls preload="metadata" src={api.mediaUrl(movie)} style={{width:"100%", maxHeight:300}}/>}
-      <p className="why">Frame timing applies to the board movie only. Added shots use three-second takes on the film timeline.</p>
-      {paths[selected].length > 0 && <p className="why">{paths[selected].map(p=>p.split(/[\\/]/).pop()).join(" · ")}</p>}
+      {paths[selected].length>0 && <button className="btn sm" disabled={dirty} onClick={()=>void run(async()=>show(await api.filmChoreography("attach",dir,{...base,n:beat.n,files:[]})))}>Detach drawings</button>}
+      <div className="cv-actions">
+        {!confirmStyle ? <button className="btn" disabled={dirty} onClick={()=>confirm(true)}>Use look across project…</button> : <>
+          <p>Replace the current Bible look with {plan.look} for future renders? Existing images stay unchanged.</p>
+          <button className="btn" onClick={()=>void run(async()=>{
+            await api.filmChoreography("project_style",dir,base);
+            notify("Project look saved. Sync the film to refresh render settings."); confirm(false);
+          })}>Set project look</button>
+          <button className="btn" onClick={()=>confirm(false)}>Cancel</button></>}
+      </div>
+      {message && <p role="status">{message}</p>}
+      {applied && <div>
+        <p>Sync the film first. Preview trims on an unedited silent timeline. Existing edits and recorded sound are protected.</p>
+        <button className="btn" onClick={()=>void run(async()=>setReview(await api.filmChoreography<Review>("conform",dir,base)))}>Preview timeline trims</button>
+        {review && !review.committed && <>
+          <ol>{review.clips.map(c=><li key={c.shot}>{c.shot} · {c.before} → {c.frames} frames · starts at {c.start}</li>)}</ol>
+          <p>Trim from the ends and move following shots earlier by {(review.shortened/24).toFixed(3)}s.</p>
+          <button className="btn primary" onClick={()=>void run(async()=>setReview(await api.filmChoreography<Review>("conform",dir,{...base,token:review.token})))}>Apply trims to master edit</button>
+          <button className="btn" onClick={()=>setReview(undefined)}>Cancel</button></>}
+        {review?.committed && <p role="status">Saved. Reopen the editor to inspect the cut or use Undo.</p>}
+      </div>}
       <div className="cv-actions">Duplicate timing
         {["Original","Cinematic","Kinetic","Comedy"].map(cut => <button key={cut} className="btn sm" disabled={dirty}
           onClick={() => void run(async () => show(await api.filmChoreography("generate",dir,{sourcePlan:plan.id,revision:plan.revision,cut})))}>{cut}</button>)}

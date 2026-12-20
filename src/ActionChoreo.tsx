@@ -70,15 +70,16 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
           </div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(100px,1fr))",gap:6}}>
             {(kinds.lookOrder?.[mode] ?? []).map((name,i) => {
-              const columns = mode === "anime" ? 4 : 6;
+
               return <button key={name} className="ac-kind" aria-pressed={look===name} onClick={()=>setLook(name)}
                 style={{display:"block",padding:5,outline:look===name?"2px solid var(--gold, #e8b45c)":undefined}}>
-                <span aria-hidden="true" style={{display:"block",aspectRatio:"1",borderRadius:4,
-                  backgroundImage:"url(/animation/"+mode+".webp)",backgroundSize:columns*100+"% 400%",
-                  backgroundPosition:((i%columns)*100/(columns-1))+"% "+(Math.floor(i/columns)*100/3)+"%"}}/>
+                <img src={"/animation/"+mode+"/"+i+".webp"} loading="lazy" alt="" style={{display:"block",width:"100%",aspectRatio:"1",borderRadius:4}}/>
                 {name}</button>;
             })}
-          </div><p className="why">{kinds.looks?.[mode]?.[look]}</p>
+          </div><div style={{display:"flex",alignItems:"center",gap:14,marginBlock:10}}>
+            {look && <img alt={look+" preview"} width={180} height={180} src={"/animation/"+mode+"/"+kinds.lookOrder?.[mode]?.indexOf(look)+".webp"}/>}
+            <div><b>{look}</b><p className="why">{kinds.looks?.[mode]?.[look]}</p></div>
+          </div>
         </> : <><p className="ac-lead">Plan a fight, a chase or a sports moment as a run of short shots. Video models draw one clear thing well and long sequences badly, so the plan cuts the action the way an action editor does: the place first, then a swing and its landing in separate shots, a cut to a hand or a face, and the upper hand swinging from one side to the other. It is free and nothing is sent anywhere.</p>
         <div className="ac-kinds" role="radiogroup" aria-label="Kind of action">
           {kinds.types.map((t) => <button key={t.id} role="radio" aria-checked={form.type === t.id} className={`ac-kind ${form.type === t.id ? "on" : ""}`} onClick={() => setForm({ ...form, type: t.id })}>
@@ -103,7 +104,7 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
         {earlier.length > 0 && <details className="ac-earlier"><summary>Earlier plans ({earlier.length})</summary><ul>{earlier.map((p) => <li key={p.id}><button className="link" onClick={() => void open(p.id)}>{p.animation ? p.recipe + " · " + p.cut : actionWords(p.type)} in scene {p.scene}, {p.beats} shots, {p.seconds} s{p.status === "applied" ? " (in the film)" : ""}</button></li>)}</ul></details>}
       </>}
       {plan?.animation && <>
-        <AnimationBoards dir={dir} plan={plan} busy={!!busy} change={next => { setPlan(next); if(next.status==="applied") onAdded(); }}
+        <AnimationBoards key={plan.id} dir={dir} plan={plan} busy={!!busy} change={next => { setPlan(next); if(next.status==="applied") onAdded(); }}
           working={setBusy} report={setErr}/>
         <button className="btn ghost" disabled={!!busy} onClick={()=>setPlan(null)}>Back to plans</button>
       </>}

@@ -1910,7 +1910,7 @@ async fn film_materials(app: AppHandle, action: String, target: String, data: Va
 /// `apply` adds the beats as NEW shots and never changes an existing one.
 #[tauri::command]
 async fn film_choreography(app: AppHandle, action: String, target: String, data: Value) -> Result<Value, String> {
-    const ACTIONS: [&str; 8] = ["boards", "types", "generate", "update", "apply", "list", "remove", "get"];
+    const ACTIONS: [&str; 11] = ["attach", "conform", "project_style", "boards", "types", "generate", "update", "apply", "list", "remove", "get"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown action choreography action.".into());
     }

@@ -124,7 +124,12 @@ def build(plan, request):
 def direction(plan, beat):
     style = LOOKS[plan["animation"]][plan["look"]]
     motion = "Clear arcs and graphic impact poses" if plan["animation"] == "anime" else "Anticipation, squash and stretch, then settle"
-    return f"{plan['animation'].title()} animation. {style}. {motion}. {beat['text']}"
+    cues = [beat.get("pose"),beat.get("expression"),beat.get("timing")]
+    if beat.get("effect") and beat["effect"]!="None" and beat.get("energy",60):
+        cues.append(beat["effect"])
+    if "energy" in beat:
+        cues.append(f"Motion intensity {beat['energy']}/100")
+    return f"{plan['animation'].title()} animation. {style}. {motion}. " + ". ".join(filter(None,cues+[beat["text"]]))
 
 
 def alternate(plan, cut):
@@ -178,8 +183,9 @@ def board_movie(directory, plan, drawings):
                         with Image.open(path, formats=["PNG", "JPEG", "WEBP"]) as im:
                             frame = ImageOps.pad(ImageOps.exif_transpose(im).convert("RGB"), (960, 540)).tobytes()
                         count = beat["exposure"] if i < len(paths)-1 else beat["frames"]-i*beat["exposure"]
-                        for _ in range(count):
-                            proc.stdin.write(frame)
+                        for j in range(count):
+                            proc.stdin.write(effect_frame(frame, beat.get("effect"), i*beat["exposure"]+j,
+                                                          beat["frames"], beat.get("energy",60)))
                 proc.stdin.close()
                 if proc.wait(timeout=90):
                     raise SystemExit("Board export failed. Check space and the media tools.")
@@ -190,3 +196,156 @@ def board_movie(directory, plan, drawings):
         output.unlink(missing_ok=True)
         raise
     return dict(path=str(output), frames=plan["totalFrames"])
+
+
+def import_drawings(d, paths):
+    """Store validated originals by content. Failed batches never replace the saved list."""
+    import hashlib
+    import io
+    from pathlib import Path
+    from PIL import Image
+    from . import safeio
+    if not isinstance(paths, list) or len(paths) > 48:
+        raise SystemExit("Choose at most 48 drawings.")
+    folder = Path(d, "choreography", "drawings")
+    folder.mkdir(parents=True, exist_ok=True)
+    if not folder.resolve().is_relative_to(Path(d).resolve()):
+        raise SystemExit("Unsafe drawing folder.")
+    out = []
+    for item in paths:
+        if not isinstance(item, str) or not Path(item).is_file():
+            raise SystemExit("Missing drawing.")
+        with open(item, "rb") as src:
+            data = src.read(25*1024*1024+1)
+        if len(data) > 25*1024*1024:
+            raise SystemExit("Drawing exceeds 25 MB.")
+        try:
+            with Image.open(io.BytesIO(data), formats=["PNG","JPEG","WEBP"]) as im:
+                if im.width*im.height > 32000000 or getattr(im,"is_animated",False):
+                    raise SystemExit("Use a still drawing up to 32 megapixels.")
+                suffix = {"JPEG":"jpg","PNG":"png","WEBP":"webp"}[im.format]
+                im.load()
+        except (OSError, Image.DecompressionBombError, ValueError) as e:
+            raise SystemExit("Unreadable drawing.") from e
+        name = hashlib.sha256(data).hexdigest()+"."+suffix
+        dest = folder / name
+        if dest.is_symlink():
+            raise SystemExit("Unsafe drawing path.")
+        if not dest.exists() or dest.read_bytes() != data:
+            safeio._swap_in(str(dest), data)
+        out.append(name)
+    return out
+
+
+def drawings_for(d, plan):
+    import re
+    import hashlib
+    from pathlib import Path
+    folder = Path(d,"choreography","drawings")
+    result = []
+    for b in plan["beats"]:
+        paths = []
+        for name in b.get("drawings", []):
+            if not re.fullmatch(r"[0-9a-f]{64}\.(png|jpg|webp)", name):
+                raise SystemExit("Invalid drawing reference.")
+            f = folder / name
+            if (not f.resolve().is_relative_to(Path(d).resolve()) or not f.is_file() or
+                    f.stat().st_size > 25*1024*1024 or hashlib.sha256(f.read_bytes()).hexdigest()!=name[:64]):
+                raise SystemExit(f"Replace missing or damaged drawings for beat {b['n']}.")
+            paths.append(str(f))
+        result.append(paths)
+    return result
+
+
+def conform(d, plan, token=None):
+    """Preview or commit one ripple trim on the unedited 24 fps picture track."""
+    import hashlib
+    import json
+    import os
+    from . import sequence_derive as D, grading as G, safeio
+    rd = os.path.join(d,"render")
+    ids = plan.get("applied", [])
+    if not ids or len(ids)!=len(plan["beats"]) or len(set(ids))!=len(ids):
+        raise SystemExit("Add the shots and sync the film first.")
+    seq = D.derive(rd)
+    clips = seq["tracks"][0]["clips"]
+    shots = [c["shot"] for c in clips]
+    if any(shots.count(s)!=1 for s in ids) or shots[shots.index(ids[0]):][:len(ids)]!=ids:
+        raise SystemExit("Sync the film with the nine shots in order.")
+    first = shots.index(ids[0])
+    audio = safeio.read_json(os.path.join(rd,"soundtrack.json"), {})
+    voices = safeio.read_json(os.path.join(rd,"voiceover.json"), {}).get("shots",{})
+    if audio.get("kind")!="silence" or any(voices.get(s) for s in shots[first:]):
+        raise SystemExit("This edit could move recorded audio. Conform before adding sound.")
+    state = G.load(rd)
+    if state["_extra"].get("sequence") is not None:
+        raise SystemExit("An existing edit is protected. Use a fresh cut or undo the prior edit first.")
+    ft = D.FPS.frame_ticks
+    offset = 0
+    review = []
+    for i,c in enumerate(clips):
+        c["start"] -= offset
+        if first <= i < first+len(ids):
+            b = plan["beats"][i-first]
+            target = b["frames"] * ft
+            if target>c["duration"]:
+                raise SystemExit(f"Beat {b['n']} exceeds its source. Shorten it or supply a longer take.")
+            review.append(dict(shot=c["shot"], start=c["start"]//ft, before=c["duration"]//ft, frames=b["frames"]))
+            offset += c["duration"]-target
+            c["duration"] = target
+    seq["length"] -= offset
+    digest = hashlib.sha256(json.dumps([state["revision"],seq,review],sort_keys=True).encode()).hexdigest()
+    if token is not None:
+        if token != digest:
+            raise SystemExit("The edit changed. Preview again.")
+        def change(cur):
+            if cur["revision"]!=state["revision"] or cur["_extra"].get("sequence") is not None:
+                raise SystemExit("Another edit was saved. Preview again.")
+            cur["_extra"]["sequence"] = seq
+        G._save(rd,change,"Animation timing "+plan["id"]+" / "+plan["cut"])
+    return dict(token=digest, clips=review, shortened=offset//ft, committed=token is not None)
+
+
+def set_style(d, plan):
+    from . import bible
+    mode, look = plan["animation"], plan["look"]
+    key = {"Shonen Action":"shonen", "Seinen Ink":"seinen", "Rubber Hose":"rubber-hose",
+           "Comic Book":"comic-book-2d", "Minimalist Vector":"flat-vector", "Ink and Wash":"ink-wash",
+           "Watercolor":"watercolor-storybook", "Afrofuturist":"afrofuturist"}.get(look, "anime" if mode=="anime" else "digital-2d")
+    style = bible.load(d)["style"]
+    notes = style.get("notes","")
+    for looks in LOOKS.values():
+        for name, desc in looks.items():
+            notes = notes.replace("[Animation look] "+name+" — "+desc, "").strip()
+    detail = look+" — "+LOOKS[mode][look]
+    new_notes = (notes+" [Animation look] "+detail).strip()
+    if len(new_notes)>bible.LIMIT:
+        raise SystemExit("Shorten the existing style notes first.")
+    bible.update_rules(d, {"style":{"look":key,"notes":new_notes}})
+    return {"look":look}
+
+
+def effect_frame(frame, effect, index, total, energy):
+    import math
+    from PIL import Image, ImageDraw
+    if not effect or effect == "None" or not energy:
+        return frame
+    w,h = 960,540
+    im = Image.frombytes("RGB",(w,h),frame)
+    draw = ImageDraw.Draw(im,"RGBA")
+    t = index/max(1,total-1)
+    alpha = int(energy*2*(1-.65*t))
+    if effect == "Shock ring":
+        r = 55+460*t
+        draw.ellipse((480-r,270-r,480+r,270+r),outline=(255,238,158,alpha),width=8)
+    else:
+        for i in range(36):
+            a = i*math.pi/18
+            radius = .54+.12*math.sin(i*37+index*.4)
+            def pos(k):
+                return (480+580*k*math.cos(a),270+340*k*math.sin(a))
+            if effect=="Speed lines":
+                draw.line([pos(radius),pos(1.4)],fill=(255,255,255,alpha),width=2+i%4)
+            elif effect=="Surprise rays" and i%3==0:
+                draw.polygon([pos(radius),pos(.95),(pos(.95)[0]+14,pos(.95)[1]+9)],fill=(255,202,40,alpha))
+    return im.tobytes()

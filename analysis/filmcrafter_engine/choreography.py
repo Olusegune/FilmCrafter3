@@ -462,6 +462,8 @@ def _update(d: str, pid: str, patch: dict) -> dict:
     if p.get("applied"):
         raise SystemExit("This plan has already been added to the film. Change the shots themselves, or plan it again.")
     from . import shots as S
+    if p.get("animation") and patch.get("revision") != p["revision"]:
+        raise SystemExit("Reopen the latest version of this plan.")
     for ch in patch.get("beats") or []:
         n = int(ch.get("n") or 0)
         b = next((x for x in p["beats"] if x["n"] == n), None)
@@ -476,6 +478,17 @@ def _update(d: str, pid: str, patch: dict) -> dict:
         if p.get("animation"):
             if patch.get("revision") != p["revision"]:
                 raise SystemExit("Reopen the latest version of this plan.")
+            for field in ("pose","expression","timing"):
+                if field in ch:
+                    b[field] = _text(ch[field],100)
+            if "energy" in ch:
+                if type(ch["energy"])!=int or not 0<=ch["energy"]<=100:
+                    raise SystemExit("Choose intensity from zero to 100.")
+                b["energy"] = ch["energy"]
+            if "effect" in ch:
+                if ch["effect"] not in ("None","Shock ring","Speed lines","Surprise rays"):
+                    raise SystemExit("Unknown animation effect.")
+                b["effect"] = ch["effect"]
             if "frames" in ch:
                 b["frames"] = ch["frames"]
                 b.pop("baseFrames", None)
@@ -568,7 +581,7 @@ def remove(d: str, pid: str) -> dict:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="choreography")
-    ap.add_argument("action", choices=["boards", "types", "generate", "update", "apply", "list", "remove", "get"])
+    ap.add_argument("action", choices=["attach", "project_style", "conform", "boards", "types", "generate", "update", "apply", "list", "remove", "get"])
     ap.add_argument("film")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
@@ -576,12 +589,29 @@ def main(argv: list[str]) -> int:
         x = json.loads(a.data or "{}")
         x = x if isinstance(x, dict) else {}
         d = os.path.abspath(a.film)
-        if a.action == "boards":
+        if a.action in ("boards","attach","project_style","conform"):
             _film(d)
             plan = load(d, x.get("id", ""))
             if plan.get("revision") != x.get("revision"):
                 raise SystemExit("Reopen the latest plan before exporting.")
-            res = AS.board_movie(d, plan, x.get("drawings"))
+            if not plan.get("animation"):
+                raise SystemExit("Select an animation plan.")
+            if a.action == "attach":
+                with safeio.locked(_path(d,plan["id"])+".edit"):
+                    plan = load(d,plan["id"])
+                    n = x.get("n")
+                    if plan["revision"] != x["revision"] or type(n)!=int or not 1<=n<=len(plan["beats"]):
+                        raise SystemExit("Reopen this beat.")
+                    plan["beats"][n-1]["drawings"] = AS.import_drawings(d,x.get("files"))
+                    plan["revision"] += 1
+                    safeio.write_json(_path(d,plan["id"]),plan)
+                    res = plan
+            elif a.action == "project_style":
+                res = AS.set_style(d,plan)
+            elif a.action == "conform":
+                res = AS.conform(d,plan,x.get("token"))
+            else:
+                res = AS.board_movie(d, plan, AS.drawings_for(d,plan))
         elif a.action == "types":
             res = types()
         elif a.action == "generate":
