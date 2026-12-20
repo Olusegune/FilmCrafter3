@@ -452,7 +452,7 @@ export const api = {
   filmCues: <T = CueList>(action: "list" | "add" | "update" | "approve" | "remove" | "restore" | "refresh" | "quick" | "director_estimate" | "director_suggest", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_cues", { action, target, data }),
   audioGen: <T = unknown>(action: "providers" | "estimate" | "generate" | "pending" | "check" | "rights", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_audiogen", { action, target, data }),
   audioMix: <T = MixSettings>(action: "settings" | "set_settings" | "preview" | "automation_set" | "group_set" | "group_remove" | "marker_add" | "marker_remove" | "crossfade", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_mix", { action, target, data }),
-  filmChoreography: <T = ActionPlan>(action: "types" | "generate" | "update" | "apply" | "list" | "remove" | "get", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_choreography", { action, target, data }),
+  filmChoreography: <T = ActionPlan>(action: "boards" | "types" | "generate" | "update" | "apply" | "list" | "remove" | "get", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_choreography", { action, target, data }),
   filmAudioPlan: (action: "report" | "apply" | "set", target: string, data: Record<string, unknown> = {}) => invoke<SoundPlan>("film_audioplan", { action, target, data }),
   filmReadiness: (target: string) => invoke<Readiness>("film_readiness", { action: "report", target }),
   filmPacing: (target: string) => invoke<PacingReport>("film_pacing", { action: "report", target }),
@@ -944,11 +944,11 @@ export type MixSettings = { schema: number; ducking_db: number; duck_attack: num
   automation?: Record<string, AutoPoint[]>; groups?: Record<string, { gain_db: number; muted: boolean }>; markers?: { t: number; name: string }[] };
 export type AutoPoint = { t: number; db: number; curve: "linear" | "smooth" | "hold" };
 export type Crossfaded = { a: string; b: string; seconds: number; b_starts: number };
-export type ActionBeat = { n: number; phase: string; kind: "establish" | "action" | "reaction" | "insert" | "aftermath"; actor: string | null; momentum: "A" | "B" | "even"; text: string; seconds: number; framing: string; movement: string; angle: string; lens: string; sound: string; title: string; carrying: string };
-export type ActionPlan = { id: string; type: string; scene: number; place: string; weapon: string; sides: { a: string[]; b: string[] }; intensity: string; outcome: string; geography: string; people: string[]; beats: ActionBeat[]; seconds: number;
+export type ActionBeat = { frames?: number; startFrame?: number; exposure?: number; n: number; phase: string; kind: "establish" | "action" | "reaction" | "insert" | "aftermath"; actor: string | null; momentum: "A" | "B" | "even"; text: string; seconds: number; framing: string; movement: string; angle: string; lens: string; sound: string; title: string; carrying: string };
+export type ActionPlan = { animation?: string; look?: string; cut?: string; recipe?: string; totalFrames?: number; revision?: number; id: string; type: string; scene: number; place: string; weapon: string; sides: { a: string[]; b: string[] }; intensity: string; outcome: string; geography: string; people: string[]; beats: ActionBeat[]; seconds: number;
   warnings: string[]; after: string; applied: string[]; status: "draft" | "applied" };
-export type ActionTypes = { types: { id: string; label: string; blurb: string; needs_b: boolean; good_for: string }[]; outcomes: { id: string; label: string }[]; intensity: { id: string; label: string }[]; limits: { min_beats: number; max_beats: number }; advice: string[] };
-export type ActionList = { plans: { id: string; created: number; type: string; scene: number; outcome: string; seconds: number; status: string; applied: string[]; beats: number }[] };
+export type ActionTypes = { lookOrder?: Record<string,string[]>; looks?: Record<string, Record<string,string>>; recipes?: Record<string,string[]>; types: { id: string; label: string; blurb: string; needs_b: boolean; good_for: string }[]; outcomes: { id: string; label: string }[]; intensity: { id: string; label: string }[]; limits: { min_beats: number; max_beats: number }; advice: string[] };
+export type ActionList = { plans: { animation?: string; recipe?: string; cut?: string; id: string; created: number; type: string; scene: number; outcome: string; seconds: number; status: string; applied: string[]; beats: number }[] };
 export type ReadinessGo = "story" | "cast" | "portraits" | "shots" | "voice" | "soundplan" | "make" | "export";
 export type ReadinessItem = { step: string; level: "fix" | "look" | "note"; what: string; why: string; go: ReadinessGo; shot: string | null;
   fix: { kind: "shot_seconds"; shot: string; seconds: number; was: number; label: string } | null };

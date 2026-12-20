@@ -20,6 +20,7 @@ Violence is kept to what a general-audience film would show: impact, reaction an
 """
 from __future__ import annotations
 
+from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -31,7 +32,7 @@ import sys
 import time
 import uuid
 
-from . import safeio
+from . import safeio, animation_studio as AS
 from .safe import check_id
 
 SCHEMA = 1
@@ -253,7 +254,7 @@ def _film(d: str) -> None:
 
 
 def types() -> dict:
-    return {"types": [{"id": k, "label": v["label"], "blurb": v["blurb"], "needs_b": v["needs_b"], "good_for": v["good_for"]} for k, v in TYPES.items()],
+    return {"lookOrder": {k:list(v) for k,v in AS.LOOKS.items()}, "looks": AS.LOOKS, "recipes": {k: list(v) for k, v in AS.RECIPES.items()}, "types": [{"id": k, "label": v["label"], "blurb": v["blurb"], "needs_b": v["needs_b"], "good_for": v["good_for"]} for k, v in TYPES.items()],
             "outcomes": [{"id": "a_wins", "label": "The first side wins"}, {"id": "b_wins", "label": "The other side wins"}, {"id": "draw", "label": "Neither wins"}, {"id": "interrupted", "label": "It is interrupted"}],
             "intensity": [{"id": "grounded", "label": "Grounded: effort, mistakes, real weight"}, {"id": "heightened", "label": "Heightened: stylish, sweeping"}],
             "limits": {"min_beats": MIN_BEATS, "max_beats": MAX_BEATS},
@@ -303,7 +304,15 @@ def _clean_names(v) -> list[str]:
 def generate(d: str, p: dict) -> dict:
     """Plan an action scene. Free; nothing is sent. The same inputs give the same plan."""
     _film(d)
-    t = str(p.get("type") or "")
+    if p.get("sourcePlan"):
+        source = load(d, p["sourcePlan"])
+        if p.get("revision") != source.get("revision"):
+            raise SystemExit("Reopen the updated plan.")
+        branch = AS.alternate(source, p.get("cut"))
+        branch.update(id="ch-" + uuid.uuid4().hex[:8], created=int(time.time()))
+        safeio.write_json(_path(d, branch["id"]), branch, backup=False)
+        return branch
+    t = "fight" if p.get("animation") else str(p.get("type") or "")
     if t not in TYPES:
         raise SystemExit("Choose what kind of action scene this is.")
     try:
@@ -318,6 +327,16 @@ def generate(d: str, p: dict) -> dict:
         raise SystemExit("Say who is on the other side (the opponent, or the one being chased or chasing).")
     if set(a_names) & set(b_names):
         raise SystemExit("A person can only be on one side.")
+    if p.get("animation"):
+        if len(a_names) != 1 or len(b_names) != 1:
+            raise SystemExit("Select one performer for each side.")
+        plan = AS.build(dict(schema=SCHEMA, id="ch-" + uuid.uuid4().hex[:8], created=int(time.time()),
+            type=t, scene=scene, place=_text(p.get("place"), 80) or info["place"], weapon="",
+            sides={"a": a_names, "b": b_names}, intensity="heightened", after=info["last"],
+            applied=[], status="draft"), p)
+        os.makedirs(_dir(d), exist_ok=True)
+        safeio.write_json(_path(d, plan["id"]), plan, backup=False)
+        return plan
     n = max(MIN_BEATS, min(MAX_BEATS, int(p.get("beats") or 8)))
     inten = p.get("intensity") if p.get("intensity") in INTENSITY else "grounded"
     outcome = p.get("outcome") if p.get("outcome") in OUTCOMES else "a_wins"
@@ -425,12 +444,18 @@ def list_plans(d: str) -> dict:
         if f.endswith(".json") and f.startswith("ch-"):
             p = safeio.read_json(os.path.join(_dir(d), f), None)
             if isinstance(p, dict) and isinstance(p.get("beats"), list):
-                out.append({k: p.get(k) for k in ("id", "created", "type", "scene", "outcome", "seconds", "status", "applied")} | {"beats": len(p["beats"])})
+                out.append({k: p.get(k) for k in ("id", "created", "type", "scene", "outcome", "seconds", "status", "applied", "animation", "recipe", "cut")} | {"beats": len(p["beats"])})
     out.sort(key=lambda x: -(x.get("created") or 0))
     return {"plans": out}
 
 
 def update(d: str, pid: str, patch: dict) -> dict:
+    _film(d)
+    with safeio.locked(_path(d, pid) + ".edit"):
+        return _update(d, pid, patch)
+
+
+def _update(d: str, pid: str, patch: dict) -> dict:
     """Change the words, length or camera of beats, or the geography line. A plan that has been applied is a record: change the shots instead."""
     _film(d)
     p = load(d, pid)
@@ -448,6 +473,16 @@ def update(d: str, pid: str, patch: dict) -> dict:
             b["title"] = _text(ch["title"], 100) or b["title"]
         if "sound" in ch:
             b["sound"] = _text(ch["sound"], 200)
+        if p.get("animation"):
+            if patch.get("revision") != p["revision"]:
+                raise SystemExit("Reopen the latest version of this plan.")
+            if "frames" in ch:
+                b["frames"] = ch["frames"]
+                b.pop("baseFrames", None)
+            if "exposure" in ch:
+                if type(ch["exposure"]) is not int or ch["exposure"] not in (1, 2, 3):
+                    raise SystemExit("Exposure must be one, two or three.")
+                b["exposure"] = ch["exposure"]
         if "seconds" in ch:
             try:
                 b["seconds"] = round(max(1.0, min(8.0, float(ch["seconds"]))), 1)
@@ -460,12 +495,24 @@ def update(d: str, pid: str, patch: dict) -> dict:
                 b[k] = ch[k]
     if "geography" in patch:
         p["geography"] = _text(patch["geography"], 400)
-    p["seconds"] = round(sum(b["seconds"] for b in p["beats"]), 1)
+    if p.get("animation"):
+        AS.recalc(p)
+        p["revision"] += 1
+    else:
+        p["seconds"] = round(sum(b["seconds"] for b in p["beats"]), 1)
     safeio.write_json(_path(d, pid), p, backup=False)
     return p
 
 
-def apply(d: str, pid: str, after: str | None = None) -> dict:
+def apply(d: str, pid: str, after: str | None = None, revision=None) -> dict:
+    _film(d)
+    with safeio.locked(_path(d, pid) + ".edit"):
+        if revision is not None and load(d, pid).get("revision") != revision:
+            raise SystemExit("Reopen the latest plan before applying.")
+        return _apply(d, pid, after)
+
+
+def _apply(d: str, pid: str, after: str | None = None) -> dict:
     """Add the beats to the film as new shots, after `after` (default the scene's last shot). Existing shots are never changed; a plan is applied once."""
     from . import shots as S
     _film(d)
@@ -474,7 +521,7 @@ def apply(d: str, pid: str, after: str | None = None) -> dict:
         raise SystemExit("This plan is already in the film.")
     info = _scene_info(d, p["scene"])
     anchor = after if after in info["shots"] else info["last"]
-    before = {sid: open(S._cpath(d, sid), "rb").read() for sid in info["shots"]}
+    before = {sid: Path(S._cpath(d, sid)).read_bytes() for sid in info["shots"]}
     made = []
     prev = anchor
     A, B = (p["sides"]["a"] or [""])[0], (p["sides"]["b"] or [""])[0]
@@ -490,11 +537,18 @@ def apply(d: str, pid: str, after: str | None = None) -> dict:
                  "blocking": p["geography"], "sound": b["sound"], "continuity": b.get("carrying") or "",
                  "performance": {"emotional_intention": {"A": f"{A} has the upper hand", "B": f"{B} has the upper hand", "even": "evenly matched, tense"}.get(b["momentum"], ""),
                                  "beats": [beat] if b.get("actor") else []}}
+        if p.get("animation"):
+            patch["action"] = AS.direction(p, b)
+            patch["story_purpose"] = f"{p['recipe']} / {b['title']}"
+            patch["generation"]["notes"] = f"Board {p['id']} beat {b['n']}, {b['frames']} frames at 24 fps on {b['exposure']}s. Take duration independent."
+            patch["performance"]["emotional_intention"] = b["title"]
+            if p["place"]:
+                patch["environment"] = {"name": p["place"]}
         S.set_fields(d, sid, patch)
         made.append(sid)
         prev = sid
     for sid, raw in before.items():                        # the shots that were there are exactly as they were
-        if open(S._cpath(d, sid), "rb").read() != raw:
+        if Path(S._cpath(d, sid)).read_bytes() != raw:
             raise SystemExit("An existing shot changed while adding the action: nothing more was done. Please report this.")
     p["applied"], p["status"], p["after"] = made, "applied", anchor
     safeio.write_json(_path(d, pid), p, backup=False)
@@ -514,7 +568,7 @@ def remove(d: str, pid: str) -> dict:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="choreography")
-    ap.add_argument("action", choices=["types", "generate", "update", "apply", "list", "remove", "get"])
+    ap.add_argument("action", choices=["boards", "types", "generate", "update", "apply", "list", "remove", "get"])
     ap.add_argument("film")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
@@ -522,14 +576,20 @@ def main(argv: list[str]) -> int:
         x = json.loads(a.data or "{}")
         x = x if isinstance(x, dict) else {}
         d = os.path.abspath(a.film)
-        if a.action == "types":
+        if a.action == "boards":
+            _film(d)
+            plan = load(d, x.get("id", ""))
+            if plan.get("revision") != x.get("revision"):
+                raise SystemExit("Reopen the latest plan before exporting.")
+            res = AS.board_movie(d, plan, x.get("drawings"))
+        elif a.action == "types":
             res = types()
         elif a.action == "generate":
             res = generate(d, x)
         elif a.action == "update":
             res = update(d, x.get("id", ""), x)
         elif a.action == "apply":
-            res = apply(d, x.get("id", ""), x.get("after"))
+            res = apply(d, x.get("id", ""), x.get("after"), x.get("revision"))
         elif a.action == "list":
             res = list_plans(d)
         elif a.action == "get":

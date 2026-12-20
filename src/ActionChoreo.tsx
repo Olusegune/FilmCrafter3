@@ -1,3 +1,4 @@
+import { AnimationBoards } from "./AnimationBoards";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, errorText, type ActionList, type ActionPlan, type ActionTypes, type ShotsView } from "./api";
@@ -17,17 +18,21 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
   const [busy, setBusy] = useState("");
   const scenes = shots.scenes.map((s) => s.number);
   const [form, setForm] = useState({ type: "fight", scene: scenes[0] ?? 1, a: "", b: "", beats: 8, intensity: "grounded", outcome: "a_wins", place: "", weapon: "", variation: 0 });
+  const [mode, setMode] = useState("");
+  const [look, setLook] = useState("");
+  const [recipe, setRecipe] = useState("");
+  const [prop, setProp] = useState("pancake");
   const [after, setAfter] = useState("");
   const sceneShots = useMemo(() => shots.shots.filter((s) => s.scene === form.scene), [shots, form.scene]);
   const sceneNames = useMemo(() => [...new Set([...sceneShots.flatMap((s) => s.characters), ...characters])], [sceneShots, characters]);
   const kind = kinds?.types.find((t) => t.id === form.type);
-  useEffect(() => { api.filmChoreography<ActionTypes>("types", dir).then(setKinds).catch((e) => setErr(errorText(e))); api.filmChoreography<ActionList>("list", dir).then((l) => setEarlier(l.plans)).catch(() => {}); }, [dir]);
+  useEffect(() => { api.filmChoreography<ActionTypes>("types", dir).then(setKinds).catch((e) => setErr(errorText(e))); api.filmChoreography<ActionList>("list", dir).then((l) => setEarlier(l.plans)).catch(() => {}); }, [dir, plan?.id, plan?.status]);
   useEffect(() => { setAfter(sceneShots[sceneShots.length - 1]?.id ?? ""); }, [sceneShots]);
 
   const split = (v: string) => v.split(/[,;&]|\band\b/).map((x) => x.trim()).filter(Boolean);
   const make = async (variation = form.variation) => {
     setBusy("plan"); setErr("");
-    try { setPlan(await api.filmChoreography<ActionPlan>("generate", dir, { type: form.type, scene: form.scene, side_a: split(form.a), side_b: split(form.b), beats: form.beats, intensity: form.intensity, outcome: form.outcome, place: form.place, weapon: form.weapon, variation })); setForm((f) => ({ ...f, variation })); }
+    try { setPlan(await api.filmChoreography<ActionPlan>("generate", dir, { type: form.type, scene: form.scene, side_a: split(form.a), side_b: split(form.b), beats: form.beats, intensity: form.intensity, outcome: form.outcome, place: form.place, weapon: form.weapon, variation, ...(mode ? {animation: mode, look, recipe, prop} : {}) })); setForm((f) => ({ ...f, variation })); }
     catch (e) { setErr(errorText(e)); }
     setBusy("");
   };
@@ -48,11 +53,37 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
       <div className="vs-head"><h2>Action scene</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
       {err && <p className="why ac-warn" role="alert">{err}</p>}
       {!plan && kinds && <>
-        <p className="ac-lead">Plan a fight, a chase or a sports moment as a run of short shots. Video models draw one clear thing well and long sequences badly, so the plan cuts the action the way an action editor does: the place first, then a swing and its landing in separate shots, a cut to a hand or a face, and the upper hand swinging from one side to the other. It is free and nothing is sent anywhere.</p>
+        <div className="cv-actions">{["", "anime", "cartoon"].map(m =>
+          <button key={m} className={mode === m ? "btn primary" : "btn"} aria-pressed={mode === m}
+            disabled={!!busy || (!!m && !kinds.looks?.[m])} onClick={() => {
+              setMode(m); setLook((kinds.lookOrder?.[m] ?? [])[0] ?? ""); setRecipe(kinds.recipes?.[m]?.[0] ?? "");
+              setForm({...form,type:"fight"});
+            }}>{m === "anime" ? "Anime" : m ? "2D Cartoon" : "Classic action"}</button>)}</div>
+        {mode ? <>
+          <p className="why">Plan nine poses for two performers. Adjust the timing and export your drawings locally.</p>
+          <div className="ac-grid">
+            <label className="field">Sequence<select className="text-input" value={recipe} onChange={e=>setRecipe(e.target.value)}>
+              {kinds.recipes?.[mode]?.map(x=><option key={x}>{x}</option>)}</select></label>
+            <label className="field">Art direction<select className="text-input" value={look} onChange={e=>setLook(e.target.value)}>
+              {(kinds.lookOrder?.[mode] ?? []).map(x=><option key={x}>{x}</option>)}</select></label>
+            {mode==="cartoon" && <label className="field">Comic prop<input className="text-input" value={prop} onChange={e=>setProp(e.target.value)}/></label>}
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(100px,1fr))",gap:6}}>
+            {(kinds.lookOrder?.[mode] ?? []).map((name,i) => {
+              const columns = mode === "anime" ? 4 : 6;
+              return <button key={name} className="ac-kind" aria-pressed={look===name} onClick={()=>setLook(name)}
+                style={{display:"block",padding:5,outline:look===name?"2px solid var(--gold, #e8b45c)":undefined}}>
+                <span aria-hidden="true" style={{display:"block",aspectRatio:"1",borderRadius:4,
+                  backgroundImage:"url(/animation/"+mode+".webp)",backgroundSize:columns*100+"% 400%",
+                  backgroundPosition:((i%columns)*100/(columns-1))+"% "+(Math.floor(i/columns)*100/3)+"%"}}/>
+                {name}</button>;
+            })}
+          </div><p className="why">{kinds.looks?.[mode]?.[look]}</p>
+        </> : <><p className="ac-lead">Plan a fight, a chase or a sports moment as a run of short shots. Video models draw one clear thing well and long sequences badly, so the plan cuts the action the way an action editor does: the place first, then a swing and its landing in separate shots, a cut to a hand or a face, and the upper hand swinging from one side to the other. It is free and nothing is sent anywhere.</p>
         <div className="ac-kinds" role="radiogroup" aria-label="Kind of action">
           {kinds.types.map((t) => <button key={t.id} role="radio" aria-checked={form.type === t.id} className={`ac-kind ${form.type === t.id ? "on" : ""}`} onClick={() => setForm({ ...form, type: t.id })}>
             <b>{t.label}</b><span>{t.blurb}</span></button>)}
-        </div>
+        </div></>}
         <div className="ac-grid">
           <label className="field"><span>In which scene</span><select className="text-input" value={form.scene} onChange={(e) => setForm({ ...form, scene: Number(e.target.value) })}>{scenes.map((n) => <option key={n} value={n}>Scene {n}</option>)}</select></label>
           <label className="field"><span>{form.type === "chase" || form.type === "vehicle" ? "Who runs (or drives)" : form.type === "sport" ? "The player" : "First side"}</span>
@@ -60,18 +91,23 @@ export function ActionChoreo({ dir, shots, characters, onClose, onAdded }: { dir
           <label className="field"><span>{form.type === "chase" || form.type === "vehicle" ? "Who follows" : form.type === "sport" ? "The opponent (optional)" : "Other side"}</span>
             <input className="text-input" list="ac-names" value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} placeholder={sceneNames[1] ?? "A name"} /></label>
           <datalist id="ac-names">{sceneNames.map((n) => <option key={n} value={n} />)}</datalist>
-          <label className="field"><span>How it ends</span><select className="text-input" value={form.outcome} onChange={(e) => setForm({ ...form, outcome: e.target.value })}>{kinds.outcomes.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
+          {!mode && <><label className="field"><span>How it ends</span><select className="text-input" value={form.outcome} onChange={(e) => setForm({ ...form, outcome: e.target.value })}>{kinds.outcomes.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
           <label className="field"><span>How it feels</span><select className="text-input" value={form.intensity} onChange={(e) => setForm({ ...form, intensity: e.target.value })}>{kinds.intensity.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
-          <label className="field"><span>How many shots: {form.beats}</span><input type="range" min={kinds.limits.min_beats} max={kinds.limits.max_beats} value={form.beats} onChange={(e) => setForm({ ...form, beats: Number(e.target.value) })} aria-label="How many shots" /></label>
+          <label className="field"><span>How many shots: {form.beats}</span><input type="range" min={kinds.limits.min_beats} max={kinds.limits.max_beats} value={form.beats} onChange={(e) => setForm({ ...form, beats: Number(e.target.value) })} aria-label="How many shots" /></label></>}
           {(form.type === "armed" || form.type === "vehicle") && <label className="field"><span>{form.type === "armed" ? "The weapon" : "The vehicle"}</span><input className="text-input" value={form.weapon} onChange={(e) => setForm({ ...form, weapon: e.target.value })} placeholder={form.type === "armed" ? "a staff" : "the car"} /></label>}
           <label className="field"><span>Where (optional)</span><input className="text-input" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} placeholder="the scene's place" /></label>
         </div>
-        {kind && <p className="why">Good for: {kind.good_for}</p>}
-        <div className="cv-actions"><button className="btn primary" disabled={!!busy || !form.a.trim()} onClick={() => void make(0)}>{busy === "plan" ? "Planning…" : "Plan it"}</button>
+        {!mode && kind && <p className="why">Good for: {kind.good_for}</p>}
+        <div className="cv-actions"><button className="btn primary" disabled={!!busy || !form.a.trim() || (!!mode && !form.b.trim())} onClick={() => void make(0)}>{busy === "plan" ? "Planning…" : "Plan it"}</button>
           <span className="why">Free. The same choices always give the same plan; <b>Try another</b> gives a different one.</span></div>
-        {earlier.length > 0 && <details className="ac-earlier"><summary>Earlier plans ({earlier.length})</summary><ul>{earlier.map((p) => <li key={p.id}><button className="link" onClick={() => void open(p.id)}>{actionWords(p.type)} in scene {p.scene}, {p.beats} shots, {p.seconds} s{p.status === "applied" ? " (in the film)" : ""}</button></li>)}</ul></details>}
+        {earlier.length > 0 && <details className="ac-earlier"><summary>Earlier plans ({earlier.length})</summary><ul>{earlier.map((p) => <li key={p.id}><button className="link" onClick={() => void open(p.id)}>{p.animation ? p.recipe + " · " + p.cut : actionWords(p.type)} in scene {p.scene}, {p.beats} shots, {p.seconds} s{p.status === "applied" ? " (in the film)" : ""}</button></li>)}</ul></details>}
       </>}
-      {plan && <>
+      {plan?.animation && <>
+        <AnimationBoards dir={dir} plan={plan} busy={!!busy} change={next => { setPlan(next); if(next.status==="applied") onAdded(); }}
+          working={setBusy} report={setErr}/>
+        <button className="btn ghost" disabled={!!busy} onClick={()=>setPlan(null)}>Back to plans</button>
+      </>}
+      {plan && !plan.animation && <>
         <p className="ac-lead"><b>{actionWords(plan.type)}</b> in scene {plan.scene}: {plan.beats.length} shots, about {plan.seconds} seconds. {plan.status === "applied" ? <>Added to the film as {plan.applied.join(", ")}.</> : "Change any line, then add it to the film."}</p>
         <p className="why"><b>Geography.</b> {plan.geography}</p>
         <ol className="ac-beats">{plan.beats.map((b) => (
