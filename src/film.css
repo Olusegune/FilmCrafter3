@@ -387,6 +387,9 @@
 .mk-n { position: absolute; right: 16px; top: 12px; font-size: 38px; line-height: 1; color: rgba(232, 180, 92, 0.2); }
 .mk-panel select.text-input { min-width: 0; flex: 1 1 100%; }
 .mk-panel .btn.primary { flex: 1; }
+/* The quality, sound and fit choices under Export the film: one per line, each the width of its panel (they used to share the outer tab's mk-deliver class and spill into the next panel). */
+.mk-options { display: flex; flex-direction: column; gap: var(--sp-2, 8px); min-width: 0; }
+.mk-options select.text-input { flex: none; width: 100%; min-width: 0; }
 .mk-blurb { max-width: none; }
 @media (max-width: 1100px) { .mk-panels { grid-template-columns: 1fr; } }
 /* shot ids in the strip stay on one line */
