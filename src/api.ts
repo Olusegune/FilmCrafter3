@@ -97,11 +97,12 @@ export type ManifestInput = {
 export type Manifest = {
   provider: string; model: string; title: string; category: string; inputs: ManifestInput[];
   roles: Record<string, string>; ref_syntax: string | null;
+  stale?: boolean; note?: string;           // the provider couldn't be reached: settings saved more than a week ago are used, and `note` says so
 };
 export type CatalogItem = { provider: string; model: string; title: string; category: string; sees?: boolean; text?: boolean; rec?: number | null; fresh?: boolean; max_size?: string };
 export const AUTO_MODEL: Record<string, string> = {
   fal: "bytedance/seedance-2.0/reference-to-video",
-  kie: "bytedance/seedance-2",
+  kie: "kling/v3-omni-image-to-video",          // Kie.ai stopped listing Seedance 2 (Dec 2026); the engine's render.AUTO says the same
   google: "veo-3.1-fast-generate-preview",
 };
 export const AUTO_LIPSYNC_MODEL: Record<string, string> = { fal: "fal-ai/sync-lipsync/v3", kie: "volcengine/video-to-video-lip-sync" };
@@ -446,15 +447,19 @@ export const api = {
   filmCheck: <T = ContinuityView>(action: "check" | "decide" | "apply", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_check", { action, target, data }),
   bible: <T = BibleView>(action: "get" | "seed" | "update_rules" | "update_sound_style" | "set_voice_profile" | "upsert" | "set_shape" | "remove" | "remove_wardrobe" | "wear" | "put_back" | "add_state" | "remove_state" | "add_wardrobe" | "add_media" | "replace_media" | "update_media" | "remove_media", target: string, data: Record<string, unknown> = {}) =>
     invoke<T>("film_bible", { action, target, data }),
-  film: <T = FilmStatus>(action: "create" | "status" | "preview" | "read_file" | "add_version" | "set_current" | "lock" | "as_is" | "rec_set" | "set_mode" | "set_aspect" | "reread", target: string | null, data: Record<string, unknown> = {}) =>
+  film: <T = FilmStatus>(action: "create" | "status" | "preview" | "read_file" | "add_version" | "set_current" | "lock" | "as_is" | "rec_set" | "set_mode" | "set_aspect" | "set_film_look" | "film_look_options" | "reread", target: string | null, data: Record<string, unknown> = {}) =>
     invoke<T>("film", { action, target, data }),
   voiceDirect: <T = unknown>(action: "performance" | "performance_set" | "performance_clear" | "natural_estimate" | "natural_suggest" | "voices_estimate" | "voices_suggest" | "voices_match" | "scene_plan" | "scene_voice" | "table_read", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_voice_direct", { action, target, data }),
   filmCues: <T = CueList>(action: "list" | "add" | "update" | "approve" | "remove" | "restore" | "refresh" | "quick" | "director_estimate" | "director_suggest", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_cues", { action, target, data }),
   audioGen: <T = unknown>(action: "providers" | "estimate" | "generate" | "pending" | "check" | "rights", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_audiogen", { action, target, data }),
   audioMix: <T = MixSettings>(action: "settings" | "set_settings" | "preview" | "automation_set" | "group_set" | "group_remove" | "marker_add" | "marker_remove" | "crossfade", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_mix", { action, target, data }),
-  filmChoreography: <T = ActionPlan>(action: "types" | "generate" | "update" | "apply" | "list" | "remove" | "get", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_choreography", { action, target, data }),
+  filmChoreography: <T = ActionPlan>(action: "attach" | "conform" | "project_style" | "boards" | "types" | "generate" | "update" | "apply" | "list" | "remove" | "get", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_choreography", { action, target, data }),
   filmAudioPlan: (action: "report" | "apply" | "set", target: string, data: Record<string, unknown> = {}) => invoke<SoundPlan>("film_audioplan", { action, target, data }),
   filmReadiness: (target: string) => invoke<Readiness>("film_readiness", { action: "report", target }),
+  filmGovernance: <T = unknown>(action: "registry" | "standing" | "activity", target: string) => invoke<T>("film_governance", { action, target }),
+  filmVisualDna: <T = unknown>(action: "profile" | "findings", target: string) => invoke<T>("film_visual_dna", { action, target }),
+  filmVideoDirector: <T = unknown>(action: "direct" | "shot", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_video_director", { action, target, data }),
+  filmEnhanceAdvice: (target: string, size?: string) => invoke<EnhanceAdvice>("film_enhance_advice", { target, size: size ?? null }),
   filmPacing: (target: string) => invoke<PacingReport>("film_pacing", { action: "report", target }),
   filmComposition: <T = CompositionGuideData>(action: "guide" | "set", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_composition", { action, target, data }),
   filmPlaces: (action: "status" | "draft", target: string) => invoke<PlacesStatus>("film_placecare", { action, target }),
@@ -679,7 +684,11 @@ export type FilmAdvice = { id: string; topic: string; text: string; scene: numbe
 export type FilmVersion = { version: number; kind: StoryKind; note: string; parent: number | null; origin: string; created: number; fingerprint: string; locked: boolean; words: number };
 export type FilmStatus = { dir?: string; title: string; aspect_ratio: string; mode: string; stage: string; created: number;
   story: { kind: StoryKind; current: number; locked: number | null; lock_history: { version: number; at: number }[]; as_is: number | null; original: string };
-  version: number; text: string; kind: StoryKind; note: string; locked_here: boolean; found: FilmFound; advice: FilmAdvice[]; versions: FilmVersion[]; looks_broken?: boolean; original?: string | null };
+  version: number; text: string; kind: StoryKind; note: string; locked_here: boolean; found: FilmFound; advice: FilmAdvice[]; versions: FilmVersion[]; looks_broken?: boolean; film_look?: FilmLook; film_look_note?: string; original?: string | null };
+/** What the whole film was set up as (Anime or 2D Cartoon, and a look). Not a shot's virtual-production mode (see ProductionMode). */
+export type FilmLookMode = "live" | "anime" | "cartoon";
+export type FilmLook = { mode: FilmLookMode; look: string | null; words: string; applied: boolean; name: string };
+export type FilmLookOptions = { modes: { id: FilmLookMode; name: string }[]; looks: Record<"anime" | "cartoon", { n: number; name: string; words: string }[]> };
 export type StoryPreview = { kind: StoryKind; words: number; scenes: number; characters: number; locations: number; seconds: number; has_headings: boolean };
 
 // ---------------------------------------------------------------- the Production Bible, Cast and World
@@ -944,11 +953,13 @@ export type MixSettings = { schema: number; ducking_db: number; duck_attack: num
   automation?: Record<string, AutoPoint[]>; groups?: Record<string, { gain_db: number; muted: boolean }>; markers?: { t: number; name: string }[] };
 export type AutoPoint = { t: number; db: number; curve: "linear" | "smooth" | "hold" };
 export type Crossfaded = { a: string; b: string; seconds: number; b_starts: number };
-export type ActionBeat = { n: number; phase: string; kind: "establish" | "action" | "reaction" | "insert" | "aftermath"; actor: string | null; momentum: "A" | "B" | "even"; text: string; seconds: number; framing: string; movement: string; angle: string; lens: string; sound: string; title: string; carrying: string };
-export type ActionPlan = { id: string; type: string; scene: number; place: string; weapon: string; sides: { a: string[]; b: string[] }; intensity: string; outcome: string; geography: string; people: string[]; beats: ActionBeat[]; seconds: number;
+export type ActionBeat = { stance?: string; pace?: string; walk?: string; speaker?: string; line?: string; drawingStarts?: number[]; drawings?: string[]; expression?: string; energy?: number; effect?: string; pose?: string; timing?: string; frames?: number; startFrame?: number; exposure?: number; n: number; phase: string; kind: "establish" | "action" | "reaction" | "insert" | "aftermath"; actor: string | null; momentum: "A" | "B" | "even"; text: string; seconds: number; framing: string; movement: string; angle: string; lens: string; sound: string; title: string; carrying: string };
+export type AnimationFeel = { personality: string; cadence: 1 | 2 | 3; squash: number; anticipation: number; overshoot: number; smear: number; comic_pause: number; face: number };
+export type FeelOptions = { levels: string[]; controls: { id: string; name: string; words: string[] }[]; personalities: Record<string, Omit<AnimationFeel, "personality">>; cadences: Record<string, string>; stances: string[]; paces: string[]; walks: string[]; pause_frames: number };
+export type ActionPlan = { feel?: AnimationFeel; sourceShots?: string[]; animation?: string; look?: string; cut?: string; recipe?: string; totalFrames?: number; revision?: number; id: string; type: string; scene: number; place: string; weapon: string; sides: { a: string[]; b: string[] }; intensity: string; outcome: string; geography: string; people: string[]; beats: ActionBeat[]; seconds: number;
   warnings: string[]; after: string; applied: string[]; status: "draft" | "applied" };
-export type ActionTypes = { types: { id: string; label: string; blurb: string; needs_b: boolean; good_for: string }[]; outcomes: { id: string; label: string }[]; intensity: { id: string; label: string }[]; limits: { min_beats: number; max_beats: number }; advice: string[] };
-export type ActionList = { plans: { id: string; created: number; type: string; scene: number; outcome: string; seconds: number; status: string; applied: string[]; beats: number }[] };
+export type ActionTypes = { feel?: FeelOptions; lookOrder?: Record<string,string[]>; looks?: Record<string, Record<string,string>>; recipes?: Record<string,string[]>; types: { id: string; label: string; blurb: string; needs_b: boolean; good_for: string }[]; outcomes: { id: string; label: string }[]; intensity: { id: string; label: string }[]; limits: { min_beats: number; max_beats: number }; advice: string[] };
+export type ActionList = { plans: { animation?: string; recipe?: string; cut?: string; id: string; created: number; type: string; scene: number; outcome: string; seconds: number; status: string; applied: string[]; beats: number }[] };
 export type ReadinessGo = "story" | "cast" | "portraits" | "shots" | "voice" | "soundplan" | "make" | "export";
 export type ReadinessItem = { step: string; level: "fix" | "look" | "note"; what: string; why: string; go: ReadinessGo; shot: string | null;
   fix: { kind: "shot_seconds"; shot: string; seconds: number; was: number; label: string } | null };
@@ -977,3 +988,15 @@ export type RegistryStatus = { models: number; providers: Record<string, { refre
 export type RegistryRefresh = { results: Record<string, { ok: boolean; models?: number; error?: string }>; kept: string };
 export type ModelWarnings = { models: { provider: string; model: string; name: string; used_for: string[]; approved: boolean; deprecation: string; availability: string; known: boolean }[];
   warnings: { provider: string; model: string; name: string; used_for: string[]; approved: boolean; why: string; note: string }[] };
+
+export type GovPart = { id: string; label: string; uses_ai: boolean; what: string; sends: string; changes: string; spends: string; spend_note: string; approval: string; undo: string; log: string };
+export type GovRegistry = { parts: GovPart[]; network: Record<string, string>; note: string };
+export type GovStanding = { agreement: { signed: boolean; room_usd: number | null; cap_usd: number | null; held_usd: number | null; uncertain: number; damaged?: boolean }; picture_lock: { policy: string; baseline: string | null }; agent_studio: { current: string | null; updated: number | null }; budget_usd: number | null };
+export type GovActivity = { rows: { t: number; what: string; detail: string; usd: number | null; source: string }[]; total: number; recorded_usd: number; note: string };
+export type EnhanceFinding = { shot: string; kind: "take" | "keyframe"; problems: string[]; why: string; factor: number; tool: { id: string; label: string; provider: string } | null; needs_key: boolean };
+export type EnhanceAdvice = { target: number[]; measured: number; findings: EnhanceFinding[]; unpriced: number; note: string; compared: boolean };
+export type VisualDnaProfile = { film_kind: { mode: string; look: string | null }; look: { id: string; words: string }; checklist: { id: string; label: string; state: "set" | "partial" | "missing"; hint: string }[] };
+export type VisualDnaFindings = { findings: { shot: string; severity: "info" | "minor"; title: string; detail: string }[] };
+type VdMod = { label: string; provider: string; model: string };
+export type VdDirect = { aspect: string; flagged: number; caps_checked: string[]; shots: { shot: string; scene: number | string | null; kinds: string[]; seconds: number | null; best: VdMod | null; current: VdMod | null; changes_model: boolean; current_hard: string[]; current_soft: string[]; options: number }[]; not_connected: { label: string; provider: string; note: string }[] };
+export type VdShotRead = { shot: string; best: VdMod | null; changes_model: boolean; models: { label: string; provider: string; model: string; preview: boolean; verified: boolean; key: boolean; documented: boolean; usd: number | null; price_basis: string; hard: string[]; soft: string[]; unknown: string[]; current: boolean; fits: boolean }[]; not_connected: { label: string }[] };

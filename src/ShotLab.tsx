@@ -3,6 +3,7 @@ import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
 import { SoundCut } from "./SoundCut";
 import { PacingSheet } from "./PacingSheet";
+import { AdvisorSheet } from "./AdvisorSheet";
 import { SoundPlan } from "./SoundPlan";
 import { CompositionGuide } from "./CompositionGuide";
 import { ProductionModePicker } from "./ProductionMode";
@@ -49,6 +50,7 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
   const [helping, setHelping] = useState(false);
   const [action, setAction] = useState(false);
   const [pacing, setPacing] = useState(false);
+  const [advisor, setAdvisor] = useState(false);
   const [soundPlan, setSoundPlan] = useState(false);
   const [cmd, setCmd] = useState<{ text: string; busy: boolean; result: { understood: boolean; summary: string[]; patch: Record<string, unknown>; help?: string } | null } | null>(null);   // the Director Command              // the continuity findings instead of one shot
 
@@ -117,9 +119,10 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
   return (
     <div className="sl">
       <aside className="sl-list" aria-label="Shots">
+        <button className="btn ghost sm sl-ck" onClick={() => setAdvisor(true)} title="What each AI part may do, the picture-model lock, which takes could be sharper, and what was requested. Free: nothing is made or bought">AI and advice…</button>
         <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setPacing(true)} title="The rhythm of the cuts, and where it works against the story">Pacing…</button>
         <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setSoundPlan(true)} title="How each shot's voice will be made, and why. Free: nothing is made or bought">Sound plan…</button>
-        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setAction(true)} title="Plan a fight, a chase or a sports moment as short shots">Action scene…</button>
+        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setAction(true)} title="Plan action, Anime or 2D Cartoon sequences">Action scene…</button>
         <button className="btn ghost sm sl-ck" onClick={() => setCmd({ text: "", busy: false, result: null })} title={keyText("Say what you want changed in this shot (Ctrl+K)")}>{keyText("Director Command  Ctrl+K")}</button>
         <button className={`btn ghost sm sl-ck ${review ? "on" : ""}`} onClick={() => { setReview((x) => !x); setVoices(false); }} title="Where something may have changed between shots">Continuity check</button>
         <button className={`btn ghost sm sl-ck ${voices ? "on" : ""}`} aria-pressed={voices} onClick={() => { setVoices((x) => !x); setReview(false); }} title="Attach your own recorded voices to the people in the shots">Voiceover</button>
@@ -139,6 +142,7 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
       </aside>
 
       {soundPlan && <SoundPlan dir={dir} onClose={() => setSoundPlan(false)} onGo={(id) => { setSel(id); setSoundPlan(false); }} />}
+      {advisor && <AdvisorSheet dir={dir} onClose={() => setAdvisor(false)} onGo={(id) => { setSel(id); setAdvisor(false); }} />}
       {pacing && <PacingSheet dir={dir} onClose={() => setPacing(false)} onGo={(id) => { setSel(id); setPacing(false); }} />}
       {action && <ActionChoreo dir={dir} shots={v} characters={charNames} onClose={() => setAction(false)} onAdded={() => { void act("reload", () => api.shots("get", dir)); }} />}
       {cmd && <Sheet label="Director Command" className="dc" onDismiss={() => setCmd(null)} onSubmit={(e) => { e.preventDefault(); void runCmd(); }}>

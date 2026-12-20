@@ -13,6 +13,9 @@ import re
 FAMILIES: dict[str, dict] = {
     "seedance": {"label": "Seedance 2", "kind": "video", "fal": "bytedance/seedance-2.0/reference-to-video", "kie": "bytedance/seedance-2"},
     "kling": {"label": "Kling", "kind": "video", "fal": "fal-ai/kling-video/v3/turbo/pro/image-to-video", "kie": "kling-2.6/image-to-video"},
+    # A separate family on purpose: "Kling" keeps meaning the model every saved project already uses. Kling 4.5 is chosen by name (or pinned in Routing) and never by the Balanced or Premium presets.
+    # Kie's id is `kling/v4-5-preview-image-to-video` (it does not list a `kling-4.5-preview/...` model). Not in VERIFIED until a real render has been made.
+    "kling-4-5": {"label": "Kling 4.5 Preview", "kind": "video", "preview": True, "fal": "kling/v4.5-preview/image-to-video", "kie": "kling/v4-5-preview-image-to-video"},
     "veo": {"label": "Veo 3.1", "kind": "video", "fal": "fal-ai/veo3.1/fast/image-to-video", "google": "veo-3.1-fast-generate-preview"},
     "hailuo": {"label": "MiniMax Hailuo 2.3", "kind": "video", "fal": "fal-ai/minimax/hailuo-2.3/standard/image-to-video",
                "kie": "hailuo/2-3-image-to-video-standard"},
@@ -38,6 +41,7 @@ FAMILIES: dict[str, dict] = {
                     "google": "gemini-nano-banana-2.1"},
 }
 ALIASES = {
+    "kling 4.5": "kling-4-5", "kling 4.5 preview": "kling-4-5", "kling-4.5": "kling-4-5", "kling 45": "kling-4-5", "kling v4.5": "kling-4-5",
     "seedance": "seedance", "bytedance": "seedance", "kling": "kling", "veo": "veo", "google veo": "veo",
     "hailuo": "hailuo", "minimax": "hailuo", "wan": "wan", "ltx": "ltx", "lightricks": "ltx",
     "gpt image": "gpt-image", "gpt-image": "gpt-image", "openai image": "gpt-image", "flare": "gpt-image",
@@ -127,9 +131,17 @@ def route(family: str | None, provider: str | None = None, kind: str = "video") 
             raise SystemExit(f"{fam['label']} isn't available on {PROVIDER_NAMES[provider]}. "
                              f"Try: {', '.join(PROVIDER_NAMES[p] for p in carriers)}.")
         carriers = [provider]
+    gone = []
     for p in carriers:
         if available(p):
+            if p == "kie" and render.kie_listed(fam[p]) is False:     # Kie.ai no longer lists it: try the next provider rather than send it there
+                gone.append(p)
+                continue
             return {"provider": p, "model": fam[p], "label": fam["label"], "verified": VERIFIED.get((p, fam[p]))}
+    if gone:
+        others = [PROVIDER_NAMES[p] for p in carriers if p not in gone]
+        raise SystemExit(f"Kie.ai no longer lists {fam['label']}, so it can't be made there. "
+                         + (f"Add a {' or '.join(others)} key in Settings to use it, or choose another model." if others else "Choose another model."))
     raise SystemExit(f"{fam['label']} needs a {' or '.join(PROVIDER_NAMES[p] for p in carriers)} key in Settings.")
 
 

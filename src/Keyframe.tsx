@@ -1,3 +1,5 @@
+import { CompareSlider } from "./CompareSlider";
+import "./compare-slider.css";
 import { useEffect, useRef, useState } from "react";
 import { api, AUTO_IMAGE_MODEL, errorText, type CatalogItem, type Job, type KeyStatus, type Manifest, type RenderingDelta, type Shot } from "./api";
 import { useRouting } from "./Routing";
@@ -47,9 +49,10 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
   const stills = jobs.filter((j) => j.shot_id === shot.id && j.kind === "image" && j.state !== "dismissed")
     .sort((a, b) => b.created - a.created);
   const busy = stills.some((j) => ACTIVE_STATES.includes(j.state));
+  const [compare, setCompare] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState(false);
-  useEffect(() => { setPicked(null); setLightbox(false); setPins({}); setFix(""); }, [shot.id]);
+  useEffect(() => { setCompare(false); setPicked(null); setLightbox(false); setPins({}); setFix(""); }, [shot.id]);
   // show the chosen version; otherwise the approved one; otherwise the newest finished
   const shownJob = stills.find((j) => j.id === picked)
     ?? stills.find((j) => j.output && `project:${j.output}` === approved)
@@ -57,6 +60,7 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
   const shownRef = shownJob?.output ? `project:${shownJob.output}` : null;
   const ready = !!shownJob?.output && shownJob.state === "ready";
   const inUse = ready && shownRef === approved;
+  const canCompare = ready && !!approved?.startsWith("project:") && !inUse;
 
   useEffect(() => { if (director) api.renderCatalog(provider, "image").then(setCatalog).catch(() => setCatalog([])); }, [director, provider]);
   // What would be asked of the model (free; nothing is uploaded), so the shape and the choices can be shown beside the button.
@@ -90,13 +94,16 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
                  hint="Step 1: make a still of this shot and approve it. The video then starts from it, so faces and wardrobe stay put." />
       {ready ? (
         <div className={`kf-hero ${inUse ? "approved" : ""}`}>
+          {canCompare && <button className="link" aria-pressed={compare} onClick={() => setCompare(!compare)}>{compare ? "Back to this version" : "Compare with the keyframe in use"}</button>}
+          {canCompare && compare ? <CompareSlider before={api.mediaUrl(dir + "/" + approved!.slice(8))} after={api.mediaUrl(dir + "/" + shownJob!.output)}
+            beforeLabel="In use" afterLabel="This version" aspect={aspect} alt={shot.id} /> :
           <button className="kf-hero-img" onClick={() => setLightbox(true)} title="Open full size" style={{ aspectRatio: aspect }}>
             <img src={api.mediaUrl(`${dir}/${shownJob!.output}`)} alt={`Keyframe for ${shot.id}`}
                  onError={(e) => { const el = e.currentTarget; el.replaceWith(Object.assign(document.createElement("span"),
                    { className: "img-missing", textContent: "Image file missing from the project folder" })); }} />
             {inUse && <span className="kf-badge inuse"><I.Check size={12} /> In use</span>}
             <CheckBadge job={shownJob!} />
-          </button>
+          </button>}
           {shownJob!.still_check && checkNotes(shownJob!.still_check).details.length > 0 && <div className="kf-check-detail"><I.Alert size={13} />
             <span>{checkNotes(shownJob!.still_check).state === "look" ? "Worth a look before animating: " : ""}{checkNotes(shownJob!.still_check).details.join(" ")}</span></div>}
           <div className="kf-hero-actions">

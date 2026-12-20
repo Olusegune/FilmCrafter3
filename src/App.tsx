@@ -29,7 +29,7 @@ const LEGACY = "This is not a FilmCrafter film. Music-video projects belong in P
 
 export default function App() {
   const [view, setView] = useState<View>({ name: "home" });
-  const [creating, setCreating] = useState<{ file?: string; kind?: StoryKind; preset?: string } | null>(null);       // the New film sheet, from Home or the File menu
+  const [creating, setCreating] = useState<{ file?: string; kind?: StoryKind; preset?: string; look?: "anime" | "cartoon" } | null>(null);       // the New film sheet, from Home or the File menu
   const [settings, setSettings] = useState(false);
   const [studioSheet, setStudioSheet] = useState<StudioSheet | null>(null);          // a Studio sheet the guide asked to have open on arrival
   const [error, setError] = useState("");
@@ -129,7 +129,7 @@ export default function App() {
       {engine && !engine.ready && <EngineSetup outdated={engine.outdated} onReady={() => setEngine({ ...engine, ready: true })} />}
       {(!engine || engine.ready) && view.name === "home" && <Home onNewFilm={(o) => setCreating(o ?? {})} onOpen={openProject} onChooseProject={chooseProject}
                                                                      onSettings={() => setSettings(true)} onHelp={() => setHelp(true)} />}
-      {creating && <NewFilm file={creating.file} kind={creating.kind} preset={creating.preset} onClose={() => setCreating(null)} onCreated={(d) => { setCreating(null); openProject(d); }} />}
+      {creating && <NewFilm file={creating.file} kind={creating.kind} preset={creating.preset} look={creating.look} onClose={() => setCreating(null)} onCreated={(d) => { setCreating(null); openProject(d); }} />}
       {toast && <div className="toast glass mini" role="status">{toast}</div>}
       {engineUnknown && !error && <div className="toast glass" role="alert"><div className="t">The engine could not be checked</div>
         <div className="s">{engineUnknown}</div><div style={{ textAlign: "right", marginTop: 10, display: "flex", gap: 8, justifyContent: "flex-end" }}><button className="btn" onClick={() => setEngineUnknown("")}>Dismiss</button><button className="btn primary" onClick={checkEngine}>Check again</button></div></div>}

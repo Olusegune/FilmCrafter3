@@ -1,5 +1,5 @@
 {
- "about": "Rendering & Shading: the same settings and subject give the same words in PulseFrame and FilmCrafter. Made from PulseFrame 1.134.0's rendering.py; both apps' tests check every case.",
+ "about": "Rendering & Shading: the same settings and subject give the same words in PulseFrame and FilmCrafter. Made from PulseFrame 1.135.2's rendering.py; both apps' tests check every case.",
  "cases": [
   {
    "state": {
@@ -12,14 +12,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle focused light patterns through glass or water",
      "subtle light scattering in the air",
-     "moderate fine surface texture"
+     "moderate fine surface texture",
+     "moderate reflective highlights"
     ]
    }
   },
@@ -73,14 +74,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
      "subtle focused light patterns through glass or water",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate fine surface texture"
     ]
    }
   },
@@ -95,14 +97,15 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
      "subtle soft glow around bright highlights",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate fine surface texture"
     ]
    }
   },
@@ -119,13 +122,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate fine surface texture, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Soft sculpted feature-animation shading and rounded tonal transitions, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate fine surface texture, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -139,14 +144,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle focused light patterns through glass or water",
      "subtle light scattering in the air",
-     "subtle fine surface texture"
+     "subtle fine surface texture",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -200,14 +206,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
      "subtle focused light patterns through glass or water",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle fine surface texture"
     ]
    }
   },
@@ -222,14 +229,15 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
      "subtle soft glow around bright highlights",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle fine surface texture"
     ]
    }
   },
@@ -246,13 +254,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately soft sculpted feature-animation shading and rounded tonal transitions, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -266,13 +276,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle focused light patterns through glass or water",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle fine surface texture",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -326,13 +338,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -347,13 +360,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -370,13 +384,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly soft sculpted feature-animation shading and rounded tonal transitions, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle fine surface texture, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -390,14 +406,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced focused light patterns through glass or water, pronounced fine surface texture, moderate light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced focused light patterns through glass or water, pronounced fine surface texture, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle light scattering in the air",
      "moderate reflective highlights",
-     "moderate soft contact shadows in creases"
+     "moderate soft contact shadows in creases",
+     "moderate light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -451,14 +468,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced focused light patterns through glass or water, pronounced fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced focused light patterns through glass or water, pronounced fine surface texture, moderate light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
      "subtle light scattering in the air",
-     "moderate reflective highlights"
+     "moderate reflective highlights",
+     "moderate soft contact shadows in creases"
     ]
    }
   },
@@ -473,13 +491,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -496,13 +515,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Crisp daylight with neutral whites and clean shadow boundaries, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -516,14 +537,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate focused light patterns through glass or water, moderate fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate focused light patterns through glass or water, moderate fine surface texture, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle light scattering in the air",
      "subtle reflective highlights",
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -577,14 +599,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate focused light patterns through glass or water, moderate fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate focused light patterns through glass or water, moderate fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
      "subtle light scattering in the air",
-     "subtle reflective highlights"
+     "subtle reflective highlights",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -599,13 +622,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -622,13 +646,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately crisp daylight with neutral whites and clean shadow boundaries, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -642,14 +668,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle focused light patterns through glass or water, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle focused light patterns through glass or water, subtle fine surface texture, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle light scattering in the air",
      "subtle reflective highlights",
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -703,14 +730,15 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle focused light patterns through glass or water, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle focused light patterns through glass or water, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
      "subtle light scattering in the air",
-     "subtle reflective highlights"
+     "subtle reflective highlights",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -725,9 +753,34 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
+     "caustics"
+    ],
+    "left_out": [
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "daylight",
+    "strength": 20
+   },
+   "kind": "wardrobe",
+   "text": "a red velvet gown",
+   "performers": false,
+   "protected": [
+    "costume colours"
+   ],
+   "expect": {
+    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering",
      "caustics"
     ],
     "left_out": [
@@ -738,28 +791,6 @@
   {
    "state": {
     "mode": "on",
-    "preset": "daylight",
-    "strength": 20
-   },
-   "kind": "wardrobe",
-   "text": "a red velvet gown",
-   "performers": false,
-   "protected": [
-    "costume colours"
-   ],
-   "expect": {
-    "text": "Subtly crisp daylight with neutral whites and clean shadow boundaries, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering",
-     "caustics"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
     "preset": "portrait",
     "strength": 100
    },
@@ -768,11 +799,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate soft contact shadows in creases"
     ]
    }
   },
@@ -825,10 +857,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -842,10 +876,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -861,7 +897,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -880,11 +916,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -937,10 +974,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -954,10 +993,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -973,7 +1014,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately low-key portrait shading with gentle highlight rolloff, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -992,11 +1033,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -1049,10 +1091,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1066,10 +1110,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1085,7 +1131,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly low-key portrait shading with gentle highlight rolloff, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -1104,13 +1150,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong focused light patterns through glass or water, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Spectral dispersion and jewel-like color separation, strong focused light patterns through glass or water, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "moderate soft contact shadows in creases",
      "moderate light diffusing through thin translucent surfaces",
-     "moderate light scattering in the air"
+     "moderate light scattering in the air",
+     "pronounced indirect light bouncing between surfaces"
     ]
    }
   },
@@ -1164,13 +1211,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong focused light patterns through glass or water, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Spectral dispersion and jewel-like color separation, strong focused light patterns through glass or water, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "moderate soft contact shadows in creases"
+     "moderate soft contact shadows in creases",
+     "moderate light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -1185,13 +1233,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "moderate soft contact shadows in creases"
+     "moderate soft contact shadows in creases",
+     "moderate light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -1208,13 +1257,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "moderate soft contact shadows in creases"
+    ]
    }
   },
   {
@@ -1228,13 +1279,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately spectral dispersion and jewel-like color separation, moderate focused light patterns through glass or water, moderate fine surface texture, moderate reflective highlights, moderate soft glow around bright highlights, moderate indirect light bouncing between surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately spectral dispersion and jewel-like color separation, moderate focused light patterns through glass or water, moderate fine surface texture, moderate reflective highlights, moderate soft glow around bright highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft contact shadows in creases",
      "subtle light diffusing through thin translucent surfaces",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate indirect light bouncing between surfaces"
     ]
    }
   },
@@ -1288,7 +1340,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately spectral dispersion and jewel-like color separation, moderate focused light patterns through glass or water, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately spectral dispersion and jewel-like color separation, moderate focused light patterns through glass or water, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
@@ -1310,13 +1362,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately spectral dispersion and jewel-like color separation, moderate fine surface texture, moderate reflective highlights, moderate soft glow around bright highlights, moderate indirect light bouncing between surfaces, subtle light scattering in the air, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately spectral dispersion and jewel-like color separation, moderate fine surface texture, moderate reflective highlights, moderate soft glow around bright highlights, moderate indirect light bouncing between surfaces, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -1333,13 +1386,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately spectral dispersion and jewel-like color separation, moderate fine surface texture, moderate reflective highlights, moderate soft glow around bright highlights, moderate indirect light bouncing between surfaces, subtle light scattering in the air, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately spectral dispersion and jewel-like color separation, moderate fine surface texture, moderate reflective highlights, moderate soft glow around bright highlights, moderate indirect light bouncing between surfaces, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft contact shadows in creases"
+    ]
    }
   },
   {
@@ -1353,13 +1408,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly spectral dispersion and jewel-like color separation, subtle focused light patterns through glass or water, subtle fine surface texture, subtle reflective highlights, subtle soft glow around bright highlights, subtle indirect light bouncing between surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly spectral dispersion and jewel-like color separation, subtle focused light patterns through glass or water, subtle fine surface texture, subtle reflective highlights, subtle soft glow around bright highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft contact shadows in creases",
      "subtle light diffusing through thin translucent surfaces",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle indirect light bouncing between surfaces"
     ]
    }
   },
@@ -1413,13 +1469,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly spectral dispersion and jewel-like color separation, subtle focused light patterns through glass or water, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light scattering in the air, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly spectral dispersion and jewel-like color separation, subtle focused light patterns through glass or water, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -1434,13 +1491,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly spectral dispersion and jewel-like color separation, subtle fine surface texture, subtle reflective highlights, subtle soft glow around bright highlights, subtle indirect light bouncing between surfaces, subtle light scattering in the air, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly spectral dispersion and jewel-like color separation, subtle fine surface texture, subtle reflective highlights, subtle soft glow around bright highlights, subtle indirect light bouncing between surfaces, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle light diffusing through thin translucent surfaces"
     ]
    }
   },
@@ -1457,7 +1515,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly spectral dispersion and jewel-like color separation, subtle fine surface texture, subtle reflective highlights, subtle soft glow around bright highlights, subtle indirect light bouncing between surfaces, subtle light scattering in the air, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly spectral dispersion and jewel-like color separation, subtle fine surface texture, subtle reflective highlights, subtle soft glow around bright highlights, subtle indirect light bouncing between surfaces, subtle light scattering in the air, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
@@ -1477,11 +1535,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate reflective highlights"
     ]
    }
   },
@@ -1534,10 +1593,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1551,10 +1612,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1570,7 +1633,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Natural earthy shading with soft overcast gradients, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, moderate reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -1589,11 +1652,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -1646,10 +1710,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1663,10 +1729,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1682,7 +1750,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately natural earthy shading with soft overcast gradients, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -1701,11 +1769,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -1758,10 +1827,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1775,10 +1846,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1794,7 +1867,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly natural earthy shading with soft overcast gradients, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -1813,13 +1886,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft glow around bright highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle focused light patterns through glass or water",
      "subtle light scattering in the air",
-     "moderate soft contact shadows in creases"
+     "moderate soft contact shadows in creases",
+     "moderate soft glow around bright highlights"
     ]
    }
   },
@@ -1873,13 +1947,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -1894,13 +1969,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft glow around bright highlights, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate light diffusing through thin translucent surfaces, moderate soft glow around bright highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate soft contact shadows in creases"
     ]
    }
   },
@@ -1917,13 +1993,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate soft glow around bright highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "High contrast polished surfaces and colored edge lighting, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate fine surface texture, moderate soft glow around bright highlights, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -1937,13 +2015,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft glow around bright highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle focused light patterns through glass or water",
      "subtle light scattering in the air",
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle soft glow around bright highlights"
     ]
    }
   },
@@ -1997,13 +2076,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -2018,13 +2098,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft glow around bright highlights, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft glow around bright highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -2041,13 +2122,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle soft glow around bright highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately high contrast polished surfaces and colored edge lighting, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle soft glow around bright highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -2061,13 +2144,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft glow around bright highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle focused light patterns through glass or water",
      "subtle light scattering in the air",
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle soft glow around bright highlights"
     ]
    }
   },
@@ -2121,13 +2205,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -2142,13 +2227,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft glow around bright highlights, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, subtle soft glow around bright highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -2165,13 +2251,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft glow around bright highlights, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly high contrast polished surfaces and colored edge lighting, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft glow around bright highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -2185,13 +2273,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle focused light patterns through glass or water",
      "moderate soft glow around bright highlights",
-     "moderate soft contact shadows in creases"
+     "moderate soft contact shadows in creases",
+     "moderate reflective highlights"
     ]
    }
   },
@@ -2245,13 +2334,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "moderate soft contact shadows in creases"
     ]
    }
   },
@@ -2266,13 +2356,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "moderate soft glow around bright highlights"
+     "moderate soft glow around bright highlights",
+     "moderate soft contact shadows in creases"
     ]
    }
   },
@@ -2289,13 +2380,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, moderate soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Cinematic separation of warm edges and cool depths, strong light scattering in the air, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "moderate soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -2309,13 +2402,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle focused light patterns through glass or water",
      "subtle soft glow around bright highlights",
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -2369,13 +2463,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -2390,13 +2485,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -2413,13 +2509,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately cinematic separation of warm edges and cool depths, moderate light scattering in the air, moderate fine surface texture, moderate indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -2433,13 +2531,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle focused light patterns through glass or water",
      "subtle soft glow around bright highlights",
-     "subtle soft contact shadows in creases"
+     "subtle soft contact shadows in creases",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -2493,13 +2592,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -2514,13 +2614,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights, subtle soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -2537,7 +2638,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly cinematic separation of warm edges and cool depths, subtle light scattering in the air, subtle fine surface texture, subtle indirect light bouncing between surfaces, subtle reflective highlights, subtle soft contact shadows in creases, subtle soft glow around bright highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
@@ -2557,13 +2658,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate fine surface texture, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle light scattering in the air",
      "subtle focused light patterns through glass or water",
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -2617,13 +2719,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle focused light patterns through glass or water. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle focused light patterns through glass or water"
     ]
    }
   },
@@ -2638,13 +2741,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, pronounced light diffusing through thin translucent surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft glow around bright highlights"
     ]
    }
   },
@@ -2661,7 +2765,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Airy high-key shading with pale diffuse gradients, strong indirect light bouncing between surfaces, moderate fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
@@ -2681,13 +2785,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle light scattering in the air",
      "subtle focused light patterns through glass or water",
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -2741,7 +2846,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
@@ -2763,13 +2868,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft glow around bright highlights"
     ]
    }
   },
@@ -2786,13 +2892,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately airy high-key shading with pale diffuse gradients, moderate indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -2806,13 +2914,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle light scattering in the air",
      "subtle focused light patterns through glass or water",
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -2866,13 +2975,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle focused light patterns through glass or water. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle focused light patterns through glass or water"
     ]
    }
   },
@@ -2887,13 +2997,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft glow around bright highlights"
     ]
    }
   },
@@ -2910,7 +3021,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly airy high-key shading with pale diffuse gradients, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
@@ -2930,7 +3041,87 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [],
+    "left_out": [
+     "moderate soft glow around bright highlights",
+     "moderate reflective highlights",
+     "moderate soft contact shadows in creases"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 100
+   },
+   "kind": "prop",
+   "text": "an amber glass jar of water on a wooden table",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate soft glow around bright highlights.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 100
+   },
+   "kind": "set",
+   "text": "An empty stone courtyard at dusk",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate soft glow around bright highlights.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 100
+   },
+   "kind": "shot",
+   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
+   "performers": true,
+   "protected": [],
+   "expect": {
+    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [
+     "bloom"
+    ],
+    "left_out": [
+     "moderate reflective highlights"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 100
+   },
+   "kind": "character",
+   "text": "Ada, a singer with braids",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
@@ -2945,71 +3136,18 @@
     "preset": "layers",
     "strength": 100
    },
-   "kind": "prop",
-   "text": "an amber glass jar of water on a wooden table",
+   "kind": "wardrobe",
+   "text": "a red velvet gown",
    "performers": false,
-   "protected": [],
+   "protected": [
+    "costume colours"
+   ],
    "expect": {
-    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate soft glow around bright highlights.",
+    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
     ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
-    "strength": 100
-   },
-   "kind": "set",
-   "text": "An empty stone courtyard at dusk",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate soft glow around bright highlights.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
-    "strength": 100
-   },
-   "kind": "shot",
-   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
-   "performers": true,
-   "protected": [],
-   "expect": {
-    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "bloom"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
-    "strength": 100
-   },
-   "kind": "character",
-   "text": "Ada, a singer with braids",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, moderate reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [],
     "left_out": [
      "moderate soft glow around bright highlights"
     ]
@@ -3019,27 +3157,6 @@
    "state": {
     "mode": "on",
     "preset": "layers",
-    "strength": 100
-   },
-   "kind": "wardrobe",
-   "text": "a red velvet gown",
-   "performers": false,
-   "protected": [
-    "costume colours"
-   ],
-   "expect": {
-    "text": "Layered atmospheric perspective and weathered surfaces, strong fine surface texture, pronounced light scattering in the air, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate reflective highlights, moderate soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
     "strength": 50
    },
    "kind": "shot",
@@ -3047,12 +3164,13 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
-     "subtle reflective highlights"
+     "subtle reflective highlights",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -3105,12 +3223,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle reflective highlights"
+    ]
    }
   },
   {
@@ -3124,11 +3244,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle reflective highlights"
     ]
    }
   },
@@ -3145,7 +3266,68 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately layered atmospheric perspective and weathered surfaces, moderate fine surface texture, moderate light scattering in the air, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering"
+    ],
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 20
+   },
+   "kind": "shot",
+   "text": "A dark-skinned singer in a gold silk jacket sings under a warm sunset through the window",
+   "performers": true,
+   "protected": [],
+   "expect": {
+    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [],
+    "left_out": [
+     "subtle soft glow around bright highlights",
+     "subtle reflective highlights",
+     "subtle soft contact shadows in creases"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 20
+   },
+   "kind": "prop",
+   "text": "an amber glass jar of water on a wooden table",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 20
+   },
+   "kind": "set",
+   "text": "An empty stone courtyard at dusk",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -3160,11 +3342,32 @@
     "strength": 20
    },
    "kind": "shot",
-   "text": "A dark-skinned singer in a gold silk jacket sings under a warm sunset through the window",
+   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [
+     "bloom"
+    ],
+    "left_out": [
+     "subtle reflective highlights"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "layers",
+    "strength": 20
+   },
+   "kind": "character",
+   "text": "Ada, a singer with braids",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
@@ -3179,71 +3382,18 @@
     "preset": "layers",
     "strength": 20
    },
-   "kind": "prop",
-   "text": "an amber glass jar of water on a wooden table",
+   "kind": "wardrobe",
+   "text": "a red velvet gown",
    "performers": false,
-   "protected": [],
+   "protected": [
+    "costume colours"
+   ],
    "expect": {
-    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights.",
+    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
     ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
-    "strength": 20
-   },
-   "kind": "set",
-   "text": "An empty stone courtyard at dusk",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
-    "strength": 20
-   },
-   "kind": "shot",
-   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
-   "performers": true,
-   "protected": [],
-   "expect": {
-    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "bloom"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "layers",
-    "strength": 20
-   },
-   "kind": "character",
-   "text": "Ada, a singer with braids",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights"
     ]
@@ -3252,27 +3402,6 @@
   {
    "state": {
     "mode": "on",
-    "preset": "layers",
-    "strength": 20
-   },
-   "kind": "wardrobe",
-   "text": "a red velvet gown",
-   "performers": false,
-   "protected": [
-    "costume colours"
-   ],
-   "expect": {
-    "text": "Subtly layered atmospheric perspective and weathered surfaces, subtle fine surface texture, subtle light scattering in the air, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle reflective highlights, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
     "preset": "studio",
     "strength": 100
    },
@@ -3281,10 +3410,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light diffusing through thin translucent surfaces"
+    ]
    }
   },
   {
@@ -3336,7 +3467,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": []
@@ -3353,7 +3484,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": []
@@ -3372,7 +3503,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Precise studio shading with clean softbox shapes, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, moderate fine surface texture. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -3391,10 +3522,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light diffusing through thin translucent surfaces"
+    ]
    }
   },
   {
@@ -3446,7 +3579,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": []
@@ -3463,7 +3596,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": []
@@ -3482,7 +3615,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately precise studio shading with clean softbox shapes, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -3501,10 +3634,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light diffusing through thin translucent surfaces"
+    ]
    }
   },
   {
@@ -3556,7 +3691,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": []
@@ -3573,7 +3708,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": []
@@ -3592,7 +3727,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly precise studio shading with clean softbox shapes, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"
@@ -3611,7 +3746,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3662,7 +3797,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3679,7 +3814,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3698,7 +3833,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3715,7 +3850,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3766,7 +3901,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3783,7 +3918,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3802,7 +3937,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3819,7 +3954,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3870,7 +4005,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3887,7 +4022,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3906,7 +4041,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly ink contours, cel shading and dry brush hatching, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle fine surface texture, subtle reflective highlights. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "photographic skin pores, soft airbrushed gradients",
     "skipped": [],
     "left_out": []
@@ -3923,7 +4058,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described.",
+    "text": "Unpainted monochrome matte clay sculpture, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -3974,7 +4109,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Unpainted monochrome matte clay sculpture, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -3991,7 +4126,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Unpainted monochrome matte clay sculpture, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4010,7 +4145,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, strong soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4027,7 +4162,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately unpainted monochrome matte clay sculpture, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described.",
+    "text": "Moderately unpainted monochrome matte clay sculpture, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4078,7 +4213,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately unpainted monochrome matte clay sculpture, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Moderately unpainted monochrome matte clay sculpture, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4095,7 +4230,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately unpainted monochrome matte clay sculpture, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Moderately unpainted monochrome matte clay sculpture, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4114,7 +4249,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately matte sculpted surfaces with soft contact shadows, keeping the original colours, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Moderately matte sculpted surfaces with soft contact shadows, keeping the original colours, moderate soft contact shadows in creases, moderate indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4131,7 +4266,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly unpainted monochrome matte clay sculpture, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described.",
+    "text": "Subtly unpainted monochrome matte clay sculpture, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4182,7 +4317,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly unpainted monochrome matte clay sculpture, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Subtly unpainted monochrome matte clay sculpture, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4199,7 +4334,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly unpainted monochrome matte clay sculpture, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Subtly unpainted monochrome matte clay sculpture, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4218,7 +4353,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly matte sculpted surfaces with soft contact shadows, keeping the original colours, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Subtly matte sculpted surfaces with soft contact shadows, keeping the original colours, subtle soft contact shadows in creases, subtle indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -4235,13 +4370,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle focused light patterns through glass or water",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "moderate soft contact shadows in creases"
     ]
    }
   },
@@ -4295,13 +4431,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4316,13 +4453,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4339,13 +4477,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Plausible material roughness and grazing-angle reflections, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4359,13 +4499,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle focused light patterns through glass or water",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -4419,13 +4560,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4440,13 +4582,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4463,13 +4606,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately plausible material roughness and grazing-angle reflections, moderate fine surface texture, moderate reflective highlights, moderate indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4483,13 +4628,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
      "subtle soft glow around bright highlights",
      "subtle focused light patterns through glass or water",
-     "subtle light scattering in the air"
+     "subtle light scattering in the air",
+     "subtle soft contact shadows in creases"
     ]
    }
   },
@@ -4543,13 +4689,14 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
     ],
     "left_out": [
-     "subtle focused light patterns through glass or water"
+     "subtle focused light patterns through glass or water",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4564,13 +4711,14 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle light diffusing through thin translucent surfaces, subtle soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
     ],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4587,13 +4735,15 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly plausible material roughness and grazing-angle reflections, subtle fine surface texture, subtle reflective highlights, subtle indirect light bouncing between surfaces, subtle soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
      "caustics"
     ],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4607,11 +4757,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4660,7 +4811,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
@@ -4679,10 +4830,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4698,10 +4851,12 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Handcrafted miniature texture and macro focus falloff, pronounced indirect light bouncing between surfaces, pronounced fine surface texture, moderate soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4715,11 +4870,12 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
-     "subtle soft glow around bright highlights"
+     "subtle soft glow around bright highlights",
+     "subtle light scattering in the air"
     ]
    }
   },
@@ -4768,7 +4924,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
@@ -4787,10 +4943,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4806,10 +4964,12 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Moderately handcrafted miniature texture and macro focus falloff, moderate indirect light bouncing between surfaces, moderate fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4823,7 +4983,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
@@ -4876,7 +5036,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "bloom"
@@ -4895,10 +5055,12 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4914,10 +5076,12 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air, subtle soft glow around bright highlights. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Subtly handcrafted miniature texture and macro focus falloff, subtle indirect light bouncing between surfaces, subtle fine surface texture, subtle soft contact shadows in creases, subtle reflective highlights, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle soft glow around bright highlights"
+    ]
    }
   },
   {
@@ -4934,7 +5098,104 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [
+     "caustics"
+    ],
+    "left_out": [
+     "moderate soft contact shadows in creases",
+     "moderate light diffusing through thin translucent surfaces",
+     "moderate light scattering in the air"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "spectral",
+    "strength": 100,
+    "overrides": {
+     "caustics": 0
+    }
+   },
+   "kind": "prop",
+   "text": "an amber glass jar of water on a wooden table",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate soft contact shadows in creases.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering",
+     "caustics"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "spectral",
+    "strength": 100,
+    "overrides": {
+     "caustics": 0
+    }
+   },
+   "kind": "set",
+   "text": "An empty stone courtyard at dusk",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate soft contact shadows in creases.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering",
+     "caustics"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "spectral",
+    "strength": 100,
+    "overrides": {
+     "caustics": 0
+    }
+   },
+   "kind": "shot",
+   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
+   "performers": true,
+   "protected": [],
+   "expect": {
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate light diffusing through thin translucent surfaces. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [
+     "caustics",
+     "bloom"
+    ],
+    "left_out": [
+     "moderate soft contact shadows in creases"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "spectral",
+    "strength": 100,
+    "overrides": {
+     "caustics": 0
+    }
+   },
+   "kind": "character",
+   "text": "Ada, a singer with braids",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "caustics"
@@ -4954,83 +5215,17 @@
      "caustics": 0
     }
    },
-   "kind": "prop",
-   "text": "an amber glass jar of water on a wooden table",
+   "kind": "wardrobe",
+   "text": "a red velvet gown",
    "performers": false,
-   "protected": [],
+   "protected": [
+    "costume colours"
+   ],
    "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate soft contact shadows in creases.",
+    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering",
-     "caustics"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "spectral",
-    "strength": 100,
-    "overrides": {
-     "caustics": 0
-    }
-   },
-   "kind": "set",
-   "text": "An empty stone courtyard at dusk",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate soft contact shadows in creases.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering",
-     "caustics"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "spectral",
-    "strength": 100,
-    "overrides": {
-     "caustics": 0
-    }
-   },
-   "kind": "shot",
-   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
-   "performers": true,
-   "protected": [],
-   "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate light diffusing through thin translucent surfaces, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "caustics",
-     "bloom"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "spectral",
-    "strength": 100,
-    "overrides": {
-     "caustics": 0
-    }
-   },
-   "kind": "character",
-   "text": "Ada, a singer with braids",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate light diffusing through thin translucent surfaces. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
      "caustics"
     ],
     "left_out": [
@@ -5041,31 +5236,6 @@
   {
    "state": {
     "mode": "on",
-    "preset": "spectral",
-    "strength": 100,
-    "overrides": {
-     "caustics": 0
-    }
-   },
-   "kind": "wardrobe",
-   "text": "a red velvet gown",
-   "performers": false,
-   "protected": [
-    "costume colours"
-   ],
-   "expect": {
-    "text": "Spectral dispersion and jewel-like color separation, strong fine surface texture, pronounced reflective highlights, pronounced soft glow around bright highlights, pronounced indirect light bouncing between surfaces, moderate light scattering in the air, moderate soft contact shadows in creases. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering",
-     "caustics"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
     "preset": "clay",
     "strength": 80,
     "colour_policy": "keep"
@@ -5075,7 +5245,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described.",
+    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5129,7 +5299,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5147,7 +5317,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5167,7 +5337,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Matte sculpted surfaces with soft contact shadows, keeping the original colours, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5185,7 +5355,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described.",
+    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture, within the lighting already described. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5239,7 +5409,7 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5257,7 +5427,7 @@
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5277,7 +5447,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture.",
+    "text": "Unpainted monochrome matte clay sculpture, pronounced soft contact shadows in creases, pronounced indirect light bouncing between surfaces, subtle fine surface texture. Keep the hairstyle, clothing and every prop and accessory unchanged.",
     "avoid": "painted colours, glossy plastic, photographic skin",
     "skipped": [],
     "left_out": []
@@ -5298,7 +5468,77 @@
    "performers": true,
    "protected": [],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, within the lighting already described. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, within the lighting already described. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
+    "avoid": "",
+    "skipped": [],
+    "left_out": [
+     "subtle light scattering in the air",
+     "moderate soft contact shadows in creases"
+    ]
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "portrait",
+    "strength": 100,
+    "overrides": {
+     "edgeLight": 70,
+     "grain": 40
+    }
+   },
+   "kind": "prop",
+   "text": "an amber glass jar of water on a wooden table",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "portrait",
+    "strength": 100,
+    "overrides": {
+     "edgeLight": 70,
+     "grain": 40
+    }
+   },
+   "kind": "set",
+   "text": "An empty stone courtyard at dusk",
+   "performers": false,
+   "protected": [],
+   "expect": {
+    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air.",
+    "avoid": "",
+    "skipped": [
+     "subsurfaceScattering"
+    ],
+    "left_out": []
+   }
+  },
+  {
+   "state": {
+    "mode": "on",
+    "preset": "portrait",
+    "strength": 100,
+    "overrides": {
+     "edgeLight": 70,
+     "grain": 40
+    }
+   },
+   "kind": "shot",
+   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
+   "performers": true,
+   "protected": [],
+   "expect": {
+    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
     "left_out": [
@@ -5316,82 +5556,17 @@
      "grain": 40
     }
    },
-   "kind": "prop",
-   "text": "an amber glass jar of water on a wooden table",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "portrait",
-    "strength": 100,
-    "overrides": {
-     "edgeLight": 70,
-     "grain": 40
-    }
-   },
-   "kind": "set",
-   "text": "An empty stone courtyard at dusk",
-   "performers": false,
-   "protected": [],
-   "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air.",
-    "avoid": "",
-    "skipped": [
-     "subsurfaceScattering"
-    ],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "portrait",
-    "strength": 100,
-    "overrides": {
-     "edgeLight": 70,
-     "grain": 40
-    }
-   },
-   "kind": "shot",
-   "text": "Two dancers in a wide shot of a rain-soaked street, no bloom",
-   "performers": true,
-   "protected": [],
-   "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
-    "avoid": "",
-    "skipped": [],
-    "left_out": []
-   }
-  },
-  {
-   "state": {
-    "mode": "on",
-    "preset": "portrait",
-    "strength": 100,
-    "overrides": {
-     "edgeLight": 70,
-     "grain": 40
-    }
-   },
    "kind": "character",
    "text": "Ada, a singer with braids",
    "performers": false,
    "protected": [],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, strong light diffusing through thin translucent surfaces, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [],
-    "left_out": []
+    "left_out": [
+     "subtle light scattering in the air"
+    ]
    }
   },
   {
@@ -5411,7 +5586,7 @@
     "costume colours"
    ],
    "expect": {
-    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone and clothing colours unchanged.",
+    "text": "Low-key portrait shading with gentle highlight rolloff, pronounced fine surface texture, pronounced indirect light bouncing between surfaces, moderate reflective highlights, moderate soft contact shadows in creases, subtle light scattering in the air. Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged.",
     "avoid": "",
     "skipped": [
      "subsurfaceScattering"

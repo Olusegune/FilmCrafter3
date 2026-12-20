@@ -907,3 +907,82 @@ The same list is in the Studio: press `?` or `Ctrl+/`.
 - **Nothing is made.** Look at the queue chip in the Studio's top bar; a job that failed shows why. Nothing is charged for a job that failed before it was accepted.
 - **A music-video project will not open.** FilmCrafter makes films. Open it in PULSEFRAME; finished ones also open in the Studio here.
 - **Windows warns about the installer.** It is not signed yet (no certificate). Choose *More info > Run anyway* if you trust the file.
+
+## Anime and 2D Cartoon films
+
+Choose the kind of film once, when you make it, and every later step starts in that look.
+
+**Where:** Home → **Anime film** or **2D Cartoon film** (or **New film** → *What kind of film is it?*). Pick a look; each shows a sample drawing and its words. You can change it later in **Story → Kind of film**. Nothing already made is redrawn, and a film with nothing chosen works exactly as before.
+
+What follows the choice: the look is written into **Rules & style** (so Cast, World and every new picture start from it), the film's title shows it in every stage, and the **Action scene** opens in it. It travels with the film when you move the folder or pack it for another computer. *Live action or other* keeps the ordinary looks.
+
+### Tutorial: an Anime film
+
+1. Home → **Anime film**, pick a look (for example *Shonen Action*), bring your screenplay or idea, **Create**.
+2. **Cast & World**: make each person's picture. It is drawn in that look; check the face, hair and clothes, and lock the ones you like.
+3. **Shots → Action scene**: choose the two sides, the sequence (*Gravity reversal*, *Energy clash*, *Aerial duel*) and **Plan**. You get nine beats: face-off, the tell, anticipation, rush, counter, impact, reversal, recognition, stillness.
+4. **How it moves**: pick an Animation Personality (for instance *Snappy*) and adjust any setting. **Suggest slow, hold and speed-up** proposes a pace for each beat (impact holds, the rush accelerates); nothing changes until you accept.
+5. Per beat, under *Performance, camera and effects*: stance (attack, defence, counter, recovery), pace, walk cycle, and the effects *Speed lines*, *Shock ring*, *Energy blast*, *Debris*.
+6. Optional: **Choose drawings** to build a silent animatic, then **Export boards** (free).
+7. **Add the shots to the film**, make pictures, then video. Each price is shown first and waits for your yes.
+8. **Preview timeline trims → Apply trims**: the nine shots are cut to the plan's frame counts, and everything after moves up. Undo puts the old cut back.
+9. Export.
+
+### Tutorial: a 2D Cartoon film
+
+1. Home → **2D Cartoon film**, pick a look (for example *Rubber Hose*), create.
+2. Cast & World as above.
+3. **Shots → Action scene** with *Delayed gravity*, *Boomerang* or *Spring surprise*: setup, wind-up, toss, wait, double take, reveal, drop, deadpan, button.
+4. **How it moves**: *Bouncy*, *Rubbery* or *Deadpan*. **Comic pauses** hold the wait, reveal and deadpan beats by 3 frames a step; **Cadence** sets on ones, twos or threes.
+5. Dialogue: give a beat a speaker and a line. Recorded voices are laid on the film when it is exported; **the timing trim refuses a film with recorded voices or a song on it**, so lips and cues cannot drift. Do the timing first, then add sound.
+6. Export as above.
+
+### What each control does
+
+| Control | Changes |
+|---|---|
+| Cadence | The exposure of every beat (on ones, twos, threes): the board movie and the timeline follow it. |
+| Comic pauses | Held frames on reaction and reveal beats (3 per step). Taking them off restores the length; a length you typed is never touched. |
+| Squash, anticipation, overshoot, smear, face | The wording the pictures and videos are asked with. |
+| Stance, pace, walk cycle | Per-beat wording. Pace can be suggested for the nine beats. |
+
+Not built yet: attaching a pose or stance reference picture to a beat; a drawn walk-cycle library (a walk is a named instruction to the model, not a stored cycle); energy blasts and destruction as real simulated effects (they are drawn board effects and prompt wording).
+
+### Video models for animation (checked 2026-12-20)
+
+| Model | Provider ids | Status |
+|---|---|---|
+| **Kling 4.5 Preview** | fal `kling/v4.5-preview/image-to-video`; Kie `kling/v4-5-preview-image-to-video` | Request shape checked against each provider's public schema: first frame, optional last frame, duration, resolution; **no reference pictures**. **No real render has been made yet**, so it is marked unproven. Chosen only by name; never picked by a preset. |
+| Kling 3.0 Omni | Kie | Used by Simple Mode on Kie.ai since Kie stopped listing Seedance 2 (December 2026). |
+| Seedance 2 | Kie | Not listed by Kie.ai in December 2026; never sent. |
+
+Prices were not rechecked on this date; FilmCrafter shows the current price before every render.
+
+### Troubleshooting
+
+- **"Replace missing or damaged drawings for beat N"**: a drawing file was moved, changed or damaged. Attach it again (Choose drawings); drawings are stored by their content, so a copy of the film carries them.
+- **"Reopen the latest plan"**: the plan changed since you opened it (another window, or a Save in between). Reopen it; nothing was lost.
+- **"The edit changed. Preview again."**: you edited the timeline after previewing the trims. Preview again, then apply.
+- **"This edit could move recorded audio"**: the film has a song or recorded voices. Apply the timing before adding sound, or leave it.
+- **"A cutaway sits over a part that would be trimmed"**: move that B-roll clip clear of the nine shots first.
+- **"Adding the shots stopped part-way"**: the shots already added were taken out again (they are in the film's removed folder). Nothing else changed; try again.
+- **A job shows *uncertain***: the connection dropped while sending, so the provider may or may not have charged. It is never sent again by itself; check the provider's dashboard, then choose *Recheck* or *Retry*.
+- **The look did not reach old pictures**: a look applies to what is made from now on. Remake a picture to see it.
+
+### AI and advice
+
+**Where:** *Shots → AI and advice…*. It is free and read-only (the one thing it changes is the picture-model lock, and only when you press its button).
+
+- **This film now.** Whether a production agreement is signed and how much of it is left, the budget, and the **picture-model lock**. Two picture models draw the same person differently, so a film whose keyframes come from several of them drifts. *Locked* makes one model draw every picture (the first picture sets it) and refuses another before anything is sent or charged; *Off* is the default and changes nothing.
+- **The film's look.** What is set and what is missing (the look, the style rules, a reference picture for every person who is in a shot, one picture model), and where a shot may have wandered: a keyframe made by another model, or a person with no reference picture. These only flag.
+- **Better copies.** *Look at my takes* measures three frames of each take and lists the ones smaller than the export size, or much softer or grainier than the rest of the film, with the upscale tool that would suit. It never starts an upscale; each upscale shows its price first.
+- **What was requested.** Every picture and video request, newest first, with the price only where the provider reported one.
+- **What each AI part may do.** For each part: what it does, what leaves this computer, what it changes, whether it can spend, how you stay in charge and how to undo it.
+
+### Video Director
+
+**Where:** *Studio → Tools → Video Director*. Free and read-only.
+
+It lists the shots where the video model you are using would leave something out, and says what, in plain words: *the shot is 60 s and the longest take is 45 s: it would be made in 2 takes and joined*, *takes no reference pictures: 3 would be left out (Mara, Roof, Axe)*, *takes no end picture*. **Compare the models** shows every model the app can call for that shot, best fit first, with the provider's published price per second (the dearest resolution, so a price is never understated), and marks a preview, a model you have no key for, and a model with no documentation recorded. Models the app cannot call yet are listed apart and never ranked.
+
+It never changes your model. If another one fits better it says so, and you change it yourself in Routing. **Try a take** below it is the older calculator for a take you are planning.

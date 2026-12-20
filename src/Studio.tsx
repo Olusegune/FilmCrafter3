@@ -1,3 +1,5 @@
+import { VideoFit } from "./VideoFit";
+import { GenerationLedger } from "./GenerationLedger";
 import { keyText } from "./platform";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { SHORTCUTS, GROUPS, find as findShortcut, isTypingKey } from "./shortcuts";
@@ -7,7 +9,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { toggleShotSound } from "./ShotSound";
 import { Palette, type Command } from "./Palette";
 import { PlayerOverlays } from "./PlayerOverlays";
-import { api, errorText, fmtTime, type BoardShot, type FilmProgress, type LoadedProject, type Plan, type Scene, type Shot, type SongMap } from "./api";
+import { api, errorText, fmtTime, type FilmLook, type FilmStatus, type BoardShot, type FilmProgress, type LoadedProject, type Plan, type Scene, type Shot, type SongMap } from "./api";
 import * as I from "./icons";
 import { ACTIVE_STATES, ConfirmRender, defaultProvider, JobChip, latestJobs, RenderPanel } from "./Render";
 import { AUTO_MODEL, type Job, type KeyStatus, type Overlay, type ShotHistory, type StyleBibleRead } from "./api";
@@ -100,6 +102,11 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   });
   const chooseWorkspace = (next: "agent" | "manual") => { setWorkspace(next); try { localStorage.setItem(`fc-workspace:${project.dir}`, next); } catch { /* private storage */ } };
   const map = project.song_map;
+  const [filmLook, setFilmLook] = useState<FilmLook | null>(null);          // the film's kind (Anime or 2D Cartoon) and look, shown beside its title in every stage
+  useEffect(() => {
+    if (!(project.project as { film?: boolean }).film) { setFilmLook(null); return; }
+    api.film<FilmStatus>("status", filmDirOfRender(project.dir)).then((f) => setFilmLook(f.film_look ?? null)).catch(() => setFilmLook(null));
+  }, [project.dir]);   // eslint-disable-line react-hooks/exhaustive-deps
   const plan: Plan | null = project.directed ?? project.production;
   const scenes = plan?.scenes ?? [];
   const planShots = useMemo(() => scenes.flatMap((s) => s.shots), [scenes]);
@@ -212,6 +219,8 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const [previewOpen, setPreviewOpen] = useState(false);
   const [colourOpen, setColourOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
+  const [fitOpen, setFitOpen] = useState(false);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
   const [smartOpen, setSmartOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [motionOpen, setMotionOpen] = useState(false);
@@ -621,7 +630,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       <main className="center">
         <header className="topbar" ref={barRef}>
           <div>
-            <div className="title">{project.project.title}</div>
+            <div className="title">{project.project.title}{filmLook && filmLook.mode !== "live" && <span className="film-look-chip" title={filmLook.words}>{filmLook.name} · {filmLook.look}</span>}</div>
             {map && <div className="meta num">{isFilm ? "" : `${Math.round(map.bpm)} BPM · `}{fmtTime(map.duration)} · {shots.length} shots
               {isFilm ? " · Film" : project.directed ? " · Directed" : plan ? " · Planned from script" : ""}</div>}
           </div>
@@ -856,6 +865,8 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         <button type="button" className="link" onClick={() => setPolishLeft([])}>Stop here</button></div>}
       {motionOpen && <MotionGraphicsSheet dir={project.dir} time={time} onClose={closeThen(setMotionOpen)} onChanged={reloadBoard} />}
       {presetsOpen && <PresetsSheet dir={project.dir} onClose={() => setPresetsOpen(false)} onChanged={() => { reloadBoard(); onReload(); }} />}
+      {fitOpen && <VideoFit close={() => setFitOpen(false)} dir={project.dir} />}
+      {ledgerOpen && <GenerationLedger jobs={jobs} close={() => setLedgerOpen(false)} />}
       {smartOpen && <SmartEditorSheet dir={project.dir} onClose={closeThen(setSmartOpen)} onChanged={reloadBoard} />}
       {brollOpen && cutState.cut && <BrollPanel s={cutState} time={time} onClose={() => setBrollOpen(false)} />}
       {coverageOpen && isFilm && <Coverage dir={filmDirOfRender(project.dir)} onClose={() => setCoverageOpen(false)} />}
@@ -892,6 +903,8 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           plan && { id: "layers", label: layersOpen ? "Close the Layers panel" : "Open the Layers panel", hint: "Text, pictures, shapes drawn over the film", keys: "Y", run: () => setLayersOpen((v) => !v) },
           plan && { id: "motion", label: "Motion graphics", hint: "Titles, lower thirds, callouts and cards, added at the playhead", run: () => setMotionOpen(true) },
           plan && { id: "presets", label: "Presets", hint: "Stack a style, acting, editing, colour and delivery in one go; make a vertical version", run: () => setPresetsOpen(true) },
+          { id: "video-fit", label: "Video Director", hint: "Which video model fits each shot, and what each would leave out", run: () => setFitOpen(true) },
+          { id: "generation-ledger", label: "Generation history", hint: "Search jobs and recorded costs by provider, shot or model", run: () => setLedgerOpen(true) },
           plan && isFilm && { id: "smart", label: "Smart Editor", hint: "Suggestions for the cut, explained and previewable", run: () => setSmartOpen(true) },
           plan && { id: "color", label: "Color Studio", hint: "Grade a shot, a scene or the film; LUTs", run: () => setColorOpen(true) },
           plan && { id: "colour", label: "Colour match", hint: "Even out brightness and colour between shots", run: () => setColourOpen(true) },

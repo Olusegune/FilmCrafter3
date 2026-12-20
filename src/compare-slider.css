@@ -1,0 +1,10 @@
+.kf-panel .cmp{position:relative;overflow:hidden;background:#16171a;width:100%}
+.kf-panel .cmp-img,.kf-panel .cmp-range{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}
+.kf-panel .cmp-top{background:#16171a}
+.kf-panel .cmp-bar{position:absolute;top:0;bottom:0;border-left:2px solid white}
+.kf-panel .cmp-grip{position:absolute;top:48%;left:-9px;width:16px;height:22px;background:#fff;border-radius:8px}
+.kf-panel .cmp-tag{position:absolute;top:6px;border-radius:4px;color:white;background:#141414cc;padding:4px}
+.kf-panel .cmp-l{left:6px}
+.kf-panel .cmp-r{right:6px}
+.kf-panel .cmp-range{opacity:0;cursor:ew-resize}
+.kf-panel .cmp:focus-within{outline:3px solid var(--gold,#edb966)}

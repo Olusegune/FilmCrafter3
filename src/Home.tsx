@@ -31,7 +31,7 @@ function CardPicture({ thumb }: { thumb?: string | null }) {
  * or start from an idea. Choosing a preset only sets the new film up (look, acting, colour, editing, frame); nothing is made or charged. Projects made in earlier versions still open from Recent.
  */
 export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }: {
-  onNewFilm: (opts?: { file?: string; kind?: "idea"; preset?: string }) => void; onOpen: (dir: string) => void; onChooseProject: () => void; onSettings: () => void; onHelp: () => void;
+  onNewFilm: (opts?: { file?: string; kind?: "idea"; preset?: string; look?: "anime" | "cartoon" }) => void; onOpen: (dir: string) => void; onChooseProject: () => void; onSettings: () => void; onHelp: () => void;
 }) {
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -110,6 +110,8 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
             <div className="hm-row">
               <Cta icon={<Sparkle size={18} />} onClick={() => onNewFilm()} title="Start a film from a screenplay, a logline, a synopsis, a treatment or a scene outline">New film</Cta>
               <button className="btn" onClick={() => onNewFilm({ kind: "idea" })}>Start from an idea</button>
+              <button className="btn" onClick={() => onNewFilm({ kind: "idea", look: "anime" })} title="A film drawn as anime: Cast, World, shots and pictures all start in the look you pick">Anime film</button>
+              <button className="btn" onClick={() => onNewFilm({ kind: "idea", look: "cartoon" })} title="A film drawn as a 2D cartoon: Cast, World, shots and pictures all start in the look you pick">2D Cartoon film</button>
               <button className="link" onClick={choose}>or choose a story file</button>
             </div>
             <p className="hint" role="status">{hint || "Fountain, text, Markdown, PDF or Word"}</p>

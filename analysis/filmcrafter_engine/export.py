@@ -339,6 +339,12 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     vf_fill = fill_for(0.5)
     # every part is labelled the same way (HD colour, studio range): parts labelled differently made players and ffmpeg re-set themselves where one met the next
     enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-an"]
+    # A one- or two-frame cut has no B-frame reorder delay. Mixing it with
+    # delayed segments can push DTS backwards at the next join and lead a
+    # constant-rate decoder to duplicate a frame. Keep the whole cut uniform.
+    short_cut = any(segment[3] < 3 for segment in segments)
+    if short_cut:
+        enc.extend(["-bf", "0"])
     parts, rendered = [], 0
     mix_items: list[dict] = []                            # each shot's take and where its shot sits on the film: its own sound is mixed from this (Sound layers)
     vo_items: list[dict] = []                             # where each shot sits on the film, for the person's own recordings (a shot with no picture yet still speaks)
@@ -377,7 +383,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
             from . import grading
             creative = grading.filter_for(d, sh["id"], sc.get("number") if sc else None)
             grade = ",".join(x for x in (grade, creative) if x)
-        key = _sha1(json.dumps([ENCODING, grade, kind, sh and sh["id"], src, src and os.path.getmtime(src), frames, w, h, tin, tout, tin_s, tout_s, motion, own_clip, drift, parts[-1] if tin not in ("cut", "black", "white") and parts else None,
+        key = _sha1(json.dumps([ENCODING, *(["no-bframes"] if short_cut else []), grade, kind, sh and sh["id"], src, src and os.path.getmtime(src), frames, w, h, tin, tout, tin_s, tout_s, motion, own_clip, drift, parts[-1] if tin not in ("cut", "black", "white") and parts else None,
                                        sh and (sh.get("visual_prompt") or sh.get("beats")), *(["trim", src_in] if src_in else []), *(["focus", focus] if focus != 0.5 else []), *(["fit", fit] if fit != "fill" else [])], default=str).encode()).hexdigest()[:12]
         out = os.path.join(work, f"{i:04d}_{key}.mp4")
         if not os.path.exists(out):

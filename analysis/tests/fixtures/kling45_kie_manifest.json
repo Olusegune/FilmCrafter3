@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "provider": "kie",
+ "model": "kling-4.5-preview/image-to-video",
+ "title": "Kling 4.5 Preview Image To Video",
+ "category": "",
+ "inputs": [
+  {
+   "name": "prompt",
+   "type": "string",
+   "items": null,
+   "enum": null,
+   "default": null,
+   "minimum": null,
+   "maximum": null,
+   "max_items": null,
+   "max_length": 52000,
+   "description": "Text prompt describing what happens in the video. Optional. You can describe both what to include and what to avoid.\n\nLength limit: up to 52,000 characters if the prompt is all English, up to 22,000 characters if it contains no English. For mixed text, (English characters ÷ 52,000) + (other characters ÷ 22,000) must be 1 or less.\n\nIf `duration` is not set, the model uses a length stated in the prompt (for example, \"a 5-second video\" gives a 5-second video). Resolution is set only by `resolution`.",
+   "required": false
+  },
+  {
+   "name": "first_frame_url",
+   "type": "string",
+   "items": null,
+   "enum": null,
+   "default": null,
+   "minimum": null,
+   "maximum": null,
+   "max_items": null,
+   "max_length": null,
+   "description": "URL of the start frame image. Required.\n\nJPG, JPEG or PNG, up to 30 MB, width and height at least 300 px, aspect ratio between 2:5 and 5:2.",
+   "required": true
+  },
+  {
+   "name": "last_frame_url",
+   "type": "string",
+   "items": null,
+   "enum": null,
+   "default": null,
+   "minimum": null,
+   "maximum": null,
+   "max_items": null,
+   "max_length": null,
+   "description": "URL of the end frame image. Optional. It can only be used together with `first_frame_url`; an end frame alone is not supported. Same format limits as `first_frame_url`.",
+   "required": false
+  },
+  {
+   "name": "resolution",
+   "type": "string",
+   "items": null,
+   "enum": [
+    "480p",
+    "1080p"
+   ],
+   "default": "1080p",
+   "minimum": null,
+   "maximum": null,
+   "max_items": null,
+   "max_length": null,
+   "description": "Output resolution: `480p` or `1080p`. Default: `1080p`.",
+   "required": false
+  },
+  {
+   "name": "duration",
+   "type": "integer",
+   "items": null,
+   "enum": null,
+   "default": null,
+   "minimum": 3,
+   "maximum": 45,
+   "max_items": null,
+   "max_length": null,
+   "description": "Video length in seconds, a whole number from 3 to 45. Optional, no default.\n\n- When set, it takes priority over any length mentioned in the prompt.\n- When omitted, the model uses the length stated in the prompt (for example, \"a 5-second video\" gives a 5-second video), or 30 seconds if the prompt does not state one.\n\nWhen omitted, you are billed for the actual length of the video.",
+   "required": false
+  }
+ ],
+ "roles": {
+  "prompt": "prompt",
+  "first_frame": "first_frame_url",
+  "last_frame": "last_frame_url",
+  "duration": "duration",
+  "resolution": "resolution"
+ },
+ "ref_syntax": null,
+ "fetched": "2026-12-20",
+ "caps": {
+  "image_refs": 0,
+  "video_refs": 0,
+  "audio_refs": 0,
+  "first_frame": true,
+  "last_frame": true,
+  "kind": "video",
+  "durations": null,
+  "duration_range": [
+   3,
+   45
+  ],
+  "aspect_ratios": null,
+  "resolutions": [
+   "480p",
+   "1080p"
+  ],
+  "native_audio": false,
+  "seed": false,
+  "negative_prompt": false
+ }
+}

@@ -7,8 +7,40 @@ import pytest
 import soundfile as sf
 
 from filmcrafter_engine import bible, make, render, shots, story, voiceover as V
+from tests.test_video_models import f
 
 SCRIPT = "INT. YARD - DAY\n\nA schoolyard.\n\nLILA\nIt looked weird.\n\nCHLOE\n(quietly)\nI know.\n\nLILA\nSee?\n\nEXT. ROAD - NIGHT\n\nRain.\n\nCHLOE DAD\nGet in.\n"
+
+
+# The two Kie models these tests ask for, described here as Kie's docs describe them, so the tests never read the user's cached copies or fetch the docs.
+MODELS = {
+    "bytedance/seedance-2": ("Bytedance Seedance 2.0", [
+        f("prompt", max_length=20000), f("first_frame_url"), f("last_frame_url"), f("reference_image_urls", "array", items="string", max_items=9),
+        f("reference_video_urls", "array", items="string", max_items=3), f("reference_audio_urls", "array", items="string", max_items=3),
+        f("return_last_frame", "boolean", default=False), f("generate_audio", "boolean", default=True),
+        f("resolution", enum=["480p", "720p", "1080p", "4k"], default="720p"), f("aspect_ratio", enum=["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", "adaptive"], default="16:9"),
+        f("duration", "integer", default=5), f("web_search", "boolean"), f("nsfw_checker", "boolean")]),
+    "volcengine/video-to-video-lip-sync": ("Volcengine video to video lip sync", [
+        f("mode", enum=["lite", "basic"], required=True), f("video_url", required=True), f("audio_url", required=True), f("separate_vocal", "boolean", default=False),
+        f("open_scenedet", "boolean", default=False), f("align_audio", "boolean", default=True), f("align_audio_reverse", "boolean", default=False),
+        f("templ_start_seconds", "number", default=0)]),
+}
+
+
+@pytest.fixture(autouse=True)
+def _offline_models(monkeypatch, tmp_path):
+    def manifest(provider, model, refresh=False):
+        if provider != "kie" or model not in MODELS:
+            raise SystemExit(f"no offline description of {provider} {model}")
+        title, fields = MODELS[model]
+        return render._finish("kie", model, title, "", [dict(x) for x in fields])
+
+    def no_network(*a, **k):
+        raise AssertionError("these tests must not reach the network")
+    monkeypatch.setattr(render, "CACHE_DIR", str(tmp_path / "manifests"))
+    monkeypatch.setattr(render, "manifest", manifest)
+    monkeypatch.setattr(render, "http_get", no_network)
+    monkeypatch.setattr(render.requests, "head", no_network)
 
 
 @pytest.fixture
