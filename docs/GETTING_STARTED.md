@@ -986,3 +986,15 @@ Prices were not rechecked on this date; FilmCrafter shows the current price befo
 It lists the shots where the video model you are using would leave something out, and says what, in plain words: *the shot is 60 s and the longest take is 45 s: it would be made in 2 takes and joined*, *takes no reference pictures: 3 would be left out (Mara, Roof, Axe)*, *takes no end picture*. **Compare the models** shows every model the app can call for that shot, best fit first, with the provider's published price per second (the dearest resolution, so a price is never understated), and marks a preview, a model you have no key for, and a model with no documentation recorded. Models the app cannot call yet are listed apart and never ranked.
 
 It never changes your model. If another one fits better it says so, and you change it yourself in Routing. **Try a take** below it is the older calculator for a take you are planning.
+
+### Pose pictures and walk cycles (Anime and 2D Cartoon)
+
+Both are in *Action scene…*, on the beat you have open. Neither renders, sends or charges anything.
+
+- **Pose picture…** (after the plan has been added to the film). Choose a picture of the body position this beat should show, such as a guard or a landing. It goes with that one shot and tells the model to match the position only, not the colours, style or face. *Remove pose picture* takes it away.
+- **Walk cycles.** Open *Walk cycles*, name a loop, choose its kind and pick its drawings (2 to 24, in order). Later, choose the cycle and press *Use on beat*: that beat's drawings become the loop, repeated to fill the beat. Using a cycle replaces only that beat's drawings. If a picture cannot be read, nothing is saved.
+- **Supervisor.** Visual DNA findings (a keyframe made with another picture model, a person with no reference picture) are listed under *visual DNA*. Accept or ignore them; nothing is changed for you.
+
+### Stylized 3D films
+
+On the **New film** screen (or in **Story** for an existing film), choose *Stylized 3D* and one of its twelve looks. The look is written into *Rules & style*, so Cast, World, shots and pictures start from it, the same as for Anime and 2D Cartoon. It does not add Action scene boards: those are for drawn animation, so *Action scene…* keeps offering Anime and 2D Cartoon. *Live action or other* is the choice for everything else. Changing the film's look never changes pictures you already made.

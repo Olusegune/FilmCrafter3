@@ -21,7 +21,7 @@ def picture_look(d):
 
 def test_the_new_film_screen_lists_both_modes_with_every_look_and_its_picture():
     o = AS.film_look_options()
-    assert [m["id"] for m in o["modes"]] == ["live", "anime", "cartoon"]
+    assert [m["id"] for m in o["modes"]] == ["live", "anime", "cartoon", "3d"]
     for mode in ("anime", "cartoon"):
         assert len(o["looks"][mode]) == len(AS.LOOKS[mode]) >= 16
         for look in o["looks"][mode]:
@@ -127,3 +127,46 @@ def test_the_look_travels_with_the_film_to_another_computer(tmp_path):
     assert AS.film_look(d)["mode"] == "anime" and AS.film_look(d)["look"] == "Samurai Ink"
     assert "Dry brush edges" in picture_look(d)["prompt"]                       # and the pictures there are still asked for in that look
     assert bible.load(d)["style"]["look"] == bible.load(src)["style"]["look"]
+
+
+def test_stylized_3d_is_a_film_look_that_uses_the_apps_own_3d_styles_and_has_no_drawn_animation_boards(tmp_path):
+    from filmcrafter_engine import bible, render
+    o = AS.film_look_options()["looks"]["3d"]
+    assert len(o) >= 8 and all(x["words"] and ": " not in x["words"][:40] for x in o)
+    d = story.create(str(tmp_path), "Fox", "idea", "A clay fox finds a lantern.", film_look={"mode": "3d", "look": "Clay-look 3D"})["dir"]
+    fl = AS.film_look(d)
+    assert fl["mode"] == "3d" and fl["look"] == "Clay-look 3D" and fl["applied"] and fl["name"] == "Stylized 3D"
+    st = bible.load(d)["style"]
+    assert st["look"] == "clay-look-3d" and "[3D look] Clay-look 3D" in st["notes"] and render.styles()["clay-look-3d"]["family"] == "3d"
+    from filmcrafter_engine import choreography as C
+    assert "3d" not in C.types()["recipes"] and "3d" not in C.types()["looks"]                 # the nine-beat boards are for drawn animation
+
+
+def test_switching_from_stylized_3d_to_anime_takes_the_3d_note_out_and_back_again(tmp_path):
+    from filmcrafter_engine import bible
+    d = story.create(str(tmp_path), "Fox", "idea", "A clay fox.", film_look={"mode": "3d", "look": "Low-poly 3D"})["dir"]
+    AS.set_film_look(d, "anime", "Classic Cel")
+    n = bible.load(d)["style"]["notes"]
+    assert "[3D look]" not in n and "[Animation look] Classic Cel" in n and AS.film_look(d)["mode"] == "anime"
+    AS.set_film_look(d, "3d", "Papercraft 3D")
+    n = bible.load(d)["style"]["notes"]
+    assert "[Animation look]" not in n and n.count("[3D look]") == 1 and AS.film_look(d)["look"] == "Papercraft 3D"
+
+
+def test_an_unknown_3d_look_is_refused_and_the_film_keeps_its_look(tmp_path):
+    d = story.create(str(tmp_path), "Fox", "idea", "A fox.", film_look={"mode": "anime", "look": "Classic Cel"})["dir"]
+    with pytest.raises(SystemExit, match="looks listed for Stylized 3D"):
+        AS.set_film_look(d, "3d", "Neon Wireframe")
+    assert AS.film_look(d)["mode"] == "anime"
+
+
+@pytest.mark.parametrize("mode", ["anime", "cartoon", "3d"])
+def test_the_film_look_is_the_same_in_simple_and_studio_mode(tmp_path, mode):
+    """Mode parity: switching Simple/Studio (either way) never changes the look, the Bible style or the shots' inherited look."""
+    from filmcrafter_engine import bible
+    look = {"anime": "Classic Cel", "cartoon": "Rubber Hose", "3d": "Clay-look 3D"}[mode]
+    d = story.create(str(tmp_path), "T", "idea", "A fox.", film_look={"mode": mode, "look": look})["dir"]
+    before = (AS.film_look(d), bible.load(d)["style"])
+    for m in ("studio", "simple", "studio"):
+        story.set_mode(d, m)
+        assert (AS.film_look(d), bible.load(d)["style"]) == before and story.status(d)["film_look"]["look"] == look

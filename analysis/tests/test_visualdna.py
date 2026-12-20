@@ -70,3 +70,13 @@ def test_it_only_reads(film):
 def test_the_command_line_door(film, capsys):
     assert V.main(["profile", film]) == 0 and json.loads(capsys.readouterr().out)["event"] == "result"
     assert V.main(["findings", film]) == 0 and "findings" in json.loads(capsys.readouterr().out)["data"]
+
+
+def test_the_supervisor_lists_the_drift_findings_and_they_can_be_ignored(film):
+    from filmcrafter_engine import supervisor as S
+    rd = os.path.join(film, "render")
+    items = [i for i in S.collect(rd) if i["source"] == "visual DNA"]
+    assert any("Mara" in i["title"] for i in items) and all(i["actions"] == ["accept", "ignore"] for i in items)
+    S.decide(rd, items[0]["id"], "ignore")
+    by = {i["id"]: i["status"] for i in S.listing(rd)["items"] if i["source"] == "visual DNA"}
+    assert by[items[0]["id"]] == "ignore" and list(by.values()).count("open") == len(items) - 1       # one ignored, the rest still open
