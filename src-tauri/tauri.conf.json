@@ -100,6 +100,7 @@
       "../analysis/filmcrafter_engine/styles.json": "engine/filmcrafter_engine/styles.json",
       "../analysis/filmcrafter_engine/presets_builtin.json": "engine/filmcrafter_engine/presets_builtin.json",
       "../analysis/filmcrafter_engine/rendering_presets.json": "engine/filmcrafter_engine/rendering_presets.json",
+      "../analysis/filmcrafter_engine/delivery_profiles.json": "engine/filmcrafter_engine/delivery_profiles.json",
       "../analysis/requirements-engine.txt": "engine/requirements-engine.txt"
     },
     "windows": {

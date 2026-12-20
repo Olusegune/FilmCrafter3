@@ -839,7 +839,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         return <LookPicker value={{ style: effectiveLook(ownLooks, shotLookFor, sh?.scene, look.style) }} director={false} onCancel={() => setShotLookFor(null)} onSave={(l) => pickShotLook(l.style)}
                            shot={{ id: shotLookFor, own: !!ownLooks.shots[shotLookFor], sameAs: sameAsLabel(ownLooks, look.style, inherited), onClear: () => pickShotLook("") }} />;
       })()}
-      {exporting && <ExportSheet dir={project.dir} projectAspect={project.project.aspect_ratio} shots={shots.length}
+      {exporting && <ExportSheet dir={project.dir} projectAspect={project.project.aspect_ratio} shots={shots.length} seconds={map?.duration}
                                  rendered={shots.filter((s) => latest.get(s.id)?.state === "ready").length}
                                  onClose={() => setExporting(false)} />}
       {dropped}

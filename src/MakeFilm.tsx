@@ -8,6 +8,7 @@ import { FilmStrip } from "./FilmStrip";
 import { Coverage } from "./Coverage";
 import { Batches } from "./Batches";
 import { EXPORT_FORMATS, formatFor } from "./exportFormats";
+import { QUALITIES, SOUNDS, bytesWords, type Fit, type Quality, type SoundId } from "./delivery";
 import { VoiceoverSheet } from "./VoiceoverSheet";
 import { CostForecast } from "./CostForecast";
 import { FirstLook } from "./FirstLook";
@@ -47,6 +48,9 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
   const [note, setNote] = useState("");
   const [result, setResult] = useState<ExportResult | null>(null);
   const [preset, setPreset] = useState("youtube");
+  const [quality, setQuality] = useState<Quality>("large");                    // delivery: the same choices as the Studio's Export sheet, in short
+  const [sound, setSound] = useState<SoundId | "">("");
+  const [fit, setFit] = useState<Fit>("fill");
   const [voiceOpen, setVoiceOpen] = useState(!!openVoice);
   const [planOpen, setPlanOpen] = useState(false);
   const [trying, setTrying] = useState<string | null>(null);                  // the shot whose "Try another model" sheet is open
@@ -149,7 +153,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
   };
   const doExport = async () => {
     setBusy("export"); setErr(""); setResult(null);
-    try { setResult(await api.exportProject(rd, preset)); tellWhenAway("Export finished"); } catch (e) { setErr(errorText(e)); tellWhenAway("Export stopped"); } finally { setBusy(""); }
+    try { setResult(await api.exportProject(rd, preset, { quality, audio: sound || null, fit })); tellWhenAway("Export finished"); } catch (e) { setErr(errorText(e)); tellWhenAway("Export stopped"); } finally { setBusy(""); }
   };
 
   const doHandoff = async () => {
@@ -224,9 +228,19 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
             <p className="dim">Shots without a take appear as picture cards, so the film is marked as a draft until every shot has one.</p>
             <div className="film-actions"><select className="text-input" value={preset} onChange={(e) => { setPresetTouched(true); setPreset(e.target.value); }} aria-label="Format">{PRESETS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
               <button className="btn primary" disabled={!!busy || st.counts.video === 0} onClick={doExport}>{busy === "export" ? "Exporting…" : "Export the film"}</button></div>
+            <div className="film-actions mk-deliver">
+              <select className="text-input" value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label="Quality" title={QUALITIES.find((q) => q.id === quality)?.use}>
+                {QUALITIES.map((q) => <option key={q.id} value={q.id}>{q.label}{q.sameAsFilm ? " (the film as made)" : q.id === "master" ? " (ProRes, lossless sound)" : ""}</option>)}</select>
+              <select className="text-input" value={sound} onChange={(e) => setSound(e.target.value as SoundId | "")} aria-label="Sound quality">
+                <option value="">Sound as the quality</option>{SOUNDS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+              {preset !== formatFor(aspect) && <select className="text-input" value={fit} onChange={(e) => setFit(e.target.value as Fit)} aria-label="How the picture fits">
+                <option value="fill">Crop to fill</option><option value="blur">Keep the whole picture, blurred behind</option></select>}</div>
             {st.counts.video === 0 && <p className="dim mk-gate">Make at least one video first.</p>}
             {result && <div className="mk-result"><b>{result.draft ? "Draft exported" : "Exported"}</b> · {result.width}×{result.height} · {result.duration.toFixed(1)}s<br />
-              <span className="dim">{result.path}</span><br /><button className="link" onClick={() => revealItemInDir(result.path)}>Show in folder</button></div>}</section>
+              <span className="dim">{result.path}</span><br /><button className="link" onClick={() => revealItemInDir(result.path)}>Show in folder</button>
+              {result.delivery && !result.delivery.same_as_film && <><br /><b>{result.delivery.quality}</b> · {result.delivery.info.video} · {result.delivery.info.audio} · {bytesWords(result.delivery.info.bytes)}<br />
+                <button className="link" onClick={() => revealItemInDir(result.delivery!.path)}>Show the {result.delivery.quality} file</button></>}
+              {result.delivery_error && <><br /><span className="why" role="alert">{result.delivery_error}</span></>}</div>}</section>
           <section className="mk-panel"><span className="mk-n num">3</span><h3>Hand off to an editor</h3>
             <p className="mk-big">Your film is never trapped here</p>
             <p className="dim">One folder: the cut as an EDL (Premiere Pro, Resolve, Avid), OpenTimelineIO and Final Cut Pro XML, a shot manifest, subtitles, and copies of the takes and soundtrack.</p>

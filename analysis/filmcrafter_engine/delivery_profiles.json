@@ -1,0 +1,142 @@
+{
+ "qualities": {
+  "small": {
+   "label": "Small",
+   "use": "A light copy to preview or send quickly",
+   "container": "mp4",
+   "video": {
+    "codec": "h264",
+    "crf": 28
+   },
+   "audio": "aac128",
+   "bpp": [
+    0.03,
+    0.07
+   ]
+  },
+  "medium": {
+   "label": "Medium",
+   "use": "High quality for everyday sharing",
+   "container": "mp4",
+   "video": {
+    "codec": "h264",
+    "crf": 22
+   },
+   "audio": "aac192",
+   "bpp": [
+    0.06,
+    0.12
+   ]
+  },
+  "large": {
+   "label": "Large",
+   "use": "Premium delivery: the film as it was made, not re-encoded",
+   "container": "mp4",
+   "video": {
+    "codec": "copy"
+   },
+   "audio": "aac320",
+   "bpp": [
+    0.08,
+    0.2
+   ]
+  },
+  "master": {
+   "label": "Master",
+   "use": "For editing and keeping: ProRes 422 HQ with lossless sound",
+   "container": "mov",
+   "video": {
+    "codec": "prores"
+   },
+   "audio": "pcm24",
+   "bpp": [
+    3.0,
+    4.0
+   ]
+  }
+ },
+ "audio": {
+  "aac128": {
+   "label": "AAC 128 kbps",
+   "codec": "aac",
+   "kbps": 128
+  },
+  "aac192": {
+   "label": "AAC 192 kbps",
+   "codec": "aac",
+   "kbps": 192
+  },
+  "aac256": {
+   "label": "AAC 256 kbps",
+   "codec": "aac",
+   "kbps": 256
+  },
+  "aac320": {
+   "label": "AAC 320 kbps",
+   "codec": "aac",
+   "kbps": 320
+  },
+  "pcm24": {
+   "label": "Lossless (24-bit PCM)",
+   "codec": "pcm_s24le",
+   "kbps": 2304,
+   "needs": "mov"
+  }
+ },
+ "platforms": {
+  "youtube": {
+   "label": "YouTube",
+   "preset": "natural16",
+   "quality": "large",
+   "note": "Plays everywhere. Upload the Large file; YouTube makes its own smaller versions."
+  },
+  "youtube_shorts": {
+   "label": "YouTube Shorts",
+   "preset": "vertical",
+   "quality": "medium",
+   "note": "Vertical 9:16. Check YouTube's current length limit before uploading."
+  },
+  "tiktok": {
+   "label": "TikTok",
+   "preset": "vertical",
+   "quality": "medium",
+   "note": "Vertical 9:16. Check TikTok's current length and size limits."
+  },
+  "reels": {
+   "label": "Instagram Reels",
+   "preset": "vertical",
+   "quality": "medium",
+   "note": "Vertical 9:16. Check Instagram's current length limit."
+  },
+  "instagram_feed": {
+   "label": "Instagram feed",
+   "preset": "portrait",
+   "quality": "medium",
+   "note": "Portrait 4:5 uses the most room in the feed."
+  },
+  "facebook": {
+   "label": "Facebook",
+   "preset": "natural16",
+   "quality": "medium",
+   "note": "A 16:9 or square film works well in the feed."
+  },
+  "cinematic": {
+   "label": "Cinematic widescreen",
+   "preset": "cinema",
+   "quality": "large",
+   "note": "2.39:1 widescreen with black bars on a normal screen."
+  },
+  "presentation": {
+   "label": "Presentation and large screens",
+   "preset": "natural16",
+   "quality": "large",
+   "note": "Your film's own wide shape at 1920 pixels across, the largest FilmCrafter makes; projectors and big screens scale it up."
+  },
+  "post": {
+   "label": "Professional post-production",
+   "preset": "natural",
+   "quality": "master",
+   "note": "ProRes with lossless sound, in your film's own shape."
+  }
+ }
+}

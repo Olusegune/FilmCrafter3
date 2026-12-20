@@ -1819,3 +1819,32 @@ select option, select optgroup { background: #12171e; color: var(--frost); }
 .nx .nx-stage { flex: none; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--line-strong); white-space: nowrap; }
 /* on a short window (a laptop at 125% or 150%) the player needs every line: the progress row stays on the film's own screens, and on the rail's ticks */
 @media (max-height: 700px) { .studio .center > .nx { display: none; } }
+
+/* Phase 3: delivery, in the Export sheet */
+.exp-last { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 13px; }
+.exp-last b { word-break: break-all; }
+.exp-last-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.exp-steps { display: flex; gap: 4px; margin: 14px 0 12px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
+.exp-steps button { flex: 1; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--mist); font: inherit; font-size: 13px; cursor: pointer; }
+.exp-steps button .num { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font-size: 11px; }
+.exp-steps button.on { background: var(--graphite); color: var(--frost); }
+.exp-steps button.on .num { background: var(--gold); color: #1a1206; }
+.exp-for { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; font-size: 13px; }
+.exp-for > span { min-width: 72px; color: var(--mist); }
+.exp-for .text-input { flex: 1; max-width: 360px; }
+.exp-note { font-size: 12.5px; margin: 4px 0 10px; }
+.exp-fit { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 13px; }
+.exp-fit p { margin: 0; }
+.exp-fit label { display: flex; align-items: center; gap: 8px; }
+.exp-focus { padding-left: 26px; }
+.exp-focus input[type="range"] { width: 180px; }
+.exp-quality { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.exp-q { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--frost); font: inherit; cursor: pointer; }
+.exp-q span { font-size: 12px; }
+.exp-q.on { border-color: var(--gold); background: var(--gold-wash, rgba(232, 180, 92, 0.08)); }
+.exp-phone { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 13px; }
+.exp-will { margin-top: 14px; padding: 9px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); font-size: 13px; }
+.exp-made { margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.exp-actions .exp-will { flex: 1; min-width: 0; margin: 0 auto 0 0; padding: 0; background: none; font-size: 12.5px; line-height: 1.4; }
+.exp-made .link { align-self: flex-start; }
+.exp-q.on .dim { color: var(--frost); opacity: 0.86; }

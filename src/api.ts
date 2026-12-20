@@ -166,7 +166,14 @@ export type StyleBibleRead = { style: { id: string; name: string; prompt: string
 export type ExportCheck = { ok: boolean | null; checked: boolean; findings: { level: "fix" | "look" | "note"; what: string; from?: number; to?: number }[]; frames?: number; has_sound?: boolean; picture_seconds?: number };
 export type ExportResult = {
   path: string; preset: string; width: number; height: number; fps: number; duration: number;
-  shots: number; rendered: number; draft: boolean; loudness?: { lufs: number; range_lu: number | null; true_peak_db: number | null } | null; check?: ExportCheck | null; overlays?: number; captions?: number; subtitles?: string | null; overlay_error?: string };
+  shots: number; rendered: number; draft: boolean; loudness?: { lufs: number; range_lu: number | null; true_peak_db: number | null } | null; check?: ExportCheck | null; overlays?: number; captions?: number; subtitles?: string | null; overlay_error?: string;
+  fit?: "fill" | "blur"; delivery?: DeliveryMade; delivery_error?: string };
+/** The extra file a delivery quality wrote beside the film (or the film itself, for Large with its own sound), as read back from the file. */
+export type DeliveryMade = { path: string; quality: string; same_as_film: boolean; audio: string; audio_from?: string; container: string; bytes?: number;
+  info: { seconds: number | null; video: string | null; audio: string | null; audio_hz: number | null; w: number | null; h: number | null; bytes: number } };
+/** The newest finished film of a render project, and the delivery files beside it. */
+export type LatestFilm = { path: string; name: string; bytes: number; modified: number; draft: boolean; delivery: string[] };
+export type ExportOptions = { quality?: string | null; audio?: string | null; fit?: "fill" | "blur"; focus?: number };
 
 /** The sound layers of one shot: the song under it and the take's own sound (whole, or split into voices and effects). Nothing here renders again. */
 export type SoundLayer = { id: "song" | "all" | "voice" | "other"; label: string; on: boolean; gain: number | null; removed: boolean; effective_gain?: number; auto?: boolean; note?: string };
@@ -488,7 +495,9 @@ export const api = {
   sampleFilm: () => invoke<{ dir: string; shots: number }>("sample_film"),
   reviewPackage: (dir: string) => invoke<ReviewPackage>("review_package", { dir }),
   costForecast: (dir: string) => invoke<Forecast>("cost_forecast", { target: dir }),
-  exportProject: (dir: string, preset: string) => invoke<ExportResult>("export_project", { dir, preset, window: null }),
+  exportProject: (dir: string, preset: string, opts: ExportOptions = {}) =>
+    invoke<ExportResult>("export_project", { dir, preset, window: null, quality: opts.quality ?? null, audio: opts.audio ?? null, fit: opts.fit ?? null, focus: opts.focus ?? null }),
+  exportLatest: (dir: string) => invoke<LatestFilm | null>("export_latest", { dir }),
   exportPreview: (dir: string, start: number, end: number) => invoke<ExportResult>("export_project", { dir, preset: "preview", window: [start, end] }),
   onEngine: (fn: (e: EngineEvent) => void): Promise<UnlistenFn> => listen<EngineEvent>("engine-progress", (e) => fn(e.payload)),
   mediaUrl: (path: string) => ((typeof window !== "undefined" && (window as unknown as { __PF_MOCK__?: boolean }).__PF_MOCK__) ? path : convertFileSrc(path)),
