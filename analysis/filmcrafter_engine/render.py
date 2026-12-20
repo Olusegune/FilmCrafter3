@@ -2561,6 +2561,9 @@ def _enqueue_locked(d: str, shot_ids: list[str], provider: str, model: str | Non
     variants = max(1, min(4, int((overrides or {}).get("_variants", 1)))) if kind == "image" else 1
     requests = [sid for sid in shot_ids for _ in range(variants)]
     guard(d, requests, provider, man["model"], kind)
+    if kind == "image":          # the picture-model lock (opt-in): a picture for a model the film is not locked to is refused before anything is queued (modellock.py)
+        from . import modellock
+        modellock.check(d, project, plan, shot_ids, provider, man["model"], "image")
     store = Store(d)
     made = []
     overrides = dict(overrides or {})

@@ -366,7 +366,7 @@ def status(d: str) -> dict:
     return {**s, "modes": [{"id": k, **v} for k, v in MODES.items()], "spent_usd": used,
             "remaining_usd": round(s["budget_usd"] - used, 2) if s["budget_usd"] else None, "online": net,
             "video": pick(project, "video", d), "image": pick(project, "image", d), "recommended": __import__("filmcrafter_engine.recommend", fromlist=["status"]).status(),
-            "pins": (project.get("routing") or {}).get("pins") or {}, "consistency": consistency(d), "auto_retry": bool((project.get("routing") or {}).get("auto_retry")),
+            "pins": (project.get("routing") or {}).get("pins") or {}, "picture_lock": __import__("filmcrafter_engine.modellock", fromlist=["status"]).status(d, project), "consistency": consistency(d), "auto_retry": bool((project.get("routing") or {}).get("auto_retry")),
             "brain": {"provider": brain["provider"], "local": brain["provider"] != "openai"},
             "works_offline": ["Moving stills and your own media", "Transitions, camera moves, acting micro-motion",
                               "Continuity rules", "Export"] + (["The AI brain (local model)"] if brain["provider"] != "openai" else [])
@@ -412,6 +412,10 @@ def set_(d: str, data: dict) -> dict:
                 raise SystemExit(f"{up['label']} costs {said} a shot (now {'an unknown price' if old is None else f'${old:.2f}'}). Confirm to switch.")
             auto[x["kind"]] = {"provider": up["provider"], "model": up["model"]}
         r["auto"] = auto
+    if any(k in data for k in ("image_policy", "image_override", "image_allow")):   # the picture-model lock (modellock.py): off until chosen
+        from . import modellock
+        from .recommend import families
+        modellock.apply(r, data, lambda kind, prov, model: any(f.get(prov) == model and f.get("kind") == kind for f in families().values()))
     if "auto_retry" in data:   # retry failed videos on a cheaper proven model without asking (retrycheap.py)
         if data["auto_retry"]:
             r["auto_retry"] = True
