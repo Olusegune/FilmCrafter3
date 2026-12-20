@@ -1222,6 +1222,17 @@ def bible_text(text) -> str:
     return ". ".join(k for k in keep if k).strip()
 
 
+RENDERING_PRIORITY = 5     # below the scene's own lighting, wardrobe and setting (6-8): a long prompt drops the treatment before anything the story says
+
+
+def rendering_snapshot(project: dict, shot: dict, scene) -> dict | None:
+    """Rendering & Shading for one shot's picture as it resolves now (rendering.for_shot: the treatment and its exact words), or None when Off."""
+    if not isinstance(project.get("rendering"), dict):
+        return None
+    from . import rendering
+    return rendering.for_shot(project, shot, scene)
+
+
 def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, man: dict,
                     refs: list[dict], overrides: dict | None = None, fix_notes: list[str] | None = None,
                     sung: dict | None = None, native: dict | None = None, said: dict | None = None, trace: list | None = None) -> dict:
@@ -1308,11 +1319,11 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     # A selected director style is optional and wins over the older all-in-one direction brief.
     # Its saved name is for the UI only; providers receive the bounded craft traits below.
     brief = ((project.get("director_style") or {}).get("traits") or project.get("direction_brief") or {}) if not custom else {}
-    if brief and not only:                          # the filmmaker's approach the person applied (camera, light, rhythm, movement): traits only, in whatever look the film has
+    if brief and not only and not shot.get("_edit"):   # the filmmaker's approach the person applied (camera, light, rhythm, movement): traits only, in whatever look the film has
         bits = [f"{k}: {str(brief[k]).rstrip('.')}" for k in ("camera", "light", "movement", "editing") if brief.get(k) and brief.get(k) != "—"]
         if bits:
             blocks.append((7, "Directing approach (" + "; ".join(bits) + ")."))
-    if not custom:                                  # the twelve principles of animation that fit this shot (animation_principles.py): a few, not all
+    if not custom and not shot.get("_edit"):       # the twelve principles of animation that fit this shot (animation_principles.py): a few, not all
         from . import animation_principles as AP
         craft = AP.direction(project, shot, look["id"], video="duration" in roles)
         if craft:
@@ -1363,6 +1374,9 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     if shot.get("wardrobe") and not only:
         blocks.append((6, f"Wardrobe: {shot['wardrobe'].rstrip('.')}."))
     blocks.append((9, f"Look: {look['prompt']}"))
+    shade = shot.get("_rendering") if isinstance(shot.get("_rendering"), dict) and shot["_rendering"].get("text") else None
+    if shade and "duration" not in roles:      # rendering.py: light and surfaces, as the job saved them when it was queued (pictures only: a take follows its keyframe)
+        blocks.append((RENDERING_PRIORITY, f"Rendering and shading: {shade['text']}"))
     style_lock = SG.lock(project, look)
     if style_lock:
         blocks.append((SG.LOCK_PRIORITY, style_lock))         # dropped last of all, however long the prompt gets
@@ -1543,6 +1557,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     if "negative_prompt" in roles and (look["avoid"] or ANAT.guard(shot) or PC.enabled(project)):
         payload[roles["negative_prompt"]] = PC.negative(ANAT.negative(f"{look['avoid']}, text, subtitles, watermark" if look["avoid"] else "text, subtitles, watermark", shot), shot, project, look.get("prompt", ""),
                                                   styles().get(look["id"], {}).get("family") not in (None, "photoreal", "auto"))
+    if shade and shade.get("avoid") and "duration" not in roles and "negative_prompt" in roles:   # a treatment's own negative phrase goes only where the model has a field for it
+        payload[roles["negative_prompt"]] = ", ".join(x for x in (payload.get(roles["negative_prompt"]), shade["avoid"]) if x)
     if "audio" in roles:   # the song is the master audio track (PRD §3), unless the model speaks this scene's lines itself
         payload[roles["audio"]] = bool(native)
     for k, v in (overrides or {}).items():  # Director Mode pins always win
@@ -2495,9 +2511,11 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
     frame_kind = overrides.pop("_frame", "start") if kind == "image" else "start"   # "end": stills for where the shot lands
     hand_fix = overrides.pop("_hand_fix", None) if kind == "image" else None         # handfix.py: redraw one part of the keyframe (the crop is the only reference)
     swap_in = overrides.pop("_swap_in", None)                                         # keyframeset.py: a new keyframe that waits beside the old until it is used
+    pinned_rendering = overrides.pop("_rendering", "now")                           # retrycheap.py: a retry asks for the treatment its first try was queued with
     for sid in [s for s in shot_ids for _ in range(variants)]:
         if not hand_fix and sum(1 for j in store.jobs if j["shot_id"] == sid and j["plan"] == plan_name and j["provider"] == provider
                and j["model"] == man["model"] and j.get("kind", "video") == kind and j.get("frame", "start") == frame_kind
+               and (j.get("rendering") or {}).get("text") == (_job_rendering(project, plan, sid, kind, pinned_rendering) or {}).get("text")
                and j["state"] in ACTIVE) >= variants:
             continue  # never double-queue the same shot on the same model (side-by-side comparisons are fine)
         shot, scene = _shot(plan, sid)
@@ -2550,6 +2568,9 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
             extra["hand_fix"] = hand_fix
         if swap_in:
             extra["swap_in"] = str(swap_in)[:20]
+        snap = None if hand_fix else _job_rendering(project, plan, sid, kind, pinned_rendering)
+        if snap:                       # rendering.py: the treatment as it is now, kept on the job so a retry or a later change cannot alter it
+            extra["rendering"] = snap
         if kind == "video" and provider == "kie" and not motion:      # how long a take it will ask for, so money held for it while it waits is right
             qman = manifest(provider, model_id)
             dfield = next((f for f in qman["inputs"] if f["name"] == (qman["roles"] or {}).get("duration")), None)
@@ -2567,6 +2588,18 @@ def enqueue(d: str, shot_ids: list[str], provider: str, model: str | None, overr
     for j in made:
         emit(event="job", job=j)
     return made
+
+
+def _job_rendering(project: dict, plan: dict, sid: str, kind: str, pinned="now") -> dict | None:
+    if kind != "image":
+        return None
+    if pinned != "now":
+        return pinned if isinstance(pinned, dict) and pinned.get("text") else None
+    try:
+        shot, scene = _shot(plan, sid)
+    except SystemExit:
+        return None
+    return rendering_snapshot(project, shot, scene)
 
 
 def _here(d: str) -> str:
@@ -2757,7 +2790,8 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
     shot = _with_movement(d, shot)
     hf = j.get("hand_fix") if j.get("kind") == "image" else None
     if hf:   # redraw one part of a keyframe: the instruction is the whole prompt and the crop is the only picture
-        shot = {"id": shot["id"], "start": shot["start"], "end": shot["end"], "performers": [], "beats": [], "visual_prompt": str(hf.get("instruction") or "")}
+        shot = {"id": shot["id"], "start": shot["start"], "end": shot["end"], "performers": [], "beats": [], "visual_prompt": str(hf.get("instruction") or ""),
+                "_edit": True}   # an edit of a picture: no acting, directing or animation hints that would change what is to be kept
     man = manifest(j["provider"], j["model"])
     emit(event="progress", stage=f"preparing {j['shot_id']}")
     if j.get("extend_of"):   # a continuation: it starts where the take ended, and carries the action on from there
@@ -2769,6 +2803,8 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
         shot = {**shot, "continues": True}
     else:
         start_ref = approved_keyframe(d, j["plan"], j["shot_id"]) if j.get("kind", "video") == "video" and not j.get("refs_only") else None
+    if isinstance(j.get("rendering"), dict) and j.get("kind") == "image" and not hf:
+        shot = {**shot, "_rendering": j["rendering"]}
     if j.get("note"):
         shot = {**shot, "note": j["note"]}
     if j.get("custom_prompt"):
@@ -2797,6 +2833,8 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
             ref_files = [r for r in ref_files if not r.get("sheet")]
         ref_files, _ = library.fit_to_model(ref_files, ref_limits(man, bool(kf)))
     refs = [] if j.get("kind") == "lipsync" else _uploaded(d, p, ref_files)
+    if hf and not refs:     # a hand fix or a re-render edits a picture: with no picture to send, nothing is sent (never a text-to-image request in its place)
+        raise RequestProblem("Not sent (nothing was charged). The picture to edit couldn't be sent to the model.")
     if j.get("kind") == "image" and not refs and not hf:
         sib = text_only_model(j["model"], False)
         if sib != j["model"]:                                       # nothing to edit: draw it from the words alone, on the same family's text model
@@ -3542,7 +3580,7 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
                 if not m["supports_end"]:
                     no_end.append(sid)
                 srefs = refs + [{"label": "end frame", "url": "x", "endframe": True}]
-        payload = compile_request(shot, scene, plan, project, sman, srefs, native=native_for(d, shot, sman) if kind == "video" else None,
+        payload = compile_request({**shot, "_rendering": rendering_snapshot(project, shot, scene)} if kind == "image" else shot, scene, plan, project, sman, srefs, native=native_for(d, shot, sman) if kind == "video" else None,
                                   said=_said_for(d, shot, plan, sman) if kind == "video" else None)
         e = estimate_payload(provider, sman["model"], sman, payload)
         asked = asked_seconds(payload.get(sman["roles"].get("duration", "duration"))) if kind == "video" else None
@@ -3674,11 +3712,19 @@ def preview(d: str, shot_id: str, provider: str, model: str | None, overrides: d
     sung, said = _voice(d, shot, plan, man, None, bool(kf)) if kind == "video" else (None, None)
     native = native_for(d, shot, man) if kind == "video" else None
     prompt_blocks: list = []
-    payload = fill_required(man, compile_request(shot, scene, plan, project, man, refs, overrides, None, sung, native, said, trace=prompt_blocks), refs)
+    snap = rendering_snapshot(project, shot, scene) if kind == "image" else None
+    bare = fill_required(man, compile_request(shot, scene, plan, project, man, refs, overrides, None, sung, native, said, trace=None if snap else prompt_blocks), refs)
+    payload = fill_required(man, compile_request({**shot, "_rendering": snap}, scene, plan, project, man, refs, overrides, None, sung, native, said, trace=prompt_blocks), refs) if snap else bare
     payload = exclusive_inputs(provider, man["model"], payload, man)
+    rendering_view = None
+    if snap:            # Rendering & Shading, before and after: the same request without it, so the difference can be read (nothing is sent)
+        pk = man["roles"].get("prompt", "prompt")
+        added = f"Rendering and shading: {snap['text']}"
+        rendering_view = {"name": snap["name"], "source": snap["source"], "strength": snap["strength"], "locked": snap["locked"], "before": bare.get(pk, ""), "after": payload.get(pk, ""),
+                          "added": [added], "skipped": snap.get("skipped") or [], "avoid": snap.get("avoid") or "", "kept": added in str(payload.get(pk, "")), "note": "Results vary by model."}
     blocked = native_problem(d, shot, man) if kind == "video" else None
     return {"manifest": man, "payload": payload, "problems": validate_request(man, payload) + ([blocked] if blocked else []),
-            "native_dialogue": bool(native),
+            "native_dialogue": bool(native), **({"rendering": rendering_view} if rendering_view else {}),
             "keyframe": kf, "end_frame": frame_info, "references": refs, "dropped_references": dropped,
             "lip_sync": bool(sung), "singing": singing(d, shot, plan), "sing_setting": sing_setting(d, shot_id), "vocal_heard": round(_vocal_heard(d, shot), 1), "inputs": model_inputs(refs, payload, man, sung), "prompt_blocks": prompt_blocks, "audio_first": af, "lip_sync_mode": project.get("lip_sync_mode") or "first_frame",
             # the song's audio would be followed, but the keyframe is the first frame and this model refuses both: the screen says so and offers the other mode

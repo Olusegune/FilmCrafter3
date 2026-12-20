@@ -133,6 +133,32 @@ export type NudgeState = { shot: string; nudges: { id: string; label: string; le
 export type PDAction = "characters_get" | "character_set" | "character_clear" | "breakdown_get" | "breakdown_set" | "breakdown_reset" | "breakdown_accept" | "beats_suggest" | "nudges_get" | "nudge_set"
   | "kind_options" | "continuity_get" | "continuity_dismiss" | "model_labels" | "delivery_hint";
 export type Look = { style: string; notes?: string; prompt?: string; avoid?: string };
+/** Rendering & Shading (rendering.py, the same module and data as PulseFrame 1.134.0). The card pictures are packaged with the app (public/rendering) and are never sent. */
+export type RSControls = Record<string, number>;
+export type RSControl = { label: string; plain: string; phrase: string };
+export type RSPreset = { id: string; name: string; inspiration: string; description: string; card: string | null; basePrompt: string; controls: RSControls; custom: boolean; drops_colour: boolean };
+export type RSRegistry = { schemaVersion: number; category: string; note: string; bands: Record<string, string>; controls: Record<string, RSControl>; advanced: Record<string, RSControl>; presets: RSPreset[] };
+/** One scene's, shot's or asset's own setting. "inherit" keeps what is above it with this level's overrides on top (an explicit 0 turns one effect off here); "off" turns it off here. */
+export type RSLevelEntry = { mode: "inherit" | "off" | "on"; preset?: string; strength?: number; overrides?: RSControls; colour_policy?: "keep" | "drop" };
+export type RSCustom = { id: string; name: string; basePrompt: string; controls: RSControls; avoid: string; drops_colour: boolean; based_on?: string; imported?: boolean };
+export type RSState = { schema?: number; mode?: "off" | "on"; preset?: string; strength?: number; overrides?: RSControls; colour_policy?: "keep" | "drop";
+  scenes?: Record<string, RSLevelEntry>; shots?: Record<string, RSLevelEntry>; assets?: Record<string, RSLevelEntry>; custom?: RSCustom[];
+  lock?: { locked: boolean; at: number; frozen: RSLevelEntry } };
+export type RSResolved = { active: boolean; preset: string; name: string; strength: number; controls: RSControls; scaled: RSControls; explicit: string[]; avoid: string; basePrompt: string;
+  drops_colour: boolean; source: string; locked: boolean; colour_policy?: "keep" | "drop" | null; missing?: string };
+export type RSRead = { state: RSState; resolved: RSResolved | null; warnings: string[]; locked: boolean; custom: RSCustom[]; can_undo: boolean; can_redo: boolean };
+export type RSSkip = { control: string; why: string };
+export type RSPreview = { active: boolean; before: string; after: string; added: string; avoid: string; skipped: RSSkip[]; left_out: string[]; preset: string | null; strength: number | null; missing?: string | null };
+export type RSAction = "registry" | "get" | "set" | "set_level" | "lock" | "unlock" | "undo" | "redo" | "reset" | "save_custom" | "delete_custom" | "export_custom" | "import_custom"
+  | "export_file" | "import_file" | "preview" | "conflicts";
+/** A keyframe request with and without Rendering & Shading (render.preview). */
+export type RenderingDelta = { name: string; source: string; strength: number; locked: boolean; before: string; after: string; added: string[]; skipped: RSSkip[]; avoid: string; kept: boolean; note: string };
+/** Re-render Image (rerender.py). */
+export type RerenderPlan = { editors: { provider: string; model: string; label: string; price_usd: number | null }[]; limits: string[]; problem?: string; model: string | null; provider?: string;
+  model_id?: string; variants?: number; usd_est?: number | null; words?: string; treatment?: string; preset?: string; strength?: number; avoid?: string; skipped?: RSSkip[];
+  conflicts?: { why: string; options: ("keep" | "drop" | "cancel")[] }[]; keyframe?: string };
+export type RerenderVariant = { id: string; state: string; output: string | null; parent: string; provider: string; model: string; treatment: string; strength: number; words: string;
+  prompt: string; accepted: boolean; rejected: boolean; error: string | null; created: number };
 /** A look for one scene or one shot (stylebible.py). `scenes[].style` and `shots[id]` are the scene's and the shot's own look ids; absent means the film's. */
 export type StyleBibleRead = { style: { id: string; name: string; prompt: string }; styles: { id: string; name: string; group: string; description: string }[]; scenes: { scene: number; heading: string | null; style: string | null }[]; shots: Record<string, string>; keep_cast?: Record<string, boolean>; precedence: string[] };
 
@@ -222,10 +248,11 @@ const TRACKED: Record<string, string[]> = {
   library: ["approve", "approve_keyframes", "choose_keyframe", "lock"],
   frames: ["set", "start", "chain", "choose", "use_image", "use_start"],
   compose: ["set_motion", "clear_motion", "prompt_set", "library_use"],
+  rerender: ["accept", "revert"],
 };
 export function isTracked(command: string, action: string): boolean { return TRACKED[command]?.includes(action) ?? false; }
 /** The paid queues outside queueRender (the shell's PAID_ACTIONS). Screens show the price and ask before calling these; the one-use token is for exactly this request. */
-const PAID_ACTIONS = new Set(["batches:start", "agreements:sign", "agreements:resolve", "compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue", "ref_package:queue"]);
+const PAID_ACTIONS = new Set(["rerender:queue", "batches:start", "agreements:sign", "agreements:resolve", "compose:queue_motion", "keyframe_set:remake_run", "keyframe_set:remodel_run", "retry_cheaper:retry", "hand_fix:queue", "refgen:queue", "char_picture:queue", "ref_package:queue"]);
 
 async function paidInvoke<T>(command: string, dir: string, action: string, data: Record<string, unknown>, as: "dir" | "target" = "dir"): Promise<T> {
   if (!PAID_ACTIONS.has(`${command}:${action}`)) return invoke<T>(command, { [as]: dir, action, data });
@@ -253,6 +280,9 @@ export const api = {
   localModels: <T = unknown>(action: "status" | "pull" | "delete" | "use" | "start" | "lms_get" | "unload" | "test", data: Record<string, unknown> = {}) => invoke<T>("local_models", { action, data }),
   reviewBacklog: (dir: string, run: boolean) => invoke<{ unchecked: number }>("review_backlog", { dir, run }),
   handFix: <T = unknown>(dir: string, action: "plan" | "queue" | "locate", data: Record<string, unknown>) => paidInvoke<T>("hand_fix", dir, action, data),
+  rendering: <T = RSRead>(dir: string, action: RSAction, data: Record<string, unknown> = {}) => invoke<T>("rendering", { dir, action, data }),
+  rerender: <T = unknown>(dir: string, action: "plan" | "queue" | "accept" | "revert" | "reject" | "variants", data: Record<string, unknown>) =>
+    noteChange("rerender", action, paidInvoke<T>("rerender", dir, action, data)),
   keyframeSet: <T = unknown>(dir: string, action: "check_plan" | "check_run" | "remake_plan" | "remake_run" | "remodel_plan" | "remodel_run" | "swap_status" | "swap_apply", data: Record<string, unknown> = {}) => paidInvoke<T>("keyframe_set", dir, action, data),
   retryCheaper: <T = unknown>(dir: string, action: "options" | "retry" | "alternatives", data: Record<string, unknown>) => paidInvoke<T>("retry_cheaper", dir, action, data),
   shotHistory: (dir: string, action: "list" | "undo" | "redo") => invoke<ShotHistory>("shot_history", { dir, action }),
@@ -444,7 +474,7 @@ export const api = {
   setKeyframe: (dir: string, plan: string, shot: string, image: string | null) => invoke<void>("set_keyframe", { dir, plan, shot, image }),
   renderPreview: (dir: string, shot: string, provider: string, model: string | null, overrides: Record<string, unknown>,
                   kind: "video" | "image" = "video") =>
-    invoke<{ manifest: Manifest; payload: Record<string, unknown>; problems?: string[]; references?: { label: string; media: string; path?: string }[]; dropped_references?: string[]; audio_first?: boolean; lip_sync_mode?: string; sing_setting?: "auto" | "on" | "off"; vocal_heard?: number; inputs?: ModelInput[]; keyframe_blocks_audio?: boolean; prompt_blocks?: { priority: number; text: string; kept: boolean }[]; lip_sync?: boolean; singing?: { performer: string; lyrics: string[] } | null }>("render_preview", { dir, shot, provider, model, overrides, kind }),
+    invoke<{ manifest: Manifest; payload: Record<string, unknown>; problems?: string[]; references?: { label: string; media: string; path?: string }[]; dropped_references?: string[]; audio_first?: boolean; lip_sync_mode?: string; sing_setting?: "auto" | "on" | "off"; vocal_heard?: number; inputs?: ModelInput[]; keyframe_blocks_audio?: boolean; prompt_blocks?: { priority: number; text: string; kept: boolean }[]; rendering?: RenderingDelta; lip_sync?: boolean; singing?: { performer: string; lyrics: string[] } | null }>("render_preview", { dir, shot, provider, model, overrides, kind }),
   queueRender: async (dir: string, shots: string[], provider: string, model: string | null, overrides: Record<string, unknown>,
                 fixNotes: string[] = [], kind: "video" | "image" | "lipsync" = "video", sourceJob: string | null = null) => {
     const spendToken = await invoke<string>("confirm_spend", { dir, shots, provider, kind, model, overrides, fixNotes, sourceJob });

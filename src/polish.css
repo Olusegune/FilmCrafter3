@@ -536,3 +536,68 @@
 .look-place .lp-text .dim { font-size: 12.5px; }
 .look-place .lp-moved { color: var(--signal-bright); }
 @media (max-width: 700px) { .look-place .lp-list li { grid-template-columns: 28px minmax(0, 1fr); } .look-place .lp-list li .btn { grid-column: 2; justify-self: start; } }
+
+/* ---------- Rendering & Shading, and Re-render image ---------- */
+.sheet.rs-sheet { width: min(1080px, 96vw); max-height: calc(100vh - 32px); overflow-y: auto; padding: var(--sp-5); }
+.rs-sheet .rv-head { display: flex; gap: var(--sp-4); align-items: flex-start; }
+.rs-sheet .rv-head > div:first-child { flex: 1; min-width: 0; }
+.rs-sheet .sub { margin-bottom: var(--sp-3); max-width: 80ch; }
+.rs-tools { display: flex; gap: 6px; flex-shrink: 0; }
+.rs-scope { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid var(--line); margin: 0 0 var(--sp-3); }
+.rs-scope button { background: none; border: 0; color: var(--text-quiet); padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
+.rs-scope button.on { background: rgba(255, 255, 255, 0.08); color: var(--text, #f4f7fa); }
+.rs-search { margin: 0 0 var(--sp-3); max-width: 320px; }
+.rs-note { margin: 0 0 var(--sp-3); padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-size: 13px; }
+.rs-note.warn { border-color: rgba(232, 180, 92, 0.45); background: rgba(232, 180, 92, 0.08); }
+.rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0 0 var(--sp-4); }
+.rs-card { position: relative; }
+.rs-card > button[role="radio"] { width: 100%; display: grid; gap: 6px; padding: 0 0 8px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+  color: inherit; font: inherit; cursor: pointer; text-align: left; overflow: hidden; transition: border-color 0.15s, background 0.15s; }
+.rs-card > button[role="radio"]:hover { background: rgba(255, 255, 255, 0.06); }
+.rs-card > button[role="radio"]:focus-visible { outline: 2px solid var(--signal-bright, #8fd3ff); outline-offset: 2px; }
+.rs-card.on > button[role="radio"] { border-color: var(--signal-bright, #8fd3ff); box-shadow: 0 0 0 1px var(--signal-bright, #8fd3ff) inset; background: rgba(143, 211, 255, 0.08); }
+.rs-card > button[role="radio"]:disabled { opacity: 0.45; cursor: default; }
+.rs-img { display: block; aspect-ratio: 16 / 9; background: rgba(0, 0, 0, 0.35); }
+.rs-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rs-blank { display: grid; place-items: center; height: 100%; color: var(--text-quiet); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.rs-name { padding: 0 10px; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.rs-card.on .rs-name::after { content: " \2713"; color: var(--signal-bright, #8fd3ff); }
+.rs-zoom { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 7px; border: 0; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; font-size: 14px; line-height: 1; }
+.rs-zoom:focus-visible { outline: 2px solid var(--signal-bright, #8fd3ff); }
+.rs-slide { display: grid; gap: 4px; }
+.rs-slide label { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.rs-slide input[type="range"] { width: 100%; }
+.rs-slide p { margin: 0; font-size: 12px; }
+.rs-mine { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(143, 211, 255, 0.12); color: var(--signal-bright, #8fd3ff); }
+.rs-strength { max-width: 520px; margin: 0 0 var(--sp-3); }
+.rs-fine { margin: 0 0 var(--sp-3); }
+.rs-fine summary { cursor: pointer; font-size: 13px; font-weight: 600; padding: 4px 0; }
+.rs-fine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 20px; margin: var(--sp-2) 0; }
+.rs-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
+.rs-name-form { display: flex; gap: 6px; align-items: center; }
+.rs-name-form .text-input { width: 220px; }
+.rs-off { margin: 0 0 var(--sp-3); }
+.rs-words { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); margin: 0 0 var(--sp-3); }
+.rs-words .rs-row { margin-bottom: 6px; }
+.rs-text { margin: 0 0 6px; font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; line-height: 1.5; }
+.rs-words > p.dim { margin: 0; font-size: 12px; }
+.rs-skipped { margin: 0 0 6px; padding-left: 18px; font-size: 12px; }
+.rs-customs { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.rs-customs li { display: flex; gap: 10px; align-items: baseline; }
+.rs-sheet .sr-only, .rr-sheet .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sheet.rs-large { width: min(980px, 94vw); }
+.rs-large img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; margin: 0 0 var(--sp-3); }
+.rs-large h3 { letter-spacing: 0; margin: 0 0 4px; }
+.sheet.rr-sheet { width: min(760px, 94vw); max-height: calc(100vh - 32px); overflow-y: auto; padding: var(--sp-5); }
+.rr-stage { position: relative; margin: 0 0 var(--sp-3); }
+.rr-stage img { width: 100%; max-height: 46vh; object-fit: contain; border-radius: 12px; background: #000; display: block; }
+.rr-ab { position: absolute; left: 10px; bottom: 10px; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(0, 0, 0, 0.65); }
+.rr-ab button { background: none; border: 0; color: #cfd6df; padding: 5px 10px; border-radius: 7px; cursor: pointer; font: inherit; font-size: 12.5px; }
+.rr-ab button.on { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.rr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
+.rr-tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: rgba(120, 220, 150, 0.14); color: #9be3b0; }
+.rr-plan { margin: 0 0 var(--sp-3); font-size: 13px; }
+.rr-plan p { margin: 0 0 6px; }
+.rr-limits { margin: 4px 0 8px; padding-left: 18px; font-size: 12.5px; color: var(--text-quiet); }
+.kf-shading .kf-added { margin: 2px 0; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; color: var(--signal-bright, #8fd3ff); }
+.rs-sheet .rs-card > button[role="radio"] { border-radius: 12px; }

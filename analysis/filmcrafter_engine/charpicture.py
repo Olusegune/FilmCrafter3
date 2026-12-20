@@ -182,6 +182,17 @@ def _style_words(d: str, b: dict, kind: str, with_ref: bool) -> tuple[str, dict,
     return f"Style: {style}.", project, look
 
 
+def rendering_for(project: dict, cand_id: str, kind: str, it: dict) -> dict | None:
+    """Rendering & Shading for this cast, place or prop picture (rendering.for_asset), judged from the subject's own description, never from the request's fixed wording
+    (which mentions windows, a background and so on). None when Off: the request is exactly what it was."""
+    if not isinstance(project.get("rendering"), dict):
+        return None
+    from . import rendering
+    own = " ".join(str(x) for x in (it.get("name"), it.get("physical"), it.get("description"), *((it.get("spatial") or {}).values()),
+                                    *(f"{w.get('name', '')} {w.get('notes', '')}" for w in (it.get("wardrobe") or []) if isinstance(w, dict))) if x)
+    return rendering.for_asset(project, cand_id, CAND_KIND.get(kind, kind), own)
+
+
 def prompt_for(d: str, b: dict, it: dict, view: str, note: str, with_ref: bool, kind: str = "character", what: str = "") -> str:
     from . import styleguard as SG
     spec = VIEWS[kind][view]
@@ -259,6 +270,9 @@ def _candidate(d: str, rd: str, data: dict, copy: bool, view: str, what: str) ->
         text = f"{text} Reference picture: {refs[0]['label']}."
     cand = {"id": "bible_" + it["id"], "name": it["name"], "kind": CAND_KIND[kind], "entry": kind, "prompt": " ".join(text.split())[:MAX_PROMPT], "refs": refs, "view": view, "what": what,
             "shape": shape_mark(_words(it)) if kind == "character" else ""}
+    snap = rendering_for(_project(d, b), cand["id"], kind, it)
+    if snap:
+        cand["rendering"] = snap
     return cand, it
 
 

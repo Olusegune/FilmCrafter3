@@ -153,7 +153,7 @@ test.describe("Look", () => {
       await page.locator('.rail [data-k="look"]').click();
       const look = page.getByRole("dialog", { name: "Look" });
       await expect(look).toBeVisible();
-      await expect(look.getByRole("listitem")).toHaveCount(4);
+      await expect(look.getByRole("listitem")).toHaveCount(5);
       const b = (await look.boundingBox())!;
       expect(b.y >= 0 && b.y + b.height <= h + 1 && b.x >= 0 && b.x + b.width <= w, "Look is inside the window").toBe(true);
       await page.screenshot({ path: `../shots/look-${w}.png` });
