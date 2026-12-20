@@ -6,8 +6,6 @@ Fixed:
 - **Kie.ai stopped listing Seedance 2** (December 2026). Simple Mode on Kie.ai now uses **Kling 3.0 Omni**, which also works from your character and place references. Asking for Seedance by name uses fal.ai when you have a key, and otherwise says Kie.ai no longer lists it.
 - A Kie.ai model that Kie no longer lists is never sent; the message names it, says nothing was sent or charged, and points to Routing.
 - When Kie.ai or fal.ai can't be reached, a model's saved settings are still used, with a note saying they are more than a week old, instead of the render stopping. A model list that fails to load is no longer mistaken for every model being withdrawn.
-
-Fixed:
 - **Adding the nine action shots is all or nothing.** If it stopped part-way (a full disk, an error in one beat), the shots already added stayed and a second try added nine more. They are now taken out again (moved to the removed folder, never deleted) and the plan stays unapplied.
 - **Clearing out unused pictures no longer overwrites a job update.** It used to rewrite the job list without the lock the renderer uses, so a render finishing at that moment could lose its result; it now changes job states under the same lock.
 
