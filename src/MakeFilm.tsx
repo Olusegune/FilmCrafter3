@@ -228,7 +228,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
             <p className="dim">Shots without a take appear as picture cards, so the film is marked as a draft until every shot has one.</p>
             <div className="film-actions"><select className="text-input" value={preset} onChange={(e) => { setPresetTouched(true); setPreset(e.target.value); }} aria-label="Format">{PRESETS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
               <button className="btn primary" disabled={!!busy || st.counts.video === 0} onClick={doExport}>{busy === "export" ? "Exporting…" : "Export the film"}</button></div>
-            <div className="film-actions mk-deliver">
+            <div className="mk-options">
               <select className="text-input" value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label="Quality" title={QUALITIES.find((q) => q.id === quality)?.use}>
                 {QUALITIES.map((q) => <option key={q.id} value={q.id}>{q.label}{q.sameAsFilm ? " (the film as made)" : q.id === "master" ? " (ProRes, lossless sound)" : ""}</option>)}</select>
               <select className="text-input" value={sound} onChange={(e) => setSound(e.target.value as SoundId | "")} aria-label="Sound quality">
