@@ -648,7 +648,7 @@ fn install_engine(env: &Path, reqs: &Path, step: impl Fn(u32, u32, &str), link: 
     run_quiet(&s(&py), &["-m", "pip", "install", "--no-warn-script-location", "-r", &s(reqs)], Some(env))?;
     link(env);
     step(4, total, "Checking everything works");
-    run_quiet(&s(&py), &["-c", "import openai, fal_client, pypdf, imageio_ffmpeg, PIL, yaml, keyring, numpy, soundfile, requests, filmcrafter_engine.render, filmcrafter_engine.story, filmcrafter_engine.make"], Some(&env))?;
+    run_quiet(&s(&py), &["-c", "import openai, fal_client, pypdf, imageio_ffmpeg, PIL, yaml, keyring, numpy, soundfile, requests, filmcrafter_engine.render, filmcrafter_engine.story, filmcrafter_engine.make"], Some(env))?;
     fs::write(env.join(".ready"), requirements_mark(&fs::read_to_string(reqs).map_err(err)?)).map_err(err)?;
     Ok(())
 }
