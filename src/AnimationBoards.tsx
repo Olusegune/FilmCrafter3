@@ -14,7 +14,7 @@ type Props = {
 
 export function AnimationBoards({ dir, plan, busy, change, working, report }: Props) {
   const paths = plan.beats.map(b=>b.drawings ?? []);
-  type Review = {token:string; committed:boolean; shortened:number; clips:{shot:string;before:number;frames:number;start:number}[]};
+  type Review = {token:string; committed:boolean; shortened:number; edited?:boolean; moved?:{markers:number;ranges:number;cutaways:number}; stays_put?:{overlays:number;captions:boolean}; clips:{shot:string;before:number;frames:number;start:number}[]};
   const [review, setReview] = useState<Review>();
   const [message, notify] = useState("");
   const [confirmStyle, confirm] = useState(false);
@@ -121,11 +121,13 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
       {message && <p role="status">{message}</p>}
       {(applied || !!plan.sourceShots?.length) && !dirty && <div>
         {!applied && <p>Reuse the original takes with this timing. Changes to dialogue and art direction require new shots.</p>}
-        <p>Sync the film first. Preview trims on an unedited silent timeline. Existing edits and recorded sound are protected.</p>
+        <p>Sync the film first. The trims work on a silent timeline, edited or not: later shots, markers, ranges and cutaways move up with them. Recorded sound is never moved, so a film with a song or voices is refused, and so is a cutaway sitting over a trimmed part. Nothing is saved until you apply, and Undo puts the old cut back.</p>
         <button className="btn" onClick={()=>void run(async()=>setReview(await api.filmChoreography<Review>("conform",dir,base)))}>Preview timeline trims</button>
         {review && !review.committed && <>
           <ol>{review.clips.map(c=><li key={c.shot}>{c.shot} · {c.before} → {c.frames} frames · starts at {c.start}</li>)}</ol>
-          <p>Trim from the ends and move following shots earlier by {(review.shortened/24).toFixed(3)}s.</p>
+          <p>Trim from the ends and move following shots earlier by {(review.shortened/24).toFixed(3)}s.{review.edited && " This film was already edited; your edits are kept."}</p>
+          {review.moved && (review.moved.markers+review.moved.ranges+review.moved.cutaways>0) && <p>Moves up with them: {review.moved.markers} marker(s), {review.moved.ranges} range(s), {review.moved.cutaways} cutaway(s).</p>}
+          {review.stays_put && (review.stays_put.overlays>0 || review.stays_put.captions) && <p>Stays at its time (check it after): {review.stays_put.overlays} on-screen text item(s){review.stays_put.captions ? " and the captions" : ""}.</p>}
           <button className="btn primary" onClick={()=>void run(async()=>setReview(await api.filmChoreography<Review>("conform",dir,{...base,token:review.token})))}>Apply trims to master edit</button>
           <button className="btn" onClick={()=>setReview(undefined)}>Cancel</button></>}
         {review?.committed && <p role="status">Saved. Reopen the editor to inspect the cut or use Undo.</p>}

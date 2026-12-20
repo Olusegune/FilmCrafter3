@@ -271,32 +271,48 @@ def drawings_for(d, plan):
     return result
 
 
+def _ripple_map(cuts):
+    """cuts: [(old_start, old_end)] spans taken out of the film, in order. Returns f(t): where an old time lands once they are gone (a time inside a span lands at its start)."""
+    def f(t):
+        out = t
+        for a, b in cuts:
+            if t >= b:
+                out -= b - a
+            elif t > a:
+                out -= t - a
+        return out
+    return f
+
+
 def conform(d, plan, token=None):
-    """Preview or commit one ripple trim on the unedited 24 fps picture track."""
+    """Preview or commit the nine beats' timing as one ripple trim. Works on the unedited picture track and on a film that was already edited:
+    the shots after a trim move up together with every marker, range and cutaway that sits after it, and what cannot move safely is refused with a plain reason."""
     import hashlib
     import json
     import os
-    from . import sequence_derive as D, grading as G, safeio
+    from . import sequence_derive as D, grading as G, safeio, sequence as Q
     rd = os.path.join(d,"render")
     ids = plan.get("applied") or plan.get("sourceShots", [])
     if not ids or len(ids)!=len(plan["beats"]) or len(set(ids))!=len(ids):
         raise SystemExit("Add the shots and sync the film first.")
-    seq = D.derive(rd)
-    clips = seq["tracks"][0]["clips"]
+    state = G.load(rd)
+    stored = Q.clean(state["_extra"].get("sequence"))
+    seq = Q.copy_of(stored) if stored else D.derive(rd)
+    clips = Q.video(seq)["clips"]
     shots = [c["shot"] for c in clips]
-    if any(shots.count(s)!=1 for s in ids) or shots[shots.index(ids[0]):][:len(ids)]!=ids:
+    if any(shots.count(s)!=1 for s in ids):
+        raise SystemExit("A shot of this animation is missing, repeated or cut in two on the timeline. Put it back as one clip first.")
+    if shots[shots.index(ids[0]):][:len(ids)]!=ids:
         raise SystemExit("Sync the film with the nine shots in order.")
     first = shots.index(ids[0])
     audio = safeio.read_json(os.path.join(rd,"soundtrack.json"), {})
     voices = safeio.read_json(os.path.join(rd,"voiceover.json"), {}).get("shots",{})
     if audio.get("kind")!="silence" or any(voices.get(s) for s in shots[first:]):
         raise SystemExit("This edit could move recorded audio. Conform before adding sound.")
-    state = G.load(rd)
-    if state["_extra"].get("sequence") is not None:
-        raise SystemExit("An existing edit is protected. Use a fresh cut or undo the prior edit first.")
     ft = D.FPS.frame_ticks
     offset = 0
     review = []
+    cuts = []
     for i,c in enumerate(clips):
         c["start"] -= offset
         if first <= i < first+len(ids):
@@ -305,19 +321,50 @@ def conform(d, plan, token=None):
             if target>c["duration"]:
                 raise SystemExit(f"Beat {b['n']} exceeds its source. Shorten it or supply a longer take.")
             review.append(dict(shot=c["shot"], start=c["start"]//ft, before=c["duration"]//ft, frames=b["frames"]))
+            if c["duration"]>target:
+                cuts.append((c["start"]+offset+target, c["start"]+offset+c["duration"]))   # in the old timeline
             offset += c["duration"]-target
             c["duration"] = target
+    where = _ripple_map(cuts)
+    moved = dict(markers=0, ranges=0, cutaways=0)
+    for t in seq["tracks"]:
+        if t is Q.video(seq):
+            continue
+        for c in t["clips"]:
+            e = c["start"]+c["duration"]
+            if any(a<e and c["start"]<b for a,b in cuts):
+                raise SystemExit("A cutaway sits over a part that would be trimmed. Move it clear of the nine shots first.")
+            if where(c["start"])!=c["start"]:
+                moved["cutaways"] += 1
+            c["start"] = where(c["start"])
+    for m in seq["markers"]:
+        if where(m["at"])!=m["at"]:
+            moved["markers"] += 1
+        m["at"] = where(m["at"])
+    for r in seq["ranges"]:
+        s2, e2 = where(r["start"]), where(r["end"])
+        if (s2,e2)!=(r["start"],r["end"]):
+            moved["ranges"] += 1
+        if e2<=s2:
+            raise SystemExit("A range lies entirely inside a part that would be trimmed. Move or remove it first.")
+        r["start"], r["end"] = s2, e2
     seq["length"] -= offset
+    try:
+        Q.validate(seq)
+    except SystemExit as e:
+        raise SystemExit("The trimmed film would not be a valid edit: "+str(e))
+    stays = dict(overlays=sum(1 for o in __import__("filmcrafter_engine.overlays",fromlist=["x"]).load(rd) if o.get("enabled",True)),
+                 captions=bool(__import__("filmcrafter_engine.captions",fromlist=["x"]).load(rd)["enabled"]))
     digest = hashlib.sha256(json.dumps([state["revision"],seq,review],sort_keys=True).encode()).hexdigest()
     if token is not None:
         if token != digest:
             raise SystemExit("The edit changed. Preview again.")
         def change(cur):
-            if cur["revision"]!=state["revision"] or cur["_extra"].get("sequence") is not None:
+            if cur["revision"]!=state["revision"]:
                 raise SystemExit("Another edit was saved. Preview again.")
             cur["_extra"]["sequence"] = seq
         G._save(rd,change,"Animation timing "+plan["id"]+" / "+plan["cut"])
-    return dict(token=digest, clips=review, shortened=offset//ft, committed=token is not None)
+    return dict(token=digest, clips=review, shortened=offset//ft, committed=token is not None, edited=bool(stored), moved=moved, stays_put=stays)
 
 
 def set_style(d, plan):
