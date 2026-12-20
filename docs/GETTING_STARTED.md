@@ -978,3 +978,11 @@ Prices were not rechecked on this date; FilmCrafter shows the current price befo
 - **Better copies.** *Look at my takes* measures three frames of each take and lists the ones smaller than the export size, or much softer or grainier than the rest of the film, with the upscale tool that would suit. It never starts an upscale; each upscale shows its price first.
 - **What was requested.** Every picture and video request, newest first, with the price only where the provider reported one.
 - **What each AI part may do.** For each part: what it does, what leaves this computer, what it changes, whether it can spend, how you stay in charge and how to undo it.
+
+### Video Director
+
+**Where:** *Studio → Tools → Video Director*. Free and read-only.
+
+It lists the shots where the video model you are using would leave something out, and says what, in plain words: *the shot is 60 s and the longest take is 45 s: it would be made in 2 takes and joined*, *takes no reference pictures: 3 would be left out (Mara, Roof, Axe)*, *takes no end picture*. **Compare the models** shows every model the app can call for that shot, best fit first, with the provider's published price per second (the dearest resolution, so a price is never understated), and marks a preview, a model you have no key for, and a model with no documentation recorded. Models the app cannot call yet are listed apart and never ranked.
+
+It never changes your model. If another one fits better it says so, and you change it yourself in Routing. **Try a take** below it is the older calculator for a take you are planning.

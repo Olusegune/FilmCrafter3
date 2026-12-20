@@ -49,7 +49,7 @@ REGISTRY: list[dict] = [
      "what": "Makes voices, sound effects and music from text, or changes a recording.", "sends": "The line or prompt, and a recording if you attach one, goes to the audio provider you chose.",
      "changes": "New audio files beside what you have.", "spends": "price first", "spend_note": "Voice and sound work keeps its own ledger and limits in provider units.",
      "approval": "The price sheet.", "undo": "The earlier audio is kept.", "log": "the paid-operations ledger"},
-    {"id": "advisers", "label": "Advisers: model choice, Video Fit, enhancement, style drift", "uses_ai": False, "modules": ["recommend", "model_capabilities", "style_dna", "enhanceadvice", "visualdna", "modellock"],
+    {"id": "advisers", "label": "Advisers: model choice, Video Fit, enhancement, style drift", "uses_ai": False, "modules": ["recommend", "model_capabilities", "style_dna", "enhanceadvice", "visualdna", "videodirector", "modellock"],
      "what": "Say which model suits a shot, which shots are small or soft, and where a character or place drifts. Measured and checked by rules, not by asking a model.",
      "sends": "Nothing (model lists are read from public provider pages).", "changes": "Nothing. They suggest; a model you chose is never swapped silently.", "spends": "never",
      "spend_note": "They hand a shot to the same price sheet you would use yourself.", "approval": "You choose and confirm in the window that shows the price.", "undo": "Nothing to undo.",

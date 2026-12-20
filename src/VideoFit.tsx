@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import catalog from "./video-capabilities.json";
+import { VideoDirectorPanel } from "./VideoDirectorPanel";
 
-export function VideoFit({close}:{close:()=>void}) {
+export function VideoFit({close,dir}:{close:()=>void;dir?:string}) {
   const [duration, seconds] = useState(3);
   const [refs, count] = useState(0);
   const [end, requireEnd] = useState(false);
   const valid = Number.isInteger(duration) && duration>0 && Number.isInteger(refs) && refs>=0;
   return <Sheet label="Video Director" className="ac" onDismiss={close}>
     <div className="vs-head"><h2>Video Director</h2><button className="btn" onClick={close}>Close</button></div>
-    <p>Compare source takes against PulseFrame’s saved specifications. This checks three constraints only. Availability and billing in FilmCrafter are unverified.</p>
+    {dir && <VideoDirectorPanel dir={dir}/>}
+    <h3>Try a take</h3>
+    <p>Compare a take you are planning against the providers' saved specifications. This checks three constraints only. Availability and billing in FilmCrafter are unverified.</p>
     <div className="ac-grid">
       <label>Seconds per take<input className="text-input" type="number" min={1} value={Number.isNaN(duration)?"":duration} onChange={e=>seconds(e.target.valueAsNumber)}/></label>
       <label>Extra reference images<input className="text-input" type="number" min={0} value={Number.isNaN(refs)?"":refs} onChange={e=>count(e.target.valueAsNumber)}/></label>

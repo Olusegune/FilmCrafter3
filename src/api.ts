@@ -458,6 +458,7 @@ export const api = {
   filmReadiness: (target: string) => invoke<Readiness>("film_readiness", { action: "report", target }),
   filmGovernance: <T = unknown>(action: "registry" | "standing" | "activity", target: string) => invoke<T>("film_governance", { action, target }),
   filmVisualDna: <T = unknown>(action: "profile" | "findings", target: string) => invoke<T>("film_visual_dna", { action, target }),
+  filmVideoDirector: <T = unknown>(action: "direct" | "shot", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_video_director", { action, target, data }),
   filmEnhanceAdvice: (target: string, size?: string) => invoke<EnhanceAdvice>("film_enhance_advice", { target, size: size ?? null }),
   filmPacing: (target: string) => invoke<PacingReport>("film_pacing", { action: "report", target }),
   filmComposition: <T = CompositionGuideData>(action: "guide" | "set", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_composition", { action, target, data }),
@@ -996,3 +997,6 @@ export type EnhanceFinding = { shot: string; kind: "take" | "keyframe"; problems
 export type EnhanceAdvice = { target: number[]; measured: number; findings: EnhanceFinding[]; unpriced: number; note: string; compared: boolean };
 export type VisualDnaProfile = { film_kind: { mode: string; look: string | null }; look: { id: string; words: string }; checklist: { id: string; label: string; state: "set" | "partial" | "missing"; hint: string }[] };
 export type VisualDnaFindings = { findings: { shot: string; severity: "info" | "minor"; title: string; detail: string }[] };
+type VdMod = { label: string; provider: string; model: string };
+export type VdDirect = { aspect: string; flagged: number; caps_checked: string[]; shots: { shot: string; scene: number | string | null; kinds: string[]; seconds: number | null; best: VdMod | null; current: VdMod | null; changes_model: boolean; current_hard: string[]; current_soft: string[]; options: number }[]; not_connected: { label: string; provider: string; note: string }[] };
+export type VdShotRead = { shot: string; best: VdMod | null; changes_model: boolean; models: { label: string; provider: string; model: string; preview: boolean; verified: boolean; key: boolean; documented: boolean; usd: number | null; price_basis: string; hard: string[]; soft: string[]; unknown: string[]; current: boolean; fits: boolean }[]; not_connected: { label: string }[] };

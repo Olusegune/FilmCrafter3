@@ -191,6 +191,7 @@ It needs Edge or Chrome and Node 22 or newer. Each scene is measured and then ph
 | Whole Anime and Cartoon film on the real engine, from an empty folder to a packed copy | `analysis/tests/test_golden_animation.py` |
 | Picture-model lock | `analysis/tests/test_modellock.py` |
 | AI governance (the registry must list every module that can queue paid work or reach a provider) | `analysis/tests/test_governance.py` |
+| Video Director (engine, the shipped capability file must match the screen's copy) | `analysis/tests/test_videodirector.py`, `src/__tests__/component/videodirector.dom.test.tsx` |
 | Enhancement advice, Visual DNA | `analysis/tests/test_enhanceadvice.py`, `analysis/tests/test_visualdna.py` |
 | The AI and advice sheet (cannot spend) | `src/__tests__/component/advisor.dom.test.tsx` |
 
