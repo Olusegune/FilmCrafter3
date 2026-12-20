@@ -74,9 +74,10 @@ def test_a_model_without_a_key_is_marked_and_ranked_after(tmp_path):
     assert all(m["key"] == (m["provider"] == "kie") for m in r["models"])
 
 
-def test_the_price_is_the_documented_dearest_resolution_times_the_seconds(tmp_path):
+def test_the_price_is_the_documented_dearest_resolution_times_the_seconds_the_app_asks_for(tmp_path):
+    # the app asks for the shot plus a half-second trimming handle, rounded up: a 4 s shot is asked as 5 s (a real Kling 4.5 take of a 3 s shot was asked as 4 s and billed for 4 s)
     m = next(x for x in V.recommend(_film(tmp_path, seconds=(4.0,)), "S01-01")["models"] if (x["provider"], x["model"]) == KLING45_FAL)
-    assert m["usd"] == pytest.approx(round(0.197 * 4, 2)) and m["price_basis"] == "documented"
+    assert m["usd"] == pytest.approx(round(0.197 * 5, 2)) and m["price_basis"] == "documented"
 
 
 def test_the_whole_film_flags_only_shots_where_the_model_in_use_leaves_something_out(tmp_path):

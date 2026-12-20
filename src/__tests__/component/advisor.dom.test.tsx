@@ -66,3 +66,16 @@ test("the film's look lists what is set and missing, and drift findings only fla
   expect(await screen.findByText("Keyframe made with another picture model")).toBeTruthy();
   expect(screen.getByText(/only flag; nothing is changed or remade/)).toBeTruthy();
 });
+
+test("its list items use the full-width layout, not the Pacing sheet's 52px label column", async () => {
+  setup();
+  await screen.findByText(/not signed/);
+  const items = document.querySelectorAll(".pc-item");
+  expect(items.length).toBeGreaterThan(3);
+  items.forEach((el) => expect(el.classList.contains("plain")).toBe(true));
+  expect(readFileSync("src/film.css", "utf8")).toMatch(/\.pc-item\.plain\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+});
+
+test("the film-kind cards flow to the space they have (a narrow side panel gets one column)", () => {
+  expect(readFileSync("src/film.css", "utf8")).toMatch(/\.fl-modes\s*\{[^}]*auto-fit/);
+});
