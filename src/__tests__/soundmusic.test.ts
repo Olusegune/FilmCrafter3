@@ -195,7 +195,8 @@ describe("Stage E (lanes and mixing)", () => {
     const s = rd("src/Studio.tsx");
     expect(s).toContain("const cueKinds = !edit || compact || !voiceFilm ? [] : cueLaneKinds(cueData.list);");
     expect(s).toContain("<CueLanes dir={voiceFilm}");
-    expect(s).toContain("+ cueH : 28 + 18");
+    expect(s).toContain('const cueShown = on.has("sound") ? cueKinds : [];');            // and only when the Planned sound lane is shown (timeline density)
+    expect(s).toContain("voices: voiceH, sound: cueH }");                                  // the room the planned sound takes is in the lane stack (studiolayout.test.ts proves the stacking)
   });
   it("a clip is moved or adjusted without touching the sound file, and a muted cue is only left out of the film", () => {
     const c = rd("src/CueLanes.tsx");
