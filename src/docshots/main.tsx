@@ -267,6 +267,9 @@ const makeStatus = { render_dir: DIR, active: 1, synced: true, soundtrack: { kin
     mkShot("S01-02", 1, "Sarah speaks to John", "over the shoulder", 4.5, "s3.png", "s3.png", true), mkShot("S01-03", 1, "John speaks to Sarah", "over the shoulder", 3, "s4.png", null),
     mkShot("S01-04", 1, "A detail that matters: letter", "insert", 3, "s5.png", null), mkShot("S02-01", 2, "Show where we are: Platform", "establishing", 4, null, null), mkShot("S02-02", 2, "Sarah speaks", "close-up", 3, null, null)] };
 
+/** A finished film, as the export would return it. */
+const EXPORT_BASE = (a: unknown) => { const v = (a as { preset?: string }).preset === "vertical"; const dr = (a as { dir?: string }).dir === "f-draft"; return ({ path: v ? "C:/Films/Last Train/exports/Last Train - TikTok - 2026-11-05 1010.mp4" : "C:/Films/Last Train/exports/Last Train - YouTube - 2026-11-05 1009.mp4", preset: v ? "TikTok / Reels 9:16" : "YouTube 16:9", width: v ? 1080 : 1920, height: v ? 1920 : 1080, fps: 24, duration: 144.5, shots: 6, rendered: 6, draft: dr, loudness: null, check: null, overlays: 0, captions: 0, subtitles: null }); };
+
 // ---------------------------------------------------------------- the made-up backend
 mockWindows("main");
 mockIPC((cmd, a) => {
@@ -406,7 +409,8 @@ mockIPC((cmd, a) => {
       if (act === "masters") return { masters: {} };
       return { shot: "S01-04", ref: "project:keyframes/S01-04.png", report: rep };
     }
-    case "export_project": { const v = (a as { preset?: string }).preset === "vertical"; const dr = (a as { dir?: string }).dir === "f-draft"; return { path: v ? "C:/Films/Last Train/exports/Last Train - TikTok - 2026-11-05 1010.mp4" : "C:/Films/Last Train/exports/Last Train - YouTube - 2026-11-05 1009.mp4", preset: v ? "TikTok / Reels 9:16" : "YouTube 16:9", width: v ? 1080 : 1920, height: v ? 1920 : 1080, fps: 24, duration: 144.5, shots: 6, rendered: 6, draft: dr, loudness: null, check: null, overlays: 0, captions: 0, subtitles: null }; }
+    case "export_latest": return (a as { dir?: string }).dir === "f-draft" ? null : { path: "C:/Films/Last Train/exports/Last Train - YouTube - 2026-11-04 1740.mp4", name: "Last Train - YouTube - 2026-11-04 1740.mp4", bytes: 412_000_000, modified: 1793814000, draft: false, delivery: ["C:/Films/Last Train/exports/Last Train - YouTube - 2026-11-04 1740 - Master.mov"] };
+    case "export_project": { (window as unknown as { __lastExport?: unknown }).__lastExport = a; const q = (a as { quality?: string | null }).quality; if (q && q !== "large") { const master = q === "master"; return { ...EXPORT_BASE(a), delivery: { path: `C:/Films/Last Train/exports/Last Train - YouTube - 2026-11-05 1009 - ${master ? "Master.mov" : q === "small" ? "Small.mp4" : "Medium.mp4"}`, quality: master ? "Master" : q === "small" ? "Small" : "Medium", same_as_film: false, audio: master ? "Lossless (24-bit PCM)" : "AAC 192 kbps", audio_from: "the film's sound mix", container: master ? "mov" : "mp4", info: { seconds: 144.5, video: master ? "prores" : "h264", audio: master ? "pcm_s24le" : "aac", audio_hz: 48000, w: 1920, h: 1080, bytes: master ? 5_600_000_000 : 190_000_000 } } }; } return EXPORT_BASE(a); }
     case "cost_forecast": { const part = (label: string, shots: number, usd: number | null) => ({ label, provider: "fal.ai", shots, usd, unknown: usd === null ? shots : 0, connected: usd !== null }); return { shots: 6, need_keyframes: 2, need_video: 5, seconds_per_video: 140, note: "One try per shot, from published prices. Retries and extra options cost more; check the price shown before each render.", tiers: [{ id: "cheap", name: "Lowest cost", pictures: part("FLUX.2 Klein", 2, 0.03), video: part("Vidu Q3 Turbo", 5, 1.54), usd: 1.57, unknown: 0 }, { id: "balanced", name: "Balanced", pictures: part("Seedream 4.5", 2, 0.08), video: part("MiniMax Hailuo 2.3", 5, 1.96), usd: 2.04, unknown: 0 }, { id: "best", name: "Best quality", pictures: part("GPT Image 2.5 Flare", 2, null), video: part("Seedance 2", 5, 7.6), usd: 7.6, unknown: 2 }] }; }
     case "golden": return { video: ["S01-01", "S01-02"], still: [], none: [], stale: [] };
     case "key_status": if (new URLSearchParams(location.search).get("nokeys")) return { openai: false, fal: false, kie: false, google: false, elevenlabs: false };
@@ -928,7 +932,7 @@ const scenes: Record<string, () => ReactNode> = {
   agentintake: () => <AgentStudio project={{ dir: DIR, ...(renderFixture as object), directed: null, jobs: reviewJobs.slice(0, 3), keyframes: {}, concepts: null, treatment: null, song_path: DIR + "/soundtrack.wav", doc: null } as never} onHome={noop} onManual={noop} />,
   directorstyle: () => <DirectorStyleSheet dir={DIR} onClose={noop} />,
   fidelity: () => <FidelitySheet dir="f1" shot="S01-04" onClose={noop} onChanged={noop} />,
-  exportsheet: () => <ExportSheet dir="f1" projectAspect="16:9" shots={6} rendered={6} onClose={noop} />,
+  exportsheet: () => <ExportSheet dir="f1" projectAspect="16:9" shots={6} rendered={6} seconds={144.5} onClose={noop} />,
   exportdraft: () => <ExportSheet dir="f-draft" projectAspect="16:9" shots={6} rendered={3} onClose={noop} />,
   guide: () => <FirstFilm dir={DIR} pro={true} onGo={noop} onClose={noop} progress={{ story: { kind: "screenplay", locked: true, as_is: true }, cast: { characters: 2, places: 2, pictures: 2, style: true }, shots: { count: 6, edited: 1 }, make: { shots: 6, storyboard: 6, keyframe: 6, video: 6 } }} />,
   layerclip: () => <div style={{ width: 380, padding: 16 }} className="glass"><LayersPanel dir={MIXCLIPDIR} selected="l6" onSelect={noop} onClose={noop} time={3} docked /></div>,

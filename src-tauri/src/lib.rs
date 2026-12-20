@@ -3050,15 +3050,56 @@ async fn cost_forecast(app: AppHandle, target: String) -> Result<Value, String> 
 // ---------- export ----------
 
 #[tauri::command]
-async fn export_project(app: AppHandle, dir: String, preset: String, window: Option<Vec<f64>>) -> Result<Value, String> {
+#[allow(clippy::too_many_arguments)]   // the command's arguments are the frontend's call signature
+async fn export_project(app: AppHandle, dir: String, preset: String, window: Option<Vec<f64>>,
+                        quality: Option<String>, audio: Option<String>, fit: Option<String>, focus: Option<f64>) -> Result<Value, String> {
     let dir = project_dir(&dir)?.to_string_lossy().to_string();
+    let delivery = delivery_args(quality.as_deref(), audio.as_deref(), fit.as_deref(), focus)?;
     tauri::async_runtime::spawn_blocking(move || {
         let mut args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.export".into(), dir, "--preset".into(), preset];
+        args.extend(delivery);
         if let Some(w) = window.filter(|w| w.len() == 2 && w.iter().all(|x| x.is_finite())) {   // a preview: only that part of the film
             args.push("--window".into());
             args.push(format!("{},{}", w[0], w[1]));
         }
         run_engine_result(&app, "export", &args, &[])
+    }).await.map_err(err)?
+}
+
+/// The delivery choices of an export (quality, sound, how a take is fitted to the frame) as engine arguments. Each is checked against a fixed list here, so nothing but a known word reaches the engine.
+fn delivery_args(quality: Option<&str>, audio: Option<&str>, fit: Option<&str>, focus: Option<f64>) -> Result<Vec<String>, String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut pick = |flag: &str, v: Option<&str>, allowed: &[&str], what: &str| -> Result<(), String> {
+        if let Some(v) = v.map(str::trim).filter(|v| !v.is_empty()) {
+            if !allowed.contains(&v) {
+                return Err(format!("Choose {what} from the list."));
+            }
+            out.push(flag.into());
+            out.push(v.into());
+        }
+        Ok(())
+    };
+    pick("--quality", quality, &["small", "medium", "large", "master"], "a quality")?;
+    pick("--audio", audio, &["aac128", "aac192", "aac256", "aac320", "pcm24"], "a sound quality")?;
+    pick("--fit", fit, &["fill", "blur"], "how to fit the picture")?;
+    if let Some(f) = focus {
+        if !f.is_finite() || !(0.0..=1.0).contains(&f) {
+            return Err("The crop position must be between 0 and 1.".into());
+        }
+        out.push("--focus".into());
+        out.push(format!("{f:.3}"));
+    }
+    Ok(out)
+}
+
+/// The newest finished film of a render project, with the delivery files made beside it (reads only).
+#[tauri::command]
+async fn export_latest(app: AppHandle, dir: String) -> Result<Value, String> {
+    let dir = project_dir(&dir)?.to_string_lossy().to_string();
+    let data = serde_json::json!({ "project": dir }).to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.deliver".into(), "latest".into(), "--data".into(), data];
+        run_engine_result(&app, "deliver", &args, &[])
     }).await.map_err(err)?
 }
 
@@ -3173,7 +3214,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
-            queue_render, confirm_spend, confirm_action, resolve_job, export_project, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
+            queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, recover_film, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
@@ -3534,5 +3575,25 @@ mod tests {
     fn engine_python_exists() {
         let Some((_, py)) = dev_engine() else { return }; // CI / installed layouts have no dev venv
         assert!(py.exists(), "engine venv missing at {:?}", py);
+    }
+}
+
+#[cfg(test)]
+mod delivery_args_tests {
+    use super::delivery_args;
+
+    #[test]
+    fn known_words_pass_and_nothing_else() {
+        let a = delivery_args(Some("master"), Some("pcm24"), Some("blur"), Some(0.25)).unwrap();
+        assert_eq!(a, ["--quality", "master", "--audio", "pcm24", "--fit", "blur", "--focus", "0.250"]);
+        assert!(delivery_args(None, None, None, None).unwrap().is_empty());
+        assert!(delivery_args(Some(""), Some(" "), None, None).unwrap().is_empty());
+        for bad in [Some("huge"), Some("--force"), Some("small; calc")] {
+            assert!(delivery_args(bad, None, None, None).is_err());
+        }
+        assert!(delivery_args(None, Some("mp3"), None, None).is_err());
+        assert!(delivery_args(None, None, Some("stretch"), None).is_err());
+        assert!(delivery_args(None, None, None, Some(1.5)).is_err());
+        assert!(delivery_args(None, None, None, Some(f64::NAN)).is_err());
     }
 }

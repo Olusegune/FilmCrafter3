@@ -236,8 +236,14 @@ def native_track(d: str, clips: list[tuple[float, float, str]], duration: float,
     return {"path": out, "with_sound": used, "silent": len(clips) - used}
 
 
-def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cut_override: dict | None = None) -> dict:
-    """The film. `window` (seconds, start and end): only that part, drawn with its layers, captions and the sound for it (a preview)."""
+def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cut_override: dict | None = None, fit: str = "fill", focus: float = 0.5) -> dict:
+    """The film. `window` (seconds, start and end): only that part, drawn with its layers, captions and the sound for it (a preview).
+    `fit` and `focus`: how a take that is not the frame's shape is shaped to it (deliver.reframe_filter): cropped to fill, the crop placed sideways by `focus` (a shot's own reframe in a
+    portrait version comes first), or kept whole over a blurred copy of itself ("blur")."""
+    from . import deliver
+    if fit not in ("fill", "blur"):
+        raise SystemExit("Choose how to fit the picture: fill or blur.")
+    look_at = min(1.0, max(0.0, float(focus)))               # the whole film's crop position (each shot's own is `focus` in the loop below)
     preset = PRESETS[preset_key]
     project = _read(os.path.join(d, "project.json"), {})
     animatic = preset_key == "animatic"
@@ -326,8 +332,10 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     next_of = {a[1]["id"]: b[1]["id"] for a, b in zip(shot_segs, shot_segs[1:])}
     portrait = h > w
     from . import presets as _presets
-    focus_of = (lambda sid: _presets.reframe_for(d, sid)) if portrait else (lambda sid: 0.5)       # a portrait version of a wide film keeps the part of each shot you chose; the middle by default
-    fill_for = lambda f: (f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}" if abs(f - 0.5) < 0.0005 else f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}:x=(iw-{w})*{f:.3f}:y=(ih-{h})/2") + f",setsar=1,fps={FPS},format=yuv420p"
+    def focus_of(sid: str) -> float:                        # a portrait version of a wide film keeps the part of each shot you chose; otherwise where the export was asked to look (the middle by default)
+        own = _presets.reframe_for(d, sid) if portrait else 0.5
+        return own if abs(own - 0.5) >= 0.0005 else look_at
+    fill_for = lambda f: deliver.reframe_filter(w, h, fit, f) + f",fps={FPS},format=yuv420p"
     vf_fill = fill_for(0.5)
     # every part is labelled the same way (HD colour, studio range): parts labelled differently made players and ffmpeg re-set themselves where one met the next
     enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-an"]
@@ -370,7 +378,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
             creative = grading.filter_for(d, sh["id"], sc.get("number") if sc else None)
             grade = ",".join(x for x in (grade, creative) if x)
         key = _sha1(json.dumps([ENCODING, grade, kind, sh and sh["id"], src, src and os.path.getmtime(src), frames, w, h, tin, tout, tin_s, tout_s, motion, own_clip, drift, parts[-1] if tin not in ("cut", "black", "white") and parts else None,
-                                       sh and (sh.get("visual_prompt") or sh.get("beats")), *(["trim", src_in] if src_in else []), *(["focus", focus] if focus != 0.5 else [])], default=str).encode()).hexdigest()[:12]
+                                       sh and (sh.get("visual_prompt") or sh.get("beats")), *(["trim", src_in] if src_in else []), *(["focus", focus] if focus != 0.5 else []), *(["fit", fit] if fit != "fill" else [])], default=str).encode()).hexdigest()[:12]
         out = os.path.join(work, f"{i:04d}_{key}.mp4")
         if not os.path.exists(out):
             try:
@@ -490,7 +498,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     except Exception as e:
         check = {"ok": None, "checked": False, "findings": [{"level": "note", "what": f"The finished film could not be checked ({type(e).__name__})."}]}
     emit(event="progress", stage="done", progress=1.0)
-    return {"path": out_path, "preset": preset["label"], "width": w, "height": h, "fps": FPS,
+    return {"path": out_path, "audio_source": song if song and os.path.isfile(song) else None, "fit": fit, "preset": preset["label"], "width": w, "height": h, "fps": FPS,
             "duration": duration, "shots": shot_count, "rendered": rendered, "draft": rendered < shot_count, "loudness": loud, "check": check,
             **({"voiceovers": voiced["recordings"]} if voiced else {}),
             **({"audio_cues": planned["cues"], "audio_cues_skipped": planned.get("skipped", []), "audio_ducked": planned.get("ducked", False)} if planned and planned.get("path") else {}),
@@ -541,12 +549,32 @@ def main(argv: list[str]) -> int:
     p.add_argument("project")
     p.add_argument("--preset", choices=list(PRESETS), default="youtube")
     p.add_argument("--window", help="start,end in seconds: export only that part (a preview)")
+    from . import deliver
+    p.add_argument("--quality", choices=list(deliver.profiles()["qualities"]), help="the delivery quality: small, medium, large (the film as made) or master (ProRes with lossless sound)")
+    p.add_argument("--audio", choices=list(deliver.profiles()["audio"]), help="the sound quality of the delivery file (its own choice, whatever the picture's quality)")
+    p.add_argument("--platform", choices=list(deliver.profiles()["platforms"]), help="a platform's profile (youtube, tiktok, reels...): its frame shape and quality, unless you give them")
+    p.add_argument("--fit", choices=["fill", "blur"], default="fill", help="fill: crop to the frame; blur: keep the whole picture over a blurred copy")
+    p.add_argument("--focus", type=float, default=0.5, help="where a crop sits sideways, 0 (left) to 1 (right)")
     a = p.parse_args(argv)
     try:
         win = tuple(float(x) for x in a.window.split(",")) if a.window else None
         if win and len(win) != 2:
             raise SystemExit("Give the preview as start,end in seconds.")
-        emit(event="result", data=build(a.project, "preview" if win and a.preset == "youtube" else a.preset, win))
+        if not 0.0 <= a.focus <= 1.0:
+            raise SystemExit("The crop position must be between 0 and 1.")
+        quality, preset = a.quality, a.preset
+        if a.platform:
+            prof = deliver.platform(a.platform, preset_for((_read(os.path.join(a.project, "project.json"), {}) or {}).get("aspect_ratio")))
+            quality = quality or prof["quality"]
+            preset = prof["preset"] if "--preset" not in argv else preset
+        result = build(a.project, "preview" if win and preset == "youtube" else preset, win, fit=a.fit, focus=a.focus)
+        if (quality or a.audio) and not win and preset not in ("animatic", "preview"):
+            emit(event="progress", stage="making the delivery file", progress=0.995)
+            try:
+                result["delivery"] = deliver.make(result["path"], result.get("audio_source"), quality or "large", a.audio, result["duration"])
+            except Exception as e:                             # noqa: BLE001  (the film itself is made: a failed delivery file does not undo that)
+                result["delivery_error"] = f"The {quality or 'large'} file could not be made ({type(e).__name__}: {e}). The film itself is fine."
+        emit(event="result", data=result)
     except SystemExit as e:
         emit(event="error", message=str(e))
         return 1
