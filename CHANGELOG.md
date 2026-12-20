@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+- The packaged app refused the film-look calls (kind of film: Live action, Anime, 2D Cartoon, Stylized 3D), so the picker never showed. The film door now allows them.
+- Video Director and the other new advice screens said "That isn't a FilmCrafter film" when opened from the Studio, which holds the film's render folder. They now find the film from either folder.
+- New test: every film action a screen uses must be allowed by the Rust side (the mock-backend tests cannot see that).
+
+## Unreleased
+
 Fixed:
 - **Kie.ai stopped listing Seedance 2** (December 2026). Simple Mode on Kie.ai now uses **Kling 3.0 Omni**, which also works from your character and place references. Asking for Seedance by name uses fal.ai when you have a key, and otherwise says Kie.ai no longer lists it.
 - A Kie.ai model that Kie no longer lists is never sent; the message names it, says nothing was sent or charged, and points to Routing.
