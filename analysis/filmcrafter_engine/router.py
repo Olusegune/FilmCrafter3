@@ -127,9 +127,17 @@ def route(family: str | None, provider: str | None = None, kind: str = "video") 
             raise SystemExit(f"{fam['label']} isn't available on {PROVIDER_NAMES[provider]}. "
                              f"Try: {', '.join(PROVIDER_NAMES[p] for p in carriers)}.")
         carriers = [provider]
+    gone = []
     for p in carriers:
         if available(p):
+            if p == "kie" and render.kie_listed(fam[p]) is False:     # Kie.ai no longer lists it: try the next provider rather than send it there
+                gone.append(p)
+                continue
             return {"provider": p, "model": fam[p], "label": fam["label"], "verified": VERIFIED.get((p, fam[p]))}
+    if gone:
+        others = [PROVIDER_NAMES[p] for p in carriers if p not in gone]
+        raise SystemExit(f"Kie.ai no longer lists {fam['label']}, so it can't be made there. "
+                         + (f"Add a {' or '.join(others)} key in Settings to use it, or choose another model." if others else "Choose another model."))
     raise SystemExit(f"{fam['label']} needs a {' or '.join(PROVIDER_NAMES[p] for p in carriers)} key in Settings.")
 
 

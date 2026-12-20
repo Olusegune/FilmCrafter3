@@ -212,6 +212,7 @@ export function RenderPanel({ dir, shot, jobs, director, keys, onQueued, onSetti
 
       {renderedOnce && <p className="dim" style={{ fontSize: 12 }}>
         A new render is added as another version. The take in the video stays until you choose another in Takes above (press “Use this take in the video”).</p>}
+      {manifest?.stale && manifest.note && <p className="dim render-stale" role="note">{manifest.note}</p>}
       {problems.length > 0 && <div className="problems" role="alert">
         <b>This model can't render this shot yet</b>
         <ul>{problems.map((p) => <li key={p}>{p.split(":")[0]}</li>)}</ul>

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Fixed:
+- **Kie.ai stopped listing Seedance 2** (December 2026). Simple Mode on Kie.ai now uses **Kling 3.0 Omni**, which also works from your character and place references. Asking for Seedance by name uses fal.ai when you have a key, and otherwise says Kie.ai no longer lists it.
+- A Kie.ai model that Kie no longer lists is never sent; the message names it, says nothing was sent or charged, and points to Routing.
+- When Kie.ai or fal.ai can't be reached, a model's saved settings are still used, with a note saying they are more than a week old, instead of the render stopping. A model list that fails to load is no longer mistaken for every model being withdrawn.
+
 New:
 - **Delivery**, in the Export sheet: choose **Small**, **Medium**, **Large** (the film as made, not encoded again) or **Master** (ProRes 422 HQ with 24-bit lossless sound, in a .mov). The extra file is written beside the film and never replaces anything; a name already there gets a number. Adapted from PulseFrame 1.126.
 - **Sound is its own choice**: AAC 128 to 320 kbps, or lossless, whatever the picture's size. A compressed copy is made from the film's sound mix itself, once, not from the film's AAC, and nothing levels, squeezes or limits the dialogue or music.
