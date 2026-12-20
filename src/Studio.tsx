@@ -9,7 +9,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { toggleShotSound } from "./ShotSound";
 import { Palette, type Command } from "./Palette";
 import { PlayerOverlays } from "./PlayerOverlays";
-import { api, errorText, fmtTime, type BoardShot, type FilmProgress, type LoadedProject, type Plan, type Scene, type Shot, type SongMap } from "./api";
+import { api, errorText, fmtTime, type FilmLook, type FilmStatus, type BoardShot, type FilmProgress, type LoadedProject, type Plan, type Scene, type Shot, type SongMap } from "./api";
 import * as I from "./icons";
 import { ACTIVE_STATES, ConfirmRender, defaultProvider, JobChip, latestJobs, RenderPanel } from "./Render";
 import { AUTO_MODEL, type Job, type KeyStatus, type Overlay, type ShotHistory, type StyleBibleRead } from "./api";
@@ -102,6 +102,11 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   });
   const chooseWorkspace = (next: "agent" | "manual") => { setWorkspace(next); try { localStorage.setItem(`fc-workspace:${project.dir}`, next); } catch { /* private storage */ } };
   const map = project.song_map;
+  const [filmLook, setFilmLook] = useState<FilmLook | null>(null);          // the film's kind (Anime or 2D Cartoon) and look, shown beside its title in every stage
+  useEffect(() => {
+    if (!(project.project as { film?: boolean }).film) { setFilmLook(null); return; }
+    api.film<FilmStatus>("status", filmDirOfRender(project.dir)).then((f) => setFilmLook(f.film_look ?? null)).catch(() => setFilmLook(null));
+  }, [project.dir]);   // eslint-disable-line react-hooks/exhaustive-deps
   const plan: Plan | null = project.directed ?? project.production;
   const scenes = plan?.scenes ?? [];
   const planShots = useMemo(() => scenes.flatMap((s) => s.shots), [scenes]);
@@ -625,7 +630,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       <main className="center">
         <header className="topbar" ref={barRef}>
           <div>
-            <div className="title">{project.project.title}</div>
+            <div className="title">{project.project.title}{filmLook && filmLook.mode !== "live" && <span className="film-look-chip" title={filmLook.words}>{filmLook.name} · {filmLook.look}</span>}</div>
             {map && <div className="meta num">{isFilm ? "" : `${Math.round(map.bpm)} BPM · `}{fmtTime(map.duration)} · {shots.length} shots
               {isFilm ? " · Film" : project.directed ? " · Directed" : plan ? " · Planned from script" : ""}</div>}
           </div>

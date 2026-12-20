@@ -4,6 +4,7 @@
 
 ## Direct a scene
 
+0. **Choose the kind of film once.** On New film (or the Anime film and 2D Cartoon film buttons on Home) pick *Anime* or *2D Cartoon* and a look. It is written into Rules & style, so Cast, World, shots and new pictures start from it, and the Action scene below opens in the same look. Change it later in Story → Kind of film; pictures already made are not redrawn.
 1. Start with a copy of a screenplay. Seed Cast and break down the shots. In Shots → Action scene choose Anime or 2D Cartoon. Classic action remains available. Pick a scene, a look, and a recipe. List up to four people across the two sides, leads first. Give cartoon performers a prop.
 2. Select a beat. Edit action, duration and exposure at 24 fps. Use Performance, camera and effects to direct acting, dialogue, motion, framing and intensity. Save the beat. Dialogue is written to the shot contract. Use the existing Voice tools after applying shots. Board movies are silent.
 3. Optionally confirm Use look across project. This changes the project Bible style and notes. Existing pictures remain unchanged. Sync again to refresh the render project. Individual shot and scene overrides still apply. The 40 WebP illustrations are selectable previews, not automatic provider image references.

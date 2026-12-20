@@ -113,3 +113,17 @@ def test_the_command_line_actions_the_app_uses(tmp_path, capsys):
     res = json.loads(capsys.readouterr().out.strip().splitlines()[-1])["data"]
     assert res["film_look"]["look"] == "Sketchbook" and res["film_look_note"] == ""
     assert story.main(["set_film_look", d, "--data", json.dumps({"mode": "nope"})]) == 1
+
+
+def test_the_look_travels_with_the_film_to_another_computer(tmp_path):
+    from filmcrafter_engine import packer
+    (tmp_path / "here").mkdir()
+    src = film(tmp_path / "here", {"mode": "anime", "look": "Samurai Ink"})
+    packed = packer.pack(src, str(tmp_path / "Roof.filmpack"))
+    there = tmp_path / "there"
+    there.mkdir()
+    opened = packer.unpack(packed["path"], str(there))
+    d = opened.get("dir") or opened.get("path")
+    assert AS.film_look(d)["mode"] == "anime" and AS.film_look(d)["look"] == "Samurai Ink"
+    assert "Dry brush edges" in picture_look(d)["prompt"]                       # and the pictures there are still asked for in that look
+    assert bible.load(d)["style"]["look"] == bible.load(src)["style"]["look"]
