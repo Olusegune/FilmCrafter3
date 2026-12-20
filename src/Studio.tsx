@@ -83,6 +83,11 @@ import { LookPlace } from "./LookPlace";
 import { RenderingShading } from "./RenderingShading";
 import { Coverage } from "./Coverage";
 import { Batches } from "./Batches";
+import { WorkspaceMenu } from "./WorkspaceMenu";
+import { NextStep } from "./NextStep";
+import { stageBadge } from "./storyView";
+import { DENSITIES, DENSITY_NOTE, EDIT_ONLY, LANES, WORKSPACES, activeWorkspace, densityLabel, densityOf, idlePreview, laneStack, neighbours, readLanes, shotTrail, timelineMode, toggleLane, writeLanes,
+         type Density, type LaneId, type Layout, type Near } from "./studioLayout";
 
 type Selection = { kind: "shot"; id: string } | { kind: "section"; index: number } | null;
 
@@ -131,8 +136,16 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const [timelineOpen, setTimelineOpenState] = useState(() => readFlag("pf-timeline", true));     // the timeline can be put away to give the video the room; remembered
   const setTimelineOpen = (v: boolean | ((x: boolean) => boolean)) => setTimelineOpenState((cur) => { const n = typeof v === "function" ? v(cur) : v; writeFlag("pf-timeline", n); return n; });
   const needsRef = useRef<ReadonlySet<string>>(new Set());                                  // the shots that need a look, for the key handler
-  const [tlCompact, setTlCompactState] = useState(() => !!readLayout(project.dir).compact);     // compact timeline, remembered for this project
-  const setTlCompact = (v: boolean | ((x: boolean) => boolean)) => setTlCompactState((cur) => { const n = typeof v === "function" ? v(cur) : v; writeLayout(project.dir, { compact: n }); return n; });
+  // the lanes the timeline shows (its density), remembered for this film; Compact is one of them, so the old Compact switch (and Ctrl+Shift+J) goes between Compact and the lanes shown before it
+  const [lanes, setLanesState] = useState<LaneId[]>(() => readLanes(project.dir, !!readLayout(project.dir).compact));
+  const setLanes = (next: LaneId[]) => { setLanesState(next); writeLanes(project.dir, next); if (readLayout(project.dir).compact) writeLayout(project.dir, { compact: false }); };
+  const lanesBefore = useRef<LaneId[] | null>(null);
+  const tlCompact = densityOf(lanes) === "compact";
+  const setTlCompact = (v: boolean | ((x: boolean) => boolean)) => {
+    const n = typeof v === "function" ? v(tlCompact) : v;
+    if (n === tlCompact) return;
+    if (n) { lanesBefore.current = lanes; setLanes([...DENSITIES.compact]); } else setLanes(lanesBefore.current ?? [...DENSITIES.full]);
+  };
   const [tlEdit, setTlEditState] = useState(() => !!readLayout(project.dir).edit);               // the full, flexible timeline (Edit) or the calm Film strip (the default), remembered for this project
   const setTlEdit = (v: boolean) => { setTlEditState(v); writeLayout(project.dir, { edit: v }); };
   const [error, setError] = useState("");
@@ -517,12 +530,13 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [toggle, seek, time, focus, setFocusMode, shots, map, plan, layersOpen, layerSel, cutLane]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [toggle, seek, time, focus, setFocusMode, shots, map, plan, layersOpen, layerSel, cutLane, lanes]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const current = shots.find((s) => time >= s.start && time < s.end) ?? null;
   const shown = shotToShow(shots, sel?.kind === "shot" ? sel.id : null, time) ?? current;       // the shot under the playhead: a selection must never hold the picture while you scrub
   const selShotId = sel?.kind === "shot" ? sel.id : null;
-  useEffect(() => {                                                    // choosing a shot elsewhere (the inspector, a list) puts the playhead on it, so the picture and the time agree
+  const idle = plan ? idlePreview(shots, boardShot, selShotId, playing, !!shown) : null;     // past the last shot (after the film has played) the player shows a picture, labelled, not black
+  useEffect(() => {                                                   // choosing a shot elsewhere (the inspector, a list) puts the playhead on it, so the picture and the time agree
     if (!selShotId) return;
     const t = seekForSelection(shots, selShotId, timeRef.current);
     if (t !== null) seek(t);
@@ -580,6 +594,14 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       case "directorcam": setDcOpen(true); break;
     }
   };
+  // workspaces: a named arrangement of the panels above. Choosing one only opens and closes them (and the timeline's Film strip or Edit); Agent Studio is its own screen.
+  const layoutNow = { inspector, timeline: timelineMode(timelineOpen, tlEdit), agent: workspace === "agent" };
+  const applyLayout = (l: Layout) => {
+    setInspector(l.inspector);
+    setTimelineOpen(l.timeline !== "hidden");
+    if (l.timeline !== "hidden" && (l.timeline === "edit") !== tlEdit) setTlEdit(l.timeline === "edit");
+    chooseWorkspace(l.agent ? "agent" : "manual");
+  };
   const railProgress = useRailProgress(isFilm ? filmDirOfRender(project.dir) : null);
   const openShot = (id: string) => { if (workspace === "agent") chooseWorkspace("manual"); setSel({ kind: "shot", id }); setInspector(true); };
   const needs: Need[] = shotNeeds(shots, latest, takes, (id) => boardShot.get(id)?.keyframe_check).map((n) => ({
@@ -604,7 +626,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
               {isFilm ? " · Film" : project.directed ? " · Directed" : plan ? " · Planned from script" : ""}</div>}
           </div>
           {filmSwitch}
-          <button className="btn ghost" onClick={() => chooseWorkspace("agent")} title="Guided production with milestone approvals">Agent Studio</button>
+          <WorkspaceMenu active={activeWorkspace(layoutNow)} current={layoutNow} onApply={applyLayout} />
           <div className="grow" />
           {!(isFilm && narrowBar) && <div className="mode-toggle" role="group" aria-label="Mode">
             <button className={!director ? "on" : ""} onClick={() => setDirector(false)}>Simple</button>
@@ -669,6 +691,13 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           <button className="icon-btn" onClick={() => setTimelineOpen((v) => !v)} title={timelineOpen ? keyText("Hide the timeline (Ctrl+J)") : keyText("Show the timeline (Ctrl+J)")} aria-label={timelineOpen ? "Hide the timeline" : "Show the timeline"} aria-pressed={timelineOpen}><I.PanelBottom /></button>
           <button className="icon-btn" onClick={() => setInspector((v) => !v)} title="Inspector" aria-label="Toggle inspector"><I.Panel /></button>
         </header>
+        {isFilm && plan && !focus && <NextStep dir={filmDirOfRender(project.dir)} stage={`Studio${stageBadge("make", railProgress) ? ` · ${stageBadge("make", railProgress)}` : ""}`}
+                                               refresh={`${jobs.filter((j) => j.state === "ready").length}-${Object.keys(pendingKf).length}-${shots.length}`} onGo={(it) => {
+          if (it.go === "export") setExporting(true);
+          else if (it.go === "voice") { setVoiceShot(it.shot ?? undefined); setVoiceOpen(true); }
+          else if (it.go === "make" && it.shot) openShot(it.shot);
+          else if (onFilm) onFilm(it.go === "portraits" ? "cast" : it.go === "soundplan" ? "shots" : it.go);
+        }} onPolish={() => polishNext(["smart", "color", "motion"])} />}
         {!plan && <EmptyArt id="fc-studio" className="empty"><p>This film has no shots yet. Make them in the film's Shots step, then open the Studio again.</p></EmptyArt>}
         <div className="viewer-wrap" style={plan ? undefined : { display: "none" }}>
           <div className="stage">
@@ -681,6 +710,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
               shown && boardShot.get(shown.id)?.keyframe ? <img className="clip" alt="" src={api.mediaUrl(`${project.dir}/${boardShot.get(shown.id)!.keyframe}`)} /> : null}
             {shown ? <Storyboard shot={shown} scene={scenes.find((s) => s.number === shown.scene)} job={latest.get(shown.id)}
                                  hidden={!!boardShot.get(shown.id)?.preview || !!boardShot.get(shown.id)?.keyframe} /> :
+              idle ? <><img className="clip" alt="" src={api.mediaUrl(`${project.dir}/${idle.src}`)} /><span className="viewer-idle" role="note">Preview: shot {idle.id} {idle.what}, not playing</span></> :
               <div className="empty">{isFilm ? "Press play to preview the film" : plan ? "Press play to preview the song map" : "Add a script or press Direct My Video to plan shots"}</div>}
             <PlayerOverlays dir={project.dir} time={time} playing={playing} beat={beatGrid(map)} accents={map?.accents} selected={layersOpen ? layerSel : null} onSelect={layersOpen ? setLayerSel : undefined} />
             <div className="subtitle" style={{ opacity: lyric ? 1 : 0 }}>{lyric?.text ?? ""}</div>
@@ -712,7 +742,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         {layersOpen && <LayersPanel docked dir={project.dir} time={time} selected={layerSel} onSelect={setLayerSel} onFocus={setFocusLayer} onClose={() => { setLayersOpen(false); setLayerSel(null); setFocusLayer(null); }} />}
         <div className="insp-host" style={layersOpen ? { display: "none" } : { display: "contents" }}>
         <Inspector key={histTick} sel={sel} shots={shots} scenes={scenes} map={map} plan={plan} director={director} project={project}
-                   onClose={() => setSel(null)} lookLabel={lookName(styles, look)} onLook={() => setLookOpen(true)}
+                   onClose={() => setSel(null)} onSelect={setSel} lookLabel={lookName(styles, look)} onLook={() => setLookOpen(true)}
                    renderPanel={(s: Shot): ShotTabs => {
                      const pj = jobs.filter((j) => j.plan === planName && j.shot_id === s.id && j.state !== "dismissed");
                      const vid = pj.filter((j) => j.kind !== "image");
@@ -757,7 +787,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       </aside>
 
       {!timelineOpen && <button className="tl-restore" onClick={() => setTimelineOpen(true)} aria-label="Show the timeline" title={keyText("Show the timeline (Ctrl+J)")}><I.PanelBottom size={14} /> Show the timeline <span className="dim num">{fmtTime(time)}{map ? ` / ${fmtTime(map.duration)}` : ""}</span></button>}
-      {timelineOpen && <Timeline key={project.dir} edit={tlEdit} onEdit={setTlEdit} compact={tlCompact} onCompact={() => setTlCompact((v) => !v)} map={map} time={time} sel={sel} flagged={flagged} dir={project.dir} board={cutBoard} boardOrigin={cutBoardOrigin} cut={cutState} onSuggest={() => setSmartOpen(true)} onMotion={() => setMotionOpen(true)} thumbs={thumbs} want={want}
+      {timelineOpen && <Timeline key={project.dir} edit={tlEdit} onEdit={setTlEdit} compact={tlCompact} onCompact={() => setTlCompact((v) => !v)} lanes={lanes} onLanes={setLanes} map={map} time={time} sel={sel} flagged={flagged} dir={project.dir} board={cutBoard} boardOrigin={cutBoardOrigin} cut={cutState} onSuggest={() => setSmartOpen(true)} onMotion={() => setMotionOpen(true)} thumbs={thumbs} want={want}
                 layerSel={layerSel} onLayerSelect={(id) => { setLayerSel(id); if (id) setLayersOpen(true); }} onBoardChanged={reloadBoard}
                 onOpen={(id) => setViewing(id)}
                 onSeek={seek} onSelect={(s) => { setSel(s); if (s?.kind === "shot") { const sh = shots.find((x) => x.id === s.id); if (sh) seek(sh.start); } }} />}
@@ -857,6 +887,8 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
           isFilm && plan && { id: "batches", label: "Run shots as a batch", hint: "Inside a spending limit you sign, with the price first", run: () => setBatchesOpen(true) },
           isFilm && onFilm && { id: "refpackages", label: "Reference packages for characters", hint: "In Cast & World, on each character", run: () => onFilm("cast") },
           { id: "agent-studio", label: "Agent Studio", hint: "Guided production with milestone approvals", run: () => chooseWorkspace("agent") },
+          ...(["studio", "cinema", "editing"] as const).map((id) => ({ id: `workspace-${id}`, group: "View", label: `Workspace: ${WORKSPACES[id].label}`, hint: WORKSPACES[id].note, run: () => applyLayout(WORKSPACES[id].layout) })),
+          ...(timelineOpen ? (Object.keys(DENSITIES) as Exclude<Density, "custom">[]).map((d) => ({ id: `density-${d}`, group: "View", label: `Timeline: ${densityLabel(d)}`, hint: DENSITY_NOTE[d], run: () => setLanes([...DENSITIES[d]]) })) : []),
           plan && { id: "layers", label: layersOpen ? "Close the Layers panel" : "Open the Layers panel", hint: "Text, pictures, shapes drawn over the film", keys: "Y", run: () => setLayersOpen((v) => !v) },
           plan && { id: "motion", label: "Motion graphics", hint: "Titles, lower thirds, callouts and cards, added at the playhead", run: () => setMotionOpen(true) },
           plan && { id: "presets", label: "Presets", hint: "Stack a style, acting, editing, colour and delivery in one go; make a vertical version", run: () => setPresetsOpen(true) },
@@ -982,14 +1014,15 @@ function Storyboard({ shot, scene, job, hidden }: { shot: Shot; scene?: Scene; j
 
 // ---------------- inspector ----------------
 
-function Inspector({ sel, shots, scenes, map, plan, director, project, onClose, renderPanel, lookLabel, onLook }: {
+function Inspector({ sel, shots, scenes, map, plan, director, project, onClose, onSelect, renderPanel, lookLabel, onLook }: {
   sel: Selection; shots: Shot[]; scenes: Scene[]; map: SongMap | null; plan: Plan | null; director: boolean;
-  project: LoadedProject; onClose: () => void; renderPanel: (s: Shot) => ShotTabs; lookLabel: string; onLook: () => void;
+  project: LoadedProject; onClose: () => void; onSelect: (s: Selection) => void; renderPanel: (s: Shot) => ShotTabs; lookLabel: string; onLook: () => void;
 }) {
   if (sel?.kind === "shot") {
     const s = shots.find((x) => x.id === sel.id);
-    if (s) return <ShotInspector shot={s} scene={scenes.find((c) => c.number === s.scene)} director={director} onClose={onClose} project={project}
-                                 tabs={renderPanel(s)} />;
+    if (s) { const scene = scenes.find((c) => c.number === s.scene); const t = shotTrail(s, scene);
+      return <ShotInspector shot={s} scene={scene} director={director} onClose={onClose} project={project} tabs={renderPanel(s)}
+                            where={<WhereAmI film={t.film} parts={[{ label: t.scene, title: t.sceneTitle }, { label: t.shot }]} near={neighbours(shots, s.id)} onFilm={() => onSelect(null)} onShot={(id) => onSelect({ kind: "shot", id })} />} />; }
   }
   if (sel?.kind === "section" && map) {
     const sec = map.sections[sel.index];
@@ -998,6 +1031,7 @@ function Inspector({ sel, shots, scenes, map, plan, director, project, onClose, 
       <>
         <div className="inspector-head"><span className="t">{sec.group || sec.label}</span>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+        <WhereAmI film="Film" parts={[{ label: sec.group || sec.label }]} onFilm={() => onSelect(null)} />
         <div className="inspector-body">
           <div className="insp-section"><div className="kv">
             <span className="k">Time</span><span className="v num">{fmtTime(sec.start)} – {fmtTime(sec.end)}</span>
@@ -1058,8 +1092,27 @@ const ADVANCED: Tab[] = ["frames", "media"];
 const TAB_KEY = "pf-inspector-tab";
 const storedTab = (): Tab => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some((x) => x.id === t) ? (t as Tab) : "keyframe"; } catch { return "keyframe"; } };
 
-export function ShotInspector({ shot: s, scene, director, onClose, tabs, project }: {
-  shot: Shot; scene?: Scene; director: boolean; onClose: () => void; tabs: ShotTabs; project: LoadedProject;
+/**
+ * The line above the right-hand panel that says where you are (Film › Scene 3 › Shot S12). "Film" goes back to the film's own page; ‹ and › step to the shot before or after
+ * without going back to the timeline, and "4/23" says where this shot sits.
+ */
+export function WhereAmI({ film, parts, near, onFilm, onShot }: { film: string; parts: { label: string; title?: string }[]; near?: Near; onFilm: () => void; onShot?: (id: string) => void }) {
+  return (
+    <nav className="where" aria-label="Where you are">
+      <ol>
+        <li><button className="link" onClick={onFilm} title="Back to the film's own page">{film}</button></li>
+        {parts.map((p, i) => <li key={i} aria-current={i === parts.length - 1 ? "location" : undefined} title={p.title || undefined}><span>{p.label}</span></li>)}
+      </ol>
+      {near && onShot && near.of > 0 && <span className="where-step">
+        <button className="icon-btn" disabled={!near.prev} onClick={() => near.prev && onShot(near.prev)} aria-label="Previous shot" title={near.prev ? `Previous shot (${near.prev})` : "This is the first shot"}><I.ArrowLeft size={14} /></button>
+        <span className="num" aria-label={`Shot ${near.at} of ${near.of}`}>{near.at}/{near.of}</span>
+        <button className="icon-btn" disabled={!near.next} onClick={() => near.next && onShot(near.next)} aria-label="Next shot" title={near.next ? `Next shot (${near.next})` : "This is the last shot"}><I.ArrowRight size={14} /></button></span>}
+    </nav>
+  );
+}
+
+export function ShotInspector({ shot: s, scene, director, onClose, tabs, project, where }: {
+  shot: Shot; scene?: Scene; director: boolean; onClose: () => void; tabs: ShotTabs; project: LoadedProject; where?: React.ReactNode;
 }) {
   const [tab, setTabState] = useState<Tab>(storedTab);
   const [dockEl, setDockEl] = useState<HTMLElement | null>(null);
@@ -1078,6 +1131,7 @@ export function ShotInspector({ shot: s, scene, director, onClose, tabs, project
       <div className="inspector-head"><div className="insp-title"><span className="t num">Shot {s.id}</span>
         <button className={`chip look-chip ${tabs.look.own ? "gold" : ""}`} onClick={tabs.look.onOpen} title="Choose a look for this shot" aria-label={`Look: ${tabs.look.name}. Choose a look for this shot`}><I.Eye size={12} />{tabs.look.name}</button></div>
         <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+      {where}
       <div className="insp-tabrow">
       <div className="insp-tabs" role="tablist" aria-label="Shot sections">
         {TABS.filter((t) => adv || !ADVANCED.includes(t.id) || t.id === tab).map((t) => {
@@ -1184,15 +1238,32 @@ const CARD_MIN = 96;
 const TL_MIN_SAVED = 300;                                   // an older, shorter saved height gave pictures too small to read, so it is not kept
 const defaultTimelineHeight = () => Math.max(340, Math.min(480, Math.round(window.innerHeight * 0.42)));
 
-function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, sel, flagged, dir, board, boardOrigin, cut: cutState, onSuggest, onMotion, thumbs, want, layerSel, onLayerSelect, onBoardChanged, onSeek, onSelect, onOpen }: {
-  edit: boolean; onEdit: (v: boolean) => void; compact: boolean; onCompact: () => void;
+function Timeline({ edit, onEdit, compact, onCompact, lanes, onLanes, map, time, sel, flagged, dir, board, boardOrigin, cut: cutState, onSuggest, onMotion, thumbs, want, layerSel, onLayerSelect, onBoardChanged, onSeek, onSelect, onOpen }: {
+  edit: boolean; onEdit: (v: boolean) => void; compact: boolean; onCompact: () => void; lanes: LaneId[]; onLanes: (l: LaneId[]) => void;
   map: SongMap | null; time: number; sel: Selection; flagged: number; dir: string; board: BoardShot[];
   boardOrigin: BoardShot[]; cut: CutState; onSuggest: () => void; onMotion: () => void;
   thumbs: Record<string, string | null>; want: (srcs: string[]) => void;
   layerSel: string | null; onLayerSelect: (id: string | null) => void; onBoardChanged: () => void;
   onSeek: (t: number) => void; onSelect: (s: Selection) => void; onOpen: (id: string) => void;
 }) {
-  const compact = edit && compactProp;                                      // the Film strip has one calm size; Compact belongs to Edit
+  const on = new Set(lanes);                                                // the lanes shown (the timeline's density): a hidden lane takes no room, and nothing in it changes
+  const [densityMenu, setDensityMenu] = useState(false);
+  const [densityAt, setDensityAt] = useState<React.CSSProperties>({});          // the menu opens on the side with more room, and scrolls if even that is too short
+  const toggleDensityMenu = () => {
+    const r = densityRef.current?.getBoundingClientRect();
+    if (!densityMenu && r) { const above = r.top - 12, below = window.innerHeight - r.bottom - 12;
+      setDensityAt(above >= below ? { top: "auto", bottom: "calc(100% + 6px)", maxHeight: above } : { top: "calc(100% + 6px)", bottom: "auto", maxHeight: below }); }
+    setDensityMenu(!densityMenu);
+  };
+  const densityRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!densityMenu) return;
+    const away = (e: PointerEvent) => { if (!densityRef.current?.contains(e.target as Node)) setDensityMenu(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setDensityMenu(false); };
+    window.addEventListener("pointerdown", away); window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc); };
+  }, [densityMenu]);
+  const density: Density = densityOf(lanes);
   const voiceFilm = isRenderDir(dir) ? filmDirOfRender(dir) : null;
   const { byShot: voiceByShot, st: voiceSt } = useVoiceStatus(voiceFilm);          // a film's recorded voices, shown on the shots
   const cueData = useCues(edit ? voiceFilm : null);                                 // the film's planned sound, shown under the voices in Edit mode
@@ -1320,19 +1391,23 @@ function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, se
   };
 
   if (!map) return <section className="timeline"><div className="tl-head">No timeline yet.</div></section>;
-  const voiceN = !edit || compact || !voiceFilm ? 0 : speakers(voiceSt).length;                        // one lane for each person who speaks (not in the compact timeline)
+  const voiceN = !edit || compact || !voiceFilm ? 0 : on.has("voices") ? speakers(voiceSt).length : 0;                        // one lane for each person who speaks (not in the compact timeline)
   const cueKinds = !edit || compact || !voiceFilm ? [] : cueLaneKinds(cueData.list);                   // the planned sound: one lane each for effects, ambience and music, only the ones with something in them
-  const cueH = cueKinds.length ? CHEAD_H + cueKinds.length * CLANE_H + 10 : 0;
+  const cueShown = on.has("sound") ? cueKinds : [];
+  const cueH = cueShown.length ? CHEAD_H + cueShown.length * CLANE_H + 10 : 0;
   const voiceRows = voiceN ? Math.min(voiceN, voicesOpen ? VOICE_ROWS_MAX : VOICE_ROWS) : 0;
   const voiceH = voiceN ? VHEAD_H + voiceRows * VLANE_H + 10 : 0;
   const cutH = cutOn ? CUT_H + 8 : 0;
-  const reserve = edit ? cutH + 28 + Math.min(Math.max(1, laneN), 3) * LANE_H + 18 + (voiceN ? VHEAD_H + voiceRows * VLANE_H + 10 : 0) + cueH : 28 + 18;      // the transition row and up to three layer lanes fit without scrolling; more lanes scroll
+  const layersOn = edit && on.has("layers");
+  const z = { cut: cutH, layers: layersOn ? Math.max(1, laneN) * LANE_H + 10 : 0, voices: voiceH, sound: cueH };
+  const fixed = laneStack(lanes, { ...z, layers: layersOn ? Math.min(Math.max(1, laneN), 3) * LANE_H + 10 : 0 }, 0).total;   // every row but the shot pictures; up to three layer lanes fit without scrolling, more lanes scroll
+  const PAD = 24;
   // the Film strip keeps one size, but on a window shorter than 660 pixels (a laptop at 125% or 150%) its pictures shrink so the player keeps its room
   const stripCard = stripCardHeight(winH);
-  const shown = !edit ? 34 + 136 + reserve + stripCard : Math.max(Math.min(height, Math.round(window.innerHeight * 0.6)), compact || sized ? 0 : 34 + 136 + reserve + CARD_MIN);      // unless the person chose a height, never so short that the shot pictures are slivers
-  const cardH = !edit ? stripCard : Math.max(compact || sized ? 40 : CARD_MIN, shown - 34 - 136 - reserve);
-  // top to bottom: sections, waveform, lyrics, the layer lanes (overlay tracks sit above the video, as in an editor), the shots, the transition handles
-  const laneTop = 118 + cutH, lanesH = edit ? Math.max(1, laneN) * LANE_H + 10 : 6, shotsTop = laneTop + lanesH, transTop = shotsTop + cardH + 6, voiceTop = transTop + 28;
+  const shown = !edit ? 34 + fixed + PAD + stripCard : Math.max(Math.min(height, Math.round(window.innerHeight * 0.6)), compact || sized ? 0 : 34 + fixed + PAD + CARD_MIN);      // unless the person chose a height, never so short that the shot pictures are slivers
+  const cardH = !edit ? stripCard : Math.max(compact || sized ? 40 : CARD_MIN, shown - 34 - PAD - fixed);
+  // top to bottom: scenes, soundtrack, dialogue, the cut, the layer lanes (overlay tracks sit above the video, as in an editor), the shots, the transition handles, the voices, the planned sound
+  const st = laneStack(lanes, z, cardH);
   return (
     <section className="timeline" aria-label="Timeline" style={{ height: shown, ["--card-h" as string]: `${cardH}px` }}>
       {edit && <div className="tl-resize" onPointerDown={drag} title="Drag to resize" />}
@@ -1360,7 +1435,17 @@ function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, se
           <button className="icon-btn" onClick={() => zoom(1 / 1.5)} aria-label="Zoom out" title="Zoom out (Ctrl + scroll)">−</button>
           <button className="btn ghost small" onClick={() => { const s = scroll.current; if (s && dur) setPps(Math.floor(s.clientWidth / dur)); }}>Fit</button>
           <button className="icon-btn" onClick={() => zoom(1.5)} aria-label="Zoom in" title="Zoom in (Ctrl + scroll)">+</button>
-          {edit && <button className={`btn ghost small ${compact ? "on" : ""}`} onClick={onCompact} aria-pressed={compact} title={keyText("Compact timeline: just the shots (Ctrl+Shift+J)")}>Compact</button>}
+        </div>
+        <div className="menu-wrap tl-density" ref={densityRef}>
+          <button className="btn ghost small" onClick={toggleDensityMenu} aria-expanded={densityMenu} aria-haspopup="menu" aria-label={`Timeline lanes: ${densityLabel(density)}`} title={keyText("Which lanes the timeline shows (Compact: Ctrl+Shift+J)")}>{densityLabel(density)} ▾</button>
+          {densityMenu && <div className="menu glass tl-density-menu" role="menu" aria-label="Timeline density" style={densityAt}>
+            {(Object.keys(DENSITIES) as Exclude<Density, "custom">[]).map((d) => <button key={d} role="menuitemradio" aria-checked={density === d} onClick={() => { if (d === "compact" && density !== "compact") onCompact(); else onLanes([...DENSITIES[d]]); setDensityMenu(false); }}>
+              <b>{density === d ? "✓ " : ""}{densityLabel(d)}</b><span>{DENSITY_NOTE[d]}</span></button>)}
+            <div className="ws-h" role="presentation">Lanes</div>
+            {LANES.map(([id, label]) => <label key={id} className="tl-lane-opt" title={EDIT_ONLY.includes(id) && !edit ? "Shown in Edit" : undefined}>
+              <input type="checkbox" checked={on.has(id)} onChange={() => onLanes(toggleLane(lanes, id))} /> {label}{EDIT_ONLY.includes(id) && !edit ? <small className="dim"> (in Edit)</small> : null}</label>)}
+            <p className="dim ws-note">The shots are always shown. Hiding a lane only hides its row; nothing in it changes. Remembered for this film.</p>
+          </div>}
         </div>
         <div className="tl-mode" role="group" aria-label="Timeline mode">
           <button className={!edit ? "on" : ""} aria-pressed={!edit} onClick={() => onEdit(false)} title="A calm, fixed view: every shot at one size. Nothing to drag, nothing to squash.">Film strip</button>
@@ -1368,29 +1453,29 @@ function Timeline({ edit, onEdit, compact: compactProp, onCompact, map, time, se
         </div>
       </div>
       <div className="tl-scroll" ref={scroll} onScroll={(e) => setLeft((e.currentTarget as HTMLElement).scrollLeft)}>
-        <div className="tl-inner" style={{ width: inner, height: Math.max(transTop + 28 + voiceH + cueH, 0) }} onClick={clickSeek}>
-          <div className="tl-sections">
+        <div className="tl-inner" style={{ width: inner, height: Math.max(st.total, 0) }} onClick={clickSeek}>
+          {on.has("scenes") && <div className="tl-sections" style={{ top: st.scenes }}>
             {map.sections.map((s, i) => (
               <div key={i} className="tl-section" style={{ left: x(s.start), width: x(s.end - s.start) - 2 }}
                    onClick={(e) => { e.stopPropagation(); onSelect({ kind: "section", index: i }); onSeek(s.start); }}>
                 {(s.group && s.group.length > 2 ? s.group : s.label).toUpperCase()}</div>
             ))}
-          </div>
-          <canvas className="tl-wave" ref={wave} />
-          {cutOn && <CutLane s={cutState} pps={pps} top={118} time={time} width={width} onSeek={onSeek} free={freeLayers} onSuggest={onSuggest} />}
-          <div className="tl-lyrics">
+          </div>}
+          <canvas className="tl-wave" ref={wave} style={{ top: st.soundtrack, display: on.has("soundtrack") ? undefined : "none" }} />
+          {cutOn && <CutLane s={cutState} pps={pps} top={st.cut} time={time} width={width} onSeek={onSeek} free={freeLayers} onSuggest={onSuggest} />}
+          {on.has("dialogue") && <div className="tl-lyrics" style={{ top: st.dialogue }}>
             {map.lyrics.filter((l) => l.start != null && x(l.end ?? l.start!) >= left - 200 && x(l.start!) <= left + width + 200).map((l, i) => (
               <div key={i} className="tl-lyric" title={l.text} style={{ left: x(l.start!), width: Math.max(18, x((l.end ?? l.start!) - l.start!)) }}>{l.text}</div>
             ))}
-          </div>
-          <div className="tl-shots" style={{ top: shotsTop }}>
+          </div>}
+          <div className="tl-shots" style={{ top: st.shots }}>
             <StoryCards dir={dir} shots={board} pps={pps} view={[left, left + width]} selected={sel?.kind === "shot" ? sel.id : null} voices={voiceByShot} onVoice={(id) => window.dispatchEvent(new CustomEvent("fc-open-voice", { detail: id }))}
                         thumbs={thumbs} want={want} onOpen={onOpen} onSelect={(id) => onSelect({ kind: "shot", id })} />
           </div>
-          <TransitionHandles dir={dir} shots={board} pps={pps} top={transTop} onChanged={onBoardChanged} />
-          {voiceN > 0 && voiceFilm && <VoiceLanes dir={voiceFilm} st={voiceSt} shots={boardOrigin} pps={pps} top={voiceTop} view={[left, left + width]} rows={voiceRows} open={voicesOpen} onToggle={() => setVoicesOpen(!voicesOpen)} />}
-          {cueKinds.length > 0 && voiceFilm && cueData.list && <CueLanes dir={voiceFilm} list={cueData.list} mix={cueData.mix} shots={boardOrigin} pps={pps} top={voiceTop + voiceH} view={[left, left + width]} onChanged={cueData.reload} />}
-          {edit && <LayerLanes dir={dir} pps={pps} duration={dur} selected={layerSel} onSelect={onLayerSelect} top={laneTop} onCount={setLaneN} time={time} onSeek={onSeek}
+          {on.has("transitions") && <TransitionHandles dir={dir} shots={board} pps={pps} top={st.transitions} onChanged={onBoardChanged} />}
+          {voiceN > 0 && voiceFilm && <VoiceLanes dir={voiceFilm} st={voiceSt} shots={boardOrigin} pps={pps} top={st.voices} view={[left, left + width]} rows={voiceRows} open={voicesOpen} onToggle={() => setVoicesOpen(!voicesOpen)} />}
+          {cueShown.length > 0 && voiceFilm && cueData.list && <CueLanes dir={voiceFilm} list={cueData.list} mix={cueData.mix} shots={boardOrigin} pps={pps} top={st.sound} view={[left, left + width]} onChanged={cueData.reload} />}
+          {layersOn && <LayerLanes dir={dir} pps={pps} duration={dur} selected={layerSel} onSelect={onLayerSelect} top={st.layers} onCount={setLaneN} time={time} onSeek={onSeek}
                       snap={snapPoints({ downbeats: map.downbeats, lyrics: map.lyrics, shots: board, playhead: time })} />}
           <div className="playhead" style={{ left: x(time) }} />
         </div>

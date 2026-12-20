@@ -146,7 +146,7 @@ describe("voices on the timeline and the line studio", () => {
     const studio = readFileSync("src/Studio.tsx", "utf8");
     expect(studio).toContain("<VoiceLanes");
     expect(studio).toMatch(/const voiceN = !edit \|\| compact \|\| !voiceFilm \? 0/);          // the lanes belong to Edit, not to the calm Film strip
-    expect(studio).toMatch(/Math\.max\(transTop \+ 28 \+ voiceH \+ cueH, 0\)/);
+    expect(studio).toContain("height: Math.max(st.total, 0)");                                   // the timeline's inner height counts the voice and sound lanes (laneStack, proved in studiolayout.test.ts)
     const lanes = readFileSync("src/VoiceLanes.tsx", "utf8");
     expect(lanes).toContain("data-shot-id={s.id} data-voice-person={p.name}");
     expect(readFileSync("src/voiceHooks.ts", "utf8")).toContain('card.matches("[data-voice-person]")');
@@ -185,10 +185,11 @@ describe("a calm Film strip, and the voices in the Video tab", () => {
     const studio = readFileSync("src/Studio.tsx", "utf8");
     expect(studio).toContain('className="tl-mode"');
     expect(studio).toContain("{edit && <div className=\"tl-resize\"");
-    expect(studio).toContain("{edit && <LayerLanes");
+    expect(studio).toContain('const layersOn = edit && on.has("layers");');
+    expect(studio).toContain("{layersOn && <LayerLanes");
     expect(studio).toMatch(/const stripCard = stripCardHeight\(winH\)/);
     expect(studio).toMatch(/const cardH = !edit \? stripCard/);
-    expect(studio).toMatch(/const shown = !edit \? 34 \+ 136 \+ reserve \+ stripCard/);
+    expect(studio).toMatch(/const shown = !edit \? 34 \+ fixed \+ PAD \+ stripCard/);
     const { readLayout, writeLayout, STRIP_CARD_H, STRIP_CARD_MIN, stripCardHeight } = await import("../timelineView");
     expect(STRIP_CARD_H).toBeGreaterThanOrEqual(96);
     for (const h of [660, 720, 900, 1080]) expect(stripCardHeight(h)).toBe(STRIP_CARD_H);     // one fixed height on an ordinary window
