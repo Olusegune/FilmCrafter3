@@ -907,3 +907,64 @@ The same list is in the Studio: press `?` or `Ctrl+/`.
 - **Nothing is made.** Look at the queue chip in the Studio's top bar; a job that failed shows why. Nothing is charged for a job that failed before it was accepted.
 - **A music-video project will not open.** FilmCrafter makes films. Open it in PULSEFRAME; finished ones also open in the Studio here.
 - **Windows warns about the installer.** It is not signed yet (no certificate). Choose *More info > Run anyway* if you trust the file.
+
+## Anime and 2D Cartoon films
+
+Choose the kind of film once, when you make it, and every later step starts in that look.
+
+**Where:** Home → **Anime film** or **2D Cartoon film** (or **New film** → *What kind of film is it?*). Pick a look; each shows a sample drawing and its words. You can change it later in **Story → Kind of film**. Nothing already made is redrawn, and a film with nothing chosen works exactly as before.
+
+What follows the choice: the look is written into **Rules & style** (so Cast, World and every new picture start from it), the film's title shows it in every stage, and the **Action scene** opens in it. It travels with the film when you move the folder or pack it for another computer. *Live action or other* keeps the ordinary looks.
+
+### Tutorial: an Anime film
+
+1. Home → **Anime film**, pick a look (for example *Shonen Action*), bring your screenplay or idea, **Create**.
+2. **Cast & World**: make each person's picture. It is drawn in that look; check the face, hair and clothes, and lock the ones you like.
+3. **Shots → Action scene**: choose the two sides, the sequence (*Gravity reversal*, *Energy clash*, *Aerial duel*) and **Plan**. You get nine beats: face-off, the tell, anticipation, rush, counter, impact, reversal, recognition, stillness.
+4. **How it moves**: pick an Animation Personality (for instance *Snappy*) and adjust any setting. **Suggest slow, hold and speed-up** proposes a pace for each beat (impact holds, the rush accelerates); nothing changes until you accept.
+5. Per beat, under *Performance, camera and effects*: stance (attack, defence, counter, recovery), pace, walk cycle, and the effects *Speed lines*, *Shock ring*, *Energy blast*, *Debris*.
+6. Optional: **Choose drawings** to build a silent animatic, then **Export boards** (free).
+7. **Add the shots to the film**, make pictures, then video. Each price is shown first and waits for your yes.
+8. **Preview timeline trims → Apply trims**: the nine shots are cut to the plan's frame counts, and everything after moves up. Undo puts the old cut back.
+9. Export.
+
+### Tutorial: a 2D Cartoon film
+
+1. Home → **2D Cartoon film**, pick a look (for example *Rubber Hose*), create.
+2. Cast & World as above.
+3. **Shots → Action scene** with *Delayed gravity*, *Boomerang* or *Spring surprise*: setup, wind-up, toss, wait, double take, reveal, drop, deadpan, button.
+4. **How it moves**: *Bouncy*, *Rubbery* or *Deadpan*. **Comic pauses** hold the wait, reveal and deadpan beats by 3 frames a step; **Cadence** sets on ones, twos or threes.
+5. Dialogue: give a beat a speaker and a line. Recorded voices are laid on the film when it is exported; **the timing trim refuses a film with recorded voices or a song on it**, so lips and cues cannot drift. Do the timing first, then add sound.
+6. Export as above.
+
+### What each control does
+
+| Control | Changes |
+|---|---|
+| Cadence | The exposure of every beat (on ones, twos, threes): the board movie and the timeline follow it. |
+| Comic pauses | Held frames on reaction and reveal beats (3 per step). Taking them off restores the length; a length you typed is never touched. |
+| Squash, anticipation, overshoot, smear, face | The wording the pictures and videos are asked with. |
+| Stance, pace, walk cycle | Per-beat wording. Pace can be suggested for the nine beats. |
+
+Not built yet: attaching a pose or stance reference picture to a beat; a drawn walk-cycle library (a walk is a named instruction to the model, not a stored cycle); energy blasts and destruction as real simulated effects (they are drawn board effects and prompt wording).
+
+### Video models for animation (checked 2026-12-20)
+
+| Model | Provider ids | Status |
+|---|---|---|
+| **Kling 4.5 Preview** | fal `kling/v4.5-preview/image-to-video`; Kie `kling/v4-5-preview-image-to-video` | Request shape checked against each provider's public schema: first frame, optional last frame, duration, resolution; **no reference pictures**. **No real render has been made yet**, so it is marked unproven. Chosen only by name; never picked by a preset. |
+| Kling 3.0 Omni | Kie | Used by Simple Mode on Kie.ai since Kie stopped listing Seedance 2 (December 2026). |
+| Seedance 2 | Kie | Not listed by Kie.ai in December 2026; never sent. |
+
+Prices were not rechecked on this date; FilmCrafter shows the current price before every render.
+
+### Troubleshooting
+
+- **"Replace missing or damaged drawings for beat N"**: a drawing file was moved, changed or damaged. Attach it again (Choose drawings); drawings are stored by their content, so a copy of the film carries them.
+- **"Reopen the latest plan"**: the plan changed since you opened it (another window, or a Save in between). Reopen it; nothing was lost.
+- **"The edit changed. Preview again."**: you edited the timeline after previewing the trims. Preview again, then apply.
+- **"This edit could move recorded audio"**: the film has a song or recorded voices. Apply the timing before adding sound, or leave it.
+- **"A cutaway sits over a part that would be trimmed"**: move that B-roll clip clear of the nine shots first.
+- **"Adding the shots stopped part-way"**: the shots already added were taken out again (they are in the film's removed folder). Nothing else changed; try again.
+- **A job shows *uncertain***: the connection dropped while sending, so the provider may or may not have charged. It is never sent again by itself; check the provider's dashboard, then choose *Recheck* or *Retry*.
+- **The look did not reach old pictures**: a look applies to what is made from now on. Remake a picture to see it.
