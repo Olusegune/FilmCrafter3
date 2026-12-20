@@ -70,6 +70,8 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
         })}>Export boards · 540p</button>
         {movie && <button className="link" onClick={() => void run(async () => {await revealItemInDir(movie);})}>Show MP4</button>}
       </div>
+      {movie && <video controls preload="metadata" src={api.mediaUrl(movie)} style={{width:"100%", maxHeight:300}}/>}
+      <p className="why">Frame timing applies to the board movie only. Added shots use three-second takes on the film timeline.</p>
       {paths[selected].length > 0 && <p className="why">{paths[selected].map(p=>p.split(/[\\/]/).pop()).join(" · ")}</p>}
       <div className="cv-actions">Duplicate timing
         {["Original","Cinematic","Kinetic","Comedy"].map(cut => <button key={cut} className="btn sm" disabled={dirty}

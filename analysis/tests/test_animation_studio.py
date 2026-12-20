@@ -67,3 +67,21 @@ class AnimationTests(unittest.TestCase):
         self.assertNotIn("animation",p)
         self.assertEqual(len(p["beats"]),8)
         self.assertEqual(len(C.apply(self.d,p["id"])["added"]),8)
+
+    def test_decoded_impact(self):
+        import shutil
+        import subprocess
+        from PIL import Image
+        ff = shutil.which("ffmpeg")
+        if not ff:
+            self.skipTest("ffmpeg required for decoding")
+        drawings = []
+        for i in range(9):
+            path = Path(self.d) / f"board{i}.png"
+            Image.new("RGB",(160,90),(25*i,)*3).save(path)
+            drawings.append([str(path)])
+        movie = A.board_movie(self.d,self.make(),drawings)
+        raw = subprocess.check_output([ff,"-v","error","-i",movie["path"],"-vf","scale=1:1",
+                                       "-pix_fmt","rgb24","-f","rawvideo","-"])
+        self.assertEqual(len(raw),240*3)
+        self.assertEqual([round(raw[i*3]/25) for i in range(131,135)], [4,5,5,6])
