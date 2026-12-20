@@ -1967,6 +1967,44 @@ async fn film_pacing(app: AppHandle, action: String, target: String) -> Result<V
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "pacing", &args, &[])).await.map_err(err)?
 }
 
+/// AI governance (filmcrafter_engine.governance): what every AI part may do, where this film stands, and what was requested. Free, local and read-only: nothing is sent or changed.
+#[tauri::command]
+async fn film_governance(app: AppHandle, action: String, target: String) -> Result<Value, String> {
+    const ACTIONS: [&str; 3] = ["registry", "standing", "activity"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown governance action.".into());
+    }
+    let dir = film_dir(&target)?;
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.governance".into(), action, dir.to_string_lossy().into()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "governance", &args, &[])).await.map_err(err)?
+}
+
+/// Visual DNA (filmcrafter_engine.visualdna): the film's look in one place and where a shot may have drifted from it. Free, local and read-only.
+#[tauri::command]
+async fn film_visual_dna(app: AppHandle, action: String, target: String) -> Result<Value, String> {
+    const ACTIONS: [&str; 2] = ["profile", "findings"];
+    if !ACTIONS.contains(&action.as_str()) {
+        return Err("Unknown Visual DNA action.".into());
+    }
+    let dir = film_dir(&target)?;
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.visualdna".into(), action, dir.to_string_lossy().into()];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "visualdna", &args, &[])).await.map_err(err)?
+}
+
+/// Enhancement advice (filmcrafter_engine.enhanceadvice): which takes are small, soft or grainy next to the rest of the film. Free and local: it measures three frames of each take and changes nothing.
+#[tauri::command]
+async fn film_enhance_advice(app: AppHandle, target: String, size: Option<String>) -> Result<Value, String> {
+    let dir = film_dir(&target)?;
+    let render = dir.join("render");
+    let root = if render.is_dir() { render } else { dir };
+    let mut args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.enhanceadvice".into(), "advise".into(), root.to_string_lossy().into()];
+    if let Some(s) = size.filter(|s| s.len() < 16 && s.chars().all(|c| c.is_ascii_digit() || c == 'x')) {
+        args.push("--data".into());
+        args.push(format!("{{\"size\":\"{s}\"}}"));
+    }
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "enhanceadvice", &args, &[])).await.map_err(err)?
+}
+
 /// Composition (filmcrafter_engine.composition): `guide` says where the people sit in a shot's frame; `set` switches the wording in the requests on or off for the film. Free and local.
 #[tauri::command]
 async fn film_composition(app: AppHandle, action: String, target: String, data: Value) -> Result<Value, String> {
@@ -3215,7 +3253,7 @@ pub fn run() {
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
-            save_project, save_project_as, pack_film, backups, film_backup, recover_film, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
+            save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_visual_dna, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())

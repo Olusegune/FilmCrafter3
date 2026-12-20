@@ -968,3 +968,13 @@ Prices were not rechecked on this date; FilmCrafter shows the current price befo
 - **"Adding the shots stopped part-way"**: the shots already added were taken out again (they are in the film's removed folder). Nothing else changed; try again.
 - **A job shows *uncertain***: the connection dropped while sending, so the provider may or may not have charged. It is never sent again by itself; check the provider's dashboard, then choose *Recheck* or *Retry*.
 - **The look did not reach old pictures**: a look applies to what is made from now on. Remake a picture to see it.
+
+### AI and advice
+
+**Where:** *Shots → AI and advice…*. It is free and read-only (the one thing it changes is the picture-model lock, and only when you press its button).
+
+- **This film now.** Whether a production agreement is signed and how much of it is left, the budget, and the **picture-model lock**. Two picture models draw the same person differently, so a film whose keyframes come from several of them drifts. *Locked* makes one model draw every picture (the first picture sets it) and refuses another before anything is sent or charged; *Off* is the default and changes nothing.
+- **The film's look.** What is set and what is missing (the look, the style rules, a reference picture for every person who is in a shot, one picture model), and where a shot may have wandered: a keyframe made by another model, or a person with no reference picture. These only flag.
+- **Better copies.** *Look at my takes* measures three frames of each take and lists the ones smaller than the export size, or much softer or grainier than the rest of the film, with the upscale tool that would suit. It never starts an upscale; each upscale shows its price first.
+- **What was requested.** Every picture and video request, newest first, with the price only where the provider reported one.
+- **What each AI part may do.** For each part: what it does, what leaves this computer, what it changes, whether it can spend, how you stay in charge and how to undo it.

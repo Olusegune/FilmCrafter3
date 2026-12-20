@@ -456,6 +456,9 @@ export const api = {
   filmChoreography: <T = ActionPlan>(action: "attach" | "conform" | "project_style" | "boards" | "types" | "generate" | "update" | "apply" | "list" | "remove" | "get", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_choreography", { action, target, data }),
   filmAudioPlan: (action: "report" | "apply" | "set", target: string, data: Record<string, unknown> = {}) => invoke<SoundPlan>("film_audioplan", { action, target, data }),
   filmReadiness: (target: string) => invoke<Readiness>("film_readiness", { action: "report", target }),
+  filmGovernance: <T = unknown>(action: "registry" | "standing" | "activity", target: string) => invoke<T>("film_governance", { action, target }),
+  filmVisualDna: <T = unknown>(action: "profile" | "findings", target: string) => invoke<T>("film_visual_dna", { action, target }),
+  filmEnhanceAdvice: (target: string, size?: string) => invoke<EnhanceAdvice>("film_enhance_advice", { target, size: size ?? null }),
   filmPacing: (target: string) => invoke<PacingReport>("film_pacing", { action: "report", target }),
   filmComposition: <T = CompositionGuideData>(action: "guide" | "set", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_composition", { action, target, data }),
   filmPlaces: (action: "status" | "draft", target: string) => invoke<PlacesStatus>("film_placecare", { action, target }),
@@ -984,3 +987,12 @@ export type RegistryStatus = { models: number; providers: Record<string, { refre
 export type RegistryRefresh = { results: Record<string, { ok: boolean; models?: number; error?: string }>; kept: string };
 export type ModelWarnings = { models: { provider: string; model: string; name: string; used_for: string[]; approved: boolean; deprecation: string; availability: string; known: boolean }[];
   warnings: { provider: string; model: string; name: string; used_for: string[]; approved: boolean; why: string; note: string }[] };
+
+export type GovPart = { id: string; label: string; uses_ai: boolean; what: string; sends: string; changes: string; spends: string; spend_note: string; approval: string; undo: string; log: string };
+export type GovRegistry = { parts: GovPart[]; network: Record<string, string>; note: string };
+export type GovStanding = { agreement: { signed: boolean; room_usd: number | null; cap_usd: number | null; held_usd: number | null; uncertain: number; damaged?: boolean }; picture_lock: { policy: string; baseline: string | null }; agent_studio: { current: string | null; updated: number | null }; budget_usd: number | null };
+export type GovActivity = { rows: { t: number; what: string; detail: string; usd: number | null; source: string }[]; total: number; recorded_usd: number; note: string };
+export type EnhanceFinding = { shot: string; kind: "take" | "keyframe"; problems: string[]; why: string; factor: number; tool: { id: string; label: string; provider: string } | null; needs_key: boolean };
+export type EnhanceAdvice = { target: number[]; measured: number; findings: EnhanceFinding[]; unpriced: number; note: string; compared: boolean };
+export type VisualDnaProfile = { film_kind: { mode: string; look: string | null }; look: { id: string; words: string }; checklist: { id: string; label: string; state: "set" | "partial" | "missing"; hint: string }[] };
+export type VisualDnaFindings = { findings: { shot: string; severity: "info" | "minor"; title: string; detail: string }[] };

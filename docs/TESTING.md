@@ -178,3 +178,20 @@ http://localhost:1420/docshots.html?scene=review     (the same screen in a brows
 ```
 
 It needs Edge or Chrome and Node 22 or newer. Each scene is measured and then photographed at exactly its own size (`scripts/docshots-edge.mjs` lists them; `PF_OUT=<folder>` keeps a run out of `docs/img`). To cover a new screen, add a scene to `src/docshots/main.tsx` (and the answers it needs to `mockIPC`), a line to the script, and reference `docs/img/<file>` from the guide. The pictures are made-up scenes, not real project frames.
+
+### Animation, governance and advice (after 0.64.0)
+
+| What | Where |
+|---|---|
+| Kling 4.5 chosen by name, saved routes unchanged, request shape from the providers' own schemas | `analysis/tests/test_kling45.py` (fixtures, no network) |
+| Anime / 2D Cartoon chosen at creation and inherited; moves with the film | `analysis/tests/test_film_look.py`, `src/__tests__/component/filmlook.dom.test.tsx`, `e2e/home.spec.ts` |
+| Timing on an edited film (ripple, refusals, stale preview, undo/redo, interrupted save, real export decode) | `analysis/tests/test_animation_timeline.py` |
+| All-or-nothing nine-shot creation; locked job writes; malformed drawings | `analysis/tests/test_animation_apply_safety.py` |
+| Animation Personality and controls | `analysis/tests/test_animation_feel.py`, `src/__tests__/component/animationfeel.dom.test.tsx` |
+| Whole Anime and Cartoon film on the real engine, from an empty folder to a packed copy | `analysis/tests/test_golden_animation.py` |
+| Picture-model lock | `analysis/tests/test_modellock.py` |
+| AI governance (the registry must list every module that can queue paid work or reach a provider) | `analysis/tests/test_governance.py` |
+| Enhancement advice, Visual DNA | `analysis/tests/test_enhanceadvice.py`, `analysis/tests/test_visualdna.py` |
+| The AI and advice sheet (cannot spend) | `src/__tests__/component/advisor.dom.test.tsx` |
+
+Not covered by any test: a real provider render of Kling 4.5 (no live test has been run), and the packaged app's screens were not clicked through.
