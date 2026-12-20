@@ -26,7 +26,7 @@
     },
     {
       "provider": "kie",
-      "model": "kling-4.5-preview/image-to-video",
+      "model": "kling/v4-5-preview-image-to-video",
       "label": "Kling 4.5 Preview",
       "status": "preview",
       "connected": true,
@@ -45,7 +45,7 @@
       "native_audio": "always",
       "price_per_second_usd": {"480p": 0.044, "1080p": 0.177},
       "price_note": "Listed as limited-time promotional pricing that will change.",
-      "notes": ["Preview.", "A last picture is only accepted together with a first picture.", "Frame fields accept JPG, JPEG or PNG up to 30 MB."]
+      "notes": ["Preview.", "The model id and input names were read from Kie's own listing and schema on 2026-12-20; the price above was not rechecked.", "A last picture is only accepted together with a first picture.", "Frame fields accept JPG, JPEG or PNG up to 30 MB."]
     },
     {
       "provider": "fal",

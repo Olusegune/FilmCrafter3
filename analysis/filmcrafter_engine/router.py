@@ -13,6 +13,9 @@ import re
 FAMILIES: dict[str, dict] = {
     "seedance": {"label": "Seedance 2", "kind": "video", "fal": "bytedance/seedance-2.0/reference-to-video", "kie": "bytedance/seedance-2"},
     "kling": {"label": "Kling", "kind": "video", "fal": "fal-ai/kling-video/v3/turbo/pro/image-to-video", "kie": "kling-2.6/image-to-video"},
+    # A separate family on purpose: "Kling" keeps meaning the model every saved project already uses. Kling 4.5 is chosen by name (or pinned in Routing) and never by the Balanced or Premium presets.
+    # Kie's id is `kling/v4-5-preview-image-to-video` (it does not list a `kling-4.5-preview/...` model). Not in VERIFIED until a real render has been made.
+    "kling-4-5": {"label": "Kling 4.5 Preview", "kind": "video", "preview": True, "fal": "kling/v4.5-preview/image-to-video", "kie": "kling/v4-5-preview-image-to-video"},
     "veo": {"label": "Veo 3.1", "kind": "video", "fal": "fal-ai/veo3.1/fast/image-to-video", "google": "veo-3.1-fast-generate-preview"},
     "hailuo": {"label": "MiniMax Hailuo 2.3", "kind": "video", "fal": "fal-ai/minimax/hailuo-2.3/standard/image-to-video",
                "kie": "hailuo/2-3-image-to-video-standard"},
@@ -38,6 +41,7 @@ FAMILIES: dict[str, dict] = {
                     "google": "gemini-nano-banana-2.1"},
 }
 ALIASES = {
+    "kling 4.5": "kling-4-5", "kling 4.5 preview": "kling-4-5", "kling-4.5": "kling-4-5", "kling 45": "kling-4-5", "kling v4.5": "kling-4-5",
     "seedance": "seedance", "bytedance": "seedance", "kling": "kling", "veo": "veo", "google veo": "veo",
     "hailuo": "hailuo", "minimax": "hailuo", "wan": "wan", "ltx": "ltx", "lightricks": "ltx",
     "gpt image": "gpt-image", "gpt-image": "gpt-image", "openai image": "gpt-image", "flare": "gpt-image",
