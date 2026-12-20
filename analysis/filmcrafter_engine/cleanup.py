@@ -189,6 +189,22 @@ def scan(d: str) -> dict:
     return {"items": items, "bytes": sum(i["size"] for i in items), "kept": kept, "rendering": _active(jobs), "trash": trash_info(d)}
 
 
+def _change_jobs(d: str, dismiss: list | None = None, revive: dict | None = None) -> None:
+    """Set job states under the same lock the renderer saves with, on the file as it is NOW: a render that finished a moment ago keeps its own update.
+    `dismiss`: output paths whose jobs are marked dismissed; `revive`: {job id: state} for dismissed jobs whose picture came back."""
+    from .render import _FileLock
+    path = os.path.join(d, "jobs.json")
+    with _FileLock(path):
+        disk = _read(path, {"jobs": []})
+        rows = [x for x in (disk.get("jobs") if isinstance(disk, dict) else []) or [] if isinstance(x, dict)]
+        for j in rows:
+            if dismiss and j.get("state") != "dismissed" and str(j.get("output") or "").replace("\\", "/") in dismiss:
+                j["state"] = "dismissed"
+            elif revive and j.get("state") == "dismissed" and j.get("id") in revive:
+                j["state"] = revive[j["id"]]
+        _write(path, disk)
+
+
 def discard(d: str, paths: list) -> dict:
     """Move these files to a trash batch. Each one is checked again here: it must still be unused, inside generations, and an ordinary file."""
     jobs_all = _read(os.path.join(d, "jobs.json"), {"jobs": []})
@@ -233,7 +249,7 @@ def discard(d: str, paths: list) -> dict:
         moved.append(entry)
     if moved:
         _write(os.path.join(dest_root, "manifest.json"), {"batch": batch, "at": int(time.time()), "files": moved})
-        _write(os.path.join(d, "jobs.json"), jobs_all)
+        _change_jobs(d, dismiss=[e["path"] for e in moved])
     return {"moved": len(moved), "bytes": sum(e["size"] for e in moved), "skipped": skipped, "scan": scan(d)}
 
 
@@ -243,6 +259,7 @@ def restore(d: str) -> dict:
     jobs_all = _read(os.path.join(d, "jobs.json"), {"jobs": []})
     jobs = [x for x in (jobs_all.get("jobs") if isinstance(jobs_all, dict) else []) or [] if isinstance(x, dict)]
     back = left = 0
+    revive: dict = {}
     for b in sorted(os.listdir(root)) if os.path.isdir(root) else []:
         folder = os.path.join(root, b)
         m = _read(os.path.join(folder, "manifest.json"))
@@ -260,15 +277,13 @@ def restore(d: str) -> dict:
             os.replace(src, dst)
             back += 1
             for jr in e.get("jobs", []):
-                for j in jobs:
-                    if j.get("id") == jr.get("id") and j.get("state") == "dismissed":
-                        j["state"] = jr.get("state") or "ready"
+                revive[jr.get("id")] = jr.get("state") or "ready"
         if rest:
             _write(os.path.join(folder, "manifest.json"), {**m, "files": rest})
         else:
             shutil.rmtree(folder, ignore_errors=True)
     if back:
-        _write(os.path.join(d, "jobs.json"), jobs_all)
+        _change_jobs(d, revive=revive)
     return {"restored": back, "left": left, "scan": scan(d)}
 
 

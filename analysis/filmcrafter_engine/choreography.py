@@ -546,11 +546,32 @@ def _apply(d: str, pid: str, after: str | None = None) -> dict:
     anchor = after if after in info["shots"] else info["last"]
     before = {sid: Path(S._cpath(d, sid)).read_bytes() for sid in info["shots"]}
     made = []
-    prev = anchor
     A, B = (p["sides"]["a"] or [""])[0], (p["sides"]["b"] or [""])[0]
+    try:
+        _add_beats(d, S, p, anchor, made, A, B)
+    except BaseException as e:                                # a failure part-way (a full disk, a crash in one beat) must not leave half a set of shots that a second try would double
+        for sid in reversed(made):
+            try:
+                S.delete(d, sid)                              # moved to shots/_removed, never destroyed
+            except BaseException:
+                pass
+        if isinstance(e, Exception) and not isinstance(e, SystemExit):
+            raise SystemExit(f"Adding the shots stopped part-way ({e}). The shots already added were taken out again; nothing else changed. Try again.") from e
+        raise
+    for sid, raw in before.items():                        # the shots that were there are exactly as they were
+        if Path(S._cpath(d, sid)).read_bytes() != raw:
+            raise SystemExit("An existing shot changed while adding the action: nothing more was done. Please report this.")
+    p["applied"], p["status"], p["after"] = made, "applied", anchor
+    safeio.write_json(_path(d, pid), p, backup=False)
+    return {"plan": p, "added": made, "after": anchor}
+
+
+def _add_beats(d, S, p, anchor, made, A, B):
+    prev = anchor
     for b in p["beats"]:
         res = S.add(d, p["scene"], prev)
         sid = res["id"]
+        made.append(sid)
         who = [x for x in (A, B) if x and (b["kind"] in ("establish", "aftermath", "action", "reaction") or x == b.get("actor"))]
         beat = {"character": b.get("actor") or "", "what": b["text"], "start": "", "turn": "", "end": ""}
         patch = {"title": b["title"], "story_purpose": f"{TYPES[p['type']]['label']}: {b['phase'].replace('_', ' ')}", "action": b["text"],
@@ -574,14 +595,7 @@ def _apply(d: str, pid: str, after: str | None = None) -> dict:
             if p["place"]:
                 patch["environment"] = {"name": p["place"]}
         S.set_fields(d, sid, patch)
-        made.append(sid)
         prev = sid
-    for sid, raw in before.items():                        # the shots that were there are exactly as they were
-        if Path(S._cpath(d, sid)).read_bytes() != raw:
-            raise SystemExit("An existing shot changed while adding the action: nothing more was done. Please report this.")
-    p["applied"], p["status"], p["after"] = made, "applied", anchor
-    safeio.write_json(_path(d, pid), p, backup=False)
-    return {"plan": p, "added": made, "after": anchor}
 
 
 def remove(d: str, pid: str) -> dict:

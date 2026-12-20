@@ -7,6 +7,10 @@ Fixed:
 - A Kie.ai model that Kie no longer lists is never sent; the message names it, says nothing was sent or charged, and points to Routing.
 - When Kie.ai or fal.ai can't be reached, a model's saved settings are still used, with a note saying they are more than a week old, instead of the render stopping. A model list that fails to load is no longer mistaken for every model being withdrawn.
 
+Fixed:
+- **Adding the nine action shots is all or nothing.** If it stopped part-way (a full disk, an error in one beat), the shots already added stayed and a second try added nine more. They are now taken out again (moved to the removed folder, never deleted) and the plan stays unapplied.
+- **Clearing out unused pictures no longer overwrites a job update.** It used to rewrite the job list without the lock the renderer uses, so a render finishing at that moment could lose its result; it now changes job states under the same lock.
+
 New:
 - **Animation timing now works on a film you have already edited.** Trimming the nine beats moves the later shots up and takes every marker, range and cutaway after the trim with them; the preview lists what moved and what stays at its time (on-screen text, captions). It still refuses, with a plain reason, a film with a song or recorded voices (so lip and cue timing cannot drift) and a cutaway lying over a trimmed part. Nothing is saved until you apply, a stale preview is refused, an interrupted save leaves the cut as it was, and Undo and Redo put it back exactly.
 - **Anime and 2D Cartoon are chosen once, when the film is made.** New film asks *What kind of film is it?* (live action or other, Anime, or 2D Cartoon) and which look; Home has **Anime film** and **2D Cartoon film** buttons that open it already set. The choice is written into Rules & style, so Cast, World, shots and every new picture start in that look; the film's title shows it in every stage; and the Action scene opens in it. **Story → Kind of film** changes it later. Nothing already made is changed, a film with nothing chosen works exactly as before, and the choice travels with the film when it is moved to another computer.
