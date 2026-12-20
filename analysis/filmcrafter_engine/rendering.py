@@ -236,6 +236,9 @@ def _parts(res: dict, flags: dict) -> tuple[list[tuple[int, str, str]], list[dic
     return kept, skipped
 
 
+KEEP = "Keep identity, skin tone, hairstyle, clothing colours and every prop and accessory unchanged"
+KEEP_MONO = "Keep the hairstyle, clothing and every prop and accessory unchanged"          # for a look that drops colour on purpose
+
 def compile_text(res: dict | None, kind: str = "shot", text: str = "", performers: bool = False, protected: list[str] | None = None) -> dict | None:
     """The words this treatment adds for this subject, or None (Off, strength zero, or nothing relevant). {text, avoid, parts, skipped, left_out}."""
     if not res or not res.get("active"):
@@ -256,7 +259,7 @@ def compile_text(res: dict | None, kind: str = "shot", text: str = "", performer
         if t and LIGHT_WORDS.search(text or ""):
             t += ", within the lighting already described"
         if t and (flags["skin"] or kind in ("wardrobe",)):
-            t += ". Keep identity, skin tone and clothing colours unchanged" if not res.get("drops_colour") else ""
+            t += ". " + (KEEP_MONO if res.get("drops_colour") else KEEP)
         return (t[:1].upper() + t[1:] + ".") if t else ""
     out = render(words)
     while len(out) > MAX_TEXT and len(words) > 1:

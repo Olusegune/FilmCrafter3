@@ -75,7 +75,7 @@ def test_existing_lighting_is_respected_and_a_dark_skinned_singer_keeps_her_iden
     res = RS.resolve({"rendering": {"schema": 1, "mode": "on", "preset": "portrait", "strength": 100}})
     out = _words(res, "shot", "A dark-skinned singer in a gold jacket, lit by a warm sunset through the window", True)
     assert "within the lighting already described" in out["text"]
-    assert "skin tone" in out["text"] and "clothing colours unchanged" in out["text"]
+    assert "skin tone" in out["text"] and "every prop and accessory unchanged" in out["text"]
 
 
 def test_project_scene_shot_resolution_with_inherit_off_and_explicit_zero():
