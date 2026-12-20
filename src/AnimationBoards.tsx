@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { api, errorText, type ActionPlan } from "./api";
+import { api, errorText, type ActionPlan, type ActionTypes, type FeelOptions } from "./api";
+import { AnimationFeel, BeatMoves } from "./AnimationFeel";
 
 type Props = {
   dir: string;
@@ -42,8 +43,11 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
     show(await api.filmChoreography("attach",dir,{...base,n:beat.n,files:ordered}));
   }
   const base = { id: plan.id, revision: plan.revision };
+  const [feelOpts, setFeelOpts] = useState<FeelOptions | null>(null);
+  useEffect(() => { api.filmChoreography<ActionTypes>("types", dir).then((t) => setFeelOpts(t?.feel ?? null)).catch(() => setFeelOpts(null)); }, [dir]);
   return <section aria-label="Animation exposure sheet">
     <p><b>{plan.look} · {plan.cut}</b> — {plan.totalFrames} frames at 24 fps. Shot generation and edit lengths are separate.</p>
+    <AnimationFeel dir={dir} plan={plan} busy={busy} change={show} working={working} report={report}/>
     <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
       {plan.beats.map((b,i) => <button key={b.n} className={i === selected ? "btn primary sm" : "btn sm"}
         disabled={busy || dirty} aria-pressed={i === selected} onClick={() => { select(i); setDraft(b); mark((b.drawingStarts??[]).join(", ")); }}>
@@ -81,8 +85,9 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
           <label>Framing<select className="text-input" value={draft.framing} onChange={e=>setDraft({...draft,framing:e.target.value})}>
             {["establishing","wide","medium","close-up","extreme close-up","over the shoulder","point of view","insert"].map(v=><option key={v}>{v}</option>)}
           </select></label>
+          <BeatMoves opts={feelOpts} disabled={applied} value={draft} set={(k, v) => setDraft({ ...draft, [k]: v })}/>
           <label>Board effect<select className="text-input" value={draft.effect??"None"} onChange={e=>setDraft({...draft,effect:e.target.value})}>
-            {["None","Shock ring","Speed lines","Surprise rays"].map(v=><option key={v}>{v}</option>)}
+            {["None","Shock ring","Speed lines","Surprise rays","Energy blast","Debris"].map(v=><option key={v}>{v}</option>)}
           </select></label>
           <label>Intensity · {draft.energy??60}<input type="range" min={0} max={100} value={draft.energy??60} onChange={e=>setDraft({...draft,energy:Number(e.target.value)})}/></label>
         </fieldset>
@@ -95,7 +100,7 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
         <button className="btn primary" disabled={!valid} onClick={() => void run(async () => {
           if (marks.trim() && !/^\d+(?:\s*,\s*\d+)*$/.test(marks.trim())) throw Error("Enter comma-separated frame numbers.");
           show(await api.filmChoreography("update",dir,{...base,beats:[{n:beat.n,text:draft.text,sound:draft.sound,speaker:draft.speaker,line:draft.line,drawingStarts:marks.trim()?marks.split(",").map(Number):[],frames:draft.frames,exposure:draft.exposure,pose:draft.pose,expression:draft.expression,timing:draft.timing,
-              movement:draft.movement,framing:draft.framing,energy:draft.energy,effect:draft.effect}]}));
+              movement:draft.movement,framing:draft.framing,energy:draft.energy,effect:draft.effect,stance:draft.stance??"",pace:draft.pace??"",walk:draft.walk??""}]}));
         })}>Save beat</button>
         <button className="btn" onClick={() => {setDraft(beat); mark((beat.drawingStarts??[]).join(", "));}}>Discard</button></div>}
       <p className="why">Attach local drawings for a silent animatic. Files play in numeric filename order, then hold the last drawing. Copies are saved with your project.</p>

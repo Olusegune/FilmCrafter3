@@ -258,6 +258,7 @@ def types() -> dict:
             "outcomes": [{"id": "a_wins", "label": "The first side wins"}, {"id": "b_wins", "label": "The other side wins"}, {"id": "draw", "label": "Neither wins"}, {"id": "interrupted", "label": "It is interrupted"}],
             "intensity": [{"id": "grounded", "label": "Grounded: effort, mistakes, real weight"}, {"id": "heightened", "label": "Heightened: stylish, sweeping"}],
             "limits": {"min_beats": MIN_BEATS, "max_beats": MAX_BEATS},
+            "feel": __import__("filmcrafter_engine.animation_feel", fromlist=["options"]).options(),
             "advice": ["Each shot holds one clear thing. A blow and its landing are separate shots: the cut sells the contact.", "Short shots (2 to 5 seconds) are what video models do best.",
                        "Contact between two people is the hardest thing for a model to draw, so it is cut around: the swing, then the reaction.", "Keep one person screen-left and the other screen-right unless you cut away before they swap."]}
 
@@ -496,12 +497,22 @@ def _update(d: str, pid: str, patch: dict) -> dict:
                     raise SystemExit("Choose intensity from zero to 100.")
                 b["energy"] = ch["energy"]
             if "effect" in ch:
-                if ch["effect"] not in ("None","Shock ring","Speed lines","Surprise rays"):
+                if ch["effect"] not in ("None","Shock ring","Speed lines","Surprise rays","Energy blast","Debris"):
                     raise SystemExit("Unknown animation effect.")
                 b["effect"] = ch["effect"]
             if "frames" in ch:
                 b["frames"] = ch["frames"]
                 b.pop("baseFrames", None)
+                b.pop("feelBase", None)                     # a length typed in is the person's own: the comic pause no longer takes it back
+            from . import animation_feel as F
+            for field, table in (("stance", F.STANCES), ("pace", F.PACES), ("walk", F.WALKS)):
+                if field in ch:
+                    if ch[field] in ("", None):
+                        b.pop(field, None)
+                    elif ch[field] in table:
+                        b[field] = ch[field]
+                    else:
+                        raise SystemExit(f"Choose a {field} from the list.")
             if "exposure" in ch:
                 if type(ch["exposure"]) is not int or ch["exposure"] not in (1, 2, 3):
                     raise SystemExit("Exposure must be one, two or three.")
@@ -518,6 +529,12 @@ def _update(d: str, pid: str, patch: dict) -> dict:
                 b[k] = ch[k]
     if "geography" in patch:
         p["geography"] = _text(patch["geography"], 400)
+    if p.get("animation") and "feel" in patch:
+        from . import animation_feel as F
+        F.apply_feel(p, patch["feel"])
+    if p.get("animation") and patch.get("pacing") == "suggested":
+        from . import animation_feel as F
+        F.apply_pacing(p)
     if p.get("animation"):
         AS.recalc(p)
         p["revision"] += 1

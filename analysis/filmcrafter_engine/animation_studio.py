@@ -140,7 +140,8 @@ def direction(plan, beat):
         cues.append(beat["effect"])
     if "energy" in beat:
         cues.append(f"Motion intensity {beat['energy']}/100")
-    return f"{plan['animation'].title()} animation. {style}. {motion}. " + ". ".join(filter(None,cues+[beat["text"]]))
+    from . import animation_feel as F
+    return f"{plan['animation'].title()} animation. {style}. {motion}. " + ". ".join(filter(None,cues+F.words(plan,beat)+[beat["text"]]))
 
 
 def alternate(plan, cut):
@@ -153,6 +154,7 @@ def alternate(plan, cut):
         result["sourceShots"] = list(plan["applied"])
     result.update(parent=plan["id"], cut=cut, applied=[], status="draft", revision=0)
     for beat in result["beats"]:
+        beat.pop("feelBase", None)                          # a held pause is part of the beat's length from here on
         original = beat.setdefault("baseFrames", beat["frames"])
         beat["frames"] = original + CUTS[cut].get(beat["n"] - 1, 0)
     return recalc(result)
@@ -399,6 +401,18 @@ def effect_frame(frame, effect, index, total, energy):
     if effect == "Shock ring":
         r = 55+460*t
         draw.ellipse((480-r,270-r,480+r,270+r),outline=(255,238,158,alpha),width=8)
+    elif effect == "Energy blast":
+        reach = 80+800*min(1, t*1.6)                                       # a beam grows from the left hand side and keeps glowing
+        for k, (col, wd) in enumerate((((255,120,40), 70), ((255,200,80), 44), ((255,255,235), 20))):
+            draw.rounded_rectangle((60,270-wd//2,60+reach,270+wd//2),radius=wd//2,fill=col+(max(30,alpha-k*20),))
+        draw.ellipse((20,270-60,140,270+60),fill=(255,250,220,max(40,alpha)))
+    elif effect == "Debris":
+        for i in range(28):                                                # fragments thrown out from the centre, falling as time passes
+            a = i*2.399963                                                 # the golden angle: spread, never lined up
+            dist = 40+(i%7)*38+300*t
+            x, y = 480+dist*math.cos(a), 270+dist*math.sin(a)*.6+420*t*t
+            size = 6+(i*5)%16
+            draw.polygon([(x,y-size),(x+size,y+size*.6),(x-size*.8,y+size*.5)],fill=(120,110,100,min(255,alpha+60)))
     else:
         for i in range(36):
             a = i*math.pi/18
