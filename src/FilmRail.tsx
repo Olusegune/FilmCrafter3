@@ -1,19 +1,22 @@
-import { useState, type ReactNode, Fragment } from "react";
+import { useEffect, useState, type ReactNode, Fragment } from "react";
+import { notify } from "./notices";
 import * as I from "./icons";
 import type { FilmProgress } from "./api";
 import { STAGES, stageDone } from "./storyView";
 
-export type ToolId = "project" | "library" | "looks" | "review" | "agent" | "supervisor" | "acting" | "continuity" | "layers" | "lighting" | "presets" | "color" | "colourmatch" | "clean" | "cutouts" | "worldlock" | "directorcam";
+export type ToolId = "project" | "library" | "looks" | "look" | "review" | "agent" | "supervisor" | "acting" | "continuity" | "layers" | "lighting" | "presets" | "color" | "colourmatch" | "clean" | "cutouts" | "worldlock" | "directorcam";
 export type RailStep = { id: string; label: string; icon: ReactNode; active?: boolean; done?: boolean; next?: boolean; disabled?: boolean; title?: string; onClick?: () => void };
 
 const NEEDS = "Needs a shot plan first: make the shots in the Shots or Studio step.";
 
-/** Every tool of the rail, in the order it is shown. The same list is used on every screen of a film, so the rail never changes as you move around. A tool that cannot act yet is greyed with the reason, never hidden. */
+/**
+ * Every tool of the rail, in the order it is shown. The same list is used on every screen of a film, so the rail never changes as you move around. A tool that cannot act yet is greyed with the reason, never hidden.
+ * The rail is for places: Review, Look and the AI Agent (always on the rail), then the specialist tools behind More. Project, Library and Looks left the rail in 0.65 (Library and Looks are in Look,
+ * the Project page is the Studio's right-hand panel); their ids still open them, from the palette and from the guide.
+ */
 export const TOOLS: { id: ToolId; label: string; icon: ReactNode; more?: boolean; needsShots?: boolean; why?: string }[] = [
-  { id: "project", label: "Project", icon: <I.Folder /> },
-  { id: "library", label: "Library", icon: <I.Assets /> },
-  { id: "looks", label: "Looks", icon: <I.Mountain /> },
   { id: "review", label: "Review", icon: <I.Review />, needsShots: true, why: NEEDS },
+  { id: "look", label: "Look", icon: <I.Mountain />, why: "Everything that decides how the film looks: the film's look, Looks and directions, the reference library and Director style." },
   { id: "agent", label: "AI Agent", icon: <I.Wand />, why: "Give FilmCrafter an instruction, review its plan and approve production milestones." },
   { id: "supervisor", label: "Supervisor", icon: <I.Wand />, more: true, needsShots: true, why: NEEDS },
   { id: "acting", label: "Acting", icon: <I.User />, more: true, needsShots: true, why: NEEDS },
@@ -44,6 +47,11 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
 }) {
   const [more, setMore] = useState(moreStored);
   const toggle = () => setMore((v) => { try { localStorage.setItem("pf-rail-more", v ? "0" : "1"); } catch { /* remembering it is a convenience only */ } return !v; });
+  useEffect(() => {                                                       // once, on the first film screen after the update: say where the buttons went, in Notices
+    try { if (localStorage.getItem("pf-nav-moved") === "1") return; localStorage.setItem("pf-nav-moved", "1"); } catch { return; }
+    notify({ title: "The left rail is simpler", text: "It now holds the places of your film. Library and Looks are in Look, with Director style, and the Project page is the Studio's right-hand panel when no shot is chosen.",
+      actions: [{ label: "Open Look", run: () => onTool("look") }] });
+  }, []);                                                                // eslint-disable-line react-hooks/exhaustive-deps
   const shownMore = more || !!alwaysMore || (!!activeTool && !!TOOLS.find((t) => t.id === activeTool)?.more);
   const tool = (t: (typeof TOOLS)[number]) => {
     const off = !!t.needsShots && !hasShots, n = badges?.[t.id];

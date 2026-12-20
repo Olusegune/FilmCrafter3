@@ -21,9 +21,9 @@ const rail = (over: Record<string, unknown> = {}) => {
 };
 
 describe("the one left rail", () => {
-  it("is Home, the steps in order, the tools, More, then Settings", () => {
+  it("is Home, the steps in order, the places Review, Look and AI Agent, More, then Settings", () => {
     rail();
-    expect(names()).toEqual(["Home", "Story", "Cast", "Studio", "Export", "Project", "Library", "Looks", "Review", "AI Agent", "More", "Settings"]);
+    expect(names()).toEqual(["Home", "Story", "Cast", "Studio", "Export", "Review", "Look", "AI Agent", "More", "Settings"]);
   });
 
   it("adds Shots in Pro mode and marks done, here and next", () => {
@@ -61,17 +61,17 @@ describe("the one left rail", () => {
     const review = screen.getByRole("button", { name: /Review/ });
     expect(review).toBeDisabled();
     expect(review.getAttribute("title")).toContain("Needs a shot plan first");
-    expect(screen.getByRole("button", { name: /Library/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Look/ })).toBeEnabled();
   });
 
   it("goes where each button says", () => {
     const { go, tool, home, settings } = rail();
     fireEvent.click(screen.getByRole("button", { name: /Studio/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Library/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Look/ }));
     fireEvent.click(screen.getByRole("button", { name: /Home/ }));
     fireEvent.click(screen.getByRole("button", { name: /Settings/ }));
     expect(go).toHaveBeenCalledWith("make");
-    expect(tool).toHaveBeenCalledWith("library");
+    expect(tool).toHaveBeenCalledWith("look");
     expect(home).toHaveBeenCalledOnce();
     expect(settings).toHaveBeenCalledOnce();
   });
@@ -85,7 +85,7 @@ describe("the one left rail", () => {
   it("lists every tool the Studio can open, once each", () => {
     const ids = TOOLS.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(["project", "library", "looks", "review", "agent", "supervisor", "acting", "continuity", "layers", "lighting", "presets", "color", "colourmatch", "clean", "worldlock", "directorcam", "cutouts"]);
+    expect(ids).toEqual(["review", "look", "agent", "supervisor", "acting", "continuity", "layers", "lighting", "presets", "color", "colourmatch", "clean", "worldlock", "directorcam", "cutouts"]);
   });
 });
 
@@ -99,13 +99,26 @@ describe("every screen of a film uses this rail and no other", () => {
     expect(agent).toContain("{rail}");
     expect(agent).not.toContain("<FilmRail");
   });
-  it("every tool of the rail is handled by the Studio, so pressing it from another screen lands somewhere", () => {
+  it("every tool of the rail is handled by the Studio, so pressing it from another screen lands somewhere, and the tools that left the rail still open", () => {
     const studio = read("Studio.tsx");
-    for (const t of TOOLS) expect(studio, t.id).toContain(`case "${t.id}"`);
+    for (const id of [...TOOLS.map((t) => t.id), "project", "library", "looks"]) expect(studio, id).toContain(`case "${id}"`);
   });
   it("a tool pressed in Agent Studio first goes to the Manual Studio, where the tools open (Layers did nothing there)", () => {
     const studio = read("Studio.tsx");
     expect(studio).toContain('if (workspace === "agent" && id !== "agent") chooseWorkspace("manual");');
-    expect(studio).toContain('activeTool={workspace === "agent" ? "agent" : layersOpen ? "layers" : null}');
+    expect(studio).toContain('activeTool={workspace === "agent" ? "agent" : lookPlaceOpen ? "look" : layersOpen ? "layers" : null}');
+  });
+});
+
+describe("where the buttons that left the rail went", () => {
+  it("says so once in Notices, with a way to Look", async () => {
+    const { _reset, notices } = await import("../../notices");
+    _reset(); localStorage.removeItem("pf-nav-moved");
+    const { tool } = rail();
+    expect(notices().map((n) => n.title)).toEqual(["The left rail is simpler"]);
+    notices()[0].actions![0].run();
+    expect(tool).toHaveBeenCalledWith("look");
+    cleanup(); rail();
+    expect(notices()).toHaveLength(1);                                     // once only
   });
 });
