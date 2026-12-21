@@ -1,17 +1,96 @@
 {
   "schema": 1,
-  "sequence": 1,
-  "published": "2026-12-13",
-  "expires": "2027-03-13",
+  "sequence": 2,
+  "published": "2026-12-21",
+  "expires": "2027-03-21",
   "min_app": "0.62.1",
   "notes": "",
-  "families": {},
+  "families": {
+    "hailuo-2-3-image-to-video-pro": {
+      "label": "Hailuo 2 3 Image To Video Pro",
+      "kind": "video",
+      "kie": "hailuo/2-3-image-to-video-pro"
+    },
+    "hailuo-2-3-pro": {
+      "label": "Hailuo 2.3 Pro",
+      "kind": "video",
+      "fal": "fal-ai/minimax/hailuo-2.3/pro/image-to-video"
+    },
+    "nano-banana-2": {
+      "label": "Nano Banana 2",
+      "kind": "image",
+      "fal": "fal-ai/nano-banana-2/edit"
+    },
+    "nano-banana-pro": {
+      "label": "Nano Banana Pro",
+      "kind": "image",
+      "fal": "fal-ai/nano-banana-pro/edit"
+    },
+    "nano-banana-2-1": {
+      "label": "Nano Banana 2.1",
+      "kind": "image",
+      "fal": "google/nano-banana-2.1/edit"
+    },
+    "nano-banana-3": {
+      "label": "Nano Banana 3",
+      "kind": "image",
+      "fal": "google/nano-banana-3/edit"
+    },
+    "seedance-2-5": {
+      "label": "Seedance 2 5",
+      "kind": "video",
+      "kie": "bytedance/seedance-2-5"
+    },
+    "seedance-2-6": {
+      "label": "Seedance 2 6",
+      "kind": "video",
+      "kie": "bytedance/seedance-2-6"
+    },
+    "seedance-2-5-reference-to-video": {
+      "label": "Seedance 2.5 Reference To Video",
+      "kind": "video",
+      "fal": "bytedance/seedance-2.5/reference-to-video"
+    },
+    "seedance-2-6-reference-to-video": {
+      "label": "Seedance 2.6 Reference To Video",
+      "kind": "video",
+      "fal": "bytedance/seedance-2.6/reference-to-video"
+    },
+    "gpt-gpt-image-2-6-flare-image-to-ima": {
+      "label": "Gpt Gpt Image 2 6 Flare Image To Image",
+      "kind": "image",
+      "kie": "gpt/gpt-image-2-6-flare-image-to-image"
+    },
+    "gpt-image-2-6-flare": {
+      "label": "Gpt Image 2.6 Flare",
+      "kind": "image",
+      "fal": "openai/gpt-image-2.6/flare/edit"
+    }
+  },
   "lipsync": {
     "fal": "fal-ai/sync-lipsync/v3",
     "kie": "volcengine/video-to-video-lip-sync"
   },
   "prefs": {
     "balanced/video": [
+      [
+        "hailuo-2-3-image-to-video-pro",
+        [
+          "kie"
+        ]
+      ],
+      [
+        "hailuo-2-3-pro",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "kling-4-5",
+        [
+          "kie"
+        ]
+      ],
       [
         "wan",
         [
@@ -36,6 +115,30 @@
     ],
     "balanced/image": [
       [
+        "nano-banana-2",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-pro",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-2-1",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-3",
+        [
+          "fal"
+        ]
+      ],
+      [
         "nano-banana",
         [
           "kie",
@@ -45,6 +148,36 @@
       ]
     ],
     "premium/video": [
+      [
+        "seedance-2-5",
+        [
+          "kie"
+        ]
+      ],
+      [
+        "seedance-2-6",
+        [
+          "kie"
+        ]
+      ],
+      [
+        "seedance-2-5-reference-to-video",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "seedance-2-6-reference-to-video",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "kling-4-5",
+        [
+          "kie"
+        ]
+      ],
       [
         "seedance",
         [
@@ -69,6 +202,42 @@
       ]
     ],
     "premium/image": [
+      [
+        "gpt-gpt-image-2-6-flare-image-to-ima",
+        [
+          "kie"
+        ]
+      ],
+      [
+        "gpt-image-2-6-flare",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-2",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-pro",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-2-1",
+        [
+          "fal"
+        ]
+      ],
+      [
+        "nano-banana-3",
+        [
+          "fal"
+        ]
+      ],
       [
         "gpt-image",
         [
