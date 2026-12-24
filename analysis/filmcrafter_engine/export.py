@@ -236,7 +236,7 @@ def native_track(d: str, clips: list[tuple[float, float, str]], duration: float,
     return {"path": out, "with_sound": used, "silent": len(clips) - used}
 
 
-def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cut_override: dict | None = None, fit: str = "fill", focus: float = 0.5) -> dict:
+def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cut_override: dict | None = None, fit: str = "fill", focus: float = 0.5, clean: bool = False) -> dict:
     """The film. `window` (seconds, start and end): only that part, drawn with its layers, captions and the sound for it (a preview).
     `fit` and `focus`: how a take that is not the frame's shape is shaped to it (deliver.reframe_filter): cropped to fill, the crop placed sideways by `focus` (a shot's own reframe in a
     portrait version comes first), or kept whole over a blurred copy of itself ("blur")."""
@@ -481,9 +481,10 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
               "-t", f"{length:.3f}", "-movflags", "+faststart", part])
     from . import overlays   # on-screen text, drawn over the finished picture (one more pass, only when there is any)
     from . import captions
-    if any(o.get("enabled", True) for o in overlays.load(d)) or captions.load(d)["enabled"]:
+    # `clean` draws no on-screen text and no captions; the captions file is still written and nothing in the project is switched off
+    if not clean and (any(o.get("enabled", True) for o in overlays.load(d)) or captions.load(d)["enabled"]):
         emit(event="progress", stage="adding on-screen text", progress=0.97)
-    ov = overlays.burn(d, out_path, w, h, FPS, length, origin=base / FPS, safe_bottom=_presets.delivery_safe_bottom(d) if portrait else 0.0)
+    ov = {"count": 0, "captions": 0} if clean else overlays.burn(d, out_path, w, h, FPS, length, origin=base / FPS, safe_bottom=_presets.delivery_safe_bottom(d) if portrait else 0.0)
     if win:                                    # cut the assembled pieces down to exactly the part asked for
         cut = out_path + ".cut.mp4"
         _run(["-ss", f"{win[0] - base / FPS:.4f}", "-i", out_path, "-t", f"{win[1] - win[0]:.3f}", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p",
@@ -560,6 +561,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--audio", choices=list(deliver.profiles()["audio"]), help="the sound quality of the delivery file (its own choice, whatever the picture's quality)")
     p.add_argument("--platform", choices=list(deliver.profiles()["platforms"]), help="a platform's profile (youtube, tiktok, reels...): its frame shape and quality, unless you give them")
     p.add_argument("--fit", choices=["fill", "blur"], default="fill", help="fill: crop to the frame; blur: keep the whole picture over a blurred copy")
+    p.add_argument("--clean", action="store_true", help="leave out all on-screen text and captions; the project is not changed")
     p.add_argument("--focus", type=float, default=0.5, help="where a crop sits sideways, 0 (left) to 1 (right)")
     a = p.parse_args(argv)
     try:
@@ -573,7 +575,7 @@ def main(argv: list[str]) -> int:
             prof = deliver.platform(a.platform, preset_for((_read(os.path.join(a.project, "project.json"), {}) or {}).get("aspect_ratio")))
             quality = quality or prof["quality"]
             preset = prof["preset"] if "--preset" not in argv else preset
-        result = build(a.project, "preview" if win and preset == "youtube" else preset, win, fit=a.fit, focus=a.focus)
+        result = build(a.project, "preview" if win and preset == "youtube" else preset, win, fit=a.fit, focus=a.focus, clean=a.clean)
         if (quality or a.audio) and not win and preset not in ("animatic", "preview"):
             emit(event="progress", stage="making the delivery file", progress=0.995)
             try:

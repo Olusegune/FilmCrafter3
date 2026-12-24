@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.65.0: fixes and delivery features from PULSEFRAME
+
+- **Only files inside the film's folder are ever uploaded.** A film from elsewhere could name another file on the computer.
+- **A short prompt limit keeps the shot.** Models that take only a few hundred characters could be sent the look without the scene.
+- **Expired upload links are not reused**, an upscale that cannot be sent says so, and keys do nothing behind an open window.
+- **Prices:** fal HappyWan and token-priced models count the video you send. fal's HappyWan Edit can be used.
+- **No text on the picture** (Export, Extras) makes a copy without titles or captions.
+- **+ Chapter title** adds a thin gold title under On-screen text.
+- **The upscale window remembers** the tool and size you used last.
+- **DaVinci Resolve gets the shot-by-shot timeline** as a second file.
+- **The Video Director's model list is in the installer again.** It was missing from the installed app.
+- **Security:** pypdf 7.4.2 clears advisory CVE-2026-150312.
+
 ## Unreleased
 
 ### Fixed

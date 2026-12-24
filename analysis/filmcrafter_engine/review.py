@@ -18,6 +18,7 @@ import tempfile
 
 from .anatomy import LOOK_FOR, with_fix
 from .export import NO_WINDOW, ffmpeg
+from .safe import inside
 
 ISSUE_SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -178,9 +179,10 @@ def visual(d: str, project: dict, shot: dict, take: str, need: float) -> dict | 
     model = resolve_model(client, DEFAULT_MODEL, vision=True)
     content = []
     sheet = (project.get("references") or {}).get("characters")
-    if sheet and os.path.exists(os.path.join(d, sheet)):
+    sheet = inside(d, sheet)          # a film from elsewhere may name any picture on the computer: only its own are sent
+    if sheet and os.path.exists(sheet):
         content += [{"type": "input_text", "text": "Character sheet:"},
-                    {"type": "input_image", "image_url": f"data:image/jpeg;base64,{_image(os.path.join(d, sheet))}"}]
+                    {"type": "input_image", "image_url": f"data:image/jpeg;base64,{_image(sheet)}"}]
     acting_ask = performance_brief(d, shot)
     brief = {"shot": shot.get("visual_prompt") or " ".join(shot.get("beats", [])),
              "performers": shot.get("performers", []), "framing": shot.get("framing"),
@@ -204,7 +206,9 @@ def visual(d: str, project: dict, shot: dict, take: str, need: float) -> dict | 
 
 
 def review_job(d: str, job: dict, project: dict, shot: dict) -> dict:
-    take = os.path.join(d, job["output"])
+    take = inside(d, job["output"])
+    if not take:
+        raise SystemExit("That take is not a file inside the project folder.")
     need = shot["end"] - shot["start"]
     issues = technical(take, need)
     if not any(i["severity"] == "major" for i in issues):

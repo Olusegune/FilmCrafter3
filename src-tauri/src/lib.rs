@@ -3159,12 +3159,15 @@ async fn cost_forecast(app: AppHandle, target: String) -> Result<Value, String> 
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]   // the command's arguments are the frontend's call signature
 async fn export_project(app: AppHandle, dir: String, preset: String, window: Option<Vec<f64>>,
-                        quality: Option<String>, audio: Option<String>, fit: Option<String>, focus: Option<f64>) -> Result<Value, String> {
+                        quality: Option<String>, audio: Option<String>, fit: Option<String>, focus: Option<f64>, clean: Option<bool>) -> Result<Value, String> {
     let dir = project_dir(&dir)?.to_string_lossy().to_string();
     let delivery = delivery_args(quality.as_deref(), audio.as_deref(), fit.as_deref(), focus)?;
     tauri::async_runtime::spawn_blocking(move || {
         let mut args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.export".into(), dir, "--preset".into(), preset];
         args.extend(delivery);
+        if clean.unwrap_or(false) {
+            args.push("--clean".into());
+        }
         if let Some(w) = window.filter(|w| w.len() == 2 && w.iter().all(|x| x.is_finite())) {   // a preview: only that part of the film
             args.push("--window".into());
             args.push(format!("{},{}", w[0], w[1]));
