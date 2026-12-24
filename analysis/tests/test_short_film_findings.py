@@ -48,3 +48,26 @@ def test_a_price_per_five_seconds_is_not_the_price_of_a_ten_second_take(monkeypa
     monkeypatch.setattr(render, "kie_cost_memory", lambda: {"k/v": 126.0, "k/v|t=10": 126.0, "h/v": 30.0, "h/v|t=6": 30.0, "h/v|t=10": 50.0})
     assert routing.shot_price("kie", "k/v") == 0.315
     assert routing.shot_price("kie", "h/v") == 0.15
+
+
+SCRIPT = """INT. BEDROOM - NIGHT
+
+MAYA, a girl of eight, sits at the window. Her father is out on a repair shift.
+
+A soft glow appears behind her. NEO DUDE steps into frame.
+
+MAYA
+Who are you?
+
+NEO DUDE
+A friend.
+"""
+
+
+def test_an_absent_father_is_not_put_in_the_shot_and_her_still_means_maya():
+    from filmcrafter_engine import shots
+    drafts = [d for sc in shots.scene_blocks(SCRIPT) for d in shots._draft_scene(sc, 1, ["MAYA", "NEO DUDE"])]
+    who = [sorted(c["name"] for c in d["characters"]) for d in drafts]
+    assert who[0] == ["MAYA"]
+    assert who[1] == ["MAYA", "NEO DUDE"]
+    assert drafts[1]["story_purpose"] == "A soft glow appears behind her."

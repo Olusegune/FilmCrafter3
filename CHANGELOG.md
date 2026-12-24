@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.66.1: shot list and editor fixes
+
+- **The automatic shot list puts the right people in.** Someone described as away is not added, a shot that says "her" keeps that person, and an action shot is named after what happens.
+- **Typed text is no longer lost** when the click that leaves the box also changes the shot.
+- **Kling shows its version** (Kling 2.6 on Kie.ai).
+
 ## 0.66.0: fixes from making a short film
 
 - **A 5-second shot asks for a 5-second take.** The half-second handle turned it into a 10-second take at twice the price.
