@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.66.1: shot list and editor fixes
 
 - **The automatic shot list puts the right people in.** Someone described as away is not added, a shot that says "her" keeps that person, and an action shot is named after what happens.
 - **Typed text is no longer lost** when the click that leaves the box also changes the shot.
