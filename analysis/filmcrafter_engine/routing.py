@@ -309,7 +309,7 @@ def guard(d: str, shot_ids: list[str], provider: str, model: str | None, kind: s
             if (provider_id not in ("kie","fal","byteplus") or
                     not isinstance(charge,(int,float)) or not math.isfinite(charge) or charge<0):
                 if job.get("state") == "submitted":
-                    raise SystemExit("A render is still running and its cost isn't known yet. With a spending limit, wait for it to finish, then send this one. Nothing was sent.")
+                    raise SystemExit("A render is still running, so it has no reliable cost yet. With a spending limit, wait for it to finish, then send this one. Nothing was sent.")
                 raise SystemExit("An earlier cloud job has no reliable cost. Check its charge before spending more.")
     used = spent(d)["total_usd"] + pending_usd(d)
     if not all(math.isfinite(n) and n>=0 for n in (need,used,s["budget_usd"])):
