@@ -11,6 +11,7 @@ import { OutdatedPanel } from "./OutdatedPanel";
 import * as I from "./icons";
 
 const AUDIO = ["wav", "mp3", "m4a", "flac", "aac", "ogg"];
+const EXAMPLE_NAMES = ["Older woman", "Curious child", "Calm man", "Nervous teenager"];
 const EXAMPLES = [
   "A warm, tired woman in her sixties with a gentle northern accent, kind and unhurried.",
   "A bright, curious girl of about ten, quick and a little breathless, American.",
@@ -221,7 +222,7 @@ export function VoiceMaker({ dir, person, cast, plan, onClose, onDone, replaceAp
         {tab === "design" && <div className="cv-pane">
           <p className="dim">Describe the voice: age, sound, accent, mood. ElevenLabs makes a few to listen to; you keep the one you like.</p>
           <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="A warm, tired woman in her sixties with a gentle northern accent…" aria-label="Describe the voice" />
-          <div className="cv-ex">{EXAMPLES.map((x) => <button key={x} className="link" onClick={() => setDesc(x)}>{x.split(",")[0]}</button>)}</div>
+          <div className="cv-ex">{EXAMPLES.map((x, i) => <button key={x} className="link" title={x} onClick={() => setDesc(x)}>{EXAMPLE_NAMES[i]}</button>)}</div>
           <div className="cv-actions"><button className={`btn ${previews.length ? "" : "primary"}`} disabled={busy || desc.trim().length < 20} onClick={() => void hearOptions()}>{busy ? "Working…" : previews.length ? "Hear different options…" : "Hear a few options…"}</button>
             <span className="why">{desc.trim().length < 20 ? `Describe the voice in a sentence or two to continue (${desc.trim().length} of 20 characters).` : "Uses some of your ElevenLabs plan; you are asked first."}</span></div>
           {previews.length > 0 && <section className="dlg-sec" aria-label="The options">

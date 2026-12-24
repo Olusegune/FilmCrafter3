@@ -24,6 +24,7 @@ import time
 from . import animation_principles as AP
 from . import safeio
 from .safe import check_id, file_part
+from .textcase import titled
 
 SCHEMA = 1
 KINDS = ("character", "environment", "prop")
@@ -188,7 +189,7 @@ def seed(d: str) -> dict:
     taken_c = {c["id"] for c in b["characters"]}
     taken_e = {e["id"] for e in b["environments"]}
     for c in found.get("characters", []):
-        title = c["name"].title()
+        title = titled(c["name"])
         if title.lower() in names or c["name"].lower() in names:
             names.get(title.lower(), names.get(c["name"].lower()))["scenes"] = c.get("scenes", [])
             continue
@@ -200,7 +201,7 @@ def seed(d: str) -> dict:
         names[title.lower()] = entry
         added["characters"] += 1
     for p in found.get("locations", []):
-        title = p["name"].title()
+        title = titled(p["name"])
         if title.lower() in envs:
             envs[title.lower()]["scenes"] = p.get("scenes", [])
             continue
@@ -208,7 +209,7 @@ def seed(d: str) -> dict:
         taken_e.add(eid)
         times = sorted({s.get("time", "") for s in found.get("scenes", []) if s.get("location") == p["name"] and s.get("time")})
         entry = {"id": eid, "name": title, "description": "", "notes": "", "spatial": {k: "" for k in SPATIAL_FIELDS},
-                 "states": [{"id": "s1", "label": (times[0].title() if times else "Default"), "notes": ""}], "media": [], "scenes": p.get("scenes", []), "source": "story"}
+                 "states": [{"id": "s1", "label": (titled(times[0]) if times else "Default"), "notes": ""}], "media": [], "scenes": p.get("scenes", []), "source": "story"}
         b["environments"].append(entry)
         envs[title.lower()] = entry
         added["environments"] += 1

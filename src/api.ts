@@ -84,7 +84,7 @@ export type Job = {
 export type ProjectSettings = { aspect_ratio: string; quality: "draft" | "standard" | "high" | "max"; lip_sync: "auto" | "closeups" | "off"; lip_sync_mode: "first_frame" | "audio_first" | "auto"; vocalist: "onscreen" | "offscreen"; sing_shot: { id: string; value: "auto" | "on" | "off" }; title: string };
 export type Estimate = { provider: string; model: string; shots: number; usd: number | null; usd_known: number;
   unknown: number; basis: string; kie_credits?: number; kie_credits_est?: number; kie_usd_est?: number; lipsync_shots?: number;
-  native_shots?: number; native_note?: string; native_blocked?: string[]; native_crowded?: string[] };
+  native_shots?: number; native_note?: string; native_blocked?: string[]; native_crowded?: string[]; blocked?: string };
 export type ReviewIssue = { kind: string; severity: "minor" | "major"; detail: string; fix: string };
 export type Review = {
   reviewed: boolean; status?: "good" | "minor" | "needs_attention" | "unchecked"; summary?: string; issues?: ReviewIssue[];
@@ -494,8 +494,8 @@ export const api = {
     const spendToken = await invoke<string>("confirm_spend", { dir, shots, provider, kind, model, overrides, fixNotes, sourceJob });
     return invoke<Job[]>("queue_render", { dir, shots, provider, model, overrides, fixNotes, kind, sourceJob, spendToken });
   },
-  renderEstimate: (dir: string, shots: string[], provider: string, model: string | null, kind: "video" | "image" = "video") =>
-    invoke<Estimate>("render_estimate", { dir, shots, provider, model, kind }),
+  renderEstimate: (dir: string, shots: string[], provider: string, model: string | null, kind: "video" | "image" = "video", overrides?: Record<string, unknown>) =>
+    invoke<Estimate>("render_estimate", { dir, shots, provider, model, kind, ...(overrides ? { overrides } : {}) }),
   resolveJob: (dir: string, job: string, action: "retry" | "dismiss" | "accept" | "recheck" | "cancel") => invoke<Job>("resolve_job", { dir, job, action }),
   onRenderIdle: (fn: (e: { dir: string; error: string | null }) => void): Promise<UnlistenFn> =>
     listen<{ dir: string; error: string | null }>("render-idle", (e) => fn(e.payload)),

@@ -23,6 +23,7 @@ import re
 import sys
 
 from . import safeio
+from .textcase import titled
 
 SCHEMA = 1
 MAX_EPISODES = 60
@@ -82,7 +83,7 @@ def _film_cast(d: str) -> tuple[list[str], list[str]]:
         b = bible.load(f)
     except SystemExit:
         return [], []
-    names = [c["name"].title() if c["name"].isupper() else c["name"] for c in b.get("characters", []) if c.get("name")][:12]
+    names = [titled(c["name"]) if c["name"].isupper() else c["name"] for c in b.get("characters", []) if c.get("name")][:12]
     places = [e["name"] for e in b.get("environments", []) if e.get("name")][:12]
     return names, places
 

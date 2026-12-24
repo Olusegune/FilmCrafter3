@@ -20,6 +20,7 @@ from . import sheetmatch as SM
 from .make import HEADING_NOT_A_TIME
 from .safe import sha1
 from .safe import file_name, file_part
+from .textcase import titled
 
 
 def _view(label, prompt, aspects, kind, what="", moment=False, board=False):
@@ -101,7 +102,7 @@ def _entry(b: dict, kind: str, id_: str) -> dict:
 
 
 def _name(it: dict) -> str:
-    return it["name"].title() if it["name"].isupper() else it["name"]
+    return titled(it["name"]) if it["name"].isupper() else it["name"]
 
 
 def _project(d: str, b: dict) -> dict:

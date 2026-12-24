@@ -23,6 +23,7 @@ import time
 
 from . import safeio
 from .safe import check_id
+from .textcase import titled
 
 SCHEMA = 1
 FRAMING = ("establishing", "wide", "medium", "close-up", "extreme close-up", "over the shoulder", "point of view", "insert")
@@ -139,11 +140,11 @@ def scene_blocks(text: str) -> list[dict]:
 
 def _blank(sid: str, scene: dict, n: int, version: int | None) -> dict:
     return {"schema": SCHEMA, "id": sid, "scene": scene["number"], "index": n, "story_version": version, "title": "", "status": "draft", "edited": False,
-            "story_purpose": "", "action": "", "dialogue": [], "characters": [], "environment": {"id": None, "name": scene.get("location", "").title(), "state_id": None},
+            "story_purpose": "", "action": "", "dialogue": [], "characters": [], "environment": {"id": None, "name": titled(scene.get("location", "")), "state_id": None},
             "props": [], "blocking": "",
             "performance": {"emotional_intention": "", "beats": [], "micro_animation": ""},
             "camera": {"framing": "", "angle": "eye level", "position": "", "lens": "", "movement": "locked off", "focus": "", "why": ""},
-            "lighting": {"description": "", "time": scene.get("time", "").title(), "why": ""},
+            "lighting": {"description": "", "time": titled(scene.get("time", "")), "why": ""},
             "opening_state": "", "closing_state": "", "continuity": "", "reference_assets": [], "sound": "",
             "generation": {"duration": 3.0, "aspect": "", "notes": ""}, "locks": {"storyboard": False, "keyframe": False}}
 
@@ -214,7 +215,7 @@ def _draft_scene(scene: dict, version: int | None, names: list[str] | None = Non
     blocks = scene["blocks"]
     in_scene = list(dict.fromkeys(b["speaker"] for b in blocks if b["type"] == "dialogue"))       # who speaks in this scene (the numbered group members among them)
     shots: list[dict] = []
-    place = scene.get("location", "").title()
+    place = titled(scene.get("location", ""))
     first_action = next((b for b in blocks if b["type"] == "action"), None)
 
     def add(framing: str, purpose: str, action: str = "", dialogue: list | None = None, speakers: list | None = None, words: int = 8, is_dlg: bool = False) -> None:
@@ -232,7 +233,7 @@ def _draft_scene(scene: dict, version: int | None, names: list[str] | None = Non
         sh["generation"]["duration"] = _seconds(words, is_dlg)
         shots.append(sh)
 
-    where = f"{place} ({scene.get('int_ext', '')}{', ' + scene['time'].title() if scene.get('time') else ''})".replace(" ()", "").replace("(, ", "(")
+    where = f"{place} ({scene.get('int_ext', '')}{', ' + titled(scene['time']) if scene.get('time') else ''})".replace(" ()", "").replace("(, ", "(")
     if place or first_action:
         text = " ".join(first_action["lines"]) if first_action else ""
         add("establishing" if scene.get("int_ext") == "EXT" else "wide", f"Show where we are: {where}." if place else "Open the scene.", text, words=len(text.split()))
@@ -255,10 +256,10 @@ def _draft_scene(scene: dict, version: int | None, names: list[str] | None = Non
                     turns.append([x])
             for t in turns[:4]:
                 w = sum(len(x["line"].split()) for x in t)
-                add("over the shoulder", f"{t[0]['speaker'].title()} speaks to {', '.join(s.title() for s in speakers if s != t[0]['speaker'])}.", "", t, [t[0]["speaker"]] + [s for s in speakers if s != t[0]["speaker"]], w, True)
+                add("over the shoulder", f"{titled(t[0]['speaker'])} speaks to {', '.join(titled(s) for s in speakers if s != t[0]['speaker'])}.", "", t, [t[0]["speaker"]] + [s for s in speakers if s != t[0]["speaker"]], w, True)
         else:
             short = words <= 8
-            add("close-up" if short else "medium", f"{speakers[0].title()} speaks.", "", dlg, speakers, words, True)
+            add("close-up" if short else "medium", f"{titled(speakers[0])} speaks.", "", dlg, speakers, words, True)
         run = []
 
     last_speaker = ""

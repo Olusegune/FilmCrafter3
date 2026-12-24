@@ -217,8 +217,8 @@ export function RenderPanel({ dir, shot, jobs, director, keys, onQueued, onSetti
         <b>This model can't render this shot yet</b>
         <ul>{problems.map((p) => <li key={p}>{p.split(":")[0]}</li>)}</ul>
         <span className="dim">Add the missing input in Director Mode, or pick another model.</span></div>}
-      {error && <div className="error-text">{error}</div>}
       <DockSlot tab="video">
+        {error && <div className="error-text" role="alert">{error}</div>}
         <DockBar chips={<>
           <Pill icon={<I.Sparkle size={12} />} title="The video model">{PROVIDER_NAME[provider]} · {modelTitle}</Pill>
           {shape && <Pill icon={<I.FrameSize size={12} />} title="The shape that will be asked for">{shape.label}</Pill>}
@@ -276,12 +276,12 @@ export function RenderPanel({ dir, shot, jobs, director, keys, onQueued, onSetti
         </details>
       )}
 
-      {lipFor && <ConfirmRender count={1} seconds={0} provider={lipProvider} kind="lipsync"
+      {lipFor && <ConfirmRender count={1} seconds={0} provider={lipProvider} kind="lipsync" dir={dir} shots={[shot.id]} modelId={AUTO_LIPSYNC_MODEL[lipProvider]}
                                 model={`${AUTO_LIPSYNC_MODEL[lipProvider]} · re-syncs the mouth to your recording of this shot`}
                                 onCancel={() => setLipFor(null)} onConfirm={lipsync} />}
       {confirm && <ConfirmRender count={1} seconds={Number(auto[manifest?.roles.duration ?? "duration"] ?? 0)}
                                  provider={provider} model={modelTitle} onCancel={() => setConfirm(false)} onConfirm={send}
-                                 dir={dir} shots={[shot.id]} modelId={model} />}
+                                 dir={dir} shots={[shot.id]} modelId={model} pins={pins} />}
     </div>
   );
 }
@@ -380,16 +380,16 @@ function PicturePreflight({ dir, shots }: { dir: string; shots: string[] }) {
     {" "}could be cleaner before you pay for video. <button className="link" onClick={() => window.dispatchEvent(new CustomEvent("pf-open-fidelity", { detail: first.shot }))}>Check {first.shot}…</button> You can also render as it is.</p>;
 }
 
-export function ConfirmRender({ count, seconds, provider, model, onCancel, onConfirm, dir, shots, modelId, kind = "video" }: {
+export function ConfirmRender({ count, seconds, provider, model, onCancel, onConfirm, dir, shots, modelId, kind = "video", pins }: {
   count: number; seconds: number; provider: string; model: string; onCancel: () => void; onConfirm: () => void;
-  dir?: string; shots?: string[]; modelId?: string | null; kind?: "video" | "image" | "lipsync";
+  dir?: string; shots?: string[]; modelId?: string | null; kind?: "video" | "image" | "lipsync"; pins?: Record<string, unknown>;
 }) {
   const [est, setEst] = useState<Estimate | null>(null);
   const [estErr, setEstErr] = useState(false);
   useEffect(() => {
-    if (!dir || !shots?.length || kind === "lipsync") return;
-    api.renderEstimate(dir, shots, provider, modelId ?? null, kind).then(setEst).catch(() => setEstErr(true));
-  }, [dir, shots, provider, modelId, kind]);
+    if (!dir || !shots?.length) return;
+    api.renderEstimate(dir, shots, provider, modelId ?? null, kind === "lipsync" ? "video" : kind, pins).then(setEst).catch(() => setEstErr(true));
+  }, [dir, shots, provider, modelId, kind, pins]);
   const big = (est?.usd ?? 0) >= 25;
   return (
     <Sheet label="Confirm render" style={{ width: "min(500px, calc(100vw - 32px))" }} onDismiss={onCancel}>
@@ -399,7 +399,7 @@ export function ConfirmRender({ count, seconds, provider, model, onCancel, onCon
           {count === 1 && seconds ? `${seconds} s of video, trimmed to the beat in the edit.` : ""}
         </p>
         <div className={`cost ${big ? "big" : ""}`}>
-          {!dir ? null : est ? (
+          {!dir ? (kind === "lipsync" ? <div className="dim">The price is not known until it has run. It is billed by the length of the take.</div> : null) : est ? (
             est.usd != null ? <>
               <div className="cost-n num">≈ ${est.usd.toFixed(2)}</div>
               <div className="dim">{count > 1 ? `about $${(est.usd / count).toFixed(2)} per shot · ` : ""}{est.basis}</div>
@@ -412,6 +412,7 @@ export function ConfirmRender({ count, seconds, provider, model, onCancel, onCon
           ) : estErr ? <div className="dim">Couldn't fetch the price right now.</div> : <div className="dim">Checking price…</div>}
         </div>
         {kind === "video" && dir && shots?.length ? <PicturePreflight dir={dir} shots={shots} /> : null}
+        {est?.blocked ? <p className="error-text" role="alert">{est.blocked}</p> : null}
         {est?.native_blocked?.length ? <p className="error-text" role="alert">This model makes no sound, and {est.native_blocked.length === 1 ? "a shot" : `${est.native_blocked.length} shots`} here
           {" "}need{est.native_blocked.length === 1 ? "s" : ""} it: this scene's dialogue is spoken by the video model. Choose a model that makes sound (for example Veo 3.1 or Kling 2.6),
           or turn native dialogue off in the scene's dialogue.</p> : est?.native_note ? <p className="fr-note warn">{est.native_note}</p> : null}
@@ -419,7 +420,7 @@ export function ConfirmRender({ count, seconds, provider, model, onCancel, onCon
           re-sends a render automatically.</p>
         <div className="sheet-actions">
           <button className="btn ghost" onClick={onCancel} autoFocus>Cancel</button>
-          <button className="btn primary" onClick={onConfirm} disabled={!!est?.native_blocked?.length}>
+          <button className="btn primary" onClick={onConfirm} disabled={!!est?.blocked || !!est?.native_blocked?.length}>
             {est?.usd != null ? `Render · ≈ $${est.usd.toFixed(2)}` : "Render"}</button>
         </div>
     </Sheet>

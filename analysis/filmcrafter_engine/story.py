@@ -420,7 +420,7 @@ def _versions(d: str) -> list[dict]:
     out = []
     folder = os.path.join(d, "script", "versions")
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        rec = _read(os.path.join(folder, name))
+        rec = _read(os.path.join(folder, name)) if name.endswith(".json") else None      # not the .bak copy beside it
         if isinstance(rec, dict) and "version" in rec:
             out.append({k: rec[k] for k in ("version", "kind", "note", "parent", "origin", "created", "fingerprint", "locked")} | {"words": len(rec.get("text", "").split())})
     return out

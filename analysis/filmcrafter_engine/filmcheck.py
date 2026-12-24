@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import sys
+from .textcase import titled
 
 SEVERITIES = ("note", "look", "likely")
 
@@ -68,7 +69,7 @@ def check_all(contracts: list[dict], bible: dict) -> list[dict]:
         for p in c["characters"]:
             if p.get("character_id") and not pics.get(p["character_id"], True) and p["character_id"] not in seen_nopic:
                 seen_nopic.add(p["character_id"])
-                add("identity", c["id"], "likely", f"{p['name'].title()} has no pictures in Cast & World, so their face and clothes may change from shot to shot.", "Add a master picture in Cast & World.", p["character_id"])
+                add("identity", c["id"], "likely", f"{titled(p['name'])} has no pictures in Cast & World, so their face and clothes may change from shot to shot.", "Add a master picture in Cast & World.", p["character_id"])
         if c["dialogue"] and not c["performance"].get("emotional_intention", "").strip():
             add("performance", c["id"], "note", f"{c['id']} has dialogue but no stated feeling, so the acting may come out generic.", "Say what the audience should feel in the Acting tab.")
 
@@ -85,7 +86,7 @@ def check_all(contracts: list[dict], bible: dict) -> list[dict]:
                 if q.get(field) and p.get(field) and q[field] != p[field]:
                     la = _label(bible, "characters", q.get("character_id"), q.get("state_id")) if field == "state_id" else q[field]
                     lb = _label(bible, "characters", p.get("character_id"), p.get("state_id")) if field == "state_id" else p[field]
-                    add("character", b["id"], "likely", f"{p['name'].title()} may have changed {what}: {la} in {a['id']}, {lb} in {b['id']}.",
+                    add("character", b["id"], "likely", f"{titled(p['name'])} may have changed {what}: {la} in {a['id']}, {lb} in {b['id']}.",
                         "If the change is meant, ignore this. If not, set them to the same " + what + ".", pair + field)
         la_, lb_ = a["lighting"].get("time", "").strip().lower(), b["lighting"].get("time", "").strip().lower()
         if la_ and lb_ and la_ != lb_:
@@ -102,8 +103,12 @@ def check_all(contracts: list[dict], bible: dict) -> list[dict]:
                 {"apply": {"opening_state": a["closing_state"].strip()}})
         if a["camera"]["framing"] == "over the shoulder" and b["camera"]["framing"] == "over the shoulder" and a["characters"] and b["characters"] \
                 and a["characters"][0]["name"].lower() == b["characters"][0]["name"].lower() and a["dialogue"] and b["dialogue"] and a["dialogue"][-1]["speaker"].lower() != b["dialogue"][0]["speaker"].lower():
-            add("direction", b["id"], "look", f"{a['id']} and {b['id']} both look over {a['characters'][0]['name'].title()}'s shoulder, but the other person speaks in the second. The reverse shot usually looks the other way.",
+            add("direction", b["id"], "look", f"{a['id']} and {b['id']} both look over {titled(a['characters'][0]['name'])}'s shoulder, but the other person speaks in the second. The reverse shot usually looks the other way.",
                 "Put the camera behind the other person.", pair + "ots")
+    for c in contracts:                                      # a two-person framing with one person listed: the model invents the other
+        if c["camera"]["framing"] == "over the shoulder" and len(c["characters"]) == 1:
+            add("direction", c["id"], "look", f"{c['id']} is framed over a shoulder but lists only {titled(c['characters'][0]['name'])}, so the video may add a stranger or a double.",
+                "Add the other person to the shot, or choose another framing.", c["id"] + "alone")
     from . import blocking                                   # the top-down plans: the camera should stay on one side of the line between two people
     for x in blocking.crossings(contracts):
         add("direction", x["shot"], "look", x["message"], x["fix"], x["previous"] + ">" + x["shot"] + "line")

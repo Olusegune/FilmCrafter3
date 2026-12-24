@@ -25,6 +25,7 @@ import sys
 
 from . import safeio
 from . import shots as S
+from .textcase import titled
 
 CLOSE = ("close-up", "extreme close-up")
 WIDE = ("establishing", "wide")
@@ -81,7 +82,7 @@ def _speakers(shots: list[dict]) -> dict[str, int]:
     for c in shots:
         for x in c["dialogue"]:
             if x.get("speaker") and x.get("ext") != "V.O.":
-                n[x["speaker"].title()] = n.get(x["speaker"].title(), 0) + 1
+                n[titled(x["speaker"])] = n.get(titled(x["speaker"]), 0) + 1
     return n
 
 
@@ -99,7 +100,7 @@ def _person(shots: list[dict], who: str) -> dict:
         for x in c["characters"]:
             if x["name"].lower() == who.lower():
                 return {k: x.get(k) for k in ("name", "character_id", "state_id", "wardrobe_id")}
-    return {"name": who.title(), "character_id": None, "state_id": None, "wardrobe_id": None}
+    return {"name": titled(who), "character_id": None, "state_id": None, "wardrobe_id": None}
 
 
 def propose_scene(scene: int, shots: list[dict]) -> list[dict]:

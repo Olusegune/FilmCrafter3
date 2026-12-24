@@ -19,6 +19,7 @@ import time
 
 from . import character_performance as CP
 from . import safeio
+from .textcase import titled
 
 FILE = "scenes.json"
 SCHEMA = 1
@@ -111,7 +112,7 @@ def _scene_draft(d: str, sc: dict, names: list[str]) -> dict:
     if f:
         from . import bible
         for c in bible.load(f).get("characters", []):
-            nm = c["name"].title() if c["name"].isupper() else c["name"]
+            nm = titled(c["name"]) if c["name"].isupper() else c["name"]
             if nm in people and _txt(c.get("relationships"), 240):
                 relations.append(f"{nm}: {_txt(c['relationships'], 240)}")
     scene_fields = {"purpose": _f(" ".join(purposes)[:MAX], "the shots' story purposes"), "start": _f(start[0], start[1]), "end": _f(end[0], end[1]),
@@ -138,7 +139,7 @@ def _scene_draft(d: str, sc: dict, names: list[str]) -> dict:
             for p in s["people"]:
                 if _key(p) not in speakers:
                     who = next((x["speaker"] for x in s["dialogue"] if x["speaker"]), "the speaker")
-                    reactions.append({"shot": s["id"], "person": _canon(p, names), "what": f"listens to {who.title() if who.isupper() else who}"})
+                    reactions.append({"shot": s["id"], "person": _canon(p, names), "what": f"listens to {titled(who) if who.isupper() else who}"})
         found = next(((sid, m) for sid, text in sorted(scene_text, key=lambda t: t[0] != s["id"]) for m in [DISTRESS.search(text)] if m), None)     # this shot first, then the rest of the scene
         for i, x in enumerate(s["dialogue"]):
             who = _canon(x["speaker"], names) if x["speaker"] else (s["people"][0] if s["people"] else "")

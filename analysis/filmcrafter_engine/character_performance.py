@@ -18,6 +18,7 @@ import time
 from . import safeio
 
 from .performance_prompts import KINDS
+from .textcase import titled
 
 FILE = "characters.json"
 SCHEMA = 1
@@ -67,7 +68,7 @@ def _people(d: str) -> list[str]:
     f = film_dir(d)
     if f:
         from . import bible
-        return [c["name"].title() if c["name"].isupper() else c["name"] for c in bible.load(f).get("characters", [])]
+        return [titled(c["name"]) if c["name"].isupper() else c["name"] for c in bible.load(f).get("characters", [])]
     return []
 
 

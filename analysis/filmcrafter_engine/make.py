@@ -26,6 +26,7 @@ import time
 from . import safeio
 from . import sheetmatch as SM
 from .safe import check_id, file_name, file_part
+from .textcase import titled
 
 LOOK_FOR_LANE = {"photoreal cinematic": "live-action", "photoreal CGI": "photoreal-cgi", "feature 3D": "feature-3d", "low-poly 3D": "low-poly", "hand-drawn 2D": "hand-drawn-2d",
                  "stylized 3D": "stylized-3d", "graphic 3D": "cel-shaded-3d", "2D animation": "digital-2d", "painterly animation": "painterly",
@@ -101,11 +102,11 @@ def _beats_text(c: dict) -> str:
 
 def _visual(c: dict) -> str:
     what = c["action"] or c["story_purpose"] or c["title"]
-    who = ", ".join(x["name"].title() for x in c["characters"])
+    who = ", ".join(titled(x["name"]) for x in c["characters"])
     say = ""
     if c["dialogue"]:
         # who is speaking, never the words: a picture or video model draws quoted speech as a caption (found in a real run). The lines themselves reach video through the dialogue lane.
-        speakers = list(dict.fromkeys(x["speaker"].title() for x in c["dialogue"][:6] if x.get("speaker")))
+        speakers = list(dict.fromkeys(titled(x["speaker"]) for x in c["dialogue"][:6] if x.get("speaker")))
         say = (" " + " and ".join(speakers) + (" are talking, taking turns." if len(speakers) > 1 else " is speaking.")) if speakers else " Someone is speaking."
     prod = c.get("production") if isinstance(c.get("production"), dict) else {}
     plate = prod.get("mode") in ("green_screen", "transparent")                          # made as a plate: the place is not drawn, a flat screen is asked for, and the background is put in later
@@ -189,7 +190,7 @@ def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
         env = c["environment"].get("name", "")
         bible_env = next((e for e in bible["environments"] if e["id"] == c["environment"].get("id")), None) or next((e for e in bible["environments"] if _goes_by(e, aliases, env)), None)
         shot = {"id": c["id"], "scene": c["scene"], "number": c["index"], "start": round(t, 2), "end": round(t + dur, 2),
-                "beats": [_visual(c)], "visual_prompt": _visual(c), "performers": [x["name"].title() if x["name"].isupper() else x["name"] for x in c["characters"]],
+                "beats": [_visual(c)], "visual_prompt": _visual(c), "performers": [titled(x["name"]) if x["name"].isupper() else x["name"] for x in c["characters"]],
                 "framing": ", ".join(x for x in (cam["framing"].capitalize() if cam["framing"] else "", (cam["angle"] + " angle") if cam["angle"] and cam["angle"] != "eye level" else "", cam["position"]) if x),
                 "dof": cam.get("dof", ""), "dialogue_lead": float((c.get("sound_cut") or {}).get("lead", 0.0)), "dialogue_tail": float((c.get("sound_cut") or {}).get("tail", 0.0)),
                 "lens": cam["lens"], "camera_movement": cam["movement"] if cam["movement"] != "locked off" else "locked off, no camera movement", "focus": (cam["focus"] + " focus") if cam["focus"] else "",
@@ -268,7 +269,7 @@ def sync(d: str) -> dict:
                     files.append("assets/refs/" + os.path.basename(dst))
             if not files:
                 continue
-            name = it["name"].title() if it["name"].isupper() else it["name"]
+            name = titled(it["name"]) if it["name"].isupper() else it["name"]
             library.upsert(rd, {"id": "fc-" + it["id"], "kind": lkind, "name": name, "files": files, "notes": (it.get("physical") or it.get("description") or it.get("notes") or "")[:300], "aliases": aliases.get(it["id"], [])})
             made += 1
             if kind == "prop":                                       # a prop goes to the shots that name it; a prop no shot names stays everywhere, as before
@@ -447,7 +448,7 @@ def _timeline_map(d: str, cons: list[dict], plan: dict, total: float) -> dict:
         span = max(0.1, ends.get(c["id"], t) - t)
         for x in dl:
             share = span * max(1, len(x["line"].split())) / max(1, words)
-            lines.append({"section": f"Scene {c['scene']}", "text": f"{x['speaker'].title()}: {x['line']}", "start": round(t, 2), "end": round(t + share, 2)})
+            lines.append({"section": f"Scene {c['scene']}", "text": f"{titled(x['speaker'])}: {x['line']}", "start": round(t, 2), "end": round(t + share, 2)})
             t += share
     meta = _read(os.path.join(rd, "soundtrack.json"), {}) or {}
     wav = os.path.join(rd, meta.get("file") or "soundtrack.wav")
