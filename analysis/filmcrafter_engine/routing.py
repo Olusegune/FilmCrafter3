@@ -159,9 +159,13 @@ def failing(d: str | None, provider: str, model: str) -> bool:
                and j.get("error_kind") in _GONE) >= AUTO_FAILS
 
 
+# a family label hides which version it is on a provider; say it where it matters
+MODEL_NAMES = {"kling-2.6/image-to-video": "Kling 2.6", "fal-ai/kling-video/v3/turbo/pro/image-to-video": "Kling 3 Turbo"}
+
+
 def _label(families: dict, provider: str, model: str) -> str:
     fam = next((f for f in families.values() if f.get(provider) == model), {})
-    return fam.get("label") or model.split("/")[-1]
+    return MODEL_NAMES.get(model) or fam.get("label") or model.split("/")[-1]
 
 
 def pick(project: dict, kind: str = "video", d: str | None = None) -> dict:
@@ -207,7 +211,7 @@ def pick(project: dict, kind: str = "video", d: str | None = None) -> dict:
         for p in provs:
             m = (FAMILIES.get(fam) or {}).get(p)
             if m and available(p) and not failing(d, p, m):
-                rec = {"provider": p, "model": m, "label": FAMILIES[fam]["label"], "free": False, "mode": settings(project)["mode"],
+                rec = {"provider": p, "model": m, "label": _label(FAMILIES, p, m), "free": False, "mode": settings(project)["mode"],
                        "verified": bool(VERIFIED.get((p, m))), "price_usd": shot_price(p, m)}
                 break
         if rec:

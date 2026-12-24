@@ -205,10 +205,17 @@ def _props_in(text: str, props: list[str]) -> list[str]:
 _RELATION = re.compile(r"\b(?:her|his|their)\s+(?:father|dad|mother|mum|mom|brother|sister|son|daughter|grandfather|grandmother|husband|wife)\b(?!['\u2019]s)", re.I)
 
 
+# "Her father is out on a shift": talked about, not there.
+_AWAY = re.compile(r"\s+(?:is|was|has|had|will be)\s+(?:still\s+)?(?:out\b|away\b|gone\b|at work\b|not\b|dead\b|left\b|working\b)", re.I)
+# "behind her.", "offers her his hand": a person pointed at without a name. "to her room" is a possessive and does not count.
+_OBJECT = re.compile(r"\b(?:her|him)(?=\s*(?:[.,;:!?]|$)|\s+(?:his|her|their|a|an|the)\b)", re.I)
+
+
 def _meant_by_relation(text: str, named: list[str], speakers: list[str]) -> list[str]:
     """The scene's one other speaker, when the action touches a relative it does not name and somebody else in it is named. Anything less certain adds nobody."""
     others = [s for s in speakers if s not in named]
-    return others if named and len(others) == 1 and _RELATION.search(text) else []
+    there = any(not _AWAY.match(text, m.end()) for m in _RELATION.finditer(text))
+    return others if named and len(others) == 1 and there else []
 
 
 def _draft_scene(scene: dict, version: int | None, names: list[str] | None = None, props: list[str] | None = None) -> list[dict]:
@@ -263,12 +270,14 @@ def _draft_scene(scene: dict, version: int | None, names: list[str] | None = Non
         run = []
 
     last_speaker = ""
+    seen: list[str] = _named_in(" ".join(first_action["lines"]), names or [], in_scene) if first_action else []      # who has been mentioned, latest last
     for b in blocks:
         if b is used_first:
             continue
         if b["type"] == "dialogue":
             run.append(b)
             last_speaker = b["speaker"]
+            seen = [n for n in seen if n != last_speaker] + [last_speaker]
             continue
         flush()
         text = " ".join(b["lines"])
@@ -278,7 +287,11 @@ def _draft_scene(scene: dict, version: int | None, names: list[str] | None = Non
             last_speaker = named[0]                                    # "Chloe keeps drawing." then "She does not look up." is Chloe
         if last_speaker and not named and re.match(r"(?i)\s*(she|he|her|his|him|they)\b", text):
             who = [last_speaker]                                       # "She wrinkles her nose" straight after someone's line is about that person
-        add("insert" if held and len(text.split()) <= 14 else "medium", "Show what happens." if not held else f"A detail that matters: {held.group(1)}.", text, speakers=who, words=len(text.split()))
+        if named and _OBJECT.search(text):                             # "A glow appears behind her. Neo steps into frame." is about two people
+            other = next((n for n in reversed(seen) if n not in named), None)
+            who = named + [other] if other else who
+        seen = [n for n in seen if n not in named] + named
+        add("insert" if held and len(text.split()) <= 14 else "medium", re.split(r"(?<=[.!?])\s", text.strip())[0][:90] if not held else f"A detail that matters: {held.group(1)}.", text, speakers=who, words=len(text.split()))
     flush()
     if not shots:
         add("wide", "Open the scene.", "", words=6)

@@ -1,6 +1,7 @@
 import { keyText } from "./platform";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
+import { inOrder } from "./inOrder";
 import { SoundCut } from "./SoundCut";
 import { PacingSheet } from "./PacingSheet";
 import { AdvisorSheet } from "./AdvisorSheet";
@@ -75,10 +76,16 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
     try { const r = await fn(); setV(r); const id = keep ? keep(r) : sel; setSel(id && r.shots.some((x) => x.id === id) ? id : r.shots[0]?.id ?? null); }
     catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
-  const save = async (patch: Record<string, unknown>) => {
-    if (!sel) return;
-    setErr("");
-    try { const r = await api.shots("set", dir, { id: sel, patch }); if (r.shot) setC(r.shot); setV(r); } catch (e) { setErr(errorText(e)); }
+  // One save at a time: leaving a text box saves it, and the click that left it (a chip, a list) saves too. Run together, the
+  // second read the shot before the first was written, and the typed text was lost.
+  const [queue] = useState(inOrder);
+  const save = (patch: Record<string, unknown>): Promise<void> => {
+    if (!sel) return Promise.resolve();
+    const id = sel;
+    return queue(async () => {
+      setErr("");
+      try { const r = await api.shots("set", dir, { id, patch }); if (r.shot) setC((now) => (now && now.id !== id ? now : r.shot!)); setV(r); } catch (e) { setErr(errorText(e)); }
+    });
   };
   const commit = (path: string) => { if (draft[path] === undefined) return; const value = path === "generation.duration" ? Number(draft[path]) : draft[path]; void save(nest(path, value)).then(() => setDraft(({ [path]: _x, ...rest }) => rest)); };
   const text = (path: string, label: string, rows = 0, hint = "") => c && (
