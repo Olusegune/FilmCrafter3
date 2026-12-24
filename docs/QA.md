@@ -1,5 +1,13 @@
 # QA report: FilmCrafter 0.57.0 (2026-11-07)
 
+## 0.66.1: checked in the installed app (2026-12-24, Windows)
+
+Installed with the setup .exe and run with a two-person, one-scene script. Nothing paid was made.
+
+- Passed: import a .fountain script, lock it, break it into six shots; who is in each shot matched the script; text typed in What happens was saved when the next click removed a character; an existing film opened with its pictures and video.
+- Failed, fixed after 0.66.1: a film with a pinned Kling model still said "Kling", not "Kling 2.6", on the price confirmation.
+- Not checked: making pictures, video, lip sync or voices; export; the .msi and the portable .zip; macOS.
+
 ## 0.57.0: Fidelity integration, recovery and export validation (slice 8)
 
 Engine: **3,011 tests collected, 3,004 passed, 7 skipped, none failed** (14 new in `test_setpipeline.py`, on real video made with ffmpeg: every stage really runs; the delivered file is read back; an interrupted run resumes with the stage counts checked (inspect once, finish twice); a deleted file is made again; strong random flicker is measured, calmed and the gain is a number; calming can be switched off; the validation catches a delivered file that is shorter and has lost its sound; a failing stage says which and why and keeps the earlier ones; run ids and options are cleaned; a file outside the film is refused; the original clip's hash never changes). Bandit (medium and above): **no findings; the output was read** (empty). TypeScript clean; **952 Vitest tests** (4 new). Rust: the new command's actions match the engine's literal choices (`test_security.py` passes). `rafter run` not run (quota); hand review: run ids are `pl-` plus 8 hex digits before they become a path, every input goes through the video finisher's inside-the-film check, ffmpeg is run with list arguments (no shell), nothing is sent, no key is used.

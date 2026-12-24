@@ -324,6 +324,8 @@ Open **Color** from the Studio's left rail (under *More*). Choose where the grad
 
 Open **Shots** along the top and press **Break down the story**. FilmCrafter drafts the shots for every scene, like a director's first pass: a wide to open the scene, coverage for each exchange of dialogue, an insert for a detail that matters. It is a starting point: change anything.
 
+Who is in each shot comes from the script. Someone the script says is away ("her father is out on a shift") is left out, and a line such as "a glow appears behind her" keeps both people. The draft can still be wrong: check **In the shot** on each one and add or remove people.
+
 ![The shots of each scene, and one shot's contract](img/film/shots.png)
 
 Each shot is a **Shot Contract** that doesn't depend on any AI model:
@@ -371,6 +373,8 @@ In the **Timeline**, the inspector keeps the everyday tabs (Shot, Keyframe, Vide
 ![With Advanced open: Compose (prompt, references, start and end frames) and Media appear, and the button now says Fewer](img/film/studio-advanced.png)
 
 **Export** is the last step: choose a soundtrack (music, a dialogue mix, an ADR track you made elsewhere; it is copied in untouched) or keep silence, then export the film (a format for each frame shape: 16:9, 21:9, 2.39:1, 4:3, 1:1, 4:5, 3:4, 9:16, 9:21; it starts on your film's own shape) or write a hand-off folder for an editor. The hand-off puts **each person's voice on a track of its own** and the approved sound effects, ambience and music on theirs, at their real places (the same J and L cuts and gaps as the film), in the OpenTimelineIO and Final Cut XML files; the sounds are copied beside them, and each track is also written as one finished stereo file in `audio/stems` (as long as the film, so it lines up from zero; this is the way into After Effects). When the folder is written it is **read back as an editor would**: anything missing, overlapping or out of step is said in a sentence under the result. **Send to your editor** (Premiere Pro or DaVinci Resolve) adds a third timeline, *shots with sound by track*, with one audio track per voice and per kind of sound. Open the folder's `.fcpxml` in DaVinci Resolve (File, Import, Timeline) or the editor file in Premiere; the picture cut is also in the EDL.
+
+**Extras on Export.** **No text on the picture** leaves out titles, on-screen text and captions, for editing or translating elsewhere (the captions file is still written). **+ Chapter title**, under On-screen text, adds a thin gold title.
 
 ![Export: a readiness line, then three numbered panels: soundtrack, export the film, hand off to an editor](img/film/export.png)
 
@@ -492,6 +496,8 @@ Designing or cloning keeps the voice in your ElevenLabs library and uses one of 
 
 1. **Test one speaking shot first** (the Make film screen suggests one: it prefers a shot where someone speaks). Make its keyframe, give it its voice, make the video, and watch the mouth.
 2. **If the mouth follows, make the rest.** If it drifts, open the shot in the Studio and press **Lip-sync this take…**: a dedicated lip-sync model re-times the mouth of the finished take to your exact recording. That is the dependable route, and it shows its price first. It needs a face that is clearly visible, so it suits close and medium shots best.
+
+Lip sync on Kie.ai is priced by the second and the price is shown before you confirm, so it works in a film with a spending limit.
 3. What you hear in the finished film is always your recording (or the ElevenLabs line), never the video model's sound, whichever way the mouth went.
 
 **Two people in one shot:** attach each person's recording; they are placed one after the other in the shot's audio, and the prompt says who speaks when and that the others listen. **Drag and drop:** drop recordings onto the screen. **If a mouth drifts** in a finished take, open the shot in the Studio and press *Lip-sync this take…*: it re-times the mouth to your recording.
@@ -905,6 +911,9 @@ The same list is in the Studio: press `?` or `Ctrl+/`.
 - **"Choose a model first" or "No provider".** Open Settings and add a key, or pick a model in Plan & budget.
 - **A picture has wrong hands or a face.** Press *Check hands & faces* in Pictures, then *Make more* on the flagged card, or fix just the hand in the Timeline view (the keyframe tools).
 - **Nothing is made.** Look at the queue chip in the Studio's top bar; a job that failed shows why. Nothing is charged for a job that failed before it was accepted.
+
+- **"A render is still running".** A film with a spending limit sends one paid job at a time while the cost of the running one is unknown. Wait for it to finish, then send the next. Nothing was sent or charged.
+- **A price looks like twice what you expected.** Some models only make 5 or 10 second takes. Check the shot's **Length**: the price is for the take that will really be made.
 - **A music-video project will not open.** FilmCrafter makes films. Open it in PULSEFRAME; finished ones also open in the Studio here.
 - **Windows warns about the installer.** It is not signed yet (no certificate). Choose *More info > Run anyway* if you trust the file.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next version)
+
+- **A pinned Kling model shows its version too** on the price confirmation and model lists.
+- **Guide:** who is in a drafted shot, the export extras, lip sync price, the running-render message.
+
 ## 0.66.1: shot list and editor fixes
 
 - **The automatic shot list puts the right people in.** Someone described as away is not added, a shot that says "her" keeps that person, and an action shot is named after what happens.
