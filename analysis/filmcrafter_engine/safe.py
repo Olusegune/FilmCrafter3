@@ -41,3 +41,19 @@ def sha1(data: bytes = b""):
     """SHA-1 for naming cache files and ids (never for anything secret): marked as not for security so scanners know it is only a fingerprint."""
     import hashlib
     return hashlib.sha1(data, usedforsecurity=False)
+
+
+def inside(project: str, rel: object) -> str | None:
+    """The full path of a file the project names, only if it really is inside the project folder (a project from elsewhere may name any path: an absolute one, or one that climbs out
+    with ..). None otherwise."""
+    import os
+    if not isinstance(rel, str) or not rel or "\0" in rel:
+        return None
+    if os.name != "nt" and len(rel) > 1 and rel[1] == ":" and rel[0].isalpha():
+        return None                         # "C:/..." from a Windows computer: off Windows it would pass for a folder called "C:" inside the project
+    base = os.path.realpath(project)
+    full = os.path.realpath(os.path.join(project, rel))
+    try:
+        return full if os.path.commonpath([base, full]) == base and full != base else None
+    except ValueError:                      # another drive
+        return None

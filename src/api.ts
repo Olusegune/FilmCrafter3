@@ -174,7 +174,7 @@ export type DeliveryMade = { path: string; quality: string; same_as_film: boolea
   info: { seconds: number | null; video: string | null; audio: string | null; audio_hz: number | null; w: number | null; h: number | null; bytes: number } };
 /** The newest finished film of a render project, and the delivery files beside it. */
 export type LatestFilm = { path: string; name: string; bytes: number; modified: number; draft: boolean; delivery: string[] };
-export type ExportOptions = { quality?: string | null; audio?: string | null; fit?: "fill" | "blur"; focus?: number };
+export type ExportOptions = { quality?: string | null; audio?: string | null; fit?: "fill" | "blur"; focus?: number; clean?: boolean };
 
 /** The sound layers of one shot: the song under it and the take's own sound (whole, or split into voices and effects). Nothing here renders again. */
 export type SoundLayer = { id: "song" | "all" | "voice" | "other"; label: string; on: boolean; gain: number | null; removed: boolean; effective_gain?: number; auto?: boolean; note?: string };
@@ -503,7 +503,7 @@ export const api = {
   reviewPackage: (dir: string) => invoke<ReviewPackage>("review_package", { dir }),
   costForecast: (dir: string) => invoke<Forecast>("cost_forecast", { target: dir }),
   exportProject: (dir: string, preset: string, opts: ExportOptions = {}) =>
-    invoke<ExportResult>("export_project", { dir, preset, window: null, quality: opts.quality ?? null, audio: opts.audio ?? null, fit: opts.fit ?? null, focus: opts.focus ?? null }),
+    invoke<ExportResult>("export_project", { dir, preset, window: null, quality: opts.quality ?? null, audio: opts.audio ?? null, fit: opts.fit ?? null, focus: opts.focus ?? null, clean: opts.clean ?? false }),
   exportLatest: (dir: string) => invoke<LatestFilm | null>("export_latest", { dir }),
   exportPreview: (dir: string, start: number, end: number) => invoke<ExportResult>("export_project", { dir, preset: "preview", window: [start, end] }),
   onEngine: (fn: (e: EngineEvent) => void): Promise<UnlistenFn> => listen<EngineEvent>("engine-progress", (e) => fn(e.payload)),
@@ -543,7 +543,7 @@ export type ShowItem = { id: string; kind: "number" | "scene" | "intermission"; 
   state: string; duration: number; shots: number; rendered: number; analysed: boolean; cost: { usd: number; kie_credits: number };
   lines: number; has_audio: boolean; problems: string[]; song_pending: boolean;
   seconds?: number; subtitle?: string; ambience?: { file: string; volume_db: number } };
-export type Overlay = { id: string; kind: "text" | "svg" | "image" | "clip" | "fill" | "shape" | "icon"; text: string; file?: string; source: string; section?: string; start: number | null; end: number | null;
+export type Overlay = { id: string; kind: "text" | "chapter" | "svg" | "image" | "clip" | "fill" | "shape" | "icon"; text: string; file?: string; source: string; section?: string; start: number | null; end: number | null;
   x: number; y: number; size: number; width: number; color: string; font?: string; fade: number; shape?: string; icon?: string; height?: number; stroke?: string; stroke_w?: number; opacity?: number; rotation?: number; radius?: number; filled?: boolean; keys?: Key[]; scale?: number; angle?: number; gradient?: boolean; shadow?: boolean; name?: string; color2?: string; anim?: string; cover?: boolean; group?: string;
   in_s?: number; loop?: boolean; src_w?: number; src_h?: number; src_dur?: number;
   glow?: number; glow_color?: string; blur?: number; blend?: string; mask?: string; mask_size?: number; mask_feather?: number; mask_invert?: boolean; key_color?: string; key_tol?: number; key_soft?: number; key_spill?: number; enabled: boolean; placed: boolean; reason: string; explicit: boolean; explicit_end: boolean };

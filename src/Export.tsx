@@ -30,6 +30,7 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
   const [fit, setFit] = useState<Fit>("fill");
   const [focus, setFocus] = useState(0.5);
   const [phone, setPhone] = useState(false);
+  const [clean, setClean] = useState(false);                                     // no text on the picture; never remembered, so a later export is not bare by surprise
   const [last, setLast] = useState<LatestFilm | null>(null);
   useEffect(() => { api.exportLatest(dir).then(setLast).catch(() => setLast(null)); }, [dir]);
   const chooseFor = (id: string) => {                                              // a place sets the shape and the quality; both can still be changed
@@ -72,7 +73,7 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
   const run = async () => {
     setPkg(null); setError(""); setResult(null); setExtra(null); setRan(preset); setProgress({ stage: "starting", p: 0 });
     let made: ExportResult | null = null;
-    try { made = await api.exportProject(dir, preset, { quality, audio: sound || null, fit, focus }); setResult(made); tellWhenAway("Export finished"); }
+    try { made = await api.exportProject(dir, preset, { quality, audio: sound || null, fit, focus, clean }); setResult(made); tellWhenAway("Export finished"); }
     catch (e) { setError(errorText(e)); tellWhenAway("Export stopped"); }
     finally { setProgress(null); }
     if (made && phone && preset !== "vertical" && !made.draft) await makeVertical();
@@ -81,7 +82,7 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
 
   const makeVertical = async () => {                       // a separate file, made here and free; the film just exported is not touched
     setError(""); setExtraBusy(true); setProgress({ stage: "starting", p: 0 });
-    try { setExtra(await api.exportProject(dir, "vertical", { fit, focus })); } catch (e) { setError(errorText(e)); } finally { setExtraBusy(false); setProgress(null); }
+    try { setExtra(await api.exportProject(dir, "vertical", { fit, focus, clean })); } catch (e) { setError(errorText(e)); } finally { setExtraBusy(false); setProgress(null); }
   };
   // `rendered` counts finished takes; the film's own check (`sum`) also looks for the files, so a take whose file has gone is not called ready.
   const cards = sum ? sum.none : 0;
@@ -166,6 +167,8 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
           <CaptionsPanel dir={dir} />
           <OverlaysPanel dir={dir} />
           <FinishPanel dir={dir} />
+          <label className="exp-phone"><input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} />
+            <span><b>No text on the picture</b> <span className="dim">Leaves out titles, on-screen text and captions, for editing or translating elsewhere. The captions file (.srt) is still written.</span></span></label>
           {preset !== "vertical" && <label className="exp-phone"><input type="checkbox" checked={phone} onChange={(e) => setPhone(e.target.checked)} />
             <span><b>Also make a vertical copy for phones</b> <span className="dim">A separate 9:16 file for TikTok, Reels and Shorts, made after the film (not for a draft). Free: made on this computer.</span></span></label>}
         </div>}

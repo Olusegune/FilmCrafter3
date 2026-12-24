@@ -21,6 +21,7 @@ import time
 import uuid
 
 from . import render as R
+from .rendering import writes
 
 # (id, provider, model, media, label, blurb). Kie first: it is the preferred provider. A tool is only offered when its provider's key is set.
 TOOLS = [
@@ -201,6 +202,11 @@ def start(d: str, tool_id: str, kind: str, shot: str | None = None, job: str | N
         run.update(state="failed", error=str(e))
         _save(d, items)
         raise SystemExit(str(e))
+    except (Exception, SystemExit) as e:
+        said = f"The upscale could not be sent: {e}. Check the provider's history before trying again."
+        run.update(state="failed", error=said)
+        _save(d, items)
+        raise SystemExit(said)
     run.update(state="submitted", task=sub.pop("id"), meta=sub, submitted=int(time.time()))
     _save(d, items)
     return run
@@ -342,7 +348,22 @@ def revert(d: str, shot: str, kind: str) -> dict:
     return {"shot": shot, "kind": kind, "restored": last["source"]}
 
 
+STUCK_S = 30 * 60      # longer than any upload is allowed to take
+
+
+@writes
+def _close_stuck(d: str) -> None:
+    """A run still "queued" long after it began never reached the provider's answer (the app was closed while sending)."""
+    items = load(d)
+    stuck = [r for r in items if r.get("state") == "queued" and not r.get("task") and time.time() - r.get("created", 0) > STUCK_S]
+    for r in stuck:
+        r.update(state="failed", error="This upscale was never confirmed as sent. Check the provider's history before trying again.")
+    if stuck:
+        _save(d, items)
+
+
 def status(d: str, shot: str | None = None) -> dict:
+    _close_stuck(d)
     runs = [r for r in load(d) if not shot or r.get("shot") == shot]
     return {"runs": runs[-30:], "upscaled_keyframes": sorted({r["shot"] for r in load(d) if r.get("kind") == "keyframe" and r.get("state") == "ready"})}
 

@@ -236,6 +236,62 @@ def _wrap(draw, text: str, font, width: int) -> list[str]:
     return lines + ([cur] if cur else [])
 
 
+CHAPTER_GOLD = (222, 190, 120)
+CHAPTER_FONT = os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts", "segoeuil.ttf")     # Segoe UI Light
+
+
+def _chapter(d: str, o: dict, W: int, H: int, scale: float):
+    """A chapter title: a large gold number, a thin gold rule, the name in spaced capitals and a line under it. The text's lines are
+    number, name, description; two lines are name and description, one is the name alone."""
+    from PIL import Image, ImageDraw, ImageFont
+    from . import fonts
+    lines = [x.strip() for x in str(o.get("text", "")).splitlines() if x.strip()]
+    number = lines.pop(0) if len(lines) > 2 else ""
+    name = (lines.pop(0) if lines else "").upper()
+    line = " ".join(lines)
+    base = max(14, int(H * min(0.3, max(0.02, float(o.get("size") or 0.075))) * scale))
+
+    def font(px: int):
+        if o.get("font"):
+            return fonts.load(d, o["font"], px)
+        try:
+            return ImageFont.truetype(CHAPTER_FONT, px)
+        except OSError:
+            return fonts.load(d, None, px)
+    big, mid, small = font(int(base * 1.85)), font(base), font(max(10, int(base * 0.46)))
+    probe = ImageDraw.Draw(Image.new("RGBA", (4, 4)))
+    space = base * 0.22                                  # room between the capitals
+    wide_name = sum(probe.textlength(c, font=mid) + space for c in name)
+    wide_line = probe.textlength(line, font=small)
+    wide_num = probe.textlength(number, font=big) if number else 0
+    gap, rule = int(base * 0.42), max(2, base // 30)
+    left = int(wide_num) + gap if number else 0
+    text_x = left + rule + gap
+    box = (int(text_x + max(wide_name, wide_line)) + 8, int(base * (2.05 if line else 1.35)) + 8)
+    im = Image.new("RGBA", box, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(im)
+    gold = _hex(o.get("color2")) if o.get("color2") else CHAPTER_GOLD
+    white = _hex(o.get("color"), "#ffffff")
+    if number:
+        draw.text((0, 0), number, font=big, fill=gold + (255,), anchor="la")
+    draw.rectangle([left, int(base * 0.18), left + rule - 1, box[1] - int(base * 0.12)], fill=gold + (255,))
+    x = text_x
+    for c in name:
+        draw.text((x, int(base * 0.08)), c, font=mid, fill=white + (255,))
+        x += probe.textlength(c, font=mid) + space
+    if line:
+        draw.text((text_x, int(base * 1.42)), line, font=small, fill=white + (225,))
+    opacity = float(o.get("opacity") if o.get("opacity") is not None else 1.0)
+    if opacity < 1:
+        im.putalpha(im.split()[3].point(lambda v: round(v * opacity)))
+    im = _tight(im)
+    if im.width > W * 0.9 or im.height > H * 0.9:
+        k = min(W * 0.9 / im.width, H * 0.9 / im.height)
+        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    return _with_shadow(im) if o.get("shadow", True) else im
+
+
+
 def render_image(d: str, o: dict, W: int, H: int):
     """The overlay as a transparent picture sized for a W x H frame."""
     from PIL import Image, ImageDraw
@@ -252,6 +308,8 @@ def render_image(d: str, o: dict, W: int, H: int):
             im.putalpha(im.split()[3].point(lambda v: round(v * float(o["opacity"]))))
         return im
     scale = min(5.0, max(0.1, float(o.get("scale") or 1)))
+    if kind == "chapter":
+        return _chapter(d, o, W, H, float(o.get("scale") or 1))
     if kind == "text":
         from . import fonts, shapes
         size = max(10, min(int(H * 1.5), int(H * min(0.3, max(0.02, float(o.get("size") or 0.06))) * scale)))
@@ -431,7 +489,7 @@ def render_png(d: str, o: dict, W: int, H: int) -> tuple[str, tuple[int, int]]:
     from . import composite, fonts
     key = _sha1(json.dumps([o.get("kind"), o.get("text"), o.get("file"), o.get("size"), o.get("width"), o.get("color"), o.get("color2"), bool(o.get("cover")), W, H,
                                    [o.get(k) for k in ("shape", "icon", "height", "stroke", "stroke_w", "opacity", "rotation", "radius", "filled", "scale", "angle", "gradient", "shadow")],
-                                   fonts.signature(d, o.get("font")) if o.get("kind", "text") == "text" else "",
+                                   fonts.signature(d, o.get("font")) if o.get("kind", "text") in ("text", "chapter") else "",
                                    *(["fx", o.get("glow") or 0, o.get("glow_color") if o.get("glow") else None, o.get("blur") or 0] if (o.get("glow") or o.get("blur")) else []), *(["tint"] if o.get("kind") == "fill" and o.get("opacity") is not None else []), *composite.signature(o)],         # effects, a mask and a key join the key only when there are some, so a layer without them keeps its picture
                                   sort_keys=True).encode()).hexdigest()[:14]
     out = os.path.join(d, "cache", "overlays", f"{key}.png")
@@ -808,12 +866,12 @@ def _clean(d: str, x: dict, cur: dict | None = None) -> dict:
     """A validated overlay from what the screen sent: every number clamped, every file inside the project."""
     o = dict(cur or {})
     kind = x.get("kind", o.get("kind", "text"))
-    if kind not in ("text", "svg", "image", "clip", "fill", "shape", "icon"):
-        raise SystemExit("Choose text, a sign, a picture, a video clip, a colour, a shape or an icon.")
+    if kind not in ("text", "chapter", "svg", "image", "clip", "fill", "shape", "icon"):
+        raise SystemExit("Choose text, a chapter title, a sign, a picture, a video clip, a colour, a shape or an icon.")
     o["kind"] = kind
-    if "text" in x or kind == "text":
+    if "text" in x or kind in ("text", "chapter"):
         text = str(x.get("text", o.get("text", ""))).strip()[:MAX_TEXT]
-        if kind == "text" and not text:
+        if kind in ("text", "chapter") and not text:
             raise SystemExit("Write the text to show.")
         o["text"] = text
     if "section" in x:
@@ -950,7 +1008,7 @@ def add(d: str, x: dict) -> list[dict]:
         o["in_s"] = min(float(o.get("in_s") or 0.0), max(0.0, o["src_dur"] - 0.1))
         if o.get("start") is not None and o.get("end") is None:
             o["end"] = float(o["start"]) + min(o["src_dur"] - o["in_s"], 10.0)
-    elif o["kind"] not in ("text", "fill", "shape", "icon"):
+    elif o["kind"] not in ("text", "chapter", "fill", "shape", "icon"):
         raise SystemExit("Choose the picture for this overlay.")
     items.append(o)
     _save(d, items)

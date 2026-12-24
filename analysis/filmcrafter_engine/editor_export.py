@@ -26,12 +26,14 @@ import re
 import subprocess
 import sys
 import urllib.parse
+import copy
+import copy
 import xml.etree.ElementTree as ET
 
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 TARGETS = {"premiere": ("Premiere Pro", "File > Import, choose the .xml file. The bin \"{bin}\" appears in the Project panel with its timelines; double-click one to open it."),
            "resolve": ("DaVinci Resolve", "File > Import > Timeline, choose the .xml file (leave \"Automatically import source clips into media pool\" on). "
-                                          "The timelines and their clips appear in the Media Pool.")}
+                                          "The finished film comes in as a timeline. For the shot-by-shot timeline, import the second file ending in \"shots.xml\" the same way.")}
 FILM_EXT = (".mp4", ".mov", ".m4v")
 MAX_CLIPS = 2000
 
@@ -235,6 +237,60 @@ def _stems(d: str, takes: list[dict]) -> list[dict]:
                                           for c in t["clips"] if c.get("path") and os.path.isfile(c["path"])]} for t in tracks]
 
 
+def _write_xmeml(root, out: str) -> None:
+    tmp = out + ".part"
+    ET.ElementTree(root).write(tmp, encoding="UTF-8", xml_declaration=True)
+    with open(tmp, "r+", encoding="utf-8") as f:                 # the doctype line editors expect, after the XML declaration
+        body = f.read()
+        f.seek(0)
+        f.write(body.replace("?>", "?>\n<!DOCTYPE xmeml>", 1))
+    os.replace(tmp, out)
+
+
+def _only_sequence(root, keep: str):
+    """A copy of the document holding one of its sequences. A media file is described once and referred to afterwards, so a description
+    that lived in a removed sequence is carried over to its first reference."""
+    full = {f.get("id"): f for f in root.iter("file") if len(f)}
+    out = copy.deepcopy(root)
+    for parent in out.iter("children"):
+        for seq in parent.findall("sequence"):
+            if seq.get("id") != keep:
+                parent.remove(seq)
+    have = {f.get("id") for f in out.iter("file") if len(f)}
+    for f in out.iter("file"):
+        if not len(f) and f.get("id") not in have and f.get("id") in full:
+            f.extend(copy.deepcopy(list(full[f.get("id")])))
+            have.add(f.get("id"))
+    return out
+
+
+def _write_xmeml(root, out: str) -> None:
+    tmp = out + ".part"
+    ET.ElementTree(root).write(tmp, encoding="UTF-8", xml_declaration=True)
+    with open(tmp, "r+", encoding="utf-8") as f:                 # the doctype line editors expect, after the XML declaration
+        body = f.read()
+        f.seek(0)
+        f.write(body.replace("?>", "?>\n<!DOCTYPE xmeml>", 1))
+    os.replace(tmp, out)
+
+
+def _only_sequence(root, keep: str):
+    """A copy of the document holding one of its sequences. A media file is described once and referred to afterwards, so a description
+    that lived in a removed sequence is carried over to its first reference."""
+    full = {f.get("id"): f for f in root.iter("file") if len(f)}
+    out = copy.deepcopy(root)
+    for parent in out.iter("children"):
+        for seq in parent.findall("sequence"):
+            if seq.get("id") != keep:
+                parent.remove(seq)
+    have = {f.get("id") for f in out.iter("file") if len(f)}
+    for f in out.iter("file"):
+        if not len(f) and f.get("id") not in have and f.get("id") in full:
+            f.extend(copy.deepcopy(list(full[f.get("id")])))
+            have.add(f.get("id"))
+    return out
+
+
 def package(d: str, target: str, film: str | None = None) -> dict:
     if target not in TARGETS:
         raise SystemExit("Choose Premiere Pro or DaVinci Resolve.")
@@ -308,19 +364,17 @@ def package(d: str, target: str, film: str | None = None) -> dict:
     out_dir = os.path.join(exports, f"{safe} - editor")
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, f"{safe} - {app}.xml")
-    tmp = out + ".part"
-    ET.ElementTree(root).write(tmp, encoding="UTF-8", xml_declaration=True)
-    with open(tmp, "r+", encoding="utf-8") as f:                 # the doctype line editors expect, after the XML declaration
-        body = f.read()
-        f.seek(0)
-        f.write(body.replace("?>", "?>\n<!DOCTYPE xmeml>", 1))
-    os.replace(tmp, out)
+    _write_xmeml(root, out)
+    shots_xml = None
+    if target == "resolve" and takes:        # Resolve imports only the first timeline of a file: the shots go in a file of their own too
+        shots_xml = os.path.join(out_dir, f"{safe} - {app} shots.xml")
+        _write_xmeml(_only_sequence(root, "sequence-2"), shots_xml)
     try:
         from . import editing
         edit_note = editing.hand_off_note(d)                    # the cut is not in these files yet, and they say so
     except Exception:                                           # a note that cannot be made never stops the hand-off
         edit_note = None
-    return {"path": out, "folder": out_dir, "target": target, "app": app, "film": os.path.basename(film), "sequences": (3 if stems else 2) if takes else 1, "sound_tracks": [t["name"] for t in stems] if takes else [],
+    return {"path": out, "shots_path": shots_xml, "folder": out_dir, "target": target, "app": app, "film": os.path.basename(film), "sequences": (3 if stems else 2) if takes else 1, "sound_tracks": [t["name"] for t in stems] if takes else [],
             "shot_clips": clips, "missing": sorted(set(missing)), "steps": steps.format(bin=bin_name), **({"edit_note": edit_note} if edit_note else {})}
 
 

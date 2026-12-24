@@ -54,8 +54,9 @@ export function OverlaysPanel({ dir, onCount }: { dir: string; onCount?: (n: num
             </div>
             {openId === o.id && (
               <div className="ov-edit">
-                {o.kind === "text" && <label className="field"><span>Text</span>
-                  <textarea className="text-input" rows={2} defaultValue={o.text} maxLength={300} onBlur={(e) => e.target.value !== o.text && call("update", { id: o.id, text: e.target.value })} /></label>}
+                {o.kind === "chapter" && <p className="dim">Three lines: the number, the name, and a short description.</p>}
+                {(o.kind === "text" || o.kind === "chapter") && <label className="field"><span>Text</span>
+                  <textarea className="text-input" rows={o.kind === "chapter" ? 3 : 2} defaultValue={o.text} maxLength={300} onBlur={(e) => e.target.value !== o.text && call("update", { id: o.id, text: e.target.value })} /></label>}
                 <div className="ov-grid">
                   <label>Section<input className="text-input" defaultValue={o.section ?? ""} placeholder="chorus1" onBlur={(e) => call("update", { id: o.id, section: e.target.value })} /></label>
                   <label>Start (s)<input className="text-input" inputMode="decimal" defaultValue={o.explicit && o.start != null ? o.start : ""} placeholder="from section"
@@ -67,11 +68,11 @@ export function OverlaysPanel({ dir, onCount }: { dir: string; onCount?: (n: num
                 <div className="ov-grid">
                   <label>Across {Math.round(o.x * 100)}%<input type="range" min={0} max={100} defaultValue={Math.round(o.x * 100)} onPointerUp={(e) => call("update", { id: o.id, x: Number(e.currentTarget.value) / 100 })} onKeyUp={(e) => call("update", { id: o.id, x: Number(e.currentTarget.value) / 100 })} /></label>
                   <label>Down {Math.round(o.y * 100)}%<input type="range" min={0} max={100} defaultValue={Math.round(o.y * 100)} onPointerUp={(e) => call("update", { id: o.id, y: Number(e.currentTarget.value) / 100 })} onKeyUp={(e) => call("update", { id: o.id, y: Number(e.currentTarget.value) / 100 })} /></label>
-                  {o.kind === "text"
+                  {o.kind === "text" || o.kind === "chapter"
                     ? <label>Size {Math.round(o.size * 100)}%<input type="range" min={2} max={30} defaultValue={Math.round(o.size * 100)} onPointerUp={(e) => call("update", { id: o.id, size: Number(e.currentTarget.value) / 100 })} onKeyUp={(e) => call("update", { id: o.id, size: Number(e.currentTarget.value) / 100 })} /></label>
                     : <label>Width {Math.round(o.width * 100)}%<input type="range" min={5} max={100} defaultValue={Math.round(o.width * 100)} onPointerUp={(e) => call("update", { id: o.id, width: Number(e.currentTarget.value) / 100 })} onKeyUp={(e) => call("update", { id: o.id, width: Number(e.currentTarget.value) / 100 })} /></label>}
-                  {o.kind === "text" && <label>Colour<input type="color" defaultValue={o.color} onBlur={(e) => call("update", { id: o.id, color: e.target.value })} /></label>}
-                  {o.kind === "text" && <FontPicker dir={dir} value={o.font ?? ""} onChange={(id) => call("update", { id: o.id, font: id })} />}
+                  {(o.kind === "text" || o.kind === "chapter") && <label>Colour<input type="color" defaultValue={o.color} onBlur={(e) => call("update", { id: o.id, color: e.target.value })} /></label>}
+                  {(o.kind === "text" || o.kind === "chapter") && <FontPicker dir={dir} value={o.font ?? ""} onChange={(id) => call("update", { id: o.id, font: id })} />}
                 </div>
                 <div className="sheet-actions" style={{ marginTop: 6 }}>
                   <button className="btn sm ghost" onClick={() => call("remove", { id: o.id })}>Remove</button>
@@ -84,6 +85,8 @@ export function OverlaysPanel({ dir, onCount }: { dir: string; onCount?: (n: num
       </ul>
       <div className="ov-add">
         <button className="btn sm" onClick={() => call("add", { kind: "text", text: "Your text", y: 0.86, start: 0, end: 4 })}>+ Text</button>
+        <button className="btn sm" title="A thin gold title in the upper left: a number, a name and a line under it"
+                onClick={() => call("add", { kind: "chapter", text: "I\nChapter name\nWhat this part is about", x: 0, y: 0, size: 0.075, start: 0, end: 4, anim: "slide_right" })}>+ Chapter title</button>
         <button className="btn sm" onClick={addImage}>+ Picture or sign…</button>
         <button className="btn sm" onClick={() => setCard(true)}>Intro title card…</button>
       </div>

@@ -18,6 +18,8 @@ import subprocess
 import sys
 import tempfile
 
+from .safe import inside
+
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["verdict", "detail", "fix"],
     "properties": {"verdict": {"type": "string", "enum": ["in_sync", "off", "no_face", "unclear"]},
@@ -83,7 +85,8 @@ def check_shot(d: str, shot: dict, plan: dict, take: dict, client, model: str) -
     content = [{"type": "input_text", "text": f"Singer: {', '.join(shot.get('performers') or [])}. Frames in order:"}]
     n = 0
     for t, label in moments(shot, lines):
-        b = _frame(os.path.join(d, take["output"]), t)
+        src = inside(d, take["output"])          # only the film's own takes are ever looked at or sent
+        b = _frame(src, t) if src else None
         if b:
             content += [{"type": "input_text", "text": f"At {t:.2f}s: {label}"},
                         {"type": "input_image", "image_url": f"data:image/jpeg;base64,{b}"}]
@@ -163,7 +166,9 @@ def compare(ref, take) -> dict:
 def timing_shot(d: str, shot: dict, take: dict) -> dict:
     from .render import _vocal_stem, take_duration
     project = _read(os.path.join(d, "project.json"), {}) or {}
-    video = os.path.join(d, take["output"])
+    video = inside(d, take["output"])
+    if not video:
+        return {"verdict": "no_take", "detail": "That take is not a file inside the project folder."}
     secs = min(take_duration(video) or (shot["end"] - shot["start"]), shot["end"] - shot["start"])
     ref_src = _vocal_stem(d) or os.path.join(d, project.get("song", "song.wav"))
     if not os.path.exists(ref_src):

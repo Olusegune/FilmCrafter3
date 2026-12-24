@@ -497,6 +497,8 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       const hit = findShortcut(e, { typing });
       if (e.key === "Escape" && focus) { setFocusMode(false); return; }
       if (!hit) return;
+      // behind an open dialog, a letter or arrow must not approve, re-render or move anything
+      if (!hit.typingOk && hit.id !== "keys" && !(e.ctrlKey || e.metaKey) && document.querySelector('[aria-modal="true"]')) return;
       // Space (and Enter) on a focused button or link belongs to that control, so keyboard users can press it
       if (e.code === "Space" && /^(BUTTON|A|SUMMARY)$/.test(el.tagName)) return;
       e.preventDefault();
