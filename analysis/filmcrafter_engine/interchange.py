@@ -28,6 +28,7 @@ import time
 from xml.sax.saxutils import escape
 
 from .safe import file_name, file_part
+from .textcase import titled
 
 FPS = 24
 
@@ -169,7 +170,7 @@ def srt(rows: list[dict]) -> str:
         for x in lines:
             share = span * max(1, len(x["line"].split())) / words
             n += 1
-            out.append(f"{n}\n{srt_time(t)} --> {srt_time(t + share)}\n{x['speaker'].title()}: {x['line']}\n")
+            out.append(f"{n}\n{srt_time(t)} --> {srt_time(t + share)}\n{titled(x['speaker'])}: {x['line']}\n")
             t += share
     return "\n".join(out)
 

@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import sys
+from .textcase import titled
 
 DRIFT_SHOW = 12
 
@@ -122,8 +123,8 @@ def findings(d: str) -> list[dict]:
     people = {c["name"].lower(): _pictures(c) for c in (bible.load(fd).get("characters", []) if os.path.isfile(os.path.join(fd, "film.json")) else [])}
     for name, first in sorted(_people_in_shots(plan).items(), key=lambda kv: kv[1]):
         if not people.get(name):
-            out.append({"shot": first, "severity": "minor", "title": f"No reference picture for {name.title()}", "kind": "image", "basis": f"identity|{name}",
-                        "detail": f"{name.title()} is in {first} (and maybe more shots) but has no reference picture, so each shot may draw a different face."})
+            out.append({"shot": first, "severity": "minor", "title": f"No reference picture for {titled(name)}", "kind": "image", "basis": f"identity|{name}",
+                        "detail": f"{titled(name)} is in {first} (and maybe more shots) but has no reference picture, so each shot may draw a different face."})
     return out
 
 

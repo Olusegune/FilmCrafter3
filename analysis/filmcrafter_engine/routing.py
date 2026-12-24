@@ -42,8 +42,11 @@ def shot_price(provider: str, model: str) -> float | None:
     try:
         if provider == "kie":
             from .budget import KIE_USD_PER_CREDIT
-            from .render import kie_cost_memory
-            c = kie_cost_memory().get(model)
+            from .render import kie_cost_memory, kie_video_credits
+            mem = kie_cost_memory()
+            lengths = [float(k.rsplit("|t=", 1)[1]) for k in mem if k.startswith(model + "|t=")]
+            # known only from takes twice as long or more (a 10 s take): quote 5 s, not the longer take's whole price
+            c = kie_video_credits([], model, SHOT_SECONDS) if lengths and min(lengths) >= 2 * SHOT_SECONDS else mem.get(model)
             return round(float(c) * KIE_USD_PER_CREDIT, 3) if c else None
         if provider == "fal":
             from .render import _fal_price
@@ -305,6 +308,8 @@ def guard(d: str, shot_ids: list[str], provider: str, model: str | None, kind: s
             charge = job.get("cost" if provider_id=="kie" else "estimate_usd")
             if (provider_id not in ("kie","fal","byteplus") or
                     not isinstance(charge,(int,float)) or not math.isfinite(charge) or charge<0):
+                if job.get("state") == "submitted":
+                    raise SystemExit("A render is still running and its cost isn't known yet. With a spending limit, wait for it to finish, then send this one. Nothing was sent.")
                 raise SystemExit("An earlier cloud job has no reliable cost. Check its charge before spending more.")
     used = spent(d)["total_usd"] + pending_usd(d)
     if not all(math.isfinite(n) and n>=0 for n in (need,used,s["budget_usd"])):

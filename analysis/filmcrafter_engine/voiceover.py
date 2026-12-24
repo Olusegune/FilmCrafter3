@@ -28,6 +28,7 @@ import time
 
 from . import safeio
 from .safe import check_id, file_name, file_part
+from .textcase import titled
 
 AUDIO_EXT = (".wav", ".mp3", ".m4a", ".flac", ".aac", ".ogg")
 MAX_BYTES = 200 * 1024 * 1024
@@ -82,7 +83,7 @@ def key_of(name: str) -> str:
 
 def pretty(name: str) -> str:
     n = str(name or "").strip()
-    return n.title() if n.isupper() else n
+    return titled(n) if n.isupper() else n
 
 
 def _film(d: str) -> None:

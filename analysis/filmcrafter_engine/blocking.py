@@ -12,6 +12,7 @@ Nothing here is sent anywhere. A plan is advice for the pictures and the prompts
 from __future__ import annotations
 
 import math
+from .textcase import titled
 
 W, H = 100.0, 70.0
 MAX_PEOPLE, MAX_PROPS = 12, 16
@@ -121,7 +122,7 @@ def _layout(names, prev) -> list[dict]:
 def suggest(contract: dict, prev: dict | None = None, ref_side: int | None = None) -> dict:
     """A plan for this shot from its people, its framing and the shot before it. ref_side keeps the camera on the same side of the line as the scene so far."""
     names = [_name(c.get("name")) for c in (contract.get("characters") or []) if _name(c.get("name"))]
-    names = [n.title() if n.isupper() else n for n in names]
+    names = [titled(n) if n.isupper() else n for n in names]
     framing = (contract.get("camera") or {}).get("framing") or "medium"
     people = _layout(names, prev)
     props = [dict(p) for p in ((prev or {}).get("props") or [])]

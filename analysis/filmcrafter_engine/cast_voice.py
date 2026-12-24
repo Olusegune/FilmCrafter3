@@ -87,7 +87,9 @@ def _check(r, what: str):
             d = None
         if isinstance(d, dict) and d.get("status") == "missing_permissions":      # the key is real but this key may not do that: say which permission, so it can be switched on
             raise SystemExit(f"Your ElevenLabs key is missing a permission: {str(d.get('message') or '')[:200]} Switch it on for this key under API Keys on elevenlabs.io.")
-        raise SystemExit("ElevenLabs refused the key, or your plan does not include this. Check the key in Settings and your ElevenLabs plan.")
+        said = str((d or {}).get("message") or "")[:200] if isinstance(d, dict) else str(d or "")[:200]
+        raise SystemExit("ElevenLabs refused the key, or your plan does not include this. Check the key in Settings and your ElevenLabs plan."
+                         + (f" ElevenLabs said: {said}" if said else ""))
     if r.status_code == 402 or (not r.ok and "quota" in _error(r).lower()):
         raise SystemExit(f"Your ElevenLabs plan is out of characters: {_error(r)}")
     if not r.ok:

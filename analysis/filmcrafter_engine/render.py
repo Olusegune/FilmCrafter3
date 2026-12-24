@@ -190,7 +190,7 @@ def _finish(provider: str, model: str, title: str, category: str, fields: list[d
         roles.pop("first_frame")
     text = " ".join(f["description"] for f in fields)
     syntax = "@Image{n}" if "@Image" in text else "[Image {n}]" if "[Image" in text else None
-    man = {"schema_version": 1, "provider": provider, "model": model, "title": title, "category": category,
+    man = {"schema_version": 1, "provider": provider, "model": model, "title": kie_title(title) if provider == "kie" else title, "category": category,
            "inputs": fields, "roles": roles, "ref_syntax": syntax, "fetched": int(time.time()),
            "caps": capabilities(fields, roles)}
     if frame_list_size(man):          # its picture list is first + last frame: it does take an end frame, through that list
@@ -251,6 +251,11 @@ class KieModelGone(SystemExit):
     """Kie.ai answered, and its list of models no longer has this one (withdrawn, or renamed). Not a network problem: a saved description is not used to send it."""
 
 
+def kie_title(title: str) -> str:
+    """Kie heads some model pages with the web page's title; keep only the model's name."""
+    return re.sub(r"\s+API (?:Reference\b|\u63a5\u53e3).*$|\s*\|\s*Kie\.ai.*$", "", str(title).strip())
+
+
 def _kie_index() -> list[dict]:
     """Kie.ai's list of image and video models, from its documentation index. A page that did not load, or one with no models in it, is an error, never "no models": otherwise a bad
     moment at Kie would look as if every model had been withdrawn."""
@@ -261,7 +266,7 @@ def _kie_index() -> list[dict]:
     for line in r.text.splitlines():
         m = re.match(r"- (Video|Image)\s+Models > ([^\[]+)\[([^\]]+)\]\((https://docs\.kie\.ai/market/[^)]+\.md)\)", line)
         if m and "/cn/" not in m.group(4):
-            out.append({"kind": m.group(1).lower(), "family": m.group(2).strip(), "title": m.group(3).strip(), "doc": m.group(4)})
+            out.append({"kind": m.group(1).lower(), "family": m.group(2).strip(), "title": kie_title(m.group(3)), "doc": m.group(4)})
     if not out:
         raise RuntimeError("Kie.ai's model list came back empty.")
     return out
@@ -1000,6 +1005,9 @@ def _duration_value(field: dict, need: float):
     if field.get("enum"):
         nums = sorted(float(str(e).rstrip("s")) for e in field["enum"] if re.match(r"^\d+(\.\d+)?$", str(e).rstrip("s")))
         pick = next((n for n in nums if n >= want), nums[-1] if nums else None)
+        exact = next((n for n in nums if n >= need - 0.05), None)
+        if exact is not None and pick is not None and pick >= exact * 1.5:
+            pick = exact          # never pay for a take half as long again just to have a handle (5 s must not become 10 s)
         if pick is None:
             return field.get("default")
         raw = next(e for e in field["enum"] if re.match(r"^\d", str(e)) and float(str(e).rstrip("s")) == pick)
@@ -3624,6 +3632,26 @@ KIE_COST_SEED = {   # credits per render seen in real runs (Sept 2026); updated 
 }
 
 
+# Kie models priced by the second on their public page (credits a second). Without this a lip-sync pass has no price until
+# it has run once, so in a film with a spending limit it could never run at all.
+KIE_CREDITS_PER_SECOND = {"volcengine/video-to-video-lip-sync": 8}     # https://kie.ai/volcengine-video-to-video-lip-sync, read 24 Dec 2026
+
+
+def per_second_estimate(d: str, plan: dict, shot_ids: list[str], model: str) -> dict:
+    """What a by-the-second pass costs: the longer of each shot and the takes made of it, so it is never quoted low."""
+    from .budget import KIE_USD_PER_CREDIT
+    jobs, total = Store(d).jobs, 0.0
+    for sid in shot_ids:
+        shot, _ = _shot(plan, sid)
+        takes = [float(j.get("ask_seconds") or 0) for j in jobs if j.get("shot_id") == sid and j.get("kind") == "video" and j.get("state") == "ready"]
+        total += max([shot["end"] - shot["start"], *takes])
+    credits = round(total * KIE_CREDITS_PER_SECOND[model])
+    return {"provider": "kie", "model": model, "shots": len(shot_ids), "usd": None, "usd_known": 0.0, "unknown": len(shot_ids), "lipsync_shots": 0,
+            "kie_credits_est": credits, "kie_usd_est": round(credits * KIE_USD_PER_CREDIT, 2),
+            "basis": f"About {credits} credits (≈ ${credits * KIE_USD_PER_CREDIT:.2f}): {KIE_CREDITS_PER_SECOND[model]} a second for {total:g} s, Kie's published price.",
+            "end_frame_models": [], "end_frame_unsupported": [], "native_blocked": [], "native_shots": 0, "native_crowded": []}
+
+
 def kie_cost_memory() -> dict:
     mem = dict(KIE_COST_SEED)
     mem.update(_read(os.path.join(CACHE_DIR, "kie_costs.json"), {}) or {})
@@ -3685,9 +3713,11 @@ def remember_kie_cost(model: str, credits: float, key: str = "") -> None:
         pass
 
 
-def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind: str = "video") -> dict:
+def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind: str = "video", overrides: dict | None = None) -> dict:
     project = _read(os.path.join(d, "project.json"), {})
     _, plan = _load_plan(d)
+    if provider == "kie" and model in KIE_CREDITS_PER_SECOND:
+        return per_second_estimate(d, plan, shot_ids, model)
     man = manifest(provider, model or default_model(provider, kind))
     total, per, unknown = 0.0, [], 0
     refs = [{"label": r["label"], "url": "x"} for r in _reference_files(d, project, None)]
@@ -3711,6 +3741,10 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
                 srefs = refs + [{"label": "end frame", "url": "x", "endframe": True}]
         payload = compile_request({**shot, "_rendering": rendering_snapshot(project, shot, scene)} if kind == "image" else shot, scene, plan, project, sman, srefs, native=native_for(d, shot, sman) if kind == "video" else None,
                                   said=_said_for(d, shot, plan, sman) if kind == "video" else None)
+        for role in ("duration", "resolution"):          # what was picked by hand in the panel is what will be sent, so price that
+            field = sman["roles"].get(role)
+            if field and overrides and overrides.get(field) not in (None, ""):
+                payload[field] = overrides[field]
         e = estimate_payload(provider, sman["model"], sman, payload, sent_video_seconds(d, sman, payload))
         asked = asked_seconds(payload.get(sman["roles"].get("duration", "duration"))) if kind == "video" else None
         if asked:
@@ -3771,6 +3805,13 @@ def estimate(d: str, shot_ids: list[str], provider: str, model: str | None, kind
             out["kie_credits"] = r.json().get("data")
         except requests.RequestException:
             pass
+    # The same rule routing.batch_usd enforces when the render is sent: say so before the person confirms, not after
+    known = out["usd"] is not None or (provider == "kie" and out.get("kie_credits_est"))
+    if not known and provider != "comfyui":
+        from . import routing
+        if routing.settings(project)["budget_usd"] is not None:
+            out["blocked"] = ("No price is known for this model, and this film has a spending limit, so it can't be sent. "
+                              "Choose a model that shows a price, or remove the limit in Plan & budget.")
     return out
 
 
@@ -3874,7 +3915,7 @@ def main(argv: list[str]) -> int:
         s.add_argument("--kind", default="video", choices=["video", "image", "lipsync"]); s.add_argument("--source-job")
     r = sub.add_parser("run"); r.add_argument("project")
     es = sub.add_parser("estimate"); es.add_argument("project"); es.add_argument("--shots", required=True)
-    es.add_argument("--provider", required=True); es.add_argument("--model"); es.add_argument("--kind", default="video")
+    es.add_argument("--provider", required=True); es.add_argument("--model"); es.add_argument("--kind", default="video"); es.add_argument("--overrides", default="{}")
     rb = sub.add_parser("backlog"); rb.add_argument("project"); rb.add_argument("--run", action="store_true")
     rs = sub.add_parser("resolve"); rs.add_argument("project"); rs.add_argument("--job", required=True)
     rs.add_argument("--action", choices=["retry", "dismiss", "accept", "recheck", "cancel"], required=True)
@@ -3892,7 +3933,7 @@ def main(argv: list[str]) -> int:
         elif a.cmd == "run":
             run(a.project)
         elif a.cmd == "estimate":
-            emit(event="result", data=estimate(a.project, a.shots.split(","), a.provider, a.model, a.kind))
+            emit(event="result", data=estimate(a.project, a.shots.split(","), a.provider, a.model, a.kind, json.loads(a.overrides)))
         elif a.cmd == "backlog":   # count (free), or review them (--run: one AI look per take)
             if a.run:
                 review_pending(a.project)

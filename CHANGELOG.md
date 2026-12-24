@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.66.0: fixes from making a short film
+
+- **A 5-second shot asks for a 5-second take.** The half-second handle turned it into a 10-second take at twice the price.
+- **Kie lip sync works in a film with a spending limit.** It now has a price before it has ever run, shown on the confirmation.
+- **Prices tell the truth:** a render that will be refused says so before you confirm, a length picked by hand is what gets quoted, the plan quotes five seconds and not the longer take you made last, and the budget note no longer says unpriced models are counted high.
+- **Waiting message:** with a spending limit, sending while another render runs now says to wait.
+- **Names:** "Maya's Bedroom" keeps a small s, and Kie models show their names, not web page titles.
+- **Screens:** the voiceover line text is no longer squeezed into one column of letters, the shot panel tabs stay on top, voice examples have readable names, and a backup file no longer shows as a second story version.
+- **The Supervisor flags** an over-the-shoulder shot that lists only one person.
+- **ElevenLabs refusals** include what ElevenLabs said.
+
 ## 0.65.0: fixes and delivery features from PULSEFRAME
 
 - **Only files inside the film's folder are ever uploaded.** A film from elsewhere could name another file on the computer.
