@@ -71,3 +71,10 @@ def test_an_absent_father_is_not_put_in_the_shot_and_her_still_means_maya():
     assert who[0] == ["MAYA"]
     assert who[1] == ["MAYA", "NEO DUDE"]
     assert drafts[1]["story_purpose"] == "A soft glow appears behind her."
+
+
+def test_a_pinned_kling_also_says_its_version(monkeypatch):
+    from filmcrafter_engine import router, routing
+    monkeypatch.setattr(router, "available", lambda p: True)
+    project = {"routing": {"pins": {"video": {"provider": "kie", "model": "kling-2.6/image-to-video"}}}}
+    assert routing.pick(project, "video")["label"] == "Kling 2.6"
