@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (next version)
+
+- **The Guide no longer marks Voices done before there are shots.** It says it is waiting for them.
+
 ## 0.66.2: Kling version on pinned films, guide updates
 
 - **A pinned Kling model shows its version too** on the price confirmation and model lists.

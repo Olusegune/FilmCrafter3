@@ -26,8 +26,9 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 export function buildSteps(f: Facts): Step[] {
   const p = f.progress, v = f.voices, s = f.sound;
   const castDone = !!p && p.cast.characters > 0 && p.cast.style;
-  const voicesDone = !!v && (v.people === 0 || v.recorded >= v.people);
   const shotsDone = !!p && p.shots.count > 0;
+  const voicesWait = !shotsDone;                               // who speaks is read from the shots: before there are any, "nobody" means "not known yet"
+  const voicesDone = !!v && !voicesWait && v.recorded >= v.people;
   const picsDone = !!p && p.make.shots > 0 && p.make.keyframe > 0;
   const videoDone = !!p && p.make.shots > 0 && p.make.video > 0;
   const raw: Omit<Step, "status">[] = [
@@ -41,7 +42,7 @@ export function buildSteps(f: Facts): Step[] {
       costWords: "Free. Nothing is made or bought, and it can be undone", optional: true, go: "studio:presets", detail: "Skip it to choose each thing yourself." },
     { id: "voices", title: "Voices", what: "Give each speaking character a voice: record your own lines (free), or choose a voice from your ElevenLabs library (free to choose; speaking a line shows its price first). Voice a whole scene with one price and a cap.",
       cost: "your_recordings", costWords: "Free with your own recordings. Speaking lines: price shown first", optional: false, go: "voice",
-      detail: !v ? "" : v.people === 0 ? "Nobody speaks yet." : `${v.recorded} of ${plural(v.people, "line")} have a voice.` },
+      detail: !v ? "" : voicesWait ? "Waits for the shots: who speaks is read from them." : v.people === 0 ? "Nobody speaks in these shots." : `${v.recorded} of ${plural(v.people, "line")} have a voice.` },
     ...(f.pro ? [{ id: "shots" as const, title: "Shots", what: "The story is broken into shots you can change: framing, length, who is in them.", cost: "free" as const, costWords: "Free", optional: false, go: "shots" as const,
       detail: !p ? "" : p.shots.count ? `${plural(p.shots.count, "shot")}.` : "Not broken into shots yet." }] : []),
     { id: "pictures", title: "Pictures: test one shot first", what: "Make the picture for one shot, look at it, then do the rest. A picture is a few cents; the price is shown and confirmed first.", cost: "asks",
@@ -64,7 +65,7 @@ export function buildSteps(f: Facts): Step[] {
   return raw.map((r) => {
     const done = doneOf[r.id];
     let status: StepStatus = done ? "done" : "later";
-    if (!done && !r.optional && !found) { status = "next"; found = true; }
+    if (!done && !r.optional && !found && !(r.id === "voices" && voicesWait)) { status = "next"; found = true; }
     return { ...r, status };
   });
 }
