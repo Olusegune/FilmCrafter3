@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.66.5: a sample picture for Live action
+
+- **Live action shows a sample picture** while its look is left on Decide later.
+
 ## 0.66.4: look pictures for Stylized 3D and live action
 
 - **Look pictures on New film and in Story.** Stylized 3D shows a picture of the chosen look, and Live action has its own list of photorealistic looks with pictures, or "Decide later".

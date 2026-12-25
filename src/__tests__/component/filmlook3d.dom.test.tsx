@@ -28,12 +28,12 @@ test("Stylized 3D is offered, starts at its first look, lists the 3D looks and s
   expect(screen.getByText(/boards are for drawn animation only/)).toBeTruthy();
 });
 
-test("live action starts undecided with no picture, shows one when a look is chosen, and can go back", async () => {
+test("live action starts undecided with a sample picture, shows the look's own when a look is chosen, and can go back", async () => {
   vi.spyOn(api, "film").mockResolvedValue(opts as never);
   const seen = vi.fn();
   render(<Harness seen={seen} />);
   const list = await screen.findByRole("combobox");
-  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.getByAltText("Live action sample picture").getAttribute("src")).toBe("/looks/live-action.webp");
   fireEvent.change(list, { target: { value: "Film noir" } });
   await waitFor(() => expect(seen).toHaveBeenLastCalledWith({ mode: "live", look: "Film noir" }));
   expect(screen.getByAltText("Film noir sample picture").getAttribute("src")).toBe("/looks/film-noir.webp");
