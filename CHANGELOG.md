@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next version)
+## 0.66.3: the Voices step waits for the shots
 
 - **The Guide no longer marks Voices done before there are shots.** It says it is waiting for them.
 
