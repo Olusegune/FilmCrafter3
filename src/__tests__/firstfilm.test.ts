@@ -15,9 +15,17 @@ describe("first-film guide steps", () => {
     expect(s.filter((x) => x.status === "next")).toHaveLength(1);
   });
   it("moves on as things get done", () => {
-    const s = buildSteps(facts({ progress: prog({ story: { locked: true, as_is: false }, cast: { characters: 2, places: 1, style: true } }), voices: { people: 2, recorded: 1 } }));
+    const s = buildSteps(facts({ progress: prog({ story: { locked: true, as_is: false }, cast: { characters: 2, places: 1, style: true }, shots: { count: 3 } }), voices: { people: 2, recorded: 1 } }));
     expect(nextStep(s)?.id).toBe("voices");
     expect(doneCount(s)).toBe(2);
+  });
+  it("voices is not done, and not next, before there are shots to say who speaks", () => {
+    const progress = prog({ story: { locked: true, as_is: false }, cast: { characters: 2, places: 1, style: true } });
+    const s = buildSteps(facts({ progress, voices: { people: 0, recorded: 0 } }));
+    const voices = s.find((x) => x.id === "voices")!;
+    expect(voices.status).toBe("later");
+    expect(voices.detail).toContain("Waits for the shots");
+    expect(nextStep(s)?.id).toBe("pictures");
   });
   it("optional sound never blocks, and shots only show in Pro", () => {
     expect(buildSteps(facts()).some((x) => x.id === "shots")).toBe(false);
