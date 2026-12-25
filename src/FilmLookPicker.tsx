@@ -31,6 +31,7 @@ export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookC
             <b>{m.name}</b><span>{BLURB[m.id]}</span></button>))}
       </div>
       {looks.length > 0 && <div className="fl-look">
+        {!current && <img src="/looks/live-action.webp" width={171} height={96} alt="Live action sample picture" />}
         {current && (current.id ? <img src={`/looks/${current.id}.webp`} width={171} height={96} alt={`${current.name} sample picture`} />
           : <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />)}
         <div>
