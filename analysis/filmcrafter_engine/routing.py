@@ -84,7 +84,7 @@ def _cheapest(kind: str, providers: tuple = ("kie", "fal")) -> dict | None:
                 continue
             usd = shot_price(p, m)
             if usd is not None and (best is None or usd < best["price_usd"]):
-                best = {"provider": p, "model": m, "label": fam["label"], "free": False, "verified": True, "price_usd": usd}
+                best = {"provider": p, "model": m, "label": MODEL_NAMES.get(m) or fam["label"], "free": False, "verified": True, "price_usd": usd}
     return best
 
 
@@ -179,7 +179,7 @@ def pick(project: dict, kind: str = "video", d: str | None = None) -> dict:
     pin = ((project.get("routing") or {}).get("pins") or {}).get(kind if kind in ("image", "video") else "video")
     if pin and mode != "local" and not (mode == "hybrid" and kind == "video") and available(pin.get("provider", "")):
         fam = next((f for f in FAMILIES.values() if f.get(pin["provider"]) == pin["model"]), {})
-        return {"provider": pin["provider"], "model": pin["model"], "label": fam.get("label") or pin["model"].split("/")[-1],
+        return {"provider": pin["provider"], "model": pin["model"], "label": _label(FAMILIES, pin["provider"], pin["model"]),
                 "free": False, "mode": mode, "pinned": True, "verified": bool(VERIFIED.get((pin["provider"], pin["model"]))),
                 "price_usd": shot_price(pin["provider"], pin["model"])}
     if mode == "hybrid":
@@ -336,7 +336,7 @@ def models(kind: str) -> list[dict]:
         for p in ("kie", "fal", "google", "openai", "byteplus"):
             m = fam.get(p)
             if m and available(p):
-                out.append({"label": fam["label"], "provider": p, "model": m, "price_usd": shot_price(p, m),
+                out.append({"label": MODEL_NAMES.get(m) or fam["label"], "provider": p, "model": m, "price_usd": shot_price(p, m),
                             "verified": bool(VERIFIED.get((p, m))), "family": key, **blurb(key),
                             "sees_references": sees_pictures(m, kind) if kind == "image" else None})
     out.sort(key=lambda x: (x["price_usd"] is None, x["price_usd"] or 0, not x["verified"]))
@@ -356,7 +356,7 @@ def consistency(d: str) -> dict:
     used = []
     for (p, m), n in sorted(counts.items(), key=lambda kv: -kv[1]):
         fam = next((f for f in FAMILIES.values() if f.get(p) == m), {})
-        used.append({"provider": p, "model": m, "label": fam.get("label") or m.split("/")[-1], "count": n})
+        used.append({"provider": p, "model": m, "label": MODEL_NAMES.get(m) or fam.get("label") or m.split("/")[-1], "count": n})
     pinned = bool(((project.get("routing") or {}).get("pins") or {}).get("image"))
     return {"image_models": used, "mixed": len(used) > 1, "pinned": pinned, "advice": ONE_MODEL_ADVICE if len(used) > 1 and not pinned else ""}
 
