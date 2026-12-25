@@ -632,7 +632,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
       <main className="center">
         <header className="topbar" ref={barRef}>
           <div>
-            <div className="title">{project.project.title}{filmLook && filmLook.mode !== "live" && <span className="film-look-chip" title={filmLook.words}>{filmLook.name} · {filmLook.look}</span>}</div>
+            <div className="title">{project.project.title}{filmLook?.look && <span className="film-look-chip" title={filmLook.words}>{filmLook.name} · {filmLook.look}</span>}</div>
             {map && <div className="meta num">{isFilm ? "" : `${Math.round(map.bpm)} BPM · `}{fmtTime(map.duration)} · {shots.length} shots
               {isFilm ? " · Film" : project.directed ? " · Directed" : plan ? " · Planned from script" : ""}</div>}
           </div>

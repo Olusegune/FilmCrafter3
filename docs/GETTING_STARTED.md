@@ -74,6 +74,8 @@ Say how your story begins: a screenplay, an idea or logline, a synopsis, a treat
 
 Under the story you see what was found (scenes, speaking characters, places, rough length). **The story is saved exactly as given**, and the file you chose is kept untouched in the film's folder.
 
+**What kind of film is it?** Choose **Live action or other**, **Anime**, **2D Cartoon** or **Stylized 3D**. Each has a list of looks with a picture of the one chosen. For live action you can leave it on **Decide later** and pick in Rules & style. The same choice is in **Story** for a film you already have.
+
 ## The story workspace
 
 ![The story: scenes on the left, the script in the middle, what was noticed on the right](img/film/film.png)

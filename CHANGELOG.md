@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (next version)
+
+- **Look pictures on New film and in Story.** Stylized 3D shows a picture of the chosen look, and Live action has its own list of photorealistic looks with pictures, or "Decide later".
+
 ## 0.66.3: the Voices step waits for the shots
 
 - **The Guide no longer marks Voices done before there are shots.** It says it is waiting for them.

@@ -377,7 +377,7 @@ def set_style(d, plan):
            "Watercolor":"watercolor-storybook", "Afrofuturist":"afrofuturist"}.get(look, "anime" if mode=="anime" else "digital-2d")
     import re
     style = bible.load(d)["style"]
-    notes = re.sub(r"\s*\[3D look\][^\[]*", "", style.get("notes","")).strip()          # switching from Stylized 3D takes its note out
+    notes = re.sub(r"\s*\[(3D|Live) look\][^\[]*", "", style.get("notes","")).strip()          # switching from Stylized 3D or a live action look takes its note out
     for looks in LOOKS.values():
         for name, desc in looks.items():
             notes = notes.replace("[Animation look] "+name+" — "+desc, "").strip()
@@ -389,15 +389,15 @@ def set_style(d, plan):
     return {"look":look}
 
 
-def _set_style_3d(d, look, found):
-    """Write a Stylized 3D look into the Bible style: its style id as the look, and a one-line note (replacing an earlier look note of ours)."""
+def _set_style_3d(d, look, found, tag="3D"):
+    """Write a Stylized 3D or live action look into the Bible style: its style id as the look, and a one-line note (replacing an earlier look note of ours)."""
     import re
     from . import bible
     sid, words = found
     style = bible.load(d)["style"]
     notes = style.get("notes", "")
-    notes = re.sub(r"\s*\[(Animation|3D) look\][^\[]*", "", notes).strip()
-    new_notes = (notes + " [3D look] " + look + " — " + words).strip()
+    notes = re.sub(r"\s*\[(Animation|3D|Live) look\][^\[]*", "", notes).strip()
+    new_notes = (notes + f" [{tag} look] " + look + " — " + words).strip()
     if len(new_notes) > bible.LIMIT:
         raise SystemExit("Shorten the existing style notes first.")
     bible.update_rules(d, {"style": {"look": sid, "notes": new_notes}})
@@ -451,12 +451,22 @@ FILM_LOOK_NAMES = {"live": "Live action or other", "anime": "Anime", "cartoon": 
 LOOKS_3D = ("stylized-3d", "feature-3d", "cel-shaded-3d", "clay-look-3d", "vinyl-toy-3d", "papercraft-3d", "low-poly", "painterly-3d", "cozy-diorama-3d", "anime-3d", "stopmotion-cgi", "semi-real-3d")
 
 
+def _styles_live() -> dict:
+    """The same for the live action looks: every photorealistic style in styles.json."""
+    from . import render
+    return _styles_named([sid for sid, s in render.styles().items() if isinstance(s, dict) and s.get("family") == "photoreal"])
+
+
 def _styles_3d() -> dict:
     """{look name: (style id, one line of its words)} for the Stylized 3D looks that exist in styles.json."""
+    return _styles_named(LOOKS_3D)
+
+
+def _styles_named(ids) -> dict:
     from . import render
     styles = render.styles()
     out = {}
-    for sid in LOOKS_3D:
+    for sid in ids:
         s = styles.get(sid)
         if isinstance(s, dict) and s.get("name"):
             words = str(s.get("prompt") or "").split(". ")[0].strip(" .")
@@ -465,9 +475,10 @@ def _styles_3d() -> dict:
 
 
 def film_look_options():
-    """For the New film screen (no film yet): the modes, and each look with its words. `n` is the look's place in the list, which is also the number of its picture in public/animation/<mode>/ (Stylized 3D has no sample pictures)."""
+    """For the New film screen (no film yet): the modes, and each look with its words. `n` is the look's place in the list, which is also the number of its picture in public/animation/<mode>/. Live action and Stylized 3D looks are the app's own styles, and their `id` names their picture in public/looks/."""
     looks = {m: [{"n": i, "name": n, "words": w} for i, (n, w) in enumerate(LOOKS[m].items())] for m in ("anime", "cartoon")}
-    looks["3d"] = [{"n": i, "name": n, "words": w} for i, (n, (_, w)) in enumerate(_styles_3d().items())]
+    for mode, styles in (("3d", _styles_3d()), ("live", _styles_live())):
+        looks[mode] = [{"n": i, "id": sid, "name": n, "words": w} for i, (n, (sid, w)) in enumerate(styles.items())]
     return {"modes": [{"id": m, "name": FILM_LOOK_NAMES[m]} for m in FILM_LOOK_MODES], "looks": looks}
 
 
@@ -478,6 +489,8 @@ def film_look(d):
     mode, look = rec.get("mode"), rec.get("look")
     if mode == "3d" and look in _styles_3d():
         return {"mode": mode, "look": look, "words": _styles_3d()[look][1], "applied": bool(rec.get("applied")), "name": FILM_LOOK_NAMES[mode]}
+    if mode == "live" and look in _styles_live():
+        return {"mode": mode, "look": look, "words": _styles_live()[look][1], "applied": bool(rec.get("applied")), "name": FILM_LOOK_NAMES[mode]}
     if mode not in LOOKS or look not in LOOKS[mode]:
         return {"mode": "live", "look": None, "words": "", "applied": True, "name": FILM_LOOK_NAMES["live"]}
     return {"mode": mode, "look": look, "words": LOOKS[mode][look], "applied": bool(rec.get("applied")), "name": FILM_LOOK_NAMES[mode]}
@@ -494,20 +507,20 @@ def set_film_look(d, mode, look=None):
     film = safeio.read_json(path, None)
     if not isinstance(film, dict) or "story" not in film:
         raise SystemExit("That isn't a FilmCrafter film.")
-    if mode == "live":
+    if mode == "live" and not look:
         film.pop("film_look", None)
         safeio.write_json(path, film)
         return {**film_look(d), "note": "The look already written into the Bible stays as it is; change it in Rules & style."}
-    if mode == "3d":
-        looks3 = _styles_3d()
-        look = look or next(iter(looks3), None)
-        if look not in looks3:
-            raise SystemExit("Choose one of the looks listed for Stylized 3D.")
+    if mode in ("live", "3d"):
+        listed = _styles_3d() if mode == "3d" else _styles_live()
+        look = look or next(iter(listed), None)
+        if look not in listed:
+            raise SystemExit("Choose one of the looks listed for " + FILM_LOOK_NAMES[mode] + ".")
         film["film_look"] = {"mode": mode, "look": look, "applied": False, "set": int(time.time())}
         safeio.write_json(path, film)
         note = ""
         try:
-            _set_style_3d(d, look, looks3[look])
+            _set_style_3d(d, look, listed[look], "3D" if mode == "3d" else "Live")
             film["film_look"]["applied"] = True
             safeio.write_json(path, film)
         except SystemExit as e:
