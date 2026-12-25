@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next version)
+## 0.66.2: Kling version on pinned films, guide updates
 
 - **A pinned Kling model shows its version too** on the price confirmation and model lists.
 - **Guide:** who is in a drafted shot, the export extras, lip sync price, the running-render message.
