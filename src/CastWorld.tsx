@@ -186,7 +186,7 @@ function RulesStyle({ dir, b, onSave, onHelp, helping }: { dir: string; b: Bible
   const toggle = (id: string) => { setCustom(true); setPrinc((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); };
   return (
     <div className="cw-rules">
-      {filmLook && filmLook.mode !== "live" && <p className="cw-note" role="status">This film is set up as <b>{filmLook.name} · {filmLook.look}</b>, so the style below starts from it and Cast, World and every picture inherit it. Change it in Story, under Kind of film.</p>}
+      {filmLook?.look && <p className="cw-note" role="status">This film is set up as <b>{filmLook.name} · {filmLook.look}</b>, so the style below starts from it and Cast, World and every picture inherit it. Change it in Story, under Kind of film.</p>}
       <div className="cw-helprow"><span className="dim">Stuck? Optional: let the writing helper suggest a visual style, the rules of the world and how the film is made, from your story. You choose what to use.</span>
         <button className="btn ghost sm" onClick={onHelp} disabled={helping}><I.Sparkle size={13} /> {helping ? "Writing…" : "Help me write this"}</button></div>
       <section>

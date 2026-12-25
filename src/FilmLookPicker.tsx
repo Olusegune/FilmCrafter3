@@ -4,7 +4,7 @@ import { api, type FilmLookMode, type FilmLookOptions } from "./api";
 export type FilmLookChoice = { mode: FilmLookMode; look: string | null };
 
 const BLURB: Record<FilmLookMode, string> = {
-  live: "Live action, 3D or any other look. You choose the look later, in Rules & style.",
+  live: "Live action or any other look. Pick a photorealistic look now, or decide later in Rules & style.",
   anime: "Drawn Japanese-style animation. Cast, World, shots and pictures all start in the look you pick.",
   cartoon: "Classic and modern 2D cartoons, with comic timing. Cast, World, shots and pictures all start in the look you pick.",
   "3d": "Stylized 3D: clay, vinyl toy, papercraft, feature-film and more. Cast, World, shots and pictures start in the look you pick. The Action scene boards are for drawn animation only.",
@@ -19,8 +19,8 @@ export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookC
   useEffect(() => { api.film<FilmLookOptions>("film_look_options", null).then(setOpts).catch(() => setOpts(null)); }, []);
   useEffect(() => { if (opts?.modes && value.mode !== "live" && !value.look) onChange({ mode: value.mode, look: opts.looks[value.mode]?.[0]?.name ?? null }); }, [opts, value.mode, value.look]);        // eslint-disable-line react-hooks/exhaustive-deps
   if (!opts?.modes) return null;
-  const looks = value.mode === "live" ? [] : opts.looks[value.mode];
-  const current = looks.find((l) => l.name === value.look) ?? looks[0];
+  const looks = opts.looks[value.mode] ?? [];
+  const current = looks.find((l) => l.name === value.look) ?? (value.mode === "live" ? undefined : looks[0]);          // live action can be left undecided
   return (
     <fieldset className="fl" disabled={disabled}>
       <legend>What kind of film is it?</legend>
@@ -30,13 +30,15 @@ export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookC
             onClick={() => onChange({ mode: m.id, look: m.id === "live" ? null : (m.id === value.mode ? value.look : opts.looks[m.id][0]?.name ?? null) })}>
             <b>{m.name}</b><span>{BLURB[m.id]}</span></button>))}
       </div>
-      {value.mode !== "live" && current && <div className="fl-look">
-        {value.mode !== "3d" && <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />}
+      {looks.length > 0 && <div className="fl-look">
+        {current && (current.id ? <img src={`/looks/${current.id}.webp`} width={171} height={96} alt={`${current.name} sample picture`} />
+          : <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />)}
         <div>
           <label className="field"><span>Look</span>
-            <select className="text-input" value={current.name} onChange={(e) => onChange({ mode: value.mode, look: e.target.value })}>
+            <select className="text-input" value={current?.name ?? ""} onChange={(e) => onChange({ mode: value.mode, look: e.target.value || null })}>
+              {value.mode === "live" && <option value="">Decide later</option>}
               {looks.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</select></label>
-          <p className="dim">{current.words}.</p>
+          {current && <p className="dim">{current.words}.</p>}
         </div>
       </div>}
     </fieldset>

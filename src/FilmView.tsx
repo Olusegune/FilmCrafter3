@@ -111,7 +111,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
       <header className="film-top">
         <button className="btn ghost sm" onClick={onHome}>‹ Home</button>
         <h1 className="film-title" title={f.title}>{f.title}</h1>
-        {f.film_look && f.film_look.mode !== "live" && <span className="film-look-chip" title={f.film_look.words}>{f.film_look.name} · {f.film_look.look}</span>}
+        {f.film_look?.look && <span className="film-look-chip" title={f.film_look.words}>{f.film_look.name} · {f.film_look.look}</span>}
         <ol className="film-stages" aria-label="The stages of making a film">
           {STAGES.filter((s) => studio || s.id !== "shots").map((s) => { const badge = stageBadge(s.id, progress), done = stageDone(s.id, progress); return (
             <li key={s.id} className={`${s.id === activeId ? "on" : s.ready ? "ready" : ""} ${done ? "done" : ""}`} title={s.ready ? undefined : "Coming in a later update"} aria-current={s.id === activeId ? "step" : undefined}>
@@ -311,11 +311,11 @@ export function FilmLookSection({ f, busy, onApply }: { f: FilmStatus; busy: boo
       <h2>Kind of film</h2>
       <FilmLookPicker value={draft} onChange={setDraft} disabled={busy} />
       <div className="sheet-actions">
-        <button className="btn sm" disabled={busy || same} onClick={() => onApply(draft)}>{draft.mode === "live" ? "Go back to the ordinary looks" : `Use ${draft.look} for the whole film`}</button>
+        <button className="btn sm" disabled={busy || same} onClick={() => onApply(draft)}>{draft.mode === "live" && !draft.look ? "Go back to the ordinary looks" : `Use ${draft.look} for the whole film`}</button>
       </div>
       <p className="dim">The look is written into Rules & style, so Cast, World, shots and new pictures start from it. What is already made stays as it was.</p>
       {f.film_look_note && <p className="cw-note" role="status">{f.film_look_note}</p>}
-      {f.film_look && f.film_look.mode !== "live" && !f.film_look.applied && <p className="cw-note" role="status">The look could not be written into Rules & style yet. Shorten the style notes there, then press the button again.</p>}
+      {f.film_look?.look && !f.film_look.applied && <p className="cw-note" role="status">The look could not be written into Rules & style yet. Shorten the style notes there, then press the button again.</p>}
     </section>
   );
 }

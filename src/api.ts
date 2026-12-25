@@ -690,7 +690,7 @@ export type FilmStatus = { dir?: string; title: string; aspect_ratio: string; mo
 /** What the whole film was set up as (Anime or 2D Cartoon, and a look). Not a shot's virtual-production mode (see ProductionMode). */
 export type FilmLookMode = "live" | "anime" | "cartoon" | "3d";
 export type FilmLook = { mode: FilmLookMode; look: string | null; words: string; applied: boolean; name: string };
-export type FilmLookOptions = { modes: { id: FilmLookMode; name: string }[]; looks: Record<"anime" | "cartoon" | "3d", { n: number; name: string; words: string }[]> };
+export type FilmLookOptions = { modes: { id: FilmLookMode; name: string }[]; looks: Record<FilmLookMode, { n: number; id?: string; name: string; words: string }[]> };
 export type StoryPreview = { kind: StoryKind; words: number; scenes: number; characters: number; locations: number; seconds: number; has_headings: boolean };
 
 // ---------------------------------------------------------------- the Production Bible, Cast and World

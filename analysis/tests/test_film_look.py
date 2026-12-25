@@ -170,3 +170,20 @@ def test_the_film_look_is_the_same_in_simple_and_studio_mode(tmp_path, mode):
     for m in ("studio", "simple", "studio"):
         story.set_mode(d, m)
         assert (AS.film_look(d), bible.load(d)["style"]) == before and story.status(d)["film_look"]["look"] == look
+
+
+def test_live_action_looks_have_pictures_are_written_into_the_bible_and_can_be_left_again(tmp_path):
+    looks = AS.film_look_options()["looks"]
+    for mode in ("live", "3d"):
+        assert len(looks[mode]) >= 10
+        for look in looks[mode]:
+            assert os.path.isfile(os.path.join(PUBLIC, "..", "looks", look["id"] + ".webp")), look["name"]
+    d = film(tmp_path, {"mode": "live", "look": "Film noir"})
+    assert story.status(d)["film_look"]["look"] == "Film noir" and story.status(d)["film_look"]["applied"]
+    style = bible.load(d)["style"]
+    assert style["look"] == "film-noir" and "[Live look] Film noir" in style["notes"]
+    AS.set_film_look(d, "anime", "Cyberpunk")
+    assert "[Live look]" not in bible.load(d)["style"]["notes"]
+    AS.set_film_look(d, "live", "Film noir")
+    assert "Cyberpunk" not in bible.load(d)["style"]["notes"]
+    assert AS.set_film_look(d, "live")["look"] is None

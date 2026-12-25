@@ -407,7 +407,7 @@ def create(root: str, title: str, kind: str, text: str, source_file: str | None 
     _write(os.path.join(d, "film.json"), m)
     _write(os.path.join(d, f"{base}.filmcrafter"), {"film": True, "manifest": "film.json"})
     note = ""
-    if isinstance(film_look, dict) and film_look.get("mode") in ("anime", "cartoon", "3d"):       # chosen on the New film screen: the film starts in that look
+    if isinstance(film_look, dict) and (film_look.get("mode") in ("anime", "cartoon", "3d") or (film_look.get("mode") == "live" and film_look.get("look"))):       # chosen on the New film screen: the film starts in that look
         try:
             from . import animation_studio
             note = animation_studio.set_film_look(d, film_look["mode"], film_look.get("look")).get("note", "")

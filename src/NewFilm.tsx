@@ -56,7 +56,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, look: startLo
     if (!kind) return;
     setBusy("create"); setErr("");
     try {
-      const r = await api.film<{ dir: string }>("create", null, { title: title.trim() || "Untitled film", kind, text, file: source, aspect_ratio: aspect, ...(filmLook.mode !== "live" ? { film_look: filmLook } : {}) });
+      const r = await api.film<{ dir: string }>("create", null, { title: title.trim() || "Untitled film", kind, text, file: source, aspect_ratio: aspect, ...(filmLook.mode !== "live" || filmLook.look ? { film_look: filmLook } : {}) });
       if (preset) await api.presets(r.dir, "set_pending", { stack: setupStack(preset, layers), setup: { ...(length ? { length } : {}), ...(preset.series ? { episodes } : {}) } }).catch(() => {});       // only remembers the choice (free, local); the film is not changed until you preview and apply it in Presets
       onCreated(r.dir);
     } catch (e) { setErr(errorText(e)); setBusy(""); }
