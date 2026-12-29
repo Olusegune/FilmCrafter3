@@ -11,8 +11,10 @@ import "./ui-system.css";            // after everything: one set of controls, o
 import "./refine.css";               // the refinement layer: depth, light and motion over the same look
 import { applyContrast } from "./comfort";
 import { watchProblems } from "./problemLog";
+import { language } from "./i18n";
 applyContrast();
 watchProblems();
+document.documentElement.lang = language();          // lets Windows pick the right letters for Korean and Chinese
 
 async function boot() {
   if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {

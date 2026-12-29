@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (next version)
+
+- **Korean and Simplified Chinese, first part.** Settings has a Language choice. Home, New film, the left rail, presets and the top of Settings are translated; the other screens, messages from the engine and the guide are still in English.
+
 ## 0.66.5: a sample picture for Live action
 
 - **Live action shows a sample picture** while its look is left on Decide later.

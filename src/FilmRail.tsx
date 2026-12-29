@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState, type ReactNode, Fragment } from "react";
 import { notify } from "./notices";
 import * as I from "./icons";
@@ -53,31 +54,31 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
       actions: [{ label: "Open Look", run: () => onTool("look") }] });
   }, []);                                                                // eslint-disable-line react-hooks/exhaustive-deps
   const shownMore = more || !!alwaysMore || (!!activeTool && !!TOOLS.find((t) => t.id === activeTool)?.more);
-  const tool = (t: (typeof TOOLS)[number]) => {
-    const off = !!t.needsShots && !hasShots, n = badges?.[t.id];
+  const tool = (x: (typeof TOOLS)[number]) => {
+    const off = !!x.needsShots && !hasShots, n = badges?.[x.id];
     return (
-      <button key={t.id} data-k={t.id} className={activeTool === t.id ? "active" : ""} disabled={off} onClick={() => onTool(t.id)} title={off ? `${t.label}: ${t.why}` : t.why ? `${t.label}: ${t.why}` : t.label} aria-current={activeTool === t.id ? "true" : undefined}>
-        {t.icon}<span>{t.label}</span>{n ? <i className="rail-badge" aria-label={`${n} need attention`}>{n}</i> : null}
+      <button key={x.id} data-k={x.id} className={activeTool === x.id ? "active" : ""} disabled={off} onClick={() => onTool(x.id)} title={x.why ? `${t(x.label)}: ${t(x.why)}` : t(x.label)} aria-current={activeTool === x.id ? "true" : undefined}>
+        {x.icon}<span>{t(x.label)}</span>{n ? <i className="rail-badge" aria-label={t("{n} need attention", { n })}>{n}</i> : null}
       </button>);
   };
   return (
     <nav className="rail film-rail" aria-label="Main">
       <div className="logo"><I.Mark size={26} /></div>
-      <button data-k="home" onClick={onHome} title="Home: all your films"><I.Home /><span>Home</span></button>
+      <button data-k="home" onClick={onHome} title={t("Home: all your films")}><I.Home /><span>{t("Home")}</span></button>
       {bell}                                                              {/* at the top, under Home: on a short window the rail scrolls, and what needs you must never be below the fold */}
       <div className="rail-sep" role="separator" />
       {steps.map((it) => (
         <button key={it.id} data-k={it.id} className={[it.active ? "active" : "", it.done ? "done" : "", it.next ? "next" : ""].filter(Boolean).join(" ")} disabled={it.disabled} onClick={it.onClick}
-                title={it.title ?? it.label} aria-current={it.active ? "step" : undefined}>
-          {it.icon}<span>{it.label}</span>
-          {it.done ? <i className="rail-tick" aria-label="done"><I.Check size={9} /></i> : it.next ? <i className="rail-next" aria-label="next step" /> : null}
+                title={it.title ?? t(it.label)} aria-current={it.active ? "step" : undefined}>
+          {it.icon}<span>{t(it.label)}</span>
+          {it.done ? <i className="rail-tick" aria-label={t("done")}><I.Check size={9} /></i> : it.next ? <i className="rail-next" aria-label={t("next step")} /> : null}
         </button>))}
       <div className="rail-sep" role="separator" />
       {TOOLS.filter((t) => !t.more).map(tool)}
-      {!alwaysMore && <button data-k="more" className="rail-more" aria-expanded={shownMore} onClick={toggle} title="The tools a first film does not need: Supervisor, Acting, Continuity, Layers, Lighting, Presets, Color, Colour match, Clean up, Sets, DirectorCam and Cutouts."><I.Sliders /><span>{shownMore ? "Fewer" : "More"}</span></button>}
-      {shownMore && TOOLS.filter((t) => t.more).map((t) => <Fragment key={t.id}>{GROUP_STARTS[t.id] && <p className="rail-group">{GROUP_STARTS[t.id]}</p>}{tool(t)}</Fragment>)}
+      {!alwaysMore && <button data-k="more" className="rail-more" aria-expanded={shownMore} onClick={toggle} title={t("The tools a first film does not need: Supervisor, Acting, Continuity, Layers, Lighting, Presets, Color, Colour match, Clean up, Sets, DirectorCam and Cutouts.")}><I.Sliders /><span>{shownMore ? t("Fewer") : t("More")}</span></button>}
+      {shownMore && TOOLS.filter((x) => x.more).map((x) => <Fragment key={x.id}>{GROUP_STARTS[x.id] && <p className="rail-group">{t(GROUP_STARTS[x.id]!)}</p>}{tool(x)}</Fragment>)}
       <div className="spacer" />
-      {onSettings && <button data-k="settings" onClick={onSettings} title="Settings"><I.Gear /><span>Settings</span></button>}
+      {onSettings && <button data-k="settings" onClick={onSettings} title={t("Settings")}><I.Gear /><span>{t("Settings")}</span></button>}
     </nav>
   );
 }
@@ -90,5 +91,5 @@ export function railSteps({ pro, progress, active, go, disabled }: { pro: boolea
   const done = list.filter((s) => stageDone(s.id, progress)).map((s) => s.id);
   const nextId = list.find((s) => !done.includes(s.id) && s.id !== "export")?.id;
   return list.map((s, i) => ({ id: s.id, label: s.id === "cast" ? "Cast" : s.label, icon: STEP_ICON[s.id], active: s.id === active, done: done.includes(s.id), next: s.id === nextId && s.id !== active, disabled: !!disabled?.[s.id],
-    title: disabled?.[s.id] ?? `Step ${i + 1}: ${s.label}${done.includes(s.id) ? " (done)" : s.id === nextId ? " (next)" : ""}`, onClick: () => go(s.id) }));
+    title: disabled?.[s.id] ?? `${t("Step {n}: {name}", { n: i + 1, name: t(s.label) })}${done.includes(s.id) ? ` ${t("(done)")}` : s.id === nextId ? ` ${t("(next)")}` : ""}`, onClick: () => go(s.id) }));
 }

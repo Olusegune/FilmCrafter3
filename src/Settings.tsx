@@ -1,3 +1,4 @@
+import { LANGUAGES, language, setLanguage, t } from "./i18n";
 import { onMac } from "./platform";
 import { UpdateRow } from "./Updates";
 import { highContrast, setHighContrast } from "./comfort";
@@ -35,7 +36,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
     <Sheet label="Settings" onDismiss={onClose}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
           <div>
-            <h2>Connections</h2>
+            <h2>{t("Connections")}</h2>
             <p className="sub">Keys are stored securely by {onMac() ? "the macOS Keychain" : "Windows"}, never in your projects.</p>
           </div>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -47,6 +48,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
                    onSave={async (id, key) => { await api.setKey(id, key); await refresh(); }}
                    onRemove={async (id) => { await api.deleteKey(id); await refresh(); }} />
         <InterfaceSize />
+        <Language />
         <Contrast />
         <BrainPanel openaiKey={status.openai} anthropicKey={!!status.anthropic} openrouterKey={!!status.openrouter} googleKey={!!status.google} />
         <ComfyPanel />
@@ -403,12 +405,24 @@ export function planningDefault(current: string, models: string[], vision: strin
   return [...text].sort((a, b) => rank(b) - rank(a))[0] ?? (current && models.includes(current) ? current : models[0] ?? "");
 }
 
+/** The language of the screens. Choosing one reloads the app, so every screen is drawn again in it. */
+function Language() {
+  return (
+    <div className="field">
+      <label htmlFor="ui-lang">{t("Language")} <span className="dim">{t("The app reloads. Some screens are still in English.")}</span></label>
+      <select id="ui-lang" className="text-input" style={{ maxWidth: 280 }} value={language()} onChange={(e) => setLanguage(e.target.value)}>
+        {LANGUAGES.map((l) => <option key={l.id} value={l.id} lang={l.id}>{l.name}</option>)}
+      </select>
+    </div>
+  );
+}
+
 /** Interface size for large screens and TVs. */
 function Contrast() {
   const [on, setOn] = useState(highContrast());
   return (
     <div className="field">
-      <label className="ov-check"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setHighContrast(e.target.checked); }} /> Higher contrast <span className="dim">brighter small text and stronger edges</span></label>
+      <label className="ov-check"><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setHighContrast(e.target.checked); }} /> {t("Higher contrast")} <span className="dim">{t("brighter small text and stronger edges")}</span></label>
     </div>
   );
 }
@@ -418,7 +432,7 @@ function InterfaceSize() {
   const [now, setNow] = useState<number | null>(null);
   return (
     <div className="field">
-      <label htmlFor="ui-scale">Interface size <span className="dim">(for large screens and TVs)</span></label>
+      <label htmlFor="ui-scale">{t("Interface size")} <span className="dim">{t("(for large screens and TVs)")}</span></label>
       <div className="wiz-row">
         <select id="ui-scale" className="text-input" style={{ maxWidth: 280 }} value={v}
                 onChange={async (e) => { setV(e.target.value); setNow(await setScale(e.target.value)); }}>

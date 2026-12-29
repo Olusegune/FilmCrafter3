@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type KeyStatus } from "./api";
 
@@ -29,24 +30,24 @@ export function SetupList({ films, loaded, sample, onSample, onSettings, onNewFi
       const found = (await api.diagnostics())?.providers ?? [];
       const good = found.filter((p) => p.status === "verified" || p.status === "unverified");
       const bad = found.filter((p) => p.status === "blocked");
-      setSaid(good.length ? `Signed in: ${good.map((p) => p.name).join(", ")}.${bad.length ? ` Out of credit: ${bad.map((p) => p.name).join(", ")}.` : ""}` : "No provider could sign in. Open Settings to see why.");
+      setSaid(good.length ? `${t("Signed in: {names}.", { names: good.map((p) => p.name).join(", ") })}${bad.length ? ` ${t("Out of credit: {names}.", { names: bad.map((p) => p.name).join(", ") })}` : ""}` : t("No provider could sign in. Open Settings to see why."));
     } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
   const step = (done: boolean, title: string, text: string, action: React.ReactNode) =>
-    <li className={done ? "done" : ""}><i aria-hidden="true">{done ? "✓" : ""}</i><div><b>{title}</b>{done && <span className="sr-only"> (done)</span>}<span className="dim">{text}</span></div>{action}</li>;
+    <li className={done ? "done" : ""}><i aria-hidden="true">{done ? "✓" : ""}</i><div><b>{title}</b>{done && <span className="sr-only"> {t("(done)")}</span>}<span className="dim">{text}</span></div>{action}</li>;
   return (
     <section className="hm-section fc-setup" aria-labelledby="fc-setup-h">
-      <div className="hm-shead"><h2 id="fc-setup-h">Getting started</h2>
-        <button type="button" className="link" onClick={() => { try { localStorage.setItem(KEY, "1"); } catch { /* optional */ } setOff(true); }}>Hide this list</button></div>
+      <div className="hm-shead"><h2 id="fc-setup-h">{t("Getting started")}</h2>
+        <button type="button" className="link" onClick={() => { try { localStorage.setItem(KEY, "1"); } catch { /* optional */ } setOff(true); }}>{t("Hide this list")}</button></div>
       <ol>
-        {step(!!sample, "Try the sample film", "A short scene with sketched pictures. No keys needed, nothing spent.",
-          <button type="button" className="btn sm" disabled={!!busy} onClick={() => void trySample()}>{busy === "sample" ? "Setting it up…" : sample ? "Open it" : "Try it"}</button>)}
-        {step(hasKey(keys), "Connect a model", "Add a key when you want the app to make pictures, video or voices.",
-          <button type="button" className="btn ghost sm" onClick={onSettings}>Open Settings</button>)}
-        {step(false, "Check the connection", "Signs in and reads your balance. It never starts a render.",
-          <button type="button" className="btn ghost sm" disabled={!!busy || !hasKey(keys)} onClick={() => void test()}>{busy === "test" ? "Checking…" : "Test connection"}</button>)}
-        {step(own > 0, "Start your own film", "From a screenplay, a logline or an idea.",
-          <button type="button" className="btn ghost sm" onClick={onNewFilm}>New film</button>)}
+        {step(!!sample, t("Try the sample film"), t("A short scene with sketched pictures. No keys needed, nothing spent."),
+          <button type="button" className="btn sm" disabled={!!busy} onClick={() => void trySample()}>{busy === "sample" ? t("Setting it up…") : sample ? t("Open it") : t("Try it")}</button>)}
+        {step(hasKey(keys), t("Connect a model"), t("Add a key when you want the app to make pictures, video or voices."),
+          <button type="button" className="btn ghost sm" onClick={onSettings}>{t("Open Settings")}</button>)}
+        {step(false, t("Check the connection"), t("Signs in and reads your balance. It never starts a render."),
+          <button type="button" className="btn ghost sm" disabled={!!busy || !hasKey(keys)} onClick={() => void test()}>{busy === "test" ? t("Checking…") : t("Test connection")}</button>)}
+        {step(own > 0, t("Start your own film"), t("From a screenplay, a logline or an idea."),
+          <button type="button" className="btn ghost sm" onClick={onNewFilm}>{t("New film")}</button>)}
       </ol>
       {said && <p role="status">{said}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}

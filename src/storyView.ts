@@ -1,4 +1,5 @@
 /** The small, testable parts of the story screens: what a start is called, how a file is read as a story, how a count is said. No screen code. */
+import { t } from "./i18n";
 import type { FilmAdvice, FilmScene, StoryKind, StoryPreview } from "./api";
 
 export const STORY_KINDS: { id: StoryKind; label: string; blurb: string }[] = [
@@ -40,12 +41,12 @@ export function titleFromFile(name: string): string {
 
 export function minutes(seconds: number): string {
   if (!(seconds > 0)) return "";
-  if (seconds < 90) return `about ${Math.max(10, Math.round(seconds / 10) * 10)} seconds`;
+  if (seconds < 90) return t("about {n} seconds", { n: Math.max(10, Math.round(seconds / 10) * 10) });
   const m = seconds / 60;
-  return `about ${m < 10 ? m.toFixed(1).replace(/\.0$/, "") : Math.round(m)} minutes`;
+  return t("about {n} minutes", { n: m < 10 ? m.toFixed(1).replace(/\.0$/, "") : Math.round(m) });
 }
 
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many = one + "s") => t(`{n} ${n === 1 ? one : many}`, { n });
 
 /** The one line under the story box: what was found in it. */
 export function previewLine(p: StoryPreview | null): string {
@@ -56,7 +57,7 @@ export function previewLine(p: StoryPreview | null): string {
     const len = minutes(p.seconds);
     return len ? `${parts.join(" · ")} · ${len}` : parts.join(" · ");
   }
-  if (p.kind === "outline") return p.scenes ? `${plural(p.scenes, "scene")} listed` : `${plural(p.words, "word")}`;
+  if (p.kind === "outline") return p.scenes ? t("{what} listed", { what: plural(p.scenes, "scene") }) : `${plural(p.words, "word")}`;
   return plural(p.words, "word");
 }
 

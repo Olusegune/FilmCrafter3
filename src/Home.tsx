@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -88,40 +89,40 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
         <div className="wordmark"><Mark size={24} /> FilmCrafter</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <UpdatePill />
-          <button className="btn ghost" onClick={onHelp} title="The user guide (F1)">Documentation</button>
-          <button className="icon-btn" onClick={onSettings} title="Settings" aria-label="Settings"><Gear /></button>
+          <button className="btn ghost" onClick={onHelp} title={t("The user guide (F1)")}>{t("Documentation")}</button>
+          <button className="icon-btn" onClick={onSettings} title={t("Settings")} aria-label={t("Settings")}><Gear /></button>
         </div>
       </div>
 
       <main className="hm-main">
         <header className="hm-head">
-          <p className="hm-eyebrow">Your creative studio</p>
-          <h1>What will you create today?</h1>
-          <p className="dim">From first idea to finished film. Choose how you would like to begin. <button type="button" className="link" onClick={() => setWelcome(true)}>Help me choose</button>{" · "}<button type="button" className="link" disabled={sampling} onClick={() => void openSample()}>{sampling ? "Setting up the sample film…" : sample ? "Open the sample film" : "Try the sample film"}</button></p>
+          <p className="hm-eyebrow">{t("Your creative studio")}</p>
+          <h1>{t("What will you create today?")}</h1>
+          <p className="dim">From first idea to finished film. Choose how you would like to begin. <button type="button" className="link" onClick={() => setWelcome(true)}>{t("Help me choose")}</button>{" · "}<button type="button" className="link" disabled={sampling} onClick={() => void openSample()}>{sampling ? t("Setting up the sample film…") : sample ? t("Open the sample film") : t("Try the sample film")}</button></p>
           {sampleError && <p className="error-text" role="alert">{sampleError}</p>}
         </header>
 
-        <section className="hm-starts" aria-label="Start a film">
+        <section className="hm-starts" aria-label={t("Start a film")}>
           <div className={`hm-start art ${over ? "over" : ""}`}>
             <WorkspaceArtwork id="fc-story" size={120} />
             <I.Script size={20} aria-hidden="true" />
-            <h2>Start from a story</h2>
-            <p>Drop a screenplay anywhere on this screen, write an idea, or choose a file. Your story is kept exactly as it is.</p>
+            <h2>{t("Start from a story")}</h2>
+            <p>{t("Drop a screenplay anywhere on this screen, write an idea, or choose a file. Your story is kept exactly as it is.")}</p>
             <div className="hm-row">
-              <Cta icon={<Sparkle size={18} />} onClick={() => onNewFilm()} title="Start a film from a screenplay, a logline, a synopsis, a treatment or a scene outline">New film</Cta>
-              <button className="btn" onClick={() => onNewFilm({ kind: "idea" })}>Start from an idea</button>
-              <button className="btn" onClick={() => onNewFilm({ kind: "idea", look: "anime" })} title="A film drawn as anime: Cast, World, shots and pictures all start in the look you pick">Anime film</button>
-              <button className="btn" onClick={() => onNewFilm({ kind: "idea", look: "cartoon" })} title="A film drawn as a 2D cartoon: Cast, World, shots and pictures all start in the look you pick">2D Cartoon film</button>
-              <button className="link" onClick={choose}>or choose a story file</button>
+              <Cta icon={<Sparkle size={18} />} onClick={() => onNewFilm()} title={t("Start a film from a screenplay, a logline, a synopsis, a treatment or a scene outline")}>{t("New film")}</Cta>
+              <button className="btn" onClick={() => onNewFilm({ kind: "idea" })}>{t("Start from an idea")}</button>
+              <button className="btn" onClick={() => onNewFilm({ kind: "idea", look: "anime" })} title={t("A film drawn as anime: Cast, World, shots and pictures all start in the look you pick")}>{t("Anime film")}</button>
+              <button className="btn" onClick={() => onNewFilm({ kind: "idea", look: "cartoon" })} title={t("A film drawn as a 2D cartoon: Cast, World, shots and pictures all start in the look you pick")}>{t("2D Cartoon film")}</button>
+              <button className="link" onClick={choose}>{t("or choose a story file")}</button>
             </div>
-            <p className="hint" role="status">{hint || "Fountain, text, Markdown, PDF or Word"}</p>
+            <p className="hint" role="status">{hint || t("Fountain, text, Markdown, PDF or Word")}</p>
           </div>
           <div className="hm-start art">
             <WorkspaceArtwork id="fc-visual-direction" size={120} />
             <I.Wand size={20} aria-hidden="true" />
-            <h2>Create from a preset</h2>
-            <p>Micro-dramas, shorts, animation, documentaries and storybook looks, set up for you. Nothing is made or charged until you choose.</p>
-            <div className="hm-row"><button className="btn" onClick={() => setGallery(true)}>Explore presets</button></div>
+            <h2>{t("Create from a preset")}</h2>
+            <p>{t("Micro-dramas, shorts, animation, documentaries and storybook looks, set up for you. Nothing is made or charged until you choose.")}</p>
+            <div className="hm-row"><button className="btn" onClick={() => setGallery(true)}>{t("Explore presets")}</button></div>
           </div>
         </section>
 
@@ -131,29 +132,29 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
 
         <section className="hm-section" aria-labelledby="hm-recent-h">
           <div className="hm-shead">
-            <h2 id="hm-recent-h">Continue creating</h2>
+            <h2 id="hm-recent-h">{t("Continue creating")}</h2>
             <div className="hm-links">
-              <button className="link" onClick={onChooseProject}><I.Folder size={14} /> Open project…</button>
-              {films.length > 0 && <button className="link" onClick={async () => { if (await ask("Clear the Recent list? Your projects stay on disk; open them any time with Open project.")) recent("clear"); }}>Clear list</button>}
-              {hiddenN > 0 && <button className="link" onClick={() => recent("restore")}>Show {hiddenN} hidden</button>}
+              <button className="link" onClick={onChooseProject}><I.Folder size={14} /> {t("Open project…")}</button>
+              {films.length > 0 && <button className="link" onClick={async () => { if (await ask(t("Clear the Recent list? Your projects stay on disk; open them any time with Open project."))) recent("clear"); }}>{t("Clear list")}</button>}
+              {hiddenN > 0 && <button className="link" onClick={() => recent("restore")}>{t("Show {n} hidden", { n: hiddenN })}</button>}
             </div>
           </div>
-          {!loaded ? <p className="dim" role="status">Loading your projects…</p>
-            : films.length === 0 ? <p className="hm-empty">No films yet. Your films appear here, ready to continue, as soon as you start one.</p>
+          {!loaded ? <p className="dim" role="status">{t("Loading your projects…")}</p>
+            : films.length === 0 ? <p className="hm-empty">{t("No films yet. Your films appear here, ready to continue, as soon as you start one.")}</p>
             : <>
               <ul className="hm-recent">
                 {shown.map((p) => (
                   <li key={p.dir} className={`project-card-wrap hm-rcard ${last?.dir === p.dir ? "latest" : ""}`}>
-                    <button className="recent-x" title="Remove from Recent (the project stays on disk)" aria-label={`Remove ${p.title} from Recent`} onClick={() => recent("remove", p.dir)}>×</button>
-                    <button className="project-card is-film" onClick={() => onOpen(p.dir)} aria-label={`Continue ${p.title}`}>
+                    <button className="recent-x" title={t("Remove from Recent (the project stays on disk)")} aria-label={t("Remove {title} from Recent", { title: p.title })} onClick={() => recent("remove", p.dir)}>×</button>
+                    <button className="project-card is-film" onClick={() => onOpen(p.dir)} aria-label={t("Continue {title}", { title: p.title })}>
                       <CardPicture thumb={p.thumb} />
                       <div className="t">{p.title}</div>
                       <div className="m">{cardMeta(p.state, p.aspect, relativeDay(p.modified))}</div>
-                      <span className="hm-go">{last?.dir === p.dir ? "Continue where you left off" : "Continue"} →</span>
+                      <span className="hm-go">{last?.dir === p.dir ? t("Continue where you left off") : t("Continue")} →</span>
                     </button>
                   </li>))}
               </ul>
-              {films.length > RECENT_SHOWN && <button className="link hm-more" onClick={() => setAll((v) => !v)}>{all ? "Show fewer" : `Show all ${films.length} films`}</button>}
+              {films.length > RECENT_SHOWN && <button className="link hm-more" onClick={() => setAll((v) => !v)}>{all ? t("Show fewer") : t("Show all {n} films", { n: films.length })}</button>}
             </>}
         </section>
       </main>
