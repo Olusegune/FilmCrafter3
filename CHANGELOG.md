@@ -2,7 +2,7 @@
 
 ## Unreleased (next version)
 
-- **Korean and Simplified Chinese, first part.** Settings has a Language choice. Home, New film, the left rail, presets and the top of Settings are translated; the other screens, messages from the engine and the guide are still in English.
+- **Korean and Simplified Chinese.** Settings has a Language choice, and the app's screens are translated. Preset and look names and descriptions, messages from the engine, the menu bar, some confirmation messages and the guide are still in English. The translations have not yet been reviewed by a native speaker.
 
 ## 0.67.0: one map for each scene
 

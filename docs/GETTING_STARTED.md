@@ -62,7 +62,7 @@ When you create the film, nothing in it changes yet. Your choices are remembered
 
 **Anywhere.** Ctrl+K (Cmd+K on a Mac) finds actions on Home and a film's screens.
 
-**Language.** Settings → **Language** shows the screens in English, Korean (한국어) or Simplified Chinese (简体中文). Home, New film, the left rail, presets and the top of Settings are translated so far; the rest is still in English. What you write is never translated, and what is sent to the picture and video models stays as it was.
+**Language.** Settings → **Language** shows the screens in English, Korean (한국어) or Simplified Chinese (简体中文). The screens are translated; preset and look names and descriptions, messages from the engine, the menu bar, some confirmation messages and this guide are still in English. What you write is never translated, and what is sent to the picture and video models stays as it was.
 
 ## New film
 
