@@ -234,7 +234,7 @@ const pickerCatalog = [
   { model: "google/veo3-1", title: "Google · Veo 3.1", rec: 4, sees: true },
   { model: "runway/gen4", title: "Runway · Gen-4 Turbo", sees: true },
 ] as never[];
-const blockingMock = { id: "S01-02", scene: 1, framing: "over the shoulder", plan: blockingPlanMock, suggested: null, has_previous: true, people: ["Sarah", "John"], room: { w: 100, h: 70 },
+const blockingMock = { map: { people: blockingPlanMock.people, props: blockingPlanMock.props, line: ["Sarah", "John"] }, stands: blockingPlanMock.people, moved: {}, id: "S01-02", scene: 1, framing: "over the shoulder", plan: blockingPlanMock, suggested: null, has_previous: true, people: ["Sarah", "John"], room: { w: 100, h: 70 },
   text: "Blocking as the camera sees it: John screen-right, facing screen-left. Camera over Sarah's shoulder.",
   scene_shots: [{ id: "S01-01", framing: "wide", plan: { ...blockingPlanMock, camera: { x: 50, y: 66, aim: 270, fov: 65 } } }, { id: "S01-02", framing: "over the shoulder", plan: blockingPlanMock }, { id: "S01-03", framing: "over the shoulder", plan: { ...blockingPlanMock, camera: { x: 90, y: 20, aim: 190, fov: 40 } } }],
   crossings: [] as { shot: string; previous: string; message: string; fix: string }[] };

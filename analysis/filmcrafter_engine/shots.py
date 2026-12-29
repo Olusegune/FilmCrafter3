@@ -357,6 +357,9 @@ def breakdown(d: str, scene: int | None = None) -> dict:
             made.append(c["id"])
             idx["order"].append(c["id"])
             cons[c["id"]] = c
+        from . import scenemap                             # a draft scene map and a camera for each new shot, for the person to correct
+        for c in scenemap.draft_cameras(d, sc["number"], drafts):
+            _write(_cpath(d, c["id"]), c)
     idx["order"].sort(key=lambda s: (cons[s]["scene"], cons[s]["index"]) if s in cons else (999, 0))
     idx["story_version"] = ver
     _save_index(d, idx)
@@ -644,27 +647,47 @@ def suggest(d: str, sid: str) -> dict:
     return suggest_for(_contract(d, sid))
 
 
-def blocking_view(d: str, sid: str, mode: str = "get") -> dict:
-    """The blocking plan of a shot (or a suggested one), the words it adds to the prompts, every shot of the scene on the same floor, and where the camera crosses the line. Nothing is sent."""
-    from . import blocking
+def blocking_view(d: str, sid: str, mode: str = "get", new_map=None) -> dict:
+    """The blocking plan of a shot (or a suggested one), the words it adds to the prompts, every shot of the scene on the same floor, and where the camera crosses the line. Nothing is sent.
+    map_draft, map_save and map_clear change the scene's map (scenemap.py)."""
+    from . import blocking, scenemap
     idx = _index(d)
-    cons = [c for c in (_read(_cpath(d, s)) for s in idx["order"]) if isinstance(c, dict)]
-    c = next((x for x in cons if x["id"] == sid), None)
+    raw = [c for c in (_read(_cpath(d, s)) for s in idx["order"]) if isinstance(c, dict)]
+    c = next((x for x in raw if x["id"] == sid), None)
     if c is None:
         raise SystemExit("That shot doesn't exist.")
-    scene = [x for x in cons if x["scene"] == c["scene"]]
-    pos = next(i for i, x in enumerate(scene) if x["id"] == sid)
-    prev = next((x["plan"] for x in reversed(scene[:pos]) if x.get("plan")), None)
-    plan = c.get("plan")
+    scene = [x for x in raw if x["scene"] == c["scene"]]
+    if mode in ("map_draft", "map_save", "map_clear"):
+        if (c.get("locks") or {}).get("storyboard"):
+            raise SystemExit("This shot's storyboard is locked, so its blocking is fixed. Unlock the storyboard first.")
+        if mode == "map_clear":                                  # each shot keeps what it showed, as its own plan
+            for x in scenemap.resolve(d, raw):
+                if x["scene"] == c["scene"] and x.get("plan"):
+                    _write(_cpath(d, x["id"]), {**x, "plan": blocking.clean({**x["plan"], "moves": []})})
+        scenemap.put(d, c["scene"], None if mode == "map_clear" else scenemap.draft(scene) if mode == "map_draft" else scenemap.clean(new_map))
+        return blocking_view(d, sid)
+    cons = scenemap.resolve(d, raw)
+    here = [x for x in cons if x["scene"] == c["scene"]]
+    pos = next(i for i, x in enumerate(here) if x["id"] == sid)
+    prev = next((x["plan"] for x in reversed(here[:pos]) if x.get("plan")), None)
+    plan = here[pos].get("plan")
+    m = scenemap.load(d).get(str(c["scene"]))
+    stands, moved = scenemap.positions(m, scene, sid) if m else ([], {})
     suggested = None
     if mode in ("suggest", "carry"):
-        suggested = blocking.suggest(c, prev, blocking.scene_side(cons, c["scene"], before=sid))
-        if mode == "carry" and prev:                               # the same floor as the shot before, the camera left where it is in this shot (or suggested)
+        line = [p for n in (m or {}).get("line", []) for p in stands if p["name"] == n]
+        names = (m or {}).get("line") or sorted((titled(x["name"]) if x["name"].isupper() else x["name"] for x in c["characters"][:2]), key=str.lower)
+        side = blocking.scene_side(cons, c["scene"], before=sid, names=names)
+        suggested = blocking.suggest(c, {"people": stands, "props": m["props"]} if m else prev, side, line or None)
+        if m:
+            suggested = blocking.clean({**suggested, "moves": (c.get("plan") or {}).get("moves")})
+        elif mode == "carry" and prev:                           # the same floor as the shot before, the camera left where it is in this shot (or suggested)
             suggested = blocking.clean({**prev, "people": suggested["people"], "camera": (plan or {}).get("camera") or suggested["camera"]})
     shown = suggested if suggested is not None else plan
     return {"id": sid, "scene": c["scene"], "framing": c["camera"]["framing"], "plan": plan, "suggested": suggested, "has_previous": bool(prev),
             "text": blocking.describe(shown), "people": [x["name"] for x in c["characters"]],
-            "scene_shots": [{"id": x["id"], "framing": x["camera"]["framing"], "plan": x.get("plan")} for x in scene], "crossings": [x for x in blocking.crossings(cons) if x["shot"] in {y["id"] for y in scene}],
+            "map": m, "stands": scenemap.place(c, m, stands) if m else [], "moved": moved,
+            "scene_shots": [{"id": x["id"], "framing": x["camera"]["framing"], "plan": x.get("plan")} for x in here], "crossings": [x for x in blocking.crossings(cons) if x["shot"] in {y["id"] for y in here}],
             "room": {"w": blocking.W, "h": blocking.H}}
 
 
@@ -723,7 +746,7 @@ def main(argv: list[str]) -> int:
         elif a.action == "principles":
             res = principles(d, x["id"])
         elif a.action == "blocking":
-            res = blocking_view(d, x["id"], x.get("mode", "get") if x.get("mode") in ("get", "suggest", "carry") else "get")
+            res = blocking_view(d, x["id"], x.get("mode", "get") if x.get("mode") in ("get", "suggest", "carry", "map_draft", "map_save", "map_clear") else "get", x.get("map"))
         else:
             res = suggest(d, x["id"])
         emit(event="result", data=res)

@@ -869,8 +869,12 @@ export type ShotContract = { production?: ProductionMode; id: string; scene: num
   camera: { framing: string; angle: string; position: string; lens: string; movement: string; focus: string; dof?: string; why: string }; sound_cut?: { lead: number; tail: number }; lighting: { description: string; time: string; why: string };
   opening_state: string; closing_state: string; continuity: string; reference_assets: string[]; sound: string; generation: { duration: number; aspect: string; notes: string };
   locks: { storyboard: boolean; keyframe: boolean }; plan?: BlockingPlanData | null };
-export type BlockingPlanData = { people: { name: string; x: number; y: number; facing: number }[]; props: { name: string; x: number; y: number }[]; camera: { x: number; y: number; aim: number; fov: number } | null };
+export type BlockingPerson = { name: string; x: number; y: number; facing: number };
+/** A scene's shared layout: who stands where, the props, and the two people who make the line of action. */
+export type SceneMapData = { people: BlockingPerson[]; props: BlockingPlanData["props"]; line: string[] };
+export type BlockingPlanData = { moves?: BlockingPerson[]; people: BlockingPerson[]; props: { name: string; x: number; y: number }[]; camera: { x: number; y: number; aim: number; fov: number } | null };
 export type BlockingView = { id: string; scene: number; framing: string; plan: BlockingPlanData | null; suggested: BlockingPlanData | null; has_previous: boolean; text: string; people: string[];
+  map?: SceneMapData | null; stands?: BlockingPerson[]; moved?: Record<string, string>;
   scene_shots: { id: string; framing: string; plan: BlockingPlanData | null }[]; crossings: { shot: string; previous: string; message: string; fix: string }[]; room: { w: number; h: number } };
 export type ShotSuggestion = { camera: ShotContract["camera"]; lighting: { description: string; why: string }; from: string };
 
