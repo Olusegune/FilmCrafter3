@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next version)
+## 0.68.0: Korean and Simplified Chinese
 
 - **Korean and Simplified Chinese.** Settings has a Language choice, and the app's screens are translated. Preset and look names and descriptions, messages from the engine, the menu bar, some confirmation messages and the guide are still in English. The translations have not yet been reviewed by a native speaker.
 
