@@ -98,7 +98,7 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
         <header className="hm-head">
           <p className="hm-eyebrow">{t("Your creative studio")}</p>
           <h1>{t("What will you create today?")}</h1>
-          <p className="dim">From first idea to finished film. Choose how you would like to begin. <button type="button" className="link" onClick={() => setWelcome(true)}>{t("Help me choose")}</button>{" · "}<button type="button" className="link" disabled={sampling} onClick={() => void openSample()}>{sampling ? t("Setting up the sample film…") : sample ? t("Open the sample film") : t("Try the sample film")}</button></p>
+          <p className="dim">{t("From first idea to finished film. Choose how you would like to begin.")} <button type="button" className="link" onClick={() => setWelcome(true)}>{t("Help me choose")}</button>{" · "}<button type="button" className="link" disabled={sampling} onClick={() => void openSample()}>{sampling ? t("Setting up the sample film…") : sample ? t("Open the sample film") : t("Try the sample film")}</button></p>
           {sampleError && <p className="error-text" role="alert">{sampleError}</p>}
         </header>
 
