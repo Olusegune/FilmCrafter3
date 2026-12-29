@@ -59,7 +59,7 @@ export function AdvisorSheet({ dir, onClose, onGo }: { dir: string; onClose: () 
 
       <h3>{t("The film's look")}</h3>
       {dna && <ul className="pc-list" aria-label={t("The film's look")}>{dna.checklist.map((c) => (
-        <li key={c.id} className={`pc-item plain ${c.state === t("set") ? "note" : "look"}`}><div className="pc-main"><b>{c.label}</b>: {c.state === t("set") ? t("set") : c.state === "partial" ? t("partly set") : t("missing")}{c.hint && <p className="why">{c.hint}</p>}</div></li>))}</ul>}
+        <li key={c.id} className={`pc-item plain ${c.state === "set" ? "note" : "look"}`}><div className="pc-main"><b>{c.label}</b>: {c.state === "set" ? t("set") : c.state === "partial" ? t("partly set") : t("missing")}{c.hint && <p className="why">{c.hint}</p>}</div></li>))}</ul>}
       {drift && drift.findings.length > 0 && <>
         <p className="why">{t("Where a shot may have wandered from the look. These only flag; nothing is changed or remade.")}</p>
         <ul className="pc-list" aria-label={t("Where the look may drift")}>{drift.findings.map((f, i) => (

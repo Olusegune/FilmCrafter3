@@ -39,7 +39,7 @@ export function Takes({ dir, shotId, takes, approved, onUse, onLipSync }: { dir:
       </div>
       <div className="tk-meta">
         <span className="num">{modelName(shown)}</span><span className="dim">{when(shown.created)}</span>
-        {shown.cost != null && <span className="dim num">{shown.cost} {shown.cost_unit === tr("credits") ? tr("credits") : ""}</span>}
+        {shown.cost != null && <span className="dim num">{shown.cost} {shown.cost_unit === "credits" ? tr("credits") : ""}</span>}
         {shown.kind === "lipsync" && <span className="chip">{tr("Lip-synced")}</span>}
       </div>
       {ordered.length > 1 && (

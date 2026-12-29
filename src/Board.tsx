@@ -163,7 +163,7 @@ export function ShotViewer({ dir, shot, library, onClose, onChanged, onRegenerat
             </div>}
             {v && !comparing && <div className="vs-take">
               <b>{tr("Version {n}", { n: v.n })}</b> · {v.provider} · <span className="num">{v.model}</span>
-              {v.cost != null && <> · <span className="num">{v.cost} {v.cost_unit === tr("credits") ? tr("credits") : tr("USD")}</span></>}
+              {v.cost != null && <> · <span className="num">{v.cost} {v.cost_unit === "credits" ? tr("credits") : tr("USD")}</span></>}
               {v.approved && <span className="chip ready" style={{ marginLeft: 8 }}><I.Check size={11} />{" "}{tr("In the video")}</span>}
               {v.error && <div className="error-text" style={{ marginTop: 6 }}>{v.error}</div>}
             </div>}

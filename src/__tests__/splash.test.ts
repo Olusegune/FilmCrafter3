@@ -64,4 +64,9 @@ describe("the splash screen", () => {
   it("keeps the film strip still with reduced motion", () => {
     expect(html).toContain(".track, .reel { animation: none !important; }");
   });
+  it("names the version that is loading, the same one the app is built as", () => {
+    const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(html).toContain(`<div class="ver">Version ${version}</div>`);
+    expect(JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).version).toBe(version);
+  });
 });

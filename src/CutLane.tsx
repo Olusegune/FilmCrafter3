@@ -100,7 +100,7 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
     e.stopPropagation(); e.preventDefault();
     s.setSelected(clip.id);
     const x0 = e.clientX;
-    const origin = kind === tr("in") ? clip.start_s : kind === "move" ? clip.start_s : clip.start_s + clip.duration_s;
+    const origin = kind === "in" ? clip.start_s : kind === "move" ? clip.start_s : clip.start_s + clip.duration_s;
     let at = origin;
     setDrag({ kind, clip, at, from: origin });
     const move = (ev: PointerEvent) => {
@@ -168,7 +168,7 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
       <div className="tl-cutclips" ref={lane} style={{ width: Math.max(width, cut.sequence.length_s * pps) }}>
         {main.map((t) => t.hidden ? null : t.clips.map((c) => {
           const dragging = drag && drag.clip.id === c.id ? drag : null;
-          const l = dragging && dragging.kind === "move" ? dragging.at : dragging && dragging.kind === tr("in") ? dragging.at : c.start_s;
+          const l = dragging && dragging.kind === "move" ? dragging.at : dragging && dragging.kind === "in" ? dragging.at : c.start_s;
           const r = dragging && (dragging.kind === "out" || dragging.kind === "roll") ? dragging.at : dragging && dragging.kind === "move" ? dragging.at + c.duration_s : c.start_s + c.duration_s;
           return (
             <div key={c.id} className={`tl-clip ${s.selected === c.id ? "on" : ""} ${dragging ? "dragging" : ""} ${t.locked ? "locked" : ""}`} style={{ left: l * pps, width: Math.max(6, (r - l) * pps - 1) }}>
@@ -184,7 +184,7 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
         }))}
         {cut.sequence.markers.map((m) => (
           <button type="button" key={m.id} className="tl-marker" style={{ left: m.at_s * pps }} aria-label={`Marker ${m.name || ""} at ${clockTime(m.at_s)}`.replace("  ", " ")} title={tr("{n} at {n2} (click to go there; Delete removes it)", { n: m.name || tr("Marker"), n2: clockTime(m.at_s) })}
-                  onClick={(e) => { e.stopPropagation(); onSeek(m.at_s); }} onKeyDown={(e) => { if (e.key === tr("Delete")) { e.preventDefault(); e.stopPropagation(); void s.edit("marker_remove", { marker: m.id }); } }} />
+                  onClick={(e) => { e.stopPropagation(); onSeek(m.at_s); }} onKeyDown={(e) => { if (e.key === "Delete") { e.preventDefault(); e.stopPropagation(); void s.edit("marker_remove", { marker: m.id }); } }} />
         ))}
         {drag && <div className="tl-dragline" style={{ left: drag.at * pps }} aria-hidden="true"><span>{clockTime(drag.at)}</span></div>}
       </div>

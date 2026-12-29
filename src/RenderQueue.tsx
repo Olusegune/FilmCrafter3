@@ -33,7 +33,7 @@ export function QueueChip({ q, onOpen }: { q: QueueSummary; onOpen: () => void }
   if (!q.active) return null;
   return (
     <button className="spend-chip route-chip queue-chip" onClick={onOpen} title={tr("See every render, what it is doing and how long is left")} aria-label={tr("Render queue: {n}", { n: queueSentence(q) })}>
-      <span className="spin sm" /> {queueSentence(q).replace(/ · about.*$/, "")}
+      <span className="spin sm" /> {queueSentence({ ...q, etaS: null })}
     </button>
   );
 }
