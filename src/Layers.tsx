@@ -12,7 +12,7 @@ import { KeysEditor } from "./KeysEditor";
 
 type IconSet = Record<string, { label: string; polys: number[][][] }>;
 const ICON_SET = ICONS as IconSet;
-const SHAPES: [string, string][] = [["rect", "Rectangle"], ["rounded", "Rounded box"], ["circle", "Circle"], ["line", "Line"]];
+const SHAPES: [string, string][] = [["rect", tr("Rectangle")], ["rounded", tr("Rounded box")], ["circle", tr("Circle")], ["line", tr("Line")]];
 
 function IconGlyph({ name, size = 22 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 1 1" aria-hidden>{(ICON_SET[name]?.polys ?? []).map((p, i) => <polygon key={i} points={p.map((q) => q.join(",")).join(" ")} fill="currentColor" />)}</svg>;
@@ -27,9 +27,9 @@ function Range({ min, max, step, value, onCommit }: { min: number; max: number; 
   return <input type="range" min={min} max={max} step={step} value={v} onChange={(e) => setV(Number(e.target.value))} onPointerUp={done} onKeyUp={done} onBlur={done} />;
 }
 
-const BLENDS: [string, string][] = [["normal", "Normal"], ["multiply", "Multiply (darker)"], ["screen", "Screen (lighter)"], ["overlay", "Overlay"], ["softlight", "Soft light"], ["hardlight", "Hard light"],
-  ["darken", "Darken"], ["lighten", "Lighten"], ["add", "Add (brighter)"], ["difference", "Difference"]];
-const MASKS: [string, string][] = [["none", "None"], ["ellipse", "Oval"], ["rounded", "Rounded box"], ["rect", "Rectangle"]];
+const BLENDS: [string, string][] = [["normal", tr("Normal")], ["multiply", tr("Multiply (darker)")], ["screen", tr("Screen (lighter)")], ["overlay", tr("Overlay")], ["softlight", tr("Soft light")], ["hardlight", tr("Hard light")],
+  ["darken", tr("Darken")], ["lighten", tr("Lighten")], ["add", tr("Add (brighter)")], ["difference", tr("Difference")]];
+const MASKS: [string, string][] = [["none", tr("None")], ["ellipse", tr("Oval")], ["rounded", tr("Rounded box")], ["rect", tr("Rectangle")]];
 
 /** How the layer mixes with the picture under it, a glow or blur, a shape that hides part of it, and (for a picture) a colour cut out of it. All free; the finished film does the same as the preview here. */
 function MixPanel({ sel, call, dir }: { sel: Overlay; call: (action: "update", data: Record<string, unknown>) => void; dir: string }) {
@@ -92,9 +92,9 @@ function Colour({ value, onCommit }: { value: string; onCommit: (v: string) => v
 const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 const label = (o: Overlay) => o.name || o.text || o.file?.split("/").pop()
   || (o.kind === "fill" ? "Colour backdrop" : o.kind === "shape" ? SHAPES.find(([v]) => v === o.shape)?.[1] ?? "Shape" : o.kind === "icon" ? ICON_SET[o.icon ?? "star"]?.label ?? "Icon" : o.kind === "clip" ? "Video clip" : "Picture");
-export const ANIMS: [string, string][] = [["fade", "Fade"], ["rise", "Rise"], ["drop", "Drop in"], ["slide_left", "Slide from the right"], ["slide_right", "Slide from the left"],
-  ["zoom_in", "Zoom in and settle"], ["zoom_out", "Settle down"], ["pushin", "Slow push-in"], ["wipe", "Wipe in from the left"], ["typewriter", "Typewriter"],
-  ["bounce", "Bounce in"], ["pop", "Pop in"], ["pulse", "Pulse to the beat"], ["accent", "Pulse on the strong hits"]];
+export const ANIMS: [string, string][] = [["fade", tr("Fade")], ["rise", tr("Rise")], ["drop", tr("Drop in")], ["slide_left", tr("Slide from the right")], ["slide_right", tr("Slide from the left")],
+  ["zoom_in", tr("Zoom in and settle")], ["zoom_out", tr("Settle down")], ["pushin", tr("Slow push-in")], ["wipe", tr("Wipe in from the left")], ["typewriter", tr("Typewriter")],
+  ["bounce", tr("Bounce in")], ["pop", tr("Pop in")], ["pulse", tr("Pulse to the beat")], ["accent", tr("Pulse on the strong hits")]];
 
 /** What a layer is and how to get one on the timeline, in the order a person does it. */
 function HowLayersWork({ onAddText, compact }: { onAddText?: () => void; compact?: boolean }) {

@@ -62,7 +62,7 @@ export function FieldRow({ id, label, hint, field, onSave, onReset, onKeep, busy
   );
 }
 
-const SURE = { low: "A guess", medium: "A reading", high: "Yours" } as const;
+const SURE = { low: tr("A guess"), medium: tr("A reading"), high: tr("Yours") } as const;
 
 export function SceneNotes({ dir, onChanged }: { dir: string; onChanged?: () => void }) {
   const [data, setData] = useState<Breakdown | null>(null);
@@ -112,7 +112,7 @@ export function SceneNotes({ dir, onChanged }: { dir: string; onChanged?: () => 
             <section key={s.id} className="pd-said" aria-label={`${s.person || "Line"}: ${s.says}`}>
               <blockquote><b>{s.person}</b> “{s.says}” <span className="dim num">{s.shot}</span></blockquote>
               <p className="dim pd-why"><span className={`pd-sure ${s.confidence}`}>{SURE[s.confidence]}</span> {s.why}</p>
-              {row("May mean", "In your own words, what is really being said.", s.means, `subtext.${s.id}`)}
+              {row(tr("May mean"), tr("In your own words, what is really being said."), s.means, `subtext.${s.id}`)}
             </section>))}
         </>}
         {(sc.turning_points.length > 0 || sc.nonverbal.length > 0 || sc.reactions.length > 0) && <h4 className="pd-h">{tr("Moments to know about")}</h4>}

@@ -19,7 +19,7 @@ const confirmText = (what: string, e: AiPrice) => `${what}\n\nPrice: ${priceText
 
 // ---------------------------------------------------------------- beats
 
-const DETAILS: [keyof Beat, string][] = [["face", "Face"], ["eyes", "Eyes"], ["gaze", "Looks at"], ["head", "Head"], ["posture", "Posture"], ["hands", "Hands"], ["breath", "Breath"], ["change", "What changes"]];
+const DETAILS: [keyof Beat, string][] = [["face", t("Face")], ["eyes", t("Eyes")], ["gaze", t("Looks at")], ["head", t("Head")], ["posture", t("Posture")], ["hands", t("Hands")], ["breath", t("Breath")], ["change", t("What changes")]];
 
 export function BeatsView({ seconds, source, beats, dirty, busy, err, note, onChange, onSave, onClear, onWrite, onSuggest }: {
   seconds: number; source: BeatsData["source"]; beats: Beat[]; dirty: boolean; busy: string; err: string; note?: string;

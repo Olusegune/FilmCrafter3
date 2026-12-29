@@ -28,9 +28,9 @@ const TABS: { id: Tab; label: string }[] = [{ id: "bible", label: tr("Rules & st
 const RULES: [string, string, string][] = [["world", "The world", "What is always true here: the place, the era, how things work."], ["tone", "Tone", "How it should feel to watch."],
   ["rules", "Rules the film keeps", "Anything that must never change (a character never takes off her ring)."], ["avoid", "Avoid", "What should never appear."]];
 const PHILOSOPHY: [string, string][] = [["visual", "Visual"], ["cinematography", "Cinematography"], ["lighting", "Lighting"], ["acting", "Acting"], ["colour", "Colour"], ["continuity", "Continuity"]];
-const CHAR_FIELDS: [string, string, boolean][] = [["role", "Role in the story", false], ["age", "Age", false], ["physical", "Physical traits", true], ["relationships", "Relationships", true], ["arc", "Emotional arc", true], ["voice", "Voice", false], ["notes", "Notes", true]];
-const SPATIAL: [string, string][] = [["entrances", "Entrances"], ["exits", "Exits"], ["doors", "Doors"], ["windows", "Windows"], ["landmarks", "Landmarks"], ["furniture", "Furniture"],
-  ["blocking", "Where actors can stand"], ["camera_zones", "Where the camera can go"], ["lighting", "Lighting"], ["day_night", "Day or night"]];
+const CHAR_FIELDS: [string, string, boolean][] = [["role", tr("Role in the story"), false], ["age", tr("Age"), false], ["physical", tr("Physical traits"), true], ["relationships", tr("Relationships"), true], ["arc", tr("Emotional arc"), true], ["voice", tr("Voice"), false], ["notes", tr("Notes"), true]];
+const SPATIAL: [string, string][] = [["entrances", tr("Entrances")], ["exits", tr("Exits")], ["doors", tr("Doors")], ["windows", tr("Windows")], ["landmarks", tr("Landmarks")], ["furniture", tr("Furniture")],
+  ["blocking", tr("Where actors can stand")], ["camera_zones", tr("Where the camera can go")], ["lighting", tr("Lighting")], ["day_night", tr("Day or night")]];
 
 const label = (t: Tab) => TABS.find((x) => x.id === t)!.label;
 

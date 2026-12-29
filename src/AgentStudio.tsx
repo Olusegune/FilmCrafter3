@@ -7,12 +7,12 @@ import { DirectorChat } from "./DirectorChat";
 import { AgentProposals } from "./AgentProposals";
 import "./agent-studio.css";
 
-const STATUS: Record<string, string> = { not_started: "Not started", ready: "Ready", working: "Working", needs_approval: "Needs approval", complete: "Complete", failed: "Failed", paused: "Paused" };
+const STATUS: Record<string, string> = { not_started: tr("Not started"), ready: tr("Ready"), working: tr("Working"), needs_approval: tr("Needs approval"), complete: tr("Complete"), failed: tr("Failed"), paused: tr("Paused") };
 const VISUAL_STYLES = [
-  ["auto", "Let the agent suggest", "Best fit after reading the script"], ["cinematic", "Cinematic", "Composed, dramatic and filmic"],
-  ["photoreal", "Photoreal", "Natural, grounded live action"], ["stylized-3d", "Stylized 3D", "Expressive animated characters"],
-  ["2d-animation", "2D animation", "Illustrated motion and graphic shapes"], ["storybook", "Storybook", "Painterly, tactile illustration"],
-  ["documentary", "Documentary", "Observational and immediate"], ["commercial", "Commercial", "Polished, clear and product-led"],
+  ["auto", tr("Let the agent suggest"), tr("Best fit after reading the script")], ["cinematic", tr("Cinematic"), tr("Composed, dramatic and filmic")],
+  ["photoreal", tr("Photoreal"), tr("Natural, grounded live action")], ["stylized-3d", tr("Stylized 3D"), tr("Expressive animated characters")],
+  ["2d-animation", tr("2D animation"), tr("Illustrated motion and graphic shapes")], ["storybook", tr("Storybook"), tr("Painterly, tactile illustration")],
+  ["documentary", tr("Documentary"), tr("Observational and immediate")], ["commercial", tr("Commercial"), tr("Polished, clear and product-led")],
 ] as const;
 type MediaModel = { label: string; provider: string; model: string; price_usd?: number | null };
 type AudioProvider = { id: string; label: string; kind: "sfx" | "music"; cost_words: string };

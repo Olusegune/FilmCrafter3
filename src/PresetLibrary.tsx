@@ -94,7 +94,7 @@ export function PresetsSheet({ dir, onClose, onChanged }: { dir: string; onClose
       <div className="vs-head"><h2>{tr("Presets")}{" "}<span className="dim pd-sub">{tr("named settings you can stack")}</span></h2><div style={{ flex: 1 }} />
         <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
       <div className="pd-tabs" role="tablist" aria-label={tr("Presets")}>
-        {([["library", "Library"], ["series", "Series plan"], ["vertical", "Vertical version"]] as const).map(([id, text]) => (
+        {([["library", tr("Library")], ["series", tr("Series plan")], ["vertical", tr("Vertical version")]] as const).map(([id, text]) => (
           <button key={id} type="button" role="tab" id={`ps-tab-${id}`} aria-selected={tab === id} aria-controls={`ps-panel-${id}`} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{text}</button>))}
       </div>
       {err && <p className="error-text" role="alert">{err}</p>}

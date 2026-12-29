@@ -93,7 +93,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
           <button className="btn sm ghost" disabled={!!busy || !set.can_redo || lock} onClick={() => void go("redo", async () => setSet(await api.worldlock<WlSet>("redo", dir, { set: set.id })))} title={set.redo_label}>{tr("Redo")}</button>
           <button className="btn sm ghost" disabled={!!busy} onClick={() => void call("lock", lock ? "unlock" : "lock")}>{lock ? tr("Unlock this set") : tr("Lock this set")}</button></div>
         {lock && <p className="dim">{tr("This set is locked: it is the approved place. You can look at it from any camera, but nothing can change it until it is unlocked.")}</p>}
-        <div className="cw-tabs" role="tablist">{([["layout", "Layout"], ["d3", "3D"], ["cameras", "Cameras"], ["shots", "Over the shots"], ["checks", "Checks and versions"], ["continuity", "Continuity"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</div>
+        <div className="cw-tabs" role="tablist">{([["layout", tr("Layout")], ["d3", tr("3D")], ["cameras", tr("Cameras")], ["shots", tr("Over the shots")], ["checks", tr("Checks and versions")], ["continuity", tr("Continuity")]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</div>
 
         {tab === "layout" && <section aria-label={tr("Layout")}>
           <p className="dim">{tr("Seen from above: across is left to right, up the plan is further into the set. Click something to select it.")}</p>

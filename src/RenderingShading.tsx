@@ -108,8 +108,8 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
   const locked = !!read?.locked;
   const lockedHere = locked && at.level === "film";               // a lock freezes the film's look; scene and shot exceptions still apply
   const tiles: Tile[] = useMemo(() => [
-    ...(at.level === "film" ? [] : [{ id: "inherit", kind: "inherit" as const, name: "Same as the film", description: "Use the film's treatment here." }]),
-    { id: "off", kind: "off" as const, name: "Off", description: at.level === "film" ? "Nothing is added to picture requests: they are exactly as before." : "No treatment here, whatever the film uses." },
+    ...(at.level === "film" ? [] : [{ id: "inherit", kind: "inherit" as const, name: tr("Same as the film"), description: tr("Use the film's treatment here.") }]),
+    { id: "off", kind: "off" as const, name: tr("Off"), description: at.level === "film" ? tr("Nothing is added to picture requests: they are exactly as before.") : tr("No treatment here, whatever the film uses.") },
     ...matchPresets(presets, q).map((p) => ({ id: p.id, kind: p.custom ? "custom" as const : "preset" as const, name: p.name, description: p.description, preset: p })),
   ], [at.level, presets, q]);
   const selectedId = !own ? (at.level === "film" ? "off" : "inherit") : own.mode === "off" ? "off" : own.mode === "inherit" ? "inherit" : own.preset ?? "off";

@@ -21,7 +21,6 @@ export type Facts = {
   exported: boolean;                                             // an export file exists
 };
 
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /** All steps, with each one's state. The first step that is not done and not optional is "next"; the ones after it are "later"; optional steps never block. */
 export function buildSteps(f: Facts): Step[] {
@@ -33,33 +32,33 @@ export function buildSteps(f: Facts): Step[] {
   const picsDone = !!p && p.make.shots > 0 && p.make.keyframe > 0;
   const videoDone = !!p && p.make.shots > 0 && p.make.video > 0;
   const raw: Omit<Step, "status">[] = [
-    { id: "story", title: t("Your story, locked"), what: "Bring a screenplay or an idea. When it is final, lock it: everything else is made from that exact version.", cost: "free", costWords: "Free", optional: false, go: "story",
-      detail: !p ? "" : p.story.locked ? "Locked." : p.story.as_is ? t("Using it as it is: lock it when you are ready.") : t("Not locked yet.") },
-    { id: "materials", title: t("Your own materials (optional)"), what: "Bring a storyboard, character and place sheets, a shot list or notes you already have. They guide the shots and the pictures: nothing is added until you have seen where each piece goes.", cost: "free",
-      costWords: "Free. Nothing is bought or sent", optional: true, go: "materials", detail: !p ? "" : p.cast.pictures ? t("Some of your own pictures are already in.") : t("Skip it if you only have a script.") },
-    { id: "cast", title: t("Cast & World"), what: "The people, the places and one visual style, so every shot looks like the same film. The writing helper can suggest details (its price is shown first).", cost: "free", costWords: "Free",
-      optional: false, go: "cast", detail: !p ? "" : `${plural(p.cast.characters, "character")}, ${plural(p.cast.places, "place")}${p.cast.style ? ", a style chosen" : ", no style yet"}.` },
-    { id: "look", title: t("Start from a preset (optional)"), what: "A preset sets the look, the acting, the colour, the editing style and the frame shape in one go, from a ready-made list (a vertical social version, a micro-drama, a storybook). You see every change first and can undo it.", cost: "free",
-      costWords: "Free. Nothing is made or bought, and it can be undone", optional: true, go: "studio:presets", detail: t("Skip it to choose each thing yourself.") },
-    { id: "voices", title: t("Voices"), what: "Give each speaking character a voice: record your own lines (free), or choose a voice from your ElevenLabs library (free to choose; speaking a line shows its price first). Voice a whole scene with one price and a cap.",
-      cost: "your_recordings", costWords: "Free with your own recordings. Speaking lines: price shown first", optional: false, go: "voice",
+    { id: "story", title: t("Your story, locked"), what: t("Bring a screenplay or an idea. When it is final, lock it: everything else is made from that exact version."), cost: "free", costWords: t("Free"), optional: false, go: "story",
+      detail: !p ? "" : p.story.locked ? t("Locked.") : p.story.as_is ? t("Using it as it is: lock it when you are ready.") : t("Not locked yet.") },
+    { id: "materials", title: t("Your own materials (optional)"), what: t("Bring a storyboard, character and place sheets, a shot list or notes you already have. They guide the shots and the pictures: nothing is added until you have seen where each piece goes."), cost: "free",
+      costWords: t("Free. Nothing is bought or sent"), optional: true, go: "materials", detail: !p ? "" : p.cast.pictures ? t("Some of your own pictures are already in.") : t("Skip it if you only have a script.") },
+    { id: "cast", title: t("Cast & World"), what: t("The people, the places and one visual style, so every shot looks like the same film. The writing helper can suggest details (its price is shown first)."), cost: "free", costWords: t("Free"),
+      optional: false, go: "cast", detail: !p ? "" : `${count(p.cast.characters, "character")}, ${count(p.cast.places, "place")}${p.cast.style ? t(", a style chosen") : t(", no style yet")}.` },
+    { id: "look", title: t("Start from a preset (optional)"), what: t("A preset sets the look, the acting, the colour, the editing style and the frame shape in one go, from a ready-made list (a vertical social version, a micro-drama, a storybook). You see every change first and can undo it."), cost: "free",
+      costWords: t("Free. Nothing is made or bought, and it can be undone"), optional: true, go: "studio:presets", detail: t("Skip it to choose each thing yourself.") },
+    { id: "voices", title: t("Voices"), what: t("Give each speaking character a voice: record your own lines (free), or choose a voice from your ElevenLabs library (free to choose; speaking a line shows its price first). Voice a whole scene with one price and a cap."),
+      cost: "your_recordings", costWords: t("Free with your own recordings. Speaking lines: price shown first"), optional: false, go: "voice",
       detail: !v ? "" : voicesWait ? t("Waits for the shots: who speaks is read from them.") : v.people === 0 ? t("Nobody speaks in these shots.") : t("{recorded} of {n} have a voice.", { recorded: v.recorded, n: count(v.people, "line") }) },
-    ...(f.pro ? [{ id: "shots" as const, title: t("Shots"), what: "The story is broken into shots you can change: framing, length, who is in them.", cost: "free" as const, costWords: "Free", optional: false, go: "shots" as const,
-      detail: !p ? "" : p.shots.count ? `${plural(p.shots.count, "shot")}.` : t("Not broken into shots yet.") }] : []),
-    { id: "pictures", title: t("Pictures: test one shot first"), what: "Make the picture for one shot, look at it, then do the rest. A picture is a few cents; the price is shown and confirmed first.", cost: "asks",
-      costWords: "Asks first: the price is shown before anything is made", optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{keyframe} of {n} have a picture.", { keyframe: p.make.keyframe, n: count(p.make.shots, "shot") }) : t("No shots to make yet.") },
-    { id: "video", title: t("Video: test one shot first"), what: "Bring one picture to life, check that the face, the mouth and the voice are right, then make the others. This is the main cost.", cost: "asks",
-      costWords: "Asks first: the price is shown before anything is made", optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{video} of {n} have video.", { video: p.make.video, n: count(p.make.shots, "shot") }) : t("No shots to make yet.") },
-    { id: "sound", title: t("Sound and music (optional)"), what: "Plan each scene's sound: free quick ideas, or the sound director (price first). Your own sounds and music are free to import. Making new sound with AI shows its price first.", cost: "free",
-      costWords: "Free to plan. AI-made sound asks first", optional: true, go: "sound", detail: !s ? "" : s.cues ? `${plural(s.cues, "planned sound")}.` : s.assets ? t("{n} in the library, none planned yet.", { n: count(s.assets, "sound") }) : t("Nothing yet. You can skip this.") },
-    { id: "cut", title: t("Tighten the cut (optional)"), what: "The Smart Editor reads your cut and suggests where a pause could be trimmed or a reaction left to breathe. Each suggestion says why, and shows before and after; nothing changes until you accept it.", cost: "free",
-      costWords: "Free. Nothing is made or bought, and it can be undone", optional: true, go: "studio:smart", detail: t("After the video.") },
-    { id: "grade", title: t("Colour (optional)"), what: "Give the whole film, a scene or one shot a grade: exposure, contrast, tint, or a look file (.cube). See before and after, and undo it.", cost: "free",
-      costWords: "Free. Nothing is made or bought, and it can be undone", optional: true, go: "studio:color", detail: t("After the video.") },
-    { id: "titles", title: t("Titles and lower thirds (optional)"), what: "Add a title card, a name under someone who has just appeared, a place and time, a quote or an end card. Type the words and see how it looks first.", cost: "free",
-      costWords: "Free. They are drawn by FilmCrafter, nothing is generated", optional: true, go: "studio:motion", detail: t("After the video.") },
-    { id: "export", title: t("Export the film"), what: "Put the pictures, video, voices and sound together into one file, or hand it to an editor.", cost: "free", costWords: "Free", optional: false, go: "export",
-      detail: f.exported ? "Exported." : videoDone ? "Ready." : t("After the video.") },
+    ...(f.pro ? [{ id: "shots" as const, title: t("Shots"), what: t("The story is broken into shots you can change: framing, length, who is in them."), cost: "free" as const, costWords: t("Free"), optional: false, go: "shots" as const,
+      detail: !p ? "" : p.shots.count ? `${count(p.shots.count, "shot")}.` : t("Not broken into shots yet.") }] : []),
+    { id: "pictures", title: t("Pictures: test one shot first"), what: t("Make the picture for one shot, look at it, then do the rest. A picture is a few cents; the price is shown and confirmed first."), cost: "asks",
+      costWords: t("Asks first: the price is shown before anything is made"), optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{keyframe} of {n} have a picture.", { keyframe: p.make.keyframe, n: count(p.make.shots, "shot") }) : t("No shots to make yet.") },
+    { id: "video", title: t("Video: test one shot first"), what: t("Bring one picture to life, check that the face, the mouth and the voice are right, then make the others. This is the main cost."), cost: "asks",
+      costWords: t("Asks first: the price is shown before anything is made"), optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{video} of {n} have video.", { video: p.make.video, n: count(p.make.shots, "shot") }) : t("No shots to make yet.") },
+    { id: "sound", title: t("Sound and music (optional)"), what: t("Plan each scene's sound: free quick ideas, or the sound director (price first). Your own sounds and music are free to import. Making new sound with AI shows its price first."), cost: "free",
+      costWords: t("Free to plan. AI-made sound asks first"), optional: true, go: "sound", detail: !s ? "" : s.cues ? `${count(s.cues, "planned sound")}.` : s.assets ? t("{n} in the library, none planned yet.", { n: count(s.assets, "sound") }) : t("Nothing yet. You can skip this.") },
+    { id: "cut", title: t("Tighten the cut (optional)"), what: t("The Smart Editor reads your cut and suggests where a pause could be trimmed or a reaction left to breathe. Each suggestion says why, and shows before and after; nothing changes until you accept it."), cost: "free",
+      costWords: t("Free. Nothing is made or bought, and it can be undone"), optional: true, go: "studio:smart", detail: t("After the video.") },
+    { id: "grade", title: t("Colour (optional)"), what: t("Give the whole film, a scene or one shot a grade: exposure, contrast, tint, or a look file (.cube). See before and after, and undo it."), cost: "free",
+      costWords: t("Free. Nothing is made or bought, and it can be undone"), optional: true, go: "studio:color", detail: t("After the video.") },
+    { id: "titles", title: t("Titles and lower thirds (optional)"), what: t("Add a title card, a name under someone who has just appeared, a place and time, a quote or an end card. Type the words and see how it looks first."), cost: "free",
+      costWords: t("Free. They are drawn by FilmCrafter, nothing is generated"), optional: true, go: "studio:motion", detail: t("After the video.") },
+    { id: "export", title: t("Export the film"), what: t("Put the pictures, video, voices and sound together into one file, or hand it to an editor."), cost: "free", costWords: t("Free"), optional: false, go: "export",
+      detail: f.exported ? t("Exported.") : videoDone ? t("Ready.") : t("After the video.") },
   ];
   const doneOf: Record<StepId, boolean> = { look: false, cut: false, grade: false, titles: false, story: !!p && p.story.locked, materials: false, cast: castDone, voices: voicesDone, shots: shotsDone, pictures: picsDone, video: videoDone, sound: !!s && s.cues > 0, export: f.exported };
   let found = false;

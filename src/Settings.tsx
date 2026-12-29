@@ -16,14 +16,14 @@ import { Check, Close } from "./icons";
 import { KeyGroups } from "./KeyRows";
 
 const PROVIDERS: { id: keyof KeyStatus; name: string; purpose: string }[] = [
-  { id: "kie", name: "Kie.ai", purpose: "Video, images and upscaling" },
-  { id: "openai", name: "OpenAI", purpose: "OpenAI's own models" },
-  { id: "anthropic", name: "Anthropic Claude", purpose: "Claude models for planning and direction" },
-  { id: "openrouter", name: "OpenRouter", purpose: "One key for hundreds of cheaper models (choose it under AI brain)" },
-  { id: "fal", name: "fal.ai", purpose: "Video, images and upscaling" },
-  { id: "google", name: "Google Gemini", purpose: "Veo video and Nano Banana images, direct from Google" },
-  { id: "byteplus", name: "BytePlus (Seedream)", purpose: "Seedream pictures direct from ByteDance, at their published price" },
-  { id: "elevenlabs", name: "ElevenLabs", purpose: "Custom voices: choose, design or clone one for each character, and have lines spoken in it" },
+  { id: "kie", name: "Kie.ai", purpose: tr("Video, images and upscaling") },
+  { id: "openai", name: "OpenAI", purpose: tr("OpenAI's own models") },
+  { id: "anthropic", name: "Anthropic Claude", purpose: tr("Claude models for planning and direction") },
+  { id: "openrouter", name: "OpenRouter", purpose: tr("One key for hundreds of cheaper models (choose it under AI brain)") },
+  { id: "fal", name: "fal.ai", purpose: tr("Video, images and upscaling") },
+  { id: "google", name: "Google Gemini", purpose: tr("Veo video and Nano Banana images, direct from Google") },
+  { id: "byteplus", name: "BytePlus (Seedream)", purpose: tr("Seedream pictures direct from ByteDance, at their published price") },
+  { id: "elevenlabs", name: "ElevenLabs", purpose: tr("Custom voices: choose, design or clone one for each character, and have lines spoken in it") },
 ];
 
 /** Keys go straight to the Windows Credential Manager / macOS Keychain; they never touch project files. */

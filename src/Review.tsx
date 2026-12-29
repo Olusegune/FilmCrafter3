@@ -155,7 +155,7 @@ export function ReviewSheet({ dir, shots, jobs = [], inUse = {}, keys, onSelect,
           <EmptyArt id={rendered.length ? "fc-empty-review-clear" : "fc-empty-no-shots"} size={128}><div className="review-empty"><I.Check size={20} /> {rendered.length ? tr("Every take looks usable.") : queue.active ? tr("Nothing has finished yet. Takes show up here as they do.") : tr("Nothing rendered yet.")}</div></EmptyArt>
         ) : <>
           <div className="rv-tabs" role="tablist">
-            {([...(upgrades.length ? [["new", "New versions", upgrades.length] as const] : []), ["major", "Needs attention", major.length], ["minor", "Minor", minor.length], ["all", "All flagged", flagged.length]] as const).map(([k, l, n]) => (
+            {([...(upgrades.length ? [["new", tr("New versions"), upgrades.length] as const] : []), ["major", tr("Needs attention"), major.length], ["minor", tr("Minor"), minor.length], ["all", tr("All flagged"), flagged.length]] as const).map(([k, l, n]) => (
               <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? "on" : ""} onClick={() => { setFilter(k); setPicked(new Set()); }}>{l}<span className="rv-count">{n}</span></button>
             ))}
           </div>

@@ -79,20 +79,20 @@ export const sceneLine = (s: FilmScene): number => (typeof s.line === "number" ?
 
 /** A short plain description of where the story stands, for the Home card and the status line. */
 export function storyState(s: { kind: StoryKind; locked: number | null; as_is: number | null; current: number }): string {
-  if (s.locked !== null) return s.locked === s.current ? `Story locked (version ${s.locked})` : `Version ${s.locked} is locked; version ${s.current} is a draft`;
-  if (s.as_is === s.current && s.kind === "screenplay") return "Using the story as it is";
-  return s.kind === "screenplay" ? "Screenplay, not locked yet" : `Still a ${s.kind === "idea" ? "logline or idea" : s.kind}`;
+  if (s.locked !== null) return s.locked === s.current ? t("Story locked (version {n})", { n: s.locked }) : t("Version {n} is locked; version {n2} is a draft", { n: s.locked, n2: s.current });
+  if (s.as_is === s.current && s.kind === "screenplay") return t("Using the story as it is");
+  return s.kind === "screenplay" ? t("Screenplay, not locked yet") : t("Still a {kind}", { kind: s.kind === "idea" ? t("logline or idea") : t(s.kind) });
 }
 
 /** A small word under a step along the top: how far it is. Empty when there is nothing to say yet. */
 export function stageBadge(id: string, p: import("./api").FilmProgress | null): string {
   if (!p || !p.story || !p.cast || !p.shots || !p.make) return "";                 // a reply with a part missing shows no badge instead of taking the screen down
   switch (id) {
-    case "story": return p.story.locked ? "locked" : "";
+    case "story": return p.story.locked ? t("locked") : "";
     case "cast": return p.cast.characters + p.cast.places > 0 ? `${p.cast.characters} \u00b7 ${p.cast.places}` : "";
     case "shots": return p.shots.count ? String(p.shots.count) : "";
-    case "make": return !p.make.shots ? "" : p.make.video > 0 ? `${p.make.video}/${p.make.shots} video` : p.make.keyframe > 0 ? `${p.make.keyframe}/${p.make.shots} frames` : "";
-    case "export": return p.make.video > 0 ? "ready" : "";
+    case "make": return !p.make.shots ? "" : p.make.video > 0 ? t("{n}/{n2} video", { n: p.make.video, n2: p.make.shots }) : p.make.keyframe > 0 ? t("{n}/{n2} frames", { n: p.make.keyframe, n2: p.make.shots }) : "";
+    case "export": return p.make.video > 0 ? t("ready") : "";
     default: return "";
   }
 }
@@ -111,11 +111,11 @@ export function stageDone(id: string, p: import("./api").FilmProgress | null): b
 
 const FLOW = ["story", "cast", "shots", "make", "export"];
 const HINT: Record<string, string> = {
-  story: "Lock the story when it is final. Everything else is made from it.",
-  cast: "Add the people and places, and choose a visual style. Optional: the writing helper can suggest details.",
-  shots: "The story is broken into shots you can change.",
-  make: "Test one shot first, then make each picture, choose one, attach your voices (Voiceover), and bring it to life. Switch to Timeline for the full editing studio.",
-  export: "Your recordings are laid over their shots. Choose a soundtrack if you want one, then export the film or hand it to an editor.",
+  story: t("Lock the story when it is final. Everything else is made from it."),
+  cast: t("Add the people and places, and choose a visual style. Optional: the writing helper can suggest details."),
+  shots: t("The story is broken into shots you can change."),
+  make: t("Test one shot first, then make each picture, choose one, attach your voices (Voiceover), and bring it to life. Switch to Timeline for the full editing studio."),
+  export: t("Your recordings are laid over their shots. Choose a soundtrack if you want one, then export the film or hand it to an editor."),
 };
 /** The step before and after this one (Simple mode skips Shots), with what to do here. */
 export function neighbours(id: string, studio: boolean): { prev: string | null; next: string | null; hint: string } {
