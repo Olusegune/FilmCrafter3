@@ -526,6 +526,8 @@
 .bp { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-4, 16px); align-items: start; }
 .bp-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bp-bar .dim { font-size: 12px; margin-left: auto; }
+.bp-scene .field { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.bp-scene .field span { font-size: 12px; white-space: nowrap; }
 .bp > .error-text { grid-column: 1 / -1; margin: 0; }
 .bp-room { width: 100%; aspect-ratio: 100 / 70; display: block; background: rgba(0, 0, 0, 0.32); border: 1px solid var(--hair); border-radius: 3px; touch-action: none; user-select: none; }
 .bp-room.locked { opacity: 0.7; }

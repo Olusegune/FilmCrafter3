@@ -56,7 +56,11 @@ def clean(plan) -> dict | None:
     if isinstance(cam, dict):
         camera = {"x": round(_num(cam.get("x"), 0, W, W / 2), 1), "y": round(_num(cam.get("y"), 0, H, H - 4), 1), "aim": _deg(cam.get("aim"), 270),
                   "fov": round(_num(cam.get("fov"), 10, 120, 50), 0)}
-    return {"people": people, "props": props, "camera": camera}
+    moves = []
+    for p in (plan.get("moves") or [])[:MAX_PEOPLE]:            # people who move in this shot of a scene with a map (scenemap.py)
+        if isinstance(p, dict) and _name(p.get("name")):
+            moves.append({"name": _name(p.get("name")), "x": round(_num(p.get("x"), 0, W, W / 2), 1), "y": round(_num(p.get("y"), 0, H, H / 2), 1), "facing": _deg(p.get("facing"), 90)})
+    return {"people": people, "props": props, "camera": camera, **({"moves": moves} if moves else {})}
 
 
 # ---------------------------------------------------------------- geometry
@@ -74,6 +78,12 @@ def _side(cam, a, b) -> int:
     """Which side of the line from person a to person b the camera is on: +1, -1, or 0 on the line."""
     v = (b["x"] - a["x"]) * (cam["y"] - a["y"]) - (b["y"] - a["y"]) * (cam["x"] - a["x"])
     return 1 if v > 1e-6 else -1 if v < -1e-6 else 0
+
+
+def side_of(cam, a, b) -> int:
+    """_side with the two people always taken in the same order (by name), so the order they are listed in changes nothing."""
+    a, b = sorted((a, b), key=lambda p: p["name"].lower())
+    return _side(cam, a, b)
 
 
 def _reflect(p, a, b):
@@ -119,8 +129,9 @@ def _layout(names, prev) -> list[dict]:
     return out
 
 
-def suggest(contract: dict, prev: dict | None = None, ref_side: int | None = None) -> dict:
-    """A plan for this shot from its people, its framing and the shot before it. ref_side keeps the camera on the same side of the line as the scene so far."""
+def suggest(contract: dict, prev: dict | None = None, ref_side: int | None = None, line: list | None = None) -> dict:
+    """A plan for this shot from its people, its framing and the shot before it. ref_side (side_of) keeps the camera on the same side of the line as the scene so far.
+    `line` is the two people who make the scene's line, where they stand, even when one of them is not in this shot."""
     names = [_name(c.get("name")) for c in (contract.get("characters") or []) if _name(c.get("name"))]
     names = [titled(n) if n.isupper() else n for n in names]
     framing = (contract.get("camera") or {}).get("framing") or "medium"
@@ -170,9 +181,9 @@ def suggest(contract: dict, prev: dict | None = None, ref_side: int | None = Non
         cam = (cx, min(H - 2.0, cy + 18.0))
         aim = _bearing(cam[0], cam[1], cx, cy)
     cam = _clampxy(*cam)
-    pair = _pair({"people": people})
+    pair = tuple(line) if line and len(line) == 2 else _pair({"people": people})
     if pair and ref_side and framing != "point of view":
-        s = _side({"x": cam[0], "y": cam[1]}, *pair)
+        s = side_of({"x": cam[0], "y": cam[1]}, *pair)
         if s and s != ref_side:                                    # keep the camera on the scene's side of the line
             cam = _clampxy(*_reflect(cam, *pair))
             target = people[1] if framing == "over the shoulder" and len(people) > 1 and not first_speaker else None
@@ -233,31 +244,55 @@ def describe(plan: dict | None) -> str:
 
 # ---------------------------------------------------------------- the line
 
+def _talking(contract: dict, people: dict, line: tuple) -> tuple | None:
+    """The two (lower-case names) talking in this shot: its first two speakers, or the one speaker and whoever the scene's line gives them."""
+    said = list(dict.fromkeys(str(d.get("speaker") or "").lower() for d in contract.get("dialogue") or []))
+    said = [n for n in said if n in people]
+    if len(said) >= 2:
+        return tuple(sorted(said[:2]))
+    if said and len(line) == 2:
+        return line if said[0] in line else tuple(sorted((said[0], line[0])))
+    return None
+
+
 def crossings(contracts: list[dict]) -> list[dict]:
-    """Shots, in order within each scene, where the camera is on the other side of the line between the first two people than in the shot before: they may swap sides on screen."""
+    """Shots, in order within each scene, where the camera has moved to the other side of the line between two people since the last shot that had them: they may swap sides on screen.
+    The two checked are the ones talking and the scene's line (the scene map's, or else the first two planned); people are matched by name."""
     out = []
-    last: dict[int, tuple[int, str]] = {}
+    last: dict = {}                                                # (scene, two names) -> (side, shot)
+    lines: dict = {}
     for c in contracts:
         plan = c.get("plan")
         if not plan or not plan.get("camera"):
             continue
-        pair = _pair(plan)
-        if not pair:
-            continue
-        side = _side(plan["camera"], *pair)
-        if not side:
-            continue
+        people = {p["name"].lower(): p for p in (plan.get("line") or []) + (plan.get("people") or [])}
         scene = c.get("scene")
-        if scene in last and last[scene][0] != side:
-            a, b = pair[0]["name"], pair[1]["name"]
-            out.append({"shot": c["id"], "previous": last[scene][1], "message": f"The camera is on the other side of the line between {a} and {b} than in {last[scene][1]}, so they may swap sides on screen.",
-                        "fix": "Move the camera back to the other side of the dashed line, or cut away to an insert or a wide shot first."})
-        last[scene] = (side, c["id"])
+        if len(plan.get("line") or []) == 2:
+            lines[scene] = tuple(sorted(p["name"].lower() for p in plan["line"]))
+        elif scene not in lines and _pair(plan):
+            lines[scene] = tuple(sorted(p["name"].lower() for p in _pair(plan)))
+        line = lines.get(scene, ())
+        check = [p for p in dict.fromkeys((_talking(c, people, line), line)) if p and len(p) == 2]
+        flagged = False
+        for a in sorted(people):
+            for b in sorted(people):
+                if a >= b:
+                    continue
+                side = _side(plan["camera"], people[a], people[b])
+                if not side:
+                    continue
+                before = last.get((scene, a, b))
+                if (a, b) in check and before and before[0] != side and not flagged:
+                    flagged = True
+                    x, y = people[a]["name"], people[b]["name"]
+                    out.append({"shot": c["id"], "previous": before[1], "message": f"The camera is on the other side of the line between {x} and {y} than in {before[1]}, so they may swap sides on screen.",
+                                "fix": "Move the camera back to the other side of the dashed line, or cut away to an insert or a wide shot first."})
+                last[(scene, a, b)] = (side, c["id"])
     return out
 
 
-def scene_side(contracts: list[dict], scene: int, before: str | None = None) -> int | None:
-    """The side of the line the scene's camera has been on so far (None until a shot with a camera and two people has a plan)."""
+def scene_side(contracts: list[dict], scene: int, before: str | None = None, names: list | None = None) -> int | None:
+    """The side of the line between `names` (default: the first two of each plan) the scene's camera has been on so far (None until a planned shot has both)."""
     side = None
     for c in contracts:
         if c.get("scene") != scene:
@@ -265,7 +300,14 @@ def scene_side(contracts: list[dict], scene: int, before: str | None = None) -> 
         if before is not None and c["id"] == before:
             break
         plan = c.get("plan")
-        pair = _pair(plan) if plan and plan.get("camera") else None
+        if not plan or not plan.get("camera"):
+            continue
+        if names and len(names) == 2:
+            people = {p["name"].lower(): p for p in (plan.get("line") or []) + (plan.get("people") or [])}
+            pair = tuple(people[n.lower()] for n in names if n.lower() in people)
+            pair = pair if len(pair) == 2 else None
+        else:
+            pair = _pair(plan)
         if pair:
-            side = _side(plan["camera"], *pair) or side
+            side = side_of(plan["camera"], *pair) or side
     return side

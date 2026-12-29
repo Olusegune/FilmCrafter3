@@ -89,7 +89,7 @@ def test_the_camera_stays_on_the_scenes_side_of_the_line():
     c = {"characters": [{"name": "SARAH"}, {"name": "JOHN"}], "camera": {"framing": "over the shoulder"}, "dialogue": [{"speaker": "JOHN", "line": "Hi"}], "props": []}
     for want in (1, -1):
         p = BL.suggest(c, None, want)
-        assert BL._side(p["camera"], p["people"][0], p["people"][1]) == want
+        assert BL.side_of(p["camera"], p["people"][1], p["people"][0]) == want
 
 
 def test_describe_leaves_out_what_the_camera_cannot_see():
@@ -107,7 +107,7 @@ def test_crossing_the_line_is_found_only_within_a_scene():
     assert [x["shot"] for x in found] == ["S01-02"] and found[0]["previous"] == "S01-01" and "Sarah" in found[0]["message"]
     assert BL.crossings([{"id": "a", "scene": 1, "plan": plan(below)}, {"id": "b", "scene": 1, "plan": plan(below)}]) == []
     assert BL.crossings([{"id": "a", "scene": 1, "plan": {"people": [TWO[0]], "camera": below}}]) == []
-    assert BL.scene_side(cons, 1) == BL._side(above, *TWO) and BL.scene_side(cons, 1, before="S01-02") == BL._side(below, *TWO)
+    assert BL.scene_side(cons, 1) == BL.side_of(above, *TWO) and BL.scene_side(cons, 1, before="S01-02") == BL.side_of(below, *TWO)
 
 
 @pytest.fixture
@@ -141,7 +141,15 @@ def test_a_locked_storyboard_refuses_a_new_plan(film):
         shots.set_fields(film, sid, {"plan": {"people": [], "camera": {"x": 1, "y": 1, "aim": 1}}})
 
 
+def _without_map(d):
+    """A film as it was before scene maps: no map, no plans."""
+    os.remove(os.path.join(d, "blocking", "scenes.json"))
+    for sid in _ids(d):
+        shots.set_fields(d, sid, {"plan": None})
+
+
 def test_the_view_suggests_carries_and_flags_the_line(film):
+    _without_map(film)
     ids = [i for i in _ids(film) if i.startswith("S01")]
     a, b = ids[0], ids[1]
     v = shots.blocking_view(film, a, "suggest")
@@ -158,6 +166,7 @@ def test_the_view_suggests_carries_and_flags_the_line(film):
 
 
 def test_the_plan_reaches_the_render_projects_continuity_notes_and_the_check(film):
+    _without_map(film)
     ids = [i for i in _ids(film) if i.startswith("S01")]
     shots.set_fields(film, ids[0], {"plan": plan({"x": 50, "y": 62, "aim": 270, "fov": 90})})
     shots.set_fields(film, ids[1], {"plan": plan({"x": 50, "y": 6, "aim": 90, "fov": 90})})
