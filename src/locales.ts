@@ -1,5 +1,6 @@
 /** English text → [Korean, Simplified Chinese]. Keep the {name} places the same in all three. */
 export const WORDS: Record<string, [string, string]> = {
+  "From first idea to finished film. Choose how you would like to begin.": ["첫 아이디어부터 완성된 영화까지. 어떻게 시작할지 고르세요.", "从最初的创意到成片。请选择开始方式。"],
   "The engine could not be checked": ["엔진을 확인할 수 없습니다", "无法检查引擎"],
   "Dismiss": ["닫기", "关闭"],
   "Check again": ["다시 확인", "重新检查"],
