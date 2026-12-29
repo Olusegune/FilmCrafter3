@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useState } from "react";
 import { api, errorText, type Forecast } from "./api";
 
@@ -13,16 +14,16 @@ export function CostForecast({ dir }: { dir: string }) {
   return (
     <div className="fc-cast">
       <div className="fc-cast-head">
-        <button type="button" className="btn ghost sm" disabled={busy} onClick={f ? () => setF(null) : run}>{busy ? "Working out the prices…" : f ? "Hide the forecast" : "What will the rest of the film cost?"}</button>
-        {!f && <span className="dim">Free: it reads prices and makes nothing.</span>}
+        <button type="button" className="btn ghost sm" disabled={busy} onClick={f ? () => setF(null) : run}>{busy ? tr("Working out the prices…") : f ? tr("Hide the forecast") : tr("What will the rest of the film cost?")}</button>
+        {!f && <span className="dim">{tr("Free: it reads prices and makes nothing.")}</span>}
       </div>
       {err && <p className="error-text" role="alert">{err}</p>}
       {f && <div role="status">
-        <p className="dim">{f.need_keyframes} keyframe{f.need_keyframes === 1 ? "" : "s"} and {f.need_video} take{f.need_video === 1 ? "" : "s"} still to make, of {f.shots} shots.{f.seconds_per_video ? ` Your finished videos have usually taken ${wait(f.seconds_per_video)} each.` : ""}</p>
+        <p className="dim">{f.need_keyframes}{" "}{tr("keyframe")}{f.need_keyframes === 1 ? "" : "s"}{" "}{tr("and")}{" "}{f.need_video}{" "}{tr("take")}{f.need_video === 1 ? "" : "s"}{" "}{tr("still to make, of")}{" "}{f.shots}{" "}{tr("shots.")}{f.seconds_per_video ? tr(" Your finished videos have usually taken {n} each.", { n: wait(f.seconds_per_video) }) : ""}</p>
         <ul className="fc-tiers">{f.tiers.map((t) => <li key={t.id}>
           <b>{t.name}</b><span className="fc-sum num">{money(t.usd, t.unknown)}</span>
-          <span className="dim">{t.video.label} for video, {t.pictures.label} for pictures</span>
-          {t.unknown > 0 && <span className="dim">{t.unknown} not priced{!t.video.connected ? `: add a ${t.video.provider} key to read its prices` : ""}</span>}
+          <span className="dim">{tr("{label} for video, {label2} for pictures", { label: t.video.label, label2: t.pictures.label })}</span>
+          {t.unknown > 0 && <span className="dim">{t.unknown}{" "}{tr("not priced")}{!t.video.connected ? tr(": add a {provider} key to read its prices", { provider: t.video.provider }) : ""}</span>}
         </li>)}</ul>
         <p className="dim">{f.note}</p>
       </div>}

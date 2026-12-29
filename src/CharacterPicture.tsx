@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, AUTO_IMAGE_MODEL, errorText, type BibleCharacter, type BibleMedia, type CatalogItem, type CharPictures, type CharPicturePeople, type CharPictureEstimate, type KeyStatus } from "./api";
@@ -59,11 +60,11 @@ export function ModelChoice({ m, est }: { m: ReturnType<typeof usePictureModel>;
   }
   return (
     <>
-      <div className="seg" role="group" aria-label="Image provider">
+      <div className="seg" role="group" aria-label={tr("Image provider")}>
         {PROVIDERS.map(([p, label]) => <button key={p} className={m.provider === p ? "on" : ""} aria-pressed={m.provider === p} onClick={() => m.pick(p)}>
-          {label}{m.keys && !m.keys[p as keyof KeyStatus] && <span className="dim"> · no key</span>}</button>)}
+          {label}{m.keys && !m.keys[p as keyof KeyStatus] && <span className="dim">{" "}{tr("· no key")}</span>}</button>)}
       </div>
-      <ModelPicker catalog={catalog} value={shown} onChange={m.setModel} label="Image model" onRefresh={m.refresh} />
+      <ModelPicker catalog={catalog} value={shown} onChange={m.setModel} label={tr("Image model")} onRefresh={m.refresh} />
     </>
   );
 }
@@ -94,27 +95,27 @@ function usePoll(working: boolean, load: () => Promise<void>) {
   }, [working, load]);
 }
 
-const viewable = (dir: string, who: string, p: Made): ViewPicture => ({ src: api.mediaUrl(`${dir}/${p.output}`), title: `${who} · ${viewName(p)}`, note: p.used ? "Added to the pictures" : "Not used yet" });
+const viewable = (dir: string, who: string, p: Made): ViewPicture => ({ src: api.mediaUrl(`${dir}/${p.output}`), title: `${who} · ${viewName(p)}`, note: p.used ? tr("Added to the pictures") : tr("Not used yet") });
 
 function PictureCard({ dir, who, p, onOpen, onUse, onDiscard }: { dir: string; who: string; p: Made; onOpen: () => void; onUse: () => void; onDiscard: () => void }) {
   return (
     <div className={`rg-card ${p.used ? "used" : ""}`}>
-      {p.output ? <button type="button" className="cp-open" onClick={onOpen} title="See it large"><img src={api.mediaUrl(`${dir}/${p.output}`)} alt={`${who}, ${viewName(p)}`} loading="lazy" /></button>
+      {p.output ? <button type="button" className="cp-open" onClick={onOpen} title={tr("See it large")}><img src={api.mediaUrl(`${dir}/${p.output}`)} alt={`${who}, ${viewName(p)}`} loading="lazy" /></button>
         : <div className="rg-wait">{ACTIVE.includes(p.state) ? <span className="spin" /> : <I.Alert size={16} />}</div>}
       <div className="rg-meta"><b>{viewName(p)}</b>
-        <span className="dim">{p.used ? "Added to the pictures" : STATE[p.state] ?? p.state}{p.cost ? ` · ${p.cost}${p.cost_unit === "credits" ? " credits" : ""}` : ""}</span>
-        {p.old_shape && <span className="dim">Made with an earlier shape</span>}
+        <span className="dim">{p.used ? tr("Added to the pictures") : STATE[p.state] ?? p.state}{p.cost ? ` · ${p.cost}${p.cost_unit === "credits" ? " credits" : ""}` : ""}</span>
+        {p.old_shape && <span className="dim">{tr("Made with an earlier shape")}</span>}
         {p.error && <span className="error-text">{p.error}</span>}</div>
       <div className="rg-actions">
-        {p.state === "ready" && !p.used && <button className="btn sm primary" onClick={onUse}>Use this</button>}
-        {!ACTIVE.includes(p.state) && !p.used && <button className="btn sm ghost" onClick={onDiscard}>Discard</button>}
+        {p.state === "ready" && !p.used && <button className="btn sm primary" onClick={onUse}>{tr("Use this")}</button>}
+        {!ACTIVE.includes(p.state) && !p.used && <button className="btn sm ghost" onClick={onDiscard}>{tr("Discard")}</button>}
       </div>
     </div>
   );
 }
 
 const ViewSeg = ({ kind, ids, on, toggle }: { kind: PictureKind; ids: string[]; on: string[]; toggle: (v: string) => void }) => (
-  <div className="seg" role="group" aria-label="Kind of picture">
+  <div className="seg" role="group" aria-label={tr("Kind of picture")}>
     {ids.map((v) => <button key={v} type="button" className={on.includes(v) ? "on" : ""} aria-pressed={on.includes(v)} onClick={() => toggle(v)}>{viewById(kind, v)?.label}</button>)}
   </div>
 );
@@ -122,11 +123,11 @@ const ViewSeg = ({ kind, ids, on, toggle }: { kind: PictureKind; ids: string[]; 
 export type PictureEntry = { id: string; name: string; media: BibleMedia[]; shape?: BibleCharacter["shape"]; wardrobe?: BibleCharacter["wardrobe"] };
 
 const WORDS: Record<PictureKind, { sub: string; keep: string; note: string; none: string }> = {
-  character: { sub: "Made from their details, the outfit they wear, the film's look and their body and face shape.", keep: "Keep who they are from their current picture (face, hair, colours, outfit)", note: "Warmer smile, hair tied back…",
+  character: { sub: tr("Made from their details, the outfit they wear, the film's look and their body and face shape."), keep: "Keep who they are from their current picture (face, hair, colours, outfit)", note: tr("Warmer smile, hair tied back…"),
     none: "Make and use a character sheet first: poses, expressions and other views are then made from it, so they are the same person." },
-  environment: { sub: "Made from what the place is, its layout and the film's look.", keep: "Keep it the same place as its current picture (architecture, materials, colours)", note: "Warmer light, more plants…",
+  environment: { sub: tr("Made from what the place is, its layout and the film's look."), keep: "Keep it the same place as its current picture (architecture, materials, colours)", note: tr("Warmer light, more plants…"),
     none: "Make and use the wide view first: the other angles are then made from it, so they show the same place." },
-  prop: { sub: "Made from what the object looks like and the film's look.", keep: "Keep it the same object as its current picture", note: "More worn, brass instead of steel…",
+  prop: { sub: tr("Made from what the object looks like and the film's look."), keep: "Keep it the same object as its current picture", note: tr("More worn, brass instead of steel…"),
     none: "Make and use the main view first: the other views are then made from it, so they show the same object." },
 };
 
@@ -174,7 +175,7 @@ export function PictureSheet({ dir, kind, entry, rev, onClose, onUsed }: { dir: 
     if (!est) return;
     const title = count === 1 ? `Make a picture of ${entry.name}` : `Make ${count} pictures of ${entry.name}`;
     const list = count > 1 && est.pictures ? `\n\n${est.pictures.join("\n")}` : "";
-    const ok = await ask(`${title} with ${modelName(est)} on ${m.providerName}?${list}\n\nPrice${count > 1 ? " for all" : ""}: ${price(est)}.${est.basis ? `\n${est.basis}.` : ""}\n\nNothing is sent until you press Make. You choose whether to use the result.`, { ok: count === 1 ? "Make it" : "Make them" });
+    const ok = await ask(`${title} with ${modelName(est)} on ${m.providerName}?${list}\n\nPrice${count > 1 ? " for all" : ""}: ${price(est)}.${est.basis ? `\n${est.basis}.` : ""}\n\nNothing is sent until you press Make. You choose whether to use the result.`, { ok: count === 1 ? tr("Make it") : tr("Make them") });
     if (!ok) return;
     setBusy(true); setErr("");
     try { setSt(await api.charPicture<CharPictures>(dir, "queue", { ...request, confirmed: true })); }
@@ -192,49 +193,49 @@ export function PictureSheet({ dir, kind, entry, rev, onClose, onUsed }: { dir: 
   const card = (p: Made) => <PictureCard key={p.job} dir={dir} who={entry.name} p={p} onOpen={() => setViewing(finished.findIndex((x) => x.job === p.job))} onUse={() => void act("use", p.job)} onDiscard={() => void act("discard", p.job)} />;
   return (
     <>
-      <Sheet label={`Make a picture of ${entry.name}`} className="library-sheet cp-sheet" onDismiss={onClose}>
-        <div className="vs-head"><h2>Make a picture of {entry.name}</h2><div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-        <p className="sub">{WORDS[kind].sub} A main view becomes the master picture; the others are added beside it.</p>
-        {kind === "character" && (tags.length ? <div className="cp-tags" aria-label="Shape on"><b>Shape on</b>{tags.map((t) => <span key={t}>{t}</span>)}</div>
-          : <p className="cp-shape dim">Natural shape. Choose presets under Shape to lengthen, widen or exaggerate.</p>)}
+      <Sheet label={tr("Make a picture of {name}", { name: entry.name })} className="library-sheet cp-sheet" onDismiss={onClose}>
+        <div className="vs-head"><h2>{tr("Make a picture of {name}", { name: entry.name })}</h2><div style={{ flex: 1 }} />
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
+        <p className="sub">{WORDS[kind].sub}{" "}{tr("A main view becomes the master picture; the others are added beside it.")}</p>
+        {kind === "character" && (tags.length ? <div className="cp-tags" aria-label={tr("Shape on")}><b>{tr("Shape on")}</b>{tags.map((t) => <span key={t}>{t}</span>)}</div>
+          : <p className="cp-shape dim">{tr("Natural shape. Choose presets under Shape to lengthen, widen or exaggerate.")}</p>)}
 
         <ViewSeg kind={kind} ids={PICTURE_VIEWS[kind].map((v) => v.id)} on={views} toggle={toggle} />
-        <label className="cp-keep"><input type="checkbox" checked={several} onChange={(e) => { setSeveral(e.target.checked); if (!e.target.checked) setViews((v) => v.slice(0, 1)); }} /> Choose several kinds at once, under one price</label>
+        <label className="cp-keep"><input type="checkbox" checked={several} onChange={(e) => { setSeveral(e.target.checked); if (!e.target.checked) setViews((v) => v.slice(0, 1)); }} />{" "}{tr("Choose several kinds at once, under one price")}</label>
         {!entry.media.length && views.some((v) => v !== FIRST_VIEW[kind]) && <p className="cp-hint" role="note">{WORDS[kind].none}</p>}
-        {kind === "environment" && !!entry.media.length && views.some((v) => ["reverse", "left", "right", "high"].includes(v)) && <p className="dim cp-angles">New camera positions are hard for picture models. If a view barely moves, try a stronger model such as Nano Banana Pro or GPT Image.</p>}
+        {kind === "environment" && !!entry.media.length && views.some((v) => ["reverse", "left", "right", "high"].includes(v)) && <p className="dim cp-angles">{tr("New camera positions are hard for picture models. If a view barely moves, try a stronger model such as Nano Banana Pro or GPT Image.")}</p>}
         {asking.map((v) => {
           const ideas = v.id === "outfit" ? (entry.wardrobe ?? []).map((w) => w.name) : v.ideas ?? [];
           return (
             <div key={v.id} className="cp-what">
-              <label className="field"><span>{v.ask}{v.what === "list" ? " (separate several with commas: one picture each)" : ""}</span>
+              <label className="field"><span>{v.ask}{v.what === "list" ? tr(" (separate several with commas: one picture each)") : ""}</span>
                 <input className="text-input" maxLength={320} value={what[v.id] ?? ""} placeholder={v.example} onChange={(e) => setWhat({ ...what, [v.id]: e.target.value })}
                   onBlur={() => setWhatSaid((w) => ({ ...w, [v.id]: (what[v.id] ?? "").trim() }))} onKeyDown={(e) => { if (e.key === "Enter") setWhatSaid((w) => ({ ...w, [v.id]: (what[v.id] ?? "").trim() })); }} /></label>
               {!!ideas.length && <div className="cp-ideas">{ideas.map((x) => <button key={x} type="button" className="btn sm ghost" onClick={() => addIdea(v.id, x)}>+ {x}</button>)}</div>}
             </div>);
         })}
         {entry.media.length > 0 && <label className="cp-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> {WORDS[kind].keep}</label>}
-        <label className="field"><span>Anything to change this time (optional)</span>
+        <label className="field"><span>{tr("Anything to change this time (optional)")}</span>
           <input className="text-input" maxLength={300} value={note} placeholder={WORDS[kind].note} onChange={(e) => setNote(e.target.value)} onBlur={() => setSaid(note.trim())} onKeyDown={(e) => { if (e.key === "Enter") setSaid(note.trim()); }} /></label>
 
         <ModelChoice m={m} est={est} />
-        {est && <details className="cp-prompt"><summary>What the model is asked{count > 1 ? " (the first of them)" : ""}</summary><p>{est.prompt}</p></details>}
+        {est && <details className="cp-prompt"><summary>{tr("What the model is asked")}{count > 1 ? tr(" (the first of them)") : ""}</summary><p>{est.prompt}</p></details>}
         {priceErr && <p className="error-text" role="alert">{priceErr}</p>}
         {err && <p className="error-text" role="alert">{err}</p>}
         <div className="sheet-actions">
-          <span className="dim">{unsaid ? `Say ${(unsaid.ask ?? "what").toLowerCase()} to see the price.` : est ? `${price(est)}${count > 1 ? ` for ${count} pictures` : ""}` : priceErr ? "" : "Working out the price…"}</span>
+          <span className="dim">{unsaid ? tr("Say {n} to see the price.", { n: (unsaid.ask ?? "what").toLowerCase() }) : est ? `${price(est)}${count > 1 ? ` for ${count} pictures` : ""}` : priceErr ? "" : tr("Working out the price…")}</span>
           <div style={{ flex: 1 }} />
-          <button className="btn primary" disabled={!est || !!unsaid || busy || working || m.noKey || typing} onClick={() => void make()}>{busy ? "Sending…" : working ? "Making…" : count > 1 ? `Make ${count} pictures…` : "Make the picture…"}</button>
+          <button className="btn primary" disabled={!est || !!unsaid || busy || working || m.noKey || typing} onClick={() => void make()}>{busy ? tr("Sending…") : working ? tr("Making…") : count > 1 ? tr("Make {count} pictures…", { count: count }) : tr("Make the picture…")}</button>
         </div>
-        {m.noKey && <p className="dim">Add your {m.providerName} key in Settings to use it.</p>}
+        {m.noKey && <p className="dim">{tr("Add your {providerName} key in Settings to use it.", { providerName: m.providerName })}</p>}
 
         {!!pictures.length && <div className="cp-made">
-          <div className="cp-madehead"><h4>Pictures made</h4>{finished.length > 1 && <button type="button" className="btn sm" onClick={() => setComparing(true)}>Compare side by side</button>}</div>
+          <div className="cp-madehead"><h4>{tr("Pictures made")}</h4>{finished.length > 1 && <button type="button" className="btn sm" onClick={() => setComparing(true)}>{tr("Compare side by side")}</button>}</div>
           <div className="rg-grid cp-grid">{pictures.map(card)}</div></div>}
-        <p className="dim cp-foot">{kind === "character" ? "While a shape is on, shots are given the pictures made for that shape; expressions, poses and outfits go to the shots whose words fit their names." : "Views go to every shot that uses it. A close detail or another time or state goes only to the shots whose words name it. Sheets of several views are for you to look at."} Your other pictures are kept. Keyframes and video already made don't change: make them again to see a new picture.</p>
+        <p className="dim cp-foot">{kind === "character" ? tr("While a shape is on, shots are given the pictures made for that shape; expressions, poses and outfits go to the shots whose words fit their names.") : tr("Views go to every shot that uses it. A close detail or another time or state goes only to the shots whose words name it. Sheets of several views are for you to look at.")}{" "}{tr("Your other pictures are kept. Keyframes and video already made don't change: make them again to see a new picture.")}</p>
       </Sheet>
-      {comparing && <Sheet label={`Compare pictures of ${entry.name}`} className="pv-sheet cp-compare" onDismiss={() => setComparing(false)}>
-        <div className="pv-head"><h2>Compare pictures of {entry.name}</h2><div style={{ flex: 1 }} /><button className="btn sm" onClick={() => setComparing(false)}>Close</button></div>
+      {comparing && <Sheet label={tr("Compare pictures of {name}", { name: entry.name })} className="pv-sheet cp-compare" onDismiss={() => setComparing(false)}>
+        <div className="pv-head"><h2>{tr("Compare pictures of {name}", { name: entry.name })}</h2><div style={{ flex: 1 }} /><button className="btn sm" onClick={() => setComparing(false)}>{tr("Close")}</button></div>
         <div className="cp-side">{finished.map(card)}</div>
       </Sheet>}
       {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={finished.map((p) => viewable(dir, entry.name, p))} />}
@@ -273,7 +274,7 @@ export function MissingPicturesSheet({ dir, kind = "character", ids, rev, onClos
   const make = async () => {
     if (!est || !count) return;
     const names = (est.people ?? []).map((p) => p.name).join(", ");
-    const ok = await ask(`Make ${many} with ${modelName(est)} on ${m.providerName}?\n\nFor: ${names}.\nPrice for all: ${price(est)}.${est.basis ? `\n${est.basis}.` : ""}\n\nNothing is sent until you press Make. You choose which results to use.`, { ok: "Make them" });
+    const ok = await ask(tr("Make {many} with {n} on {providerName}?\n\nFor: {names}.\nPrice for all: {n2}.{n3}\n\nNothing is sent until you press Make. You choose which results to use.", { many: many, n: modelName(est), providerName: m.providerName, names: names, n2: price(est), n3: est.basis ? `\n${est.basis}.` : "" }), { ok: tr("Make them") });
     if (!ok) return;
     setBusy(true); setErr("");
     try { setSt(await api.charPicture<CharPicturePeople>(dir, "queue", { ...request, confirmed: true })); }
@@ -287,26 +288,26 @@ export function MissingPicturesSheet({ dir, kind = "character", ids, rev, onClos
 
   return (
     <>
-      <Sheet label="Make the missing pictures" className="library-sheet cp-sheet" onDismiss={onClose}>
-        <div className="vs-head"><h2>Make the missing pictures</h2><div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-        <p className="sub">One picture for each {MANY[kind][0]} without one, from what is written about {kind === "character" ? "them" : "it"} and the film's look. One price for all of them; each changes nothing until you choose it.</p>
+      <Sheet label={tr("Make the missing pictures")} className="library-sheet cp-sheet" onDismiss={onClose}>
+        <div className="vs-head"><h2>{tr("Make the missing pictures")}</h2><div style={{ flex: 1 }} />
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
+        <p className="sub">{tr("One picture for each")}{" "}{MANY[kind][0]}{" "}{tr("without one, from what is written about")}{" "}{kind === "character" ? tr("them") : tr("it")}{" "}{tr("and the film's look. One price for all of them; each changes nothing until you choose it.")}</p>
         {MISSING_VIEWS[kind].length > 1 && <ViewSeg kind={kind} ids={MISSING_VIEWS[kind]} on={[view]} toggle={setView} />}
         <ModelChoice m={m} est={est} />
         {priceErr && <p className="error-text" role="alert">{priceErr}</p>}
         {err && <p className="error-text" role="alert">{err}</p>}
         <div className="sheet-actions">
-          <span className="dim">{est ? (count ? `${price(est)} for ${many}` : "Nothing left to make: choose from the pictures below.") : priceErr ? "" : "Working out the price…"}</span>
+          <span className="dim">{est ? (count ? tr("{n} for {many}", { n: price(est), many: many }) : tr("Nothing left to make: choose from the pictures below.")) : priceErr ? "" : tr("Working out the price…")}</span>
           <div style={{ flex: 1 }} />
-          <button className="btn primary" disabled={!est || !count || busy || m.noKey} onClick={() => void make()}>{busy ? "Sending…" : count ? `Make ${many}…` : "Make pictures…"}</button>
+          <button className="btn primary" disabled={!est || !count || busy || m.noKey} onClick={() => void make()}>{busy ? tr("Sending…") : count ? tr("Make {many}…", { many: many }) : tr("Make pictures…")}</button>
         </div>
-        {m.noKey && <p className="dim">Add your {m.providerName} key in Settings to use it.</p>}
+        {m.noKey && <p className="dim">{tr("Add your {providerName} key in Settings to use it.", { providerName: m.providerName })}</p>}
         <div className="rg-grid cp-grid">{(st?.people ?? []).map((person) => {
           const p = person.pictures[0];
           return (
             <section key={person.id} className="cp-person" aria-label={person.name}><h4>{person.name}</h4>
               {p ? <PictureCard dir={dir} who={person.name} p={p} onOpen={() => setViewing(viewable(dir, person.name, p))} onUse={() => void act("use", person.id, p.job)} onDiscard={() => void act("discard", person.id, p.job)} />
-                : <p className="dim">No picture yet.</p>}
+                : <p className="dim">{tr("No picture yet.")}</p>}
             </section>);
         })}</div>
       </Sheet>

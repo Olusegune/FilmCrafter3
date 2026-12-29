@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import * as I from "../icons";
 import "./shape.css";
@@ -58,7 +59,7 @@ export function ShapeSection({ name, saved, id, onSave }: { id: string; name: st
     keep(next);
     setSaid(tell);
   };
-  const step = (move: typeof undo<ProportionProfile>) => { const h = move(history); if (h !== history) { setHistory(h); keep(h.present); setSaid("Shape changed."); } };
+  const step = (move: typeof undo<ProportionProfile>) => { const h = move(history); if (h !== history) { setHistory(h); keep(h.present); setSaid(tr("Shape changed.")); } };
 
   const on = traitsOf(profile);
   const words = describe(profile);
@@ -81,47 +82,47 @@ export function ShapeSection({ name, saved, id, onSave }: { id: string; name: st
 
   return (
     <details className="sh" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary><h3>Body &amp; face shape</h3><span className="dim">{summary}</span></summary>
+      <summary><h3>{tr("Body & face shape")}</h3><span className="dim">{summary}</span></summary>
       {open && <div className="sh-body">
         <aside className="sh-figure">
           <Mannequin profile={profile} compare />
-          <p className="dim">A diagram of the target, not a picture of {name}. The dashed outline is the natural shape.</p>
+          <p className="dim">{tr("A diagram of the target, not a picture of {name}. The dashed outline is the natural shape.", { name: name })}</p>
           <div className="sh-actions">
-            <button type="button" className="btn ghost sm" disabled={!history.past.length} onClick={() => step(undo)}>Undo</button>
-            <button type="button" className="btn ghost sm" disabled={!history.future.length} onClick={() => step(redo)}>Redo</button>
-            <button type="button" className="btn ghost sm" disabled={!words} onClick={() => change(createProfile(id), "Back to the natural shape.")}>Back to natural</button>
+            <button type="button" className="btn ghost sm" disabled={!history.past.length} onClick={() => step(undo)}>{tr("Undo")}</button>
+            <button type="button" className="btn ghost sm" disabled={!history.future.length} onClick={() => step(redo)}>{tr("Redo")}</button>
+            <button type="button" className="btn ghost sm" disabled={!words} onClick={() => change(createProfile(id), "Back to the natural shape.")}>{tr("Back to natural")}</button>
           </div>
-          {concerns.length > 0 && <ul className="sh-warn" aria-label="Things to check">{concerns.slice(0, 3).map((w) => <li key={w.id}><I.Alert size={13} /> <span>{w.message}</span></li>)}</ul>}
+          {concerns.length > 0 && <ul className="sh-warn" aria-label={tr("Things to check")}>{concerns.slice(0, 3).map((w) => <li key={w.id}><I.Alert size={13} /> <span>{w.message}</span></li>)}</ul>}
         </aside>
 
         <div className="sh-controls">
           <div className="sh-bar">
-            <input type="search" className="text-input" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find: long, wide, ears, hands…" aria-label="Find a shape preset" />
-            <div className="sh-levels" role="group" aria-label="Strength of the next preset">
+            <input type="search" className="text-input" value={find} onChange={(e) => setFind(e.target.value)} placeholder={tr("Find: long, wide, ears, hands…")} aria-label={tr("Find a shape preset")} />
+            <div className="sh-levels" role="group" aria-label={tr("Strength of the next preset")}>
               {LEVELS.map((l) => <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)}>{levelLabel[l]}</button>)}
             </div>
           </div>
 
-          {on.length > 0 && <section aria-label="On this character">
-            <div className="sh-head"><h4>On this character</h4><button type="button" className="link" onClick={() => change(clearTraits(profile), "All presets taken off.")}>Take all off</button></div>
+          {on.length > 0 && <section aria-label={tr("On this character")}>
+            <div className="sh-head"><h4>{tr("On this character")}</h4><button type="button" className="link" onClick={() => change(clearTraits(profile), "All presets taken off.")}>{tr("Take all off")}</button></div>
             <ul className="sh-on">{on.map((t) => {
               const p = presetById(t.id);
               if (!p) return null;
               return <li key={t.id}><Picture id={t.id} size={28} /><b>{p.label}</b>
-                <span className="sh-levels" role="group" aria-label={`Strength of ${p.label}`}>{LEVELS.map((l) => <button key={l} type="button" aria-pressed={t.level === l} onClick={() => change(setTraitLevel(profile, t.id, l), `${p.label} is now ${levelLabel[l].toLowerCase()}.`)}>{levelLabel[l]}</button>)}</span>
-                <button type="button" className="icon-btn" aria-label={`Take off ${p.label}`} onClick={() => change(removeTrait(profile, t.id), `${p.label} taken off.`)}><I.Close size={13} /></button></li>;
+                <span className="sh-levels" role="group" aria-label={tr("Strength of {label}", { label: p.label })}>{LEVELS.map((l) => <button key={l} type="button" aria-pressed={t.level === l} onClick={() => change(setTraitLevel(profile, t.id, l), `${p.label} is now ${levelLabel[l].toLowerCase()}.`)}>{levelLabel[l]}</button>)}</span>
+                <button type="button" className="icon-btn" aria-label={tr("Take off {label}", { label: p.label })} onClick={() => change(removeTrait(profile, t.id), `${p.label} taken off.`)}><I.Close size={13} /></button></li>;
             })}</ul>
           </section>}
 
           {shownPresets.map(([g, list]) => <section key={g} aria-label={groupLabel[g]}><h4>{groupLabel[g]}</h4>
             <div className="sh-grid">{list.map((p) => <button key={p.id} type="button" className="sh-card" aria-pressed={!!hasTrait(profile, p.id)} title={p.hint} onClick={() => togglePreset(p.id, p.label)}><Picture id={p.id} size={56} /><span>{p.label}</span></button>)}</div></section>)}
-          {shownRecipes.length > 0 && <section aria-label="Character types"><h4>Character types <span className="dim">several presets at once</span></h4>
+          {shownRecipes.length > 0 && <section aria-label={tr("Character types")}><h4>{tr("Character types")}{" "}<span className="dim">{tr("several presets at once")}</span></h4>
             <div className="sh-grid">{shownRecipes.map((r) => <button key={r.id} type="button" className="sh-card" aria-pressed={r.traits.every(([t]) => hasTrait(profile, t))} title={r.hint} onClick={() => toggleRecipe(r.id, r.label, r.traits)}><Picture id={r.id} size={56} /><span>{r.label}</span></button>)}</div></section>}
-          {!shownRecipes.length && !shownPresets.length && <p className="dim" role="status">No preset matches that. Try a body part (arms, hands, eyes) or a word like long or wide.</p>}
+          {!shownRecipes.length && !shownPresets.length && <p className="dim" role="status">{tr("No preset matches that. Try a body part (arms, hands, eyes) or a word like long or wide.")}</p>}
 
-          <section aria-label="Measurements">
-            <div className="sh-head"><h4>Measurements</h4>
-              <label className="sh-start"><span className="dim">Starting figure</span>
+          <section aria-label={tr("Measurements")}>
+            <div className="sh-head"><h4>{tr("Measurements")}</h4>
+              <label className="sh-start"><span className="dim">{tr("Starting figure")}</span>
                 <select className="text-input" value={profile.preset} onChange={(e) => change(setPreset(profile, e.target.value as PresetId), `Starting figure: ${presetFor(e.target.value as PresetId).label}.`)}>
                   {presets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label></div>
             <div className="sh-sliders">{sliders.map((c) => {
@@ -129,17 +130,17 @@ export function ShapeSection({ name, saved, id, onSave }: { id: string; name: st
               return <div key={c.id} className="sh-slider">
                 <label htmlFor={`sh-${c.id}`}>{c.label}</label><output className="num">{v.value} <span className="dim">{c.shown ?? c.unit}</span></output>
                 <input id={`sh-${c.id}`} type="range" min={c.min} max={c.max} step={c.step} value={v.value} title={c.measure} onChange={(e) => change(setLinked(profile, c.id as ControlId, Number(e.target.value)))} />
-                {v.source === "override" && <button type="button" className="link" onClick={() => change(resetControl(profile, c.id), `${c.label} reset.`)}>Reset<span className="sr-only"> {c.label}</span></button>}
+                {v.source === "override" && <button type="button" className="link" onClick={() => change(resetControl(profile, c.id), `${c.label} reset.`)}>{tr("Reset")}<span className="sr-only"> {c.label}</span></button>}
               </div>;
             })}</div>
-            <button type="button" className="link" onClick={() => setAll(!all)}>{all ? "Fewer measurements" : "All measurements"}</button>
+            <button type="button" className="link" onClick={() => setAll(!all)}>{all ? tr("Fewer measurements") : tr("All measurements")}</button>
           </section>
 
-          <label className="field"><span>Anything else about the shape</span>
-            <textarea className="text-input" rows={2} maxLength={MAX_SHAPE_NOTES} defaultValue={profile.notes ?? ""} key={profile.notes ?? ""} placeholder="A barrel chest, one shoulder higher than the other…" onBlur={(e) => { if (e.target.value.trim() !== (profile.notes ?? "")) change(setNotes(profile, e.target.value)); }} /></label>
+          <label className="field"><span>{tr("Anything else about the shape")}</span>
+            <textarea className="text-input" rows={2} maxLength={MAX_SHAPE_NOTES} defaultValue={profile.notes ?? ""} key={profile.notes ?? ""} placeholder={tr("A barrel chest, one shoulder higher than the other…")} onBlur={(e) => { if (e.target.value.trim() !== (profile.notes ?? "")) change(setNotes(profile, e.target.value)); }} /></label>
 
-          <details className="sh-words"><summary>What gets added to prompts</summary><p>{words || "Nothing: this character has a natural shape."}</p></details>
-          <p className="dim">Saved on {name} and written into the prompts of their shots from the next time you open Make. Pictures already made are not changed. Models follow shape in words only loosely, so check the first picture before making video.</p>
+          <details className="sh-words"><summary>{tr("What gets added to prompts")}</summary><p>{words || tr("Nothing: this character has a natural shape.")}</p></details>
+          <p className="dim">{tr("Saved on {name} and written into the prompts of their shots from the next time you open Make. Pictures already made are not changed. Models follow shape in words only loosely, so check the first picture before making video.", { name: name })}</p>
         </div>
       </div>}
       <p className="sr-only" role="status">{said}</p>

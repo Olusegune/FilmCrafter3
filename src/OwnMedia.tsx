@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { TRANSITION_LIST } from "./transitions";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -8,9 +9,9 @@ import * as I from "./icons";
 export const IMAGE_EXT = ["png", "jpg", "jpeg", "webp"];
 export const CLIP_EXT = ["mp4", "mov", "webm", "m4v"];
 export const MOTIONS: { id: string; label: string }[] = [
-  { id: "zoom_in", label: "Slow push in" }, { id: "zoom_out", label: "Slow pull out" },
-  { id: "pan_left", label: "Pan left" }, { id: "pan_right", label: "Pan right" },
-  { id: "pan_up", label: "Tilt up" }, { id: "pan_down", label: "Tilt down" }, { id: "none", label: "Hold still" },
+  { id: "zoom_in", label: t("Slow push in") }, { id: "zoom_out", label: t("Slow pull out") },
+  { id: "pan_left", label: t("Pan left") }, { id: "pan_right", label: t("Pan right") },
+  { id: "pan_up", label: t("Tilt up") }, { id: "pan_down", label: t("Tilt down") }, { id: "none", label: t("Hold still") },
 ];
 export const TRANSITIONS: { id: string; label: string }[] = TRANSITION_LIST;   // the full list lives in transitions.ts
 
@@ -36,27 +37,27 @@ export function OwnMediaPanel({ dir, shot, onChanged }: { dir: string; shot: Boa
   const still = () => run(() => api.media(dir, "stills", { shots: [shot.id] }));
   return (
     <section className="panel own-media">
-      <PanelHead icon={<I.Upload size={18} />} title="Your own media" tag="Free" tone="free" hint="Nothing here is sent to an AI service or checked by one." />
+      <PanelHead icon={<I.Upload size={18} />} title={t("Your own media")} tag="Free" tone="free" hint={t("Nothing here is sent to an AI service or checked by one.")} />
       <div className="own-row tiles">
-        <button className="tile" onClick={addTake} disabled={busy || shot.locked}><I.Film size={20} /><b>Use my image or clip</b><span>Replaces this shot in the film</span></button>
-        <button className="tile" onClick={addKey} disabled={busy || shot.locked} title="An image AI video starts from"><I.ImageIcon size={20} /><b>Use my image as keyframe</b><span>AI video starts from it</span></button>
+        <button className="tile" onClick={addTake} disabled={busy || shot.locked}><I.Film size={20} /><b>{t("Use my image or clip")}</b><span>{t("Replaces this shot in the film")}</span></button>
+        <button className="tile" onClick={addKey} disabled={busy || shot.locked} title={t("An image AI video starts from")}><I.ImageIcon size={20} /><b>{t("Use my image as keyframe")}</b><span>{t("AI video starts from it")}</span></button>
         {shot.keyframe && !isStill && <button className="tile" onClick={still} disabled={busy || shot.locked}
-                                              title="Use the approved keyframe itself, with a slow camera move"><I.Move size={20} /><b>Moving still from keyframe</b><span>Free, with a slow camera move</span></button>}
+                                              title={t("Use the approved keyframe itself, with a slow camera move")}><I.Move size={20} /><b>{t("Moving still from keyframe")}</b><span>{t("Free, with a slow camera move")}</span></button>}
       </div>
       <div className="own-grid">
-        {isStill && chosen && <label>Camera move
+        {isStill && chosen && <label>{t("Camera move")}
           <select value={shot.preview_motion ?? "zoom_in"} disabled={busy}
                   onChange={(e) => run(() => api.media(dir, "motion", { job: chosen.id, motion: e.target.value }))}>
             {MOTIONS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select></label>}
-        <label>Into this shot
+        <label>{t("Into this shot")}
           <select value={shot.transition ?? "cut"} disabled={busy}
                   onChange={(e) => run(() => api.media(dir, "transition", { shots: [shot.id], transition: e.target.value }))}>
             {TRANSITIONS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select></label>
       </div>
       {error && <div className="error-text">{error}</div>}
-      <p className="dim">Short clips repeat to fill the shot. Your media is never sent to an AI service or checked by one.</p>
+      <p className="dim">{t("Short clips repeat to fill the shot. Your media is never sent to an AI service or checked by one.")}</p>
     </section>
   );
 }

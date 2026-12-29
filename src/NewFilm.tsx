@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -68,7 +69,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, look: startLo
         <div className="vs-head"><h2>{t("New film")}</h2><div style={{ flex: 1 }} />
           <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
 
-        {preset && <p className="nf-preset" role="status"><b>{preset.name}</b> is waiting for this film{stackedNames(preset).length ? `, with ${stackedNames(preset).join(", ")}` : ""}. Once the film has its shots, open Presets to see exactly what it would change before anything does. Nothing is made or charged.</p>}
+        {preset && <p className="nf-preset" role="status"><b>{preset.name}</b>{" "}{tr("is waiting for this film")}{stackedNames(preset).length ? tr(", with {n}", { n: stackedNames(preset).join(", ") }) : ""}{tr(". Once the film has its shots, open Presets to see exactly what it would change before anything does. Nothing is made or charged.")}</p>}
         {stage === "pick" ? <>
           <p className="sub">{t("How does your story begin? Pick the closest; you can change it. Whatever you bring is kept exactly as it is.")}</p>
           <div className="nf-kinds" role="radiogroup" aria-label={t("How your story begins")}>
@@ -89,11 +90,11 @@ export function NewFilm({ file, kind: startKind, preset: presetId, look: startLo
             <button className="link" onClick={choose}>{fileName ? t("choose a different file") : t("or choose a file")}</button>
           </div>
           <FilmLookPicker value={filmLook} onChange={setFilmLook} disabled={!!busy} />
-          {preset && <fieldset className="nf-setup"><legend>Set up from {preset.name}</legend>
+          {preset && <fieldset className="nf-setup"><legend>{tr("Set up from {name}", { name: preset.name })}</legend>
             <div className="ly-two">
               <label className="field"><span>{t("Length to aim for")}</span>
                 <select className="text-input" value={length ?? ""} onChange={(e) => setLength(e.target.value ? Number(e.target.value) : null)}>
-                  <option value="">As the preset{presetLength(preset) ? ` (about ${lengthWords(presetLength(preset)!)})` : ""}</option>
+                  <option value="">{tr("As the preset")}{presetLength(preset) ? tr(" (about {n})", { n: lengthWords(presetLength(preset)!) }) : ""}</option>
                   {lengthOptions(presetLength(preset)).map((s) => <option key={s} value={s}>{lengthWords(s)}</option>)}</select></label>
               {preset.series && <label className="field"><span>{t("Episodes in the season")}</span>
                 <input className="text-input" type="number" min={1} max={60} value={episodes} onChange={(e) => setEpisodes(Math.min(60, Math.max(1, Math.round(Number(e.target.value) || 1))))} /></label>}

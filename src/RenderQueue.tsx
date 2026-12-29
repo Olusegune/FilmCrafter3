@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useEffect, useState, useRef } from "react";
 import { tellWhenAway } from "./attention";
@@ -31,7 +32,7 @@ export function useQueue(jobs: Job[]): QueueSummary {
 export function QueueChip({ q, onOpen }: { q: QueueSummary; onOpen: () => void }) {
   if (!q.active) return null;
   return (
-    <button className="spend-chip route-chip queue-chip" onClick={onOpen} title="See every render, what it is doing and how long is left" aria-label={`Render queue: ${queueSentence(q)}`}>
+    <button className="spend-chip route-chip queue-chip" onClick={onOpen} title={tr("See every render, what it is doing and how long is left")} aria-label={tr("Render queue: {n}", { n: queueSentence(q) })}>
       <span className="spin sm" /> {queueSentence(q).replace(/ · about.*$/, "")}
     </button>
   );
@@ -42,8 +43,8 @@ export function QueueBanner({ q, onOpen }: { q: QueueSummary; onOpen: () => void
   if (!q.active) return null;
   return (
     <div className="queue-banner" role="status">
-      <span className="spin sm" /> <span><b>{q.active} still rendering:</b> {queueSentence(q)}. New takes appear here, checked, as they finish.</span>
-      <button className="btn ghost small" onClick={onOpen}>See progress</button>
+      <span className="spin sm" /> <span><b>{tr("{active} still rendering:", { active: q.active })}</b> {queueSentence(q)}{tr(". New takes appear here, checked, as they finish.")}</span>
+      <button className="btn ghost small" onClick={onOpen}>{tr("See progress")}</button>
     </div>
   );
 }
@@ -52,7 +53,7 @@ function Bar({ row }: { row: QueueRow }) {
   if (row.phase !== "rendering" && row.phase !== "sending") return null;
   const pct = row.fraction != null ? Math.round(row.fraction * 100) : null;
   return (
-    <div className={`q-bar ${pct == null ? "indeterminate" : ""}`} role="progressbar" aria-label={`${row.job.shot_id} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined}
+    <div className={`q-bar ${pct == null ? "indeterminate" : ""}`} role="progressbar" aria-label={tr("{shot_id} progress", { shot_id: row.job.shot_id })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined}
          aria-valuetext={pct == null ? "in progress" : `${pct} percent`}>
       <i style={pct == null ? undefined : { width: `${pct}%` }} />
     </div>
@@ -71,21 +72,21 @@ function Row({ row, name, dir, onShow, onChanged, onError }: { row: QueueRow; na
         <span className="dim q-model">{model}</span>
         <span className="q-state">{row.phase === "done" ? <I.Check size={13} /> : row.phase === "failed" || row.phase === "check" ? <I.Alert size={13} /> : null} {row.label}</span>
         <span className="q-time dim num">
-          {row.elapsed != null && `${fmtDuration(row.elapsed)} so far`}{row.etaS != null && row.etaS > 0 && ` · about ${fmtDuration(row.etaS)} left`}
+          {row.elapsed != null && tr("{n} so far", { n: fmtDuration(row.elapsed) })}{row.etaS != null && row.etaS > 0 && tr(" · about {n} left", { n: fmtDuration(row.etaS) })}
           {row.phase === "done" && j.cost != null && j.cost > 0 && `${j.cost_unit === "credits" ? j.cost + " credits" : "$" + j.cost.toFixed(2)}`}
         </span>
       </div>
       <Bar row={row} />
       {(row.phase === "failed" || row.phase === "check") && j.error && <div className="q-error">{j.error}</div>}
-      {j.retry_note && <div className="dim q-note">{j.auto_retried ? "Retried automatically. " : ""}{j.retry_note}</div>}
-      {j.retried_as && <div className="dim q-note">Retried on another model.</div>}
+      {j.retry_note && <div className="dim q-note">{j.auto_retried ? tr("Retried automatically. ") : ""}{j.retry_note}</div>}
+      {j.retried_as && <div className="dim q-note">{tr("Retried on another model.")}</div>}
       <div className="q-actions">
-        {j.shot_id && <button className="btn ghost small" onClick={() => onShow(j.shot_id)}>Show {name}</button>}
-        {row.phase === "waiting" && <button className="btn ghost small" onClick={() => act("cancel")}>Cancel (not sent yet, nothing billed)</button>}
+        {j.shot_id && <button className="btn ghost small" onClick={() => onShow(j.shot_id)}>{tr("Show {name}", { name: name })}</button>}
+        {row.phase === "waiting" && <button className="btn ghost small" onClick={() => act("cancel")}>{tr("Cancel (not sent yet, nothing billed)")}</button>}
         {row.phase === "failed" && <CheaperRetry dir={dir} job={j} onJobs={(js) => js.forEach(onChanged)} />}
         {(row.phase === "failed" || row.phase === "check") && <>
-          <button className="btn small" onClick={() => act("retry")}>Try again</button>
-          <button className="btn ghost small" onClick={() => act("dismiss")}>Dismiss</button></>}
+          <button className="btn small" onClick={() => act("retry")}>{tr("Try again")}</button>
+          <button className="btn ghost small" onClick={() => act("dismiss")}>{tr("Dismiss")}</button></>}
       </div>
     </li>
   );
@@ -100,15 +101,15 @@ export function RenderQueueSheet({ dir, jobs, shots, onJob, onShow, onReview, on
   const groups: [string, QueueRow[]][] = [["Failed or needs a check", q.failed], ["Rendering and waiting", q.rows], ["Finished in the last 15 minutes", q.done]];
   const empty = !q.rows.length && !q.done.length && !q.failed.length;
   return (
-    <Sheet label="Render queue" className="queue-sheet" onDismiss={onClose}>
+    <Sheet label={tr("Render queue")} className="queue-sheet" onDismiss={onClose}>
         <div className="rv-head">
           <div>
-            <h2>Render queue</h2>
-            <p className="sub" role="status">{q.active ? queueSentence(q) + (q.estUsd != null ? ` · about $${q.estUsd.toFixed(2)} in flight` : "") : "Nothing is rendering right now."}</p>
+            <h2>{tr("Render queue")}</h2>
+            <p className="sub" role="status">{q.active ? queueSentence(q) + (q.estUsd != null ? ` · about $${q.estUsd.toFixed(2)} in flight` : "") : tr("Nothing is rendering right now.")}</p>
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close /></button>
         </div>
-        {empty && <EmptyArt id="fc-empty-no-shots" size={128}><div className="review-empty">No renders yet. Queue some from a shot, or press “Render all”.</div></EmptyArt>}
+        {empty && <EmptyArt id="fc-empty-no-shots" size={128}><div className="review-empty">{tr("No renders yet. Queue some from a shot, or press “Render all”.")}</div></EmptyArt>}
         <div className="queue-list">
           {groups.map(([title, rows]) => rows.length > 0 && (
             <section key={title}>
@@ -118,9 +119,9 @@ export function RenderQueueSheet({ dir, jobs, shots, onJob, onShow, onReview, on
         </div>
         {err && <div className="error-text" role="alert">{err}</div>}
         <div className="rv-foot">
-          <span className="dim">Renders keep going if you close this. Times are estimates from this project's earlier takes.</span>
+          <span className="dim">{tr("Renders keep going if you close this. Times are estimates from this project's earlier takes.")}</span>
           <div style={{ flex: 1 }} />
-          <button className="btn" onClick={() => { onClose(); onReview(); }}>Open Review</button>
+          <button className="btn" onClick={() => { onClose(); onReview(); }}>{tr("Open Review")}</button>
         </div>
     </Sheet>
   );

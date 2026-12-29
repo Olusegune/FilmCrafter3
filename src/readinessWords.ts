@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { ReadinessGo, ReadinessItem } from "./api";
 
 /** What the button says, by where it goes. */
@@ -5,7 +6,7 @@ export const goLabel = (go: ReadinessGo): string => ({
   story: "Open the story", cast: "Open Cast & World", portraits: "Make their pictures…", shots: "Open the shots", voice: "Open the voices", soundplan: "Open the Sound plan", make: "Open Make", export: "Open Export",
 } as Record<ReadinessGo, string>)[go] ?? "Take me there";
 
-export const levelWords = (l: ReadinessItem["level"]): string => ({ fix: "Fix", look: "Look", note: "Note" } as Record<string, string>)[l] ?? l;
+export const levelWords = (l: ReadinessItem["level"]): string => ({ fix: "Fix", look: "Look", note: t("Note") } as Record<string, string>)[l] ?? l;
 
 /** The bar's sentence: the one next thing, or that the film is ready. */
 export const nextSentence = (n: ReadinessItem | null, ready: boolean): string =>

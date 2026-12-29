@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type CastTake, type RevoicePerson, type RevoiceResult, type RevoiceStatus } from "./api";
@@ -45,7 +46,7 @@ export function Revoice({ dir, shotId, who, takes, onChanged }: { dir: string; s
   const spoken = takes.filter((t) => t.kind !== "revoice");
 
   const install = () => run("install", async () => {
-    if (!st || !(await ask(installWords(st.runtime.model), { ok: "Install" }))) return;
+    if (!st || !(await ask(installWords(st.runtime.model), { ok: tr("Install") }))) return;
     await api.revoice("install", dir, { confirmed: true });
     await load();
   });
@@ -60,7 +61,7 @@ export function Revoice({ dir, shotId, who, takes, onChanged }: { dir: string; s
     if (f) await setRef(f, agreed);
   });
   const takeBack = () => run("revoke", async () => {
-    if (!(await ask(`Take back the permission for ${who}'s reference voice?\n\nIt will not be used again. The record of it is kept.`, { ok: "Take it back" }))) return;
+    if (!(await ask(tr("Take back the permission for {who}'s reference voice?\n\nIt will not be used again. The record of it is kept.", { who: who }), { ok: tr("Take it back") }))) return;
     await api.revoice("revoke", dir, { person: who });
     await load();
   });
@@ -82,51 +83,51 @@ export function Revoice({ dir, shotId, who, takes, onChanged }: { dir: string; s
   });
 
   const url = (rel: string) => api.mediaUrl(`${dir}/${rel}`);
-  if (!st) return <section className="ls-sec" aria-label="Perform it yourself"><h3>Perform it yourself</h3>{err ? <p className="error-text" role="alert">{err}</p> : <p className="dim">Looking…</p>}</section>;
+  if (!st) return <section className="ls-sec" aria-label={tr("Perform it yourself")}><h3>{tr("Perform it yourself")}</h3>{err ? <p className="error-text" role="alert">{err}</p> : <p className="dim">{tr("Looking…")}</p>}</section>;
 
   return (
-    <section className="ls-sec" aria-label="Perform it yourself">
-      <h3>Perform it yourself</h3>
-      <p className="dim ls-gap">Act the line in your own voice. FilmCrafter changes only the voice, on this computer, free; your timing and feeling are kept as far as the model can. It becomes a take you choose.</p>
+    <section className="ls-sec" aria-label={tr("Perform it yourself")}>
+      <h3>{tr("Perform it yourself")}</h3>
+      <p className="dim ls-gap">{tr("Act the line in your own voice. FilmCrafter changes only the voice, on this computer, free; your timing and feeling are kept as far as the model can. It becomes a take you choose.")}</p>
 
-      {!st.runtime.installed && <div className="ls-voice" aria-label="Install voice conversion">
-        <p><b>{st.runtime.model.name}</b> is not installed. {st.runtime.model.size_note} <span className="dim">Licence {st.runtime.model.licence}. Nothing is downloaded until you press Install.</span></p>
-        <div className="ls-btns"><button className="btn sm" disabled={!!busy} onClick={() => void install()}>{busy === "install" ? "Installing… this can take a long time" : "Install…"}</button></div>
+      {!st.runtime.installed && <div className="ls-voice" aria-label={tr("Install voice conversion")}>
+        <p><b>{st.runtime.model.name}</b>{" "}{tr("is not installed.")}{" "}{st.runtime.model.size_note} <span className="dim">{tr("Licence {licence}. Nothing is downloaded until you press Install.", { licence: st.runtime.model.licence })}</span></p>
+        <div className="ls-btns"><button className="btn sm" disabled={!!busy} onClick={() => void install()}>{busy === "install" ? tr("Installing… this can take a long time") : tr("Install…")}</button></div>
       </div>}
 
       {st.runtime.installed && <>
-        <div className="ls-voice" aria-label="Reference voice">
-          <I.Mic size={13} /> <b>Sound like</b>
-          {usable && mine ? <span> {referenceWords(mine)} <button className="link" disabled={!!busy} onClick={() => setChoosing(true)}>Choose another…</button> {mine.source !== "film_take" && <button className="link" disabled={!!busy} onClick={() => void takeBack()}>Take permission back</button>}</span>
-            : <span className="dim"> {mine?.revoked ? referenceWords(mine) : `Choose the voice ${who} should sound like.`} <button className="link" onClick={() => setChoosing(true)}>Choose…</button></span>}
+        <div className="ls-voice" aria-label={tr("Reference voice")}>
+          <I.Mic size={13} /> <b>{tr("Sound like")}</b>
+          {usable && mine ? <span> {referenceWords(mine)} <button className="link" disabled={!!busy} onClick={() => setChoosing(true)}>{tr("Choose another…")}</button> {mine.source !== "film_take" && <button className="link" disabled={!!busy} onClick={() => void takeBack()}>{tr("Take permission back")}</button>}</span>
+            : <span className="dim"> {mine?.revoked ? referenceWords(mine) : tr("Choose the voice {who} should sound like.", { who: who })} <button className="link" onClick={() => setChoosing(true)}>{tr("Choose…")}</button></span>}
         </div>
-        {choosing && <div className="ls-dir" aria-label="Choose a reference voice">
-          <div><span className="dim">A take already in {who}'s voice (needs no permission)</span>
-            {spoken.length === 0 && <span className="dim"> none yet in this shot: have it spoken first.</span>}
-            {spoken.map((t) => <button key={t.file} className="ls-chip" disabled={!!busy} onClick={() => void setRef(t.file, false)}>{t.text.slice(0, 28) || "a take"}</button>)}</div>
-          <div><span className="dim">Or a recording of a real voice (3 to 60 seconds)</span>
-            <label className="cv-model">Whose voice <input value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={80} placeholder="me, or the person's name" /></label>
-            <label className="cv-model">What it may be used for <input value={scope} onChange={(e) => setScope(e.target.value)} maxLength={200} placeholder="this film only" /></label>
-            <label className="cv-model"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> The owner of this voice agrees to this use.</label>
-            <button className="btn sm" disabled={!!busy || !agreed || !holder.trim() || !scope.trim()} onClick={() => void chooseVoiceFile()}>Choose the recording…</button>
-            <button className="link" onClick={() => setChoosing(false)}>Cancel</button></div>
+        {choosing && <div className="ls-dir" aria-label={tr("Choose a reference voice")}>
+          <div><span className="dim">{tr("A take already in {who}'s voice (needs no permission)", { who: who })}</span>
+            {spoken.length === 0 && <span className="dim">{" "}{tr("none yet in this shot: have it spoken first.")}</span>}
+            {spoken.map((t) => <button key={t.file} className="ls-chip" disabled={!!busy} onClick={() => void setRef(t.file, false)}>{t.text.slice(0, 28) || tr("a take")}</button>)}</div>
+          <div><span className="dim">{tr("Or a recording of a real voice (3 to 60 seconds)")}</span>
+            <label className="cv-model">{tr("Whose voice")}{" "}<input value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={80} placeholder={tr("me, or the person's name")} /></label>
+            <label className="cv-model">{tr("What it may be used for")}{" "}<input value={scope} onChange={(e) => setScope(e.target.value)} maxLength={200} placeholder={tr("this film only")} /></label>
+            <label className="cv-model"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />{" "}{tr("The owner of this voice agrees to this use.")}</label>
+            <button className="btn sm" disabled={!!busy || !agreed || !holder.trim() || !scope.trim()} onClick={() => void chooseVoiceFile()}>{tr("Choose the recording…")}</button>
+            <button className="link" onClick={() => setChoosing(false)}>{tr("Cancel")}</button></div>
         </div>}
 
         <div className="ls-btns">
-          <button className="btn sm" disabled={!!busy || !usable} onClick={() => setRecording(true)}><I.Mic size={13} /> Record your performance</button>
-          <button className="btn sm" disabled={!!busy || !usable} onClick={() => void choosePerformance()}><I.Upload size={13} /> Choose a recording…</button>
-          {perf && <span className="dim">Ready: {perf.name}</span>}
+          <button className="btn sm" disabled={!!busy || !usable} onClick={() => setRecording(true)}><I.Mic size={13} />{" "}{tr("Record your performance")}</button>
+          <button className="btn sm" disabled={!!busy || !usable} onClick={() => void choosePerformance()}><I.Upload size={13} />{" "}{tr("Choose a recording…")}</button>
+          {perf && <span className="dim">{tr("Ready: {name}", { name: perf.name })}</span>}
         </div>
         <div className="ls-btns">
-          <button className="btn primary" disabled={!!busy || !usable || !perf} onClick={() => void convert()}><I.Sparkle size={14} /> {busy === "convert" ? "Changing the voice… about a minute" : `Change it into ${who}'s voice`}</button>
-          <span className="dim">Free. Nothing is uploaded.</span>
+          <button className="btn primary" disabled={!!busy || !usable || !perf} onClick={() => void convert()}><I.Sparkle size={14} /> {busy === "convert" ? tr("Changing the voice… about a minute") : tr("Change it into {who}'s voice", { who: who })}</button>
+          <span className="dim">{tr("Free. Nothing is uploaded.")}</span>
         </div>
-        {result && <div className="ls-takes" aria-label="Compare">
-          <h4>Compare {result.cached ? <span className="dim">(made before; nothing was run again)</span> : null}</h4>
-          <div className="ls-take"><span>Your performance</span><audio controls src={url(result.performance)} aria-label="Your performance" /></div>
-          <div className="ls-take"><span>In {who}'s voice</span><audio controls src={url(result.take)} aria-label={`In ${who}'s voice`} /></div>
-          <div className="ls-btns">{used ? <span className="ls-cur">in the film</span> : <button className="btn sm" disabled={!!busy} onClick={() => void useIt()}>Use this take for {shotId}</button>}
-            <span className="dim">Marked as synthetic audio. Your recording is kept unchanged.</span></div>
+        {result && <div className="ls-takes" aria-label={tr("Compare")}>
+          <h4>{tr("Compare")}{" "}{result.cached ? <span className="dim">{tr("(made before; nothing was run again)")}</span> : null}</h4>
+          <div className="ls-take"><span>{tr("Your performance")}</span><audio controls src={url(result.performance)} aria-label={tr("Your performance")} /></div>
+          <div className="ls-take"><span>{tr("In {who}'s voice", { who: who })}</span><audio controls src={url(result.take)} aria-label={tr("In {who}'s voice", { who: who })} /></div>
+          <div className="ls-btns">{used ? <span className="ls-cur">{tr("in the film")}</span> : <button className="btn sm" disabled={!!busy} onClick={() => void useIt()}>{tr("Use this take for {shotId}", { shotId: shotId })}</button>}
+            <span className="dim">{tr("Marked as synthetic audio. Your recording is kept unchanged.")}</span></div>
         </div>}
       </>}
       {err && <p className="error-text" role="alert">{err}</p>}

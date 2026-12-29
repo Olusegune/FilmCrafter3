@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef, useState } from "react";
 import { modalStack } from "./Sheet";
@@ -19,7 +20,7 @@ function TextDialog({ title, hint, ok, done }: { title: string; hint: string; ok
             onSubmit={(e) => { e.preventDefault(); if (v.trim()) done(v.trim()); }} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); done(null); } }}>
         <div className="ask-body"><h3>{title}</h3>
           <input ref={ref} className="text-input" value={v} placeholder={hint} maxLength={80} aria-label={title} onChange={(e) => setV(e.target.value)} /></div>
-        <div className="ask-actions"><button type="button" className="btn ghost" onClick={() => done(null)}>Cancel</button>
+        <div className="ask-actions"><button type="button" className="btn ghost" onClick={() => done(null)}>{t("Cancel")}</button>
           <button className="btn primary" type="submit" disabled={!v.trim()}>{ok}</button></div>
       </form>
     </div>

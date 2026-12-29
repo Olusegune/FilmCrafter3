@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type CameraGroup, type CameraVocab, type LookSuggestion, type ShotCamera } from "./api";
 import { PanelHead } from "./Dock";
@@ -12,11 +13,11 @@ const ICON: Record<CameraGroup, React.ReactNode> = {
 export function LookSuggest({ s, more, busy, onUse, onUseAll }: { s: LookSuggestion; more: number; busy: boolean; onUse: () => void; onUseAll: () => void }) {
   return (
     <div className="cam-suggest" role="note">
-      <p><b>Suggested for “{s.emotion}”</b> <span className="dim">{s.why}</span></p>
-      <ul>{s.proposals.map((p) => <li key={p.group}><span className="dim">{p.group === "movement" ? "Movement" : p.group[0].toUpperCase() + p.group.slice(1)}</span> {p.label}</li>)}</ul>
+      <p><b>{tr("Suggested for “{emotion}”", { emotion: s.emotion })}</b> <span className="dim">{s.why}</span></p>
+      <ul>{s.proposals.map((p) => <li key={p.group}><span className="dim">{p.group === "movement" ? tr("Movement") : p.group[0].toUpperCase() + p.group.slice(1)}</span> {p.label}</li>)}</ul>
       <div className="cam-actions">
-        <button className="btn small" disabled={busy} onClick={onUse}>Use these</button>
-        {more > 0 && <button className="link" disabled={busy} onClick={onUseAll}>Use the suggestions for all {more + 1} shots with a feeling</button>}
+        <button className="btn small" disabled={busy} onClick={onUse}>{tr("Use these")}</button>
+        {more > 0 && <button className="link" disabled={busy} onClick={onUseAll}>{tr("Use the suggestions for all")}{" "}{more + 1}{" "}{tr("shots with a feeling")}</button>}
       </div>
     </div>);
 }
@@ -58,7 +59,7 @@ export function ShotCamera({ dir, shotId, sceneShotIds, onChanged }: { dir: stri
     try {
       await api.camera(dir, "suggest_apply", { shots: ids });
       await load(); await loadLooks(true); onChanged?.();
-      setNote(ids.length > 1 ? `Chosen for ${ids.length} shots. Render them again to see it.` : "Chosen. Render this shot again to see it.");
+      setNote(ids.length > 1 ? tr("Chosen for {n} shots. Render them again to see it.", { n: ids.length }) : tr("Chosen. Render this shot again to see it."));
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
 
@@ -68,7 +69,7 @@ export function ShotCamera({ dir, shotId, sceneShotIds, onChanged }: { dir: stri
       const r = await api.camera<{ shot: ShotCamera }>(dir, "set", { shots, picks: { [group]: id } });
       if (shots.includes(shotId)) setCam(r.shot);
       forgetLooks(); loadLooks(true);
-      if (shots.length > 1) setNote(`Applied to ${shots.length} shots of this scene.`);
+      if (shots.length > 1) setNote(tr("Applied to {n} shots of this scene.", { n: shots.length }));
       onChanged?.();
     } catch (e) { setErr(errorText(e)); }
   };
@@ -76,15 +77,14 @@ export function ShotCamera({ dir, shotId, sceneShotIds, onChanged }: { dir: stri
     setErr(""); setNote("");
     try { await api.camera(dir, "reset", { shots: [shotId] }); await load(); forgetLooks(); loadLooks(true); onChanged?.(); } catch (e) { setErr(errorText(e)); }
   };
-  if (!vocab || !cam) return err ? <section className="panel"><PanelHead icon={<I.Camera size={18} />} title="Camera & lighting" /><p className="error-text" role="alert">{err}</p></section> : null;
+  if (!vocab || !cam) return err ? <section className="panel"><PanelHead icon={<I.Camera size={18} />} title={tr("Camera & lighting")} /><p className="error-text" role="alert">{err}</p></section> : null;
 
   const picked = Object.keys(cam.picked).length;
   const termLabel = (g: CameraGroup, id: string | null | undefined) => vocab[g].terms.find((t) => t.id === id)?.label;
   return (
     <details className="panel cam-panel" open={picked > 0 || looks.some((l) => l.shot === shotId)}>
-      <summary><PanelHead icon={<I.Camera size={18} />} title="Camera & lighting" tag={picked ? `${picked} changed` : "Free"} tone={picked ? "warn" : "free"} right={<I.Chevron size={16} />} /></summary>
-      <p className="dim">Pick named choices for this shot. They replace the Director's wording for that one thing in the prompt; the Director's plan is not changed.
-        Render the shot again to see them.</p>
+      <summary><PanelHead icon={<I.Camera size={18} />} title={tr("Camera & lighting")} tag={picked ? `${picked} changed` : "Free"} tone={picked ? "warn" : "free"} right={<I.Chevron size={16} />} /></summary>
+      <p className="dim">{tr("Pick named choices for this shot. They replace the Director's wording for that one thing in the prompt; the Director's plan is not changed. Render the shot again to see them.")}</p>
       {(() => { const mine = looks.find((l) => l.shot === shotId); return mine ? <LookSuggest s={mine} more={looks.length - 1} busy={busy} onUse={() => useLooks([shotId])} onUseAll={() => useLooks(looks.map((l) => l.shot))} /> : null; })()}
       <div className="cam-grid">
         {ORDER.map((g) => {
@@ -94,19 +94,19 @@ export function ShotCamera({ dir, shotId, sceneShotIds, onChanged }: { dir: stri
           return (
             <label key={g}><span className="cam-lbl">{ICON[g]} {vocab[g].label}</span>
               <select value={own} aria-label={vocab[g].label} onChange={(e) => choose(g, e.target.value)}>
-                <option value="">{shown ? `Director: ${shown}` : "Director's choice"}</option>
-                {vocab[g].terms.map((t) => <option key={t.id} value={t.id}>{t.label}{t.video_only ? " (video)" : ""}</option>)}
+                <option value="">{shown ? tr("Director: {shown}", { shown: shown }) : tr("Director's choice")}</option>
+                {vocab[g].terms.map((t) => <option key={t.id} value={t.id}>{t.label}{t.video_only ? tr(" (video)") : ""}</option>)}
               </select>
             </label>);
         })}
       </div>
-      {cam.changed_since_take && <p className="fr-note warn">The camera changed after this shot's last take: render it again to see the change.</p>}
-      {(cam.effective.framing || cam.effective.movement) && <p className="dim cam-now">Sent as: {[cam.effective.framing, cam.effective.lens, cam.effective.movement].filter(Boolean).join(" · ")}</p>}
+      {cam.changed_since_take && <p className="fr-note warn">{tr("The camera changed after this shot's last take: render it again to see the change.")}</p>}
+      {(cam.effective.framing || cam.effective.movement) && <p className="dim cam-now">{tr("Sent as:")}{" "}{[cam.effective.framing, cam.effective.lens, cam.effective.movement].filter(Boolean).join(" · ")}</p>}
       <div className="cam-actions">
-        <button className="link" title="Read the mood of every shot and plan the light to match" onClick={() => window.dispatchEvent(new Event("pf-open-lighting"))}>Plan the light from the mood…</button>
-        {picked > 0 && <button className="link" onClick={reset}>Back to the Director's choices</button>}
-        {picked > 0 && sceneShotIds.length > 1 && <button className="link" title="Give every shot of this scene the same choices as this one"
-          onClick={async () => { for (const g of ORDER) { const v = cam.picked[g]; if (v) await choose(g, v, sceneShotIds); } }}>Apply these to every shot in this scene</button>}
+        <button className="link" title={tr("Read the mood of every shot and plan the light to match")} onClick={() => window.dispatchEvent(new Event("pf-open-lighting"))}>{tr("Plan the light from the mood…")}</button>
+        {picked > 0 && <button className="link" onClick={reset}>{tr("Back to the Director's choices")}</button>}
+        {picked > 0 && sceneShotIds.length > 1 && <button className="link" title={tr("Give every shot of this scene the same choices as this one")}
+          onClick={async () => { for (const g of ORDER) { const v = cam.picked[g]; if (v) await choose(g, v, sceneShotIds); } }}>{tr("Apply these to every shot in this scene")}</button>}
       </div>
       {note && <p className="dim">{note}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}

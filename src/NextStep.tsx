@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, type Readiness, type ReadinessItem } from "./api";
 import { ReadinessSheet } from "./ReadinessSheet";
@@ -16,12 +17,12 @@ export function NextStep({ dir, refresh, onGo, onPolish, stage }: { dir: string;
   const n = r.next;
   return (
     <>
-    <div className={`nx ${r.ready ? "ready" : n?.level ?? "note"}`} role="status" aria-label="The next step">
+    <div className={`nx ${r.ready ? "ready" : n?.level ?? "note"}`} role="status" aria-label={tr("The next step")}>
       <span className="nx-dot" aria-hidden="true" />
-      {stage && <span className="nx-stage" title="The step of the film you are on"><span className="dim">Stage</span> <b className="num">{stage}</b></span>}
-      <span className="nx-text"><span className="dim">{r.ready ? "Ready" : "Next"}</span> {nextSentence(n, r.ready)}</span>
+      {stage && <span className="nx-stage" title={tr("The step of the film you are on")}><span className="dim">{tr("Stage")}</span> <b className="num">{stage}</b></span>}
+      <span className="nx-text"><span className="dim">{r.ready ? tr("Ready") : tr("Next")}</span> {nextSentence(n, r.ready)}</span>
       {n && <button className="btn sm" onClick={() => onGo(n)}>{goLabel(n.go)}</button>}
-      {r.ready && onPolish && <button className="btn sm" onClick={onPolish} title="Go through the cut, the colour and the titles one after another; skip any you do not want">Polish my film</button>}
+      {r.ready && onPolish && <button className="btn sm" onClick={onPolish} title={tr("Go through the cut, the colour and the titles one after another; skip any you do not want")}>{tr("Polish my film")}</button>}
       {moreWords(r.items.length) && <button className="link" onClick={() => setOpen(true)}>{moreWords(r.items.length)}</button>}
     </div>
     {open && <ReadinessSheet dir={dir} onClose={() => { setOpen(false); setTick((t) => t + 1); }} onChanged={() => setTick((t) => t + 1)} onGo={(it) => { setOpen(false); onGo(it); }} />}

@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, errorText, type Overlay } from "./api";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -26,14 +27,14 @@ export function LayerBar({ o, lane, pps, selected, live, onSelect, onToggle, onP
   const b = barBox(span, pps);
   const name = labelOf(o);
   return (
-    <div role="group" aria-label={`Layer ${name}, ${clock(span.start)} to ${clock(span.end)}${o.enabled ? "" : ", hidden"}`}
+    <div role="group" aria-label={tr("Layer {name}, {n} to {n2}{n3}", { name: name, n: clock(span.start), n2: clock(span.end), n3: o.enabled ? "" : ", hidden" })}
          className={["lane-bar", `k-${o.kind}`, selected && "sel", !o.enabled && "off", live && "dragging"].filter(Boolean).join(" ")}
          style={{ left: b.left, width: b.width, top: lane * LANE_H + (live?.dy ?? 0), ...(live ? { zIndex: 5 } : {}) }}
          onClick={(e) => { e.stopPropagation(); onSelect(); }}>
-      <i className="lane-edge l" onPointerDown={(e) => onPointer("trim-start", e)} title="Drag to trim the start" />
+      <i className="lane-edge l" onPointerDown={(e) => onPointer("trim-start", e)} title={tr("Drag to trim the start")} />
       <button className="lane-eye" onClick={(e) => { e.stopPropagation(); onToggle(); }} aria-pressed={o.enabled}
-              aria-label={o.enabled ? `Hide ${name}` : `Show ${name}`} title={o.enabled ? "Hide this layer" : "Show this layer"}>{o.enabled ? "●" : "○"}</button>
-      <span className="lane-body" tabIndex={0} onPointerDown={(e) => onPointer("move", e)} title={`${name} · ${clock(span.start)} – ${clock(span.end)} · drag to move (sideways in time, up or down to put it in front of or behind another layer); arrow keys nudge; Up and Down change the lane`}
+              aria-label={o.enabled ? tr("Hide {name}", { name: name }) : tr("Show {name}", { name: name })} title={o.enabled ? tr("Hide this layer") : tr("Show this layer")}>{o.enabled ? "●" : "○"}</button>
+      <span className="lane-body" tabIndex={0} onPointerDown={(e) => onPointer("move", e)} title={tr("{name} · {n} – {n2} · drag to move (sideways in time, up or down to put it in front of or behind another layer); arrow keys nudge; Up and Down change the lane", { name: name, n: clock(span.start), n2: clock(span.end) })}
             onKeyDown={(e) => {
               const step = e.shiftKey ? 1 : 0.1;
               if (e.key === "ArrowLeft") { e.preventDefault(); onNudge(-step); } else if (e.key === "ArrowRight") { e.preventDefault(); onNudge(step); }
@@ -42,8 +43,8 @@ export function LayerBar({ o, lane, pps, selected, live, onSelect, onToggle, onP
             }}>
         <b aria-hidden>{KIND_GLYPH[o.kind] ?? "▣"}</b> {name}
       </span>
-      {b.keys.map((k, i) => <u key={i} className="lane-key" style={{ left: k }} title="Keyframe" aria-hidden />)}
-      <i className="lane-edge r" onPointerDown={(e) => onPointer("trim-end", e)} title="Drag to trim the end" />
+      {b.keys.map((k, i) => <u key={i} className="lane-key" style={{ left: k }} title={tr("Keyframe")} aria-hidden />)}
+      <i className="lane-edge r" onPointerDown={(e) => onPointer("trim-end", e)} title={tr("Drag to trim the end")} />
     </div>
   );
 }
@@ -112,7 +113,7 @@ export function LayerLanes({ dir, pps, duration, selected, onSelect, snap, top, 
     const sp = spans.map((x) => (moved && x.id === moved.id ? moved : x));
     const ln = packLanes(sp, order);
     const to = restack(order, sp, ln, o.id, target);
-    if (to === null) { say("Nothing overlaps it there, so there is nothing to put it in front of or behind. Layers that don\u2019t overlap can share a lane."); return; }
+    if (to === null) { say(tr("Nothing overlaps it there, so there is nothing to put it in front of or behind. Layers that don’t overlap can share a lane.")); return; }
     setErr("");
     try { setItems((await api.overlays(dir, "reorder", { id: o.id, to })) ?? []); window.dispatchEvent(new Event("pf-overlays-changed")); }
     catch (e) { setErr(errorText(e)); }
@@ -140,7 +141,7 @@ export function LayerLanes({ dir, pps, duration, selected, onSelect, snap, top, 
         if (x < r.left || x > r.right || y < r.top - 6 || y > r.bottom + 6) return;
         const pics = p.paths.filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f));
         const clips = p.paths.filter((f) => /\.(mp4|mov|m4v|webm|mkv)$/i.test(f));
-        if (!pics.length && !clips.length) { say("Drop pictures (PNG, JPG, WebP or SVG) or video clips (MP4, MOV, WebM) on the Layers row. Music goes in My media."); return; }
+        if (!pics.length && !clips.length) { say(tr("Drop pictures (PNG, JPG, WebP or SVG) or video clips (MP4, MOV, WebM) on the Layers row. Music goes in My media.")); return; }
         pics.forEach((f, i) => void addAtRef.current({ image: f, y: 0.5, width: 0.3, anim: "zoom_in" }, rowTime(x) + i * 0.5));
         clips.slice(0, 4).forEach((f, i) => void addAtRef.current({ video: f, y: 0.5, x: 0.5, width: 0.4, end: null, anim: "fade" }, rowTime(x) + i * 0.5));     // a clip lands where it was dropped and plays for as long as it runs
       }).then((u) => { off = u; });
@@ -159,27 +160,27 @@ export function LayerLanes({ dir, pps, duration, selected, onSelect, snap, top, 
   const unplaced = items.filter((o) => !o.placed);
   const addButton = (
     <button className="lane-add" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setMenu({ x: r.left, y: r.bottom + 4, t: Math.max(0, Math.round((time ?? 0) * 10) / 10) }); }}
-              title="Add text, a picture or an icon at the playhead. You can also right-click the row to add at that spot, or drop pictures on it.">+ Add layer</button>
+              title={tr("Add text, a picture or an icon at the playhead. You can also right-click the row to add at that spot, or drop pictures on it.")}>{tr("+ Add layer")}</button>
   );
   return (
-    <div className="tl-lanes" ref={rowRef} style={{ top, height: Math.max(1, count) * LANE_H + 4 }} aria-label="Layers on the timeline"
+    <div className="tl-lanes" ref={rowRef} style={{ top, height: Math.max(1, count) * LANE_H + 4 }} aria-label={tr("Layers on the timeline")}
          onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setMenu({ x: e.clientX, y: e.clientY, t: rowTime(e.clientX) }); }}>
       {placed.map((o) => (
         <LayerBar key={o.id} o={o} lane={lanes[o.id]} pps={pps} selected={o.id === selected} live={live?.id === o.id ? live : undefined}
                   onSelect={() => pick(o)} onToggle={() => save(o.id, { enabled: !o.enabled })} onPointer={(k, e) => begin(o, k, e)} onNudge={(dt) => nudge(o, dt)} onLane={(d) => step(o, d)} />
       ))}
-      {!items.length && <span className="lane-empty" title="Move the playhead, then press + Layer above (or Y) to add text, a picture or an icon. It shows here as a bar you can drag."><b>Layers go here.</b> Press <kbd>Y</kbd> at the playhead to add text, a picture or an icon. {addButton}</span>}
-      {placed.length > 0 && <span className="lane-label" aria-hidden="true">Layers</span>}
+      {!items.length && <span className="lane-empty" title={tr("Move the playhead, then press + Layer above (or Y) to add text, a picture or an icon. It shows here as a bar you can drag.")}><b>{tr("Layers go here.")}</b>{" "}{tr("Press")}{" "}<kbd>Y</kbd>{" "}{tr("at the playhead to add text, a picture or an icon.")}{" "}{addButton}</span>}
+      {placed.length > 0 && <span className="lane-label" aria-hidden="true">{tr("Layers")}</span>}
       {hint && <span className="lane-hint" role="status">{hint}</span>}
       {menu && <div className="lane-menu" role="menu" style={{ position: "fixed", left: menu.x, top: menu.y }} onPointerDown={(e) => e.stopPropagation()}>
-        <span className="lane-menu-head">Add at {clock(menu.t)}</span>
-        <button role="menuitem" onClick={() => addAt({ kind: "text", text: "Your text", y: 0.5, anim: "rise" }, menu.t)}>Text</button>
-        <button role="menuitem" onClick={() => pictureAt(menu.t)}>Picture…</button>
-        <button role="menuitem" onClick={() => addAt({ kind: "icon", icon: "star", x: 0.5, y: 0.5, width: 0.12, color: "#ffd166", anim: "zoom_in" }, menu.t)}>Icon</button>
-        <button role="menuitem" onClick={() => addAt({ kind: "shape", shape: "rounded", x: 0.5, y: 0.5, width: 0.25, height: 0.25, color: "#ffd166", anim: "fade" }, menu.t)}>Shape</button>
-        <button role="menuitem" onClick={() => addAt({ kind: "fill", color: "#000000", opacity: 0.4, anim: "fade" }, menu.t)}>Colour tint</button>
+        <span className="lane-menu-head">{tr("Add at")}{" "}{clock(menu.t)}</span>
+        <button role="menuitem" onClick={() => addAt({ kind: "text", text: tr("Your text"), y: 0.5, anim: "rise" }, menu.t)}>{tr("Text")}</button>
+        <button role="menuitem" onClick={() => pictureAt(menu.t)}>{tr("Picture…")}</button>
+        <button role="menuitem" onClick={() => addAt({ kind: "icon", icon: "star", x: 0.5, y: 0.5, width: 0.12, color: "#ffd166", anim: "zoom_in" }, menu.t)}>{tr("Icon")}</button>
+        <button role="menuitem" onClick={() => addAt({ kind: "shape", shape: "rounded", x: 0.5, y: 0.5, width: 0.25, height: 0.25, color: "#ffd166", anim: "fade" }, menu.t)}>{tr("Shape")}</button>
+        <button role="menuitem" onClick={() => addAt({ kind: "fill", color: "#000000", opacity: 0.4, anim: "fade" }, menu.t)}>{tr("Colour tint")}</button>
       </div>}
-      {unplaced.length > 0 && <span className="lane-unplaced" title={unplaced.map((o) => `${labelOf(o)}: ${o.reason}`).join("\n")}>{unplaced.length} layer{unplaced.length > 1 ? "s" : ""} without a time</span>}
+      {unplaced.length > 0 && <span className="lane-unplaced" title={unplaced.map((o) => `${labelOf(o)}: ${o.reason}`).join("\n")}>{unplaced.length}{" "}{tr("layer")}{unplaced.length > 1 ? "s" : ""}{" "}{tr("without a time")}</span>}
       {err && <span className="lane-err" role="alert">{err}</span>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, fmtTime, type LightShot, type LightingPlan } from "./api";
@@ -8,11 +9,11 @@ import { applySentence, groupRuns, lightColour, runName, runTick, sceneLine, tar
 export function LightStrip({ shots, onPick }: { shots: LightShot[]; onPick?: (id: string) => void }) {
   const total = Math.max(0.1, shots.reduce((a, s) => a + Math.max(0.1, s.end - s.start), 0));
   return (
-    <div className="lt-strip" role="group" aria-label={`The planned light across ${shots.length} shots`}>
+    <div className="lt-strip" role="group" aria-label={tr("The planned light across {n} shots", { n: shots.length })}>
       {shots.map((s) => (
         <button key={s.shot} className={`lt-seg ${s.user_set ? "own" : ""}`} onClick={() => onPick?.(s.shot)}
                 style={{ flexGrow: Math.max(0.1, s.end - s.start) / total * 1000, background: lightColour(s) }}
-                title={`${s.shot} · ${s.label} · ${s.design.label}, about ${s.design.kelvin} K`} aria-label={`${s.shot}: ${s.label}, ${s.design.label}`} />))}
+                title={tr("{shot} · {label} · {label2}, about {kelvin} K", { shot: s.shot, label: s.label, label2: s.design.label, kelvin: s.design.kelvin })} aria-label={`${s.shot}: ${s.label}, ${s.design.label}`} />))}
     </div>
   );
 }
@@ -25,23 +26,23 @@ function Run({ run, ticked, onToggle, onShow }: { run: LightRun; ticked: Readonl
   return (
     <div className="lt-runrow">
     <input type="checkbox" className="lt-tick" checked={tick === "all"} ref={(el) => { if (el) el.indeterminate = tick === "some"; }} onChange={toggleAll}
-           aria-label={`Select ${runName(run)}`} />
+           aria-label={tr("Select {n}", { n: runName(run) })} />
     <details className={`lt-run ${tick === "none" ? "" : "on"}`} id={`lt-${f.shot}`}>
       <summary>
         <span className="lt-swatch" style={{ background: lightColour(f) }} aria-hidden="true" />
-        <span className="lt-name"><b className="num">{runName(run)}</b><span className="dim num">{fmtTime(f.start)}{run.shots.length > 1 ? ` · ${run.shots.length} shots` : ""}</span></span>
+        <span className="lt-name"><b className="num">{runName(run)}</b><span className="dim num">{fmtTime(f.start)}{run.shots.length > 1 ? tr(" · {n} shots", { n: run.shots.length }) : ""}</span></span>
         <span className="chip">{f.label}</span>
         <span className="lt-light">{f.design.label} · {f.design.kelvin} K</span>
-        {run.own && <span className="chip warn" title="You chose this light yourself">your choice</span>}
-        {run.held && <span className="chip" title="Held at the scene's mood so the light doesn't flicker">held steady</span>}
+        {run.own && <span className="chip warn" title={tr("You chose this light yourself")}>{tr("your choice")}</span>}
+        {run.held && <span className="chip" title={tr("Held at the scene's mood so the light doesn't flicker")}>{tr("held steady")}</span>}
         <span className="lt-chev" aria-hidden="true" />
       </summary>
       <div className="lt-detail">
         <p className="lt-why">{f.why}</p>
         <p className="lt-words">{f.design.wording}</p>
         <ul className="lt-shots">{run.shots.map((s) => (
-          <li key={s.shot}><label><input type="checkbox" checked={ticked.has(s.shot)} onChange={() => onToggle(s.shot)} aria-label={`Select shot ${s.shot}`} /> <b className="num">{s.shot}</b> <span className="dim num">{fmtTime(s.start)}</span></label>
-            <button className="link" onClick={() => onShow(s.shot)}>Show</button></li>))}</ul>
+          <li key={s.shot}><label><input type="checkbox" checked={ticked.has(s.shot)} onChange={() => onToggle(s.shot)} aria-label={tr("Select shot {shot}", { shot: s.shot })} /> <b className="num">{s.shot}</b> <span className="dim num">{fmtTime(s.start)}</span></label>
+            <button className="link" onClick={() => onShow(s.shot)}>{tr("Show")}</button></li>))}</ul>
       </div>
     </details>
     </div>
@@ -71,7 +72,7 @@ export function LightingSheet({ dir, onClose, onChanged, onSelect }: { dir: stri
         setCanUndo(r.changed.length > 0); setTicked(new Set());
       } else {
         const r = await api.lighting<{ restored: string[]; more: boolean }>(dir, "undo");
-        setDone(`Put back ${r.restored.length} shot${r.restored.length === 1 ? "" : "s"} as they were.`); setCanUndo(r.more);
+        setDone(tr("Put back {n} shot{n2} as they were.", { n: r.restored.length, n2: r.restored.length === 1 ? "" : "s" })); setCanUndo(r.more);
       }
       await load(); onChanged?.();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
@@ -84,37 +85,37 @@ export function LightingSheet({ dir, onClose, onChanged, onSelect }: { dir: stri
   }, [plan]);
 
   return (
-    <Sheet label="Light the story" className="lighting-sheet" onDismiss={onClose}>
+    <Sheet label={tr("Light the story")} className="lighting-sheet" onDismiss={onClose}>
         <div className="rv-head">
           <div>
-            <h2>Light the story</h2>
-            <p className="sub">The app reads the mood of every shot and plans the light to match. A scene keeps one light unless the mood really turns.</p>
+            <h2>{tr("Light the story")}</h2>
+            <p className="sub">{tr("The app reads the mood of every shot and plans the light to match. A scene keeps one light unless the mood really turns.")}</p>
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close /></button>
         </div>
-        {!plan && !err && <div className="dim" style={{ padding: 16 }}><span className="spin sm" /> Reading the mood of each shot…</div>}
-        {plan && !plan.count && <div className="review-empty">There is no shot plan yet. Press Direct My Video first.</div>}
+        {!plan && !err && <div className="dim" style={{ padding: 16 }}><span className="spin sm" />{" "}{tr("Reading the mood of each shot…")}</div>}
+        {plan && !plan.count && <div className="review-empty">{tr("There is no shot plan yet. Press Direct My Video first.")}</div>}
         {plan && plan.count > 0 && pick && <>
           <LightStrip shots={plan.shots} onPick={(id) => document.getElementById(`lt-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })} />
-          <div className="lt-legend dim">Each block is one shot, coloured by its light and mood. Click one to jump to it.</div>
+          <div className="lt-legend dim">{tr("Each block is one shot, coloured by its light and mood. Click one to jump to it.")}</div>
           <div className="lt-list">
             {byScene.map(([scene, rows]) => {
               const info = plan.scenes.find((x) => x.scene === scene);
               return (
                 <section key={scene} className="lt-scene">
-                  <h3 className="lt-scene-h">Scene {scene}<span className="dim">{[info?.heading, info ? sceneLine(info) : ""].filter(Boolean).join(" · ")}</span></h3>
+                  <h3 className="lt-scene-h">{tr("Scene")}{" "}{scene}<span className="dim">{[info?.heading, info ? sceneLine(info) : ""].filter(Boolean).join(" · ")}</span></h3>
                   {groupRuns(rows).map((run) => <Run key={run.first.shot} run={run} ticked={ticked} onToggle={toggle} onShow={(id) => { onSelect?.(id); onClose(); }} />)}
                 </section>);
             })}
           </div>
           <div className="lt-foot">
             <p className="lt-apply" role="status">{applySentence(pick, ticked.size, overwrite)}</p>
-            {plan.user_set > 0 && <label className="lt-over"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} /> Also replace the {plan.user_set} light{plan.user_set === 1 ? "" : "s"} I chose myself</label>}
+            {plan.user_set > 0 && <label className="lt-over"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />{" "}{tr("Also replace the")}{" "}{plan.user_set}{" "}{tr("light")}{plan.user_set === 1 ? "" : "s"}{" "}{tr("I chose myself")}</label>}
             <div className="lt-buttons">
-              {canUndo && <button className="btn ghost" disabled={busy} onClick={() => run("undo")}>Undo</button>}
-              {ticked.size > 0 && <button className="btn ghost" onClick={() => setTicked(new Set())}>Clear selection</button>}
+              {canUndo && <button className="btn ghost" disabled={busy} onClick={() => run("undo")}>{tr("Undo")}</button>}
+              {ticked.size > 0 && <button className="btn ghost" onClick={() => setTicked(new Set())}>{tr("Clear selection")}</button>}
               <button className="btn primary" disabled={busy || !pick.targets.length} onClick={() => run("apply")}>
-                {ticked.size ? `Use for ${pick.targets.length} selected` : `Use the plan for all ${pick.targets.length}`}</button>
+                {ticked.size ? tr("Use for {n} selected", { n: pick.targets.length }) : tr("Use the plan for all {n}", { n: pick.targets.length })}</button>
             </div>
           </div>
         </>}

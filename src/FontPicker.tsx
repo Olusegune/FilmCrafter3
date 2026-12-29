@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type FontList } from "./api";
@@ -42,13 +43,13 @@ export function FontPicker({ dir, value, onChange, inherit = "Default (Segoe UI 
     <label className="font-pick">{label}
       <select value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}>
         <option value="">{inherit}</option>
-        {list && !known && <option value={value}>{value.split(":")[1] ?? value} (missing: using the default)</option>}
-        {list && list.project.length > 0 && <optgroup label="Added to this project">
+        {list && !known && <option value={value}>{value.split(":")[1] ?? value}{" "}{t("(missing: using the default)")}</option>}
+        {list && list.project.length > 0 && <optgroup label={t("Added to this project")}>
           {list.project.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>}
-        {list && list.installed.length > 0 && <optgroup label="Installed on this computer">
+        {list && list.installed.length > 0 && <optgroup label={t("Installed on this computer")}>
           {list.installed.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>}
       </select>
-      {allowAdd && <button type="button" className="link" onClick={add} title="Use a .ttf or .otf file of your own">Add a font file…</button>}
+      {allowAdd && <button type="button" className="link" onClick={add} title={t("Use a .ttf or .otf file of your own")}>{t("Add a font file…")}</button>}
       {err && <span className="error-text" role="alert">{err}</span>}
     </label>
   );

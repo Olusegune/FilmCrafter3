@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { tellWhenAway } from "./attention";
 import { Sheet } from "./Sheet";
@@ -12,7 +13,7 @@ import { PLATFORMS, QUALITIES, SOUNDS, bytesWords, deliveryEstimate, frameSize, 
 
 const PRESETS = EXPORT_FORMATS;
 type Step = "shape" | "quality" | "extras";
-const STEPS: { id: Step; label: string }[] = [{ id: "shape", label: "Shape" }, { id: "quality", label: "Quality and sound" }, { id: "extras", label: "Extras" }];
+const STEPS: { id: Step; label: string }[] = [{ id: "shape", label: t("Shape") }, { id: "quality", label: t("Quality and sound") }, { id: "extras", label: t("Extras") }];
 
 /**
  * Export, in three short steps (Shape, then Quality and sound, then Extras) with the Export button always in view. The film's timeline is the clock; every cut lands on its frame.
@@ -89,157 +90,157 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
   const have = Math.min(rendered, shots - cards);
   const draft = have < shots;
   return (
-    <Sheet label="Export" onDismiss={progress ? undefined : onClose}>
+    <Sheet label={t("Export")} onDismiss={progress ? undefined : onClose}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
           <div>
-            <h2>Export</h2>
-            <p className="sub">{have} of {shots} shots rendered.
-              {draft ? " Shots without a take appear as storyboard cards, so this will be a draft cut." : " Ready for a final export."}</p>
+            <h2>{t("Export")}</h2>
+            <p className="sub">{have}{" "}{t("of")}{" "}{shots}{" "}{t("shots rendered.")}
+              {draft ? t(" Shots without a take appear as storyboard cards, so this will be a draft cut.") : t(" Ready for a final export.")}</p>
           </div>
-          {!progress && <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>}
+          {!progress && <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close /></button>}
         </div>
 
-        {last && !result && !progress && <div className="exp-last" role="group" aria-label="Your last film">
-          <div><span className="dim">Your last film</span> <b>{last.name}</b>{last.draft ? <span className="dim"> (draft)</span> : null}
+        {last && !result && !progress && <div className="exp-last" role="group" aria-label={t("Your last film")}>
+          <div><span className="dim">{t("Your last film")}</span> <b>{last.name}</b>{last.draft ? <span className="dim">{" "}{t("(draft)")}</span> : null}
             <span className="dim"> · {bytesWords(last.bytes)} · {new Date(last.modified * 1000).toLocaleString()}</span>
-            {last.delivery.length > 0 && <span className="dim"> · also {last.delivery.map((p) => p.split(/[\\/]/).pop()!.replace(last.name.replace(/\.(mp4|mov)$/, "") + " - ", "")).join(", ")}</span>}</div>
+            {last.delivery.length > 0 && <span className="dim">{" "}{t("· also")}{" "}{last.delivery.map((p) => p.split(/[\\/]/).pop()!.replace(last.name.replace(/\.(mp4|mov)$/, "") + " - ", "")).join(", ")}</span>}</div>
           <div className="exp-last-row">
-            <button className="btn sm" onClick={() => revealItemInDir(last.path)}>Show in folder</button>
-            <button className="btn sm" disabled={!!sending} onClick={() => toEditor("premiere", last.path)}>{sending === "premiere" ? "Preparing…" : "Send to Premiere Pro"}</button>
-            <button className="btn sm" disabled={!!sending} onClick={() => toEditor("resolve", last.path)}>{sending === "resolve" ? "Preparing…" : "Send to DaVinci Resolve"}</button></div>
+            <button className="btn sm" onClick={() => revealItemInDir(last.path)}>{t("Show in folder")}</button>
+            <button className="btn sm" disabled={!!sending} onClick={() => toEditor("premiere", last.path)}>{sending === "premiere" ? t("Preparing…") : t("Send to Premiere Pro")}</button>
+            <button className="btn sm" disabled={!!sending} onClick={() => toEditor("resolve", last.path)}>{sending === "resolve" ? t("Preparing…") : t("Send to DaVinci Resolve")}</button></div>
         </div>}
         {sum && !result && <div className={`exp-sum ${sum.major || sum.none || sum.stale ? "warn" : "ok"}`}>
-          <div className="exp-counts"><span><b>{sum.video}</b> video</span><span><b>{sum.still}</b> moving stills</span>
-            <span><b>{sum.none}</b> storyboard cards</span></div>
-          {(sum.major > 0 || sum.stale > 0) ? <div>{sum.major > 0 && <>{sum.major} serious finding{sum.major === 1 ? "" : "s"} still open. </>}
-            {sum.stale > 0 && <>{sum.stale} video{sum.stale === 1 ? " was" : "s were"} made from an older keyframe. </>}
-            <button className="link" onClick={() => { onClose(); window.dispatchEvent(new Event("pf-open-supervisor")); }}>Review in the Supervisor</button> or export as it is.</div>
-            : <div>Nothing serious is open{sum.minor ? ` (${sum.minor} minor notes)` : ""}.</div>}
+          <div className="exp-counts"><span><b>{sum.video}</b>{" "}{t("video")}</span><span><b>{sum.still}</b>{" "}{t("moving stills")}</span>
+            <span><b>{sum.none}</b>{" "}{t("storyboard cards")}</span></div>
+          {(sum.major > 0 || sum.stale > 0) ? <div>{sum.major > 0 && <>{sum.major}{" "}{t("serious finding")}{sum.major === 1 ? "" : "s"}{" "}{t("still open.")}{" "}</>}
+            {sum.stale > 0 && <>{sum.stale}{" "}{t("video")}{sum.stale === 1 ? t(" was") : t("s were")}{" "}{t("made from an older keyframe.")}{" "}</>}
+            <button className="link" onClick={() => { onClose(); window.dispatchEvent(new Event("pf-open-supervisor")); }}>{t("Review in the Supervisor")}</button>{" "}{t("or export as it is.")}</div>
+            : <div>{t("Nothing serious is open")}{sum.minor ? t(" ({minor} minor notes)", { minor: sum.minor }) : ""}.</div>}
         </div>}
-        {!progress && <div className="exp-steps" role="tablist" aria-label="Export steps">
+        {!progress && <div className="exp-steps" role="tablist" aria-label={t("Export steps")}>
           {STEPS.map((s, i) => <button key={s.id} role="tab" aria-selected={step === s.id} className={step === s.id ? "on" : ""} onClick={() => setStep(s.id)}>
             <span className="num">{i + 1}</span> {s.label}</button>)}
         </div>}
 
-        {!progress && step === "shape" && <div role="tabpanel" aria-label="Shape">
-          <label className="exp-for"><span>Made for</span>
-            <select className="text-input" value={madeFor} onChange={(e) => chooseFor(e.target.value)} aria-label="Made for">
-              <option value="">Choose the shape yourself</option>
+        {!progress && step === "shape" && <div role="tabpanel" aria-label={t("Shape")}>
+          <label className="exp-for"><span>{t("Made for")}</span>
+            <select className="text-input" value={madeFor} onChange={(e) => chooseFor(e.target.value)} aria-label={t("Made for")}>
+              <option value="">{t("Choose the shape yourself")}</option>
               {PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select></label>
           {madeFor && <p className="dim exp-note">{platformNote(madeFor)}</p>}
-          <div className="preset-grid" role="radiogroup" aria-label="Format">
+          <div className="preset-grid" role="radiogroup" aria-label={t("Format")}>
             {PRESETS.map((p) => (
               <button key={p.id} role="radio" aria-checked={preset === p.id} className={`preset ${preset === p.id ? "on" : ""}`}
                       onClick={() => { setPreset(p.id); setMadeFor(""); }} disabled={!!progress}>
                 <span className="frame" style={{ aspectRatio: String(p.ar) }} />
-                <span className="pl">{p.label}{p.id === natural && <span className="rec"> · project</span>}</span>
+                <span className="pl">{p.label}{p.id === natural && <span className="rec">{" "}{t("· project")}</span>}</span>
                 <span className="ps">{p.sub}</span>
               </button>
             ))}
           </div>
-          {preset !== natural && <div className="exp-fit" role="radiogroup" aria-label="How the picture fits">
-            <p className="dim">Shots are framed for {projectAspect ?? "16:9"}. In this shape:</p>
-            <label><input type="radio" name="fit" checked={fit === "fill"} onChange={() => setFit("fill")} /> <b>Crop to fill the frame</b></label>
-            {fit === "fill" && <label className="exp-focus"><span className="dim">Keep the</span>
-              <input type="range" min={0} max={1} step={0.05} value={focus} onChange={(e) => setFocus(Number(e.target.value))} aria-label="Where the crop sits, left to right"
+          {preset !== natural && <div className="exp-fit" role="radiogroup" aria-label={t("How the picture fits")}>
+            <p className="dim">{t("Shots are framed for")}{" "}{projectAspect ?? "16:9"}{t(". In this shape:")}</p>
+            <label><input type="radio" name="fit" checked={fit === "fill"} onChange={() => setFit("fill")} /> <b>{t("Crop to fill the frame")}</b></label>
+            {fit === "fill" && <label className="exp-focus"><span className="dim">{t("Keep the")}</span>
+              <input type="range" min={0} max={1} step={0.05} value={focus} onChange={(e) => setFocus(Number(e.target.value))} aria-label={t("Where the crop sits, left to right")}
                      style={{ ["--v" as string]: `${focus * 100}%` }} />
-              <span className="dim num">{focus < 0.34 ? "left" : focus > 0.66 ? "right" : "middle"}</span></label>}
-            {fit === "fill" && (PRESETS.find((p) => p.id === preset)?.ar ?? 1) < 1 && <p className="dim exp-note">A shot whose part to keep you chose in Presets › Vertical version keeps its own choice.</p>}
-            <label><input type="radio" name="fit" checked={fit === "blur"} onChange={() => setFit("blur")} /> <b>Keep the whole picture</b> <span className="dim">over a blurred copy of itself, so nothing is cut off</span></label>
+              <span className="dim num">{focus < 0.34 ? t("left") : focus > 0.66 ? t("right") : t("middle")}</span></label>}
+            {fit === "fill" && (PRESETS.find((p) => p.id === preset)?.ar ?? 1) < 1 && <p className="dim exp-note">{t("A shot whose part to keep you chose in Presets › Vertical version keeps its own choice.")}</p>}
+            <label><input type="radio" name="fit" checked={fit === "blur"} onChange={() => setFit("blur")} /> <b>{t("Keep the whole picture")}</b> <span className="dim">{t("over a blurred copy of itself, so nothing is cut off")}</span></label>
           </div>}
         </div>}
 
-        {!progress && step === "quality" && <div role="tabpanel" aria-label="Quality and sound">
-          <div className="exp-quality" role="radiogroup" aria-label="Quality">
+        {!progress && step === "quality" && <div role="tabpanel" aria-label={t("Quality and sound")}>
+          <div className="exp-quality" role="radiogroup" aria-label={t("Quality")}>
             {QUALITIES.map((q) => <button key={q.id} role="radio" aria-checked={quality === q.id} className={`exp-q ${quality === q.id ? "on" : ""}`} onClick={() => { setQuality(q.id); setMadeFor(""); }}>
               <b>{q.label}</b><span className="dim">{q.use}</span></button>)}
           </div>
-          <label className="exp-for"><span>Sound</span>
-            <select className="text-input" value={sound} onChange={(e) => setSound(e.target.value as SoundId | "")} aria-label="Sound quality">
-              <option value="">{`As the quality: ${SOUNDS.find((s) => s.id === QUALITIES.find((q) => q.id === quality)?.audio)?.label}`}</option>
+          <label className="exp-for"><span>{t("Sound")}</span>
+            <select className="text-input" value={sound} onChange={(e) => setSound(e.target.value as SoundId | "")} aria-label={t("Sound quality")}>
+              <option value="">{t("As the quality: {label}", { label: SOUNDS.find((s) => s.id === QUALITIES.find((q) => q.id === quality)?.audio)?.label })}</option>
               {SOUNDS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select></label>
-          <p className="dim exp-note">The sound is its own choice, whatever the picture's size. A compressed copy is made from the film's sound mix itself, once; nothing here levels or squeezes the dialogue or music.</p>
+          <p className="dim exp-note">{t("The sound is its own choice, whatever the picture's size. A compressed copy is made from the film's sound mix itself, once; nothing here levels or squeezes the dialogue or music.")}</p>
         </div>}
 
-        {!progress && step === "extras" && <div role="tabpanel" aria-label="Extras">
+        {!progress && step === "extras" && <div role="tabpanel" aria-label={t("Extras")}>
           <CaptionsPanel dir={dir} />
           <OverlaysPanel dir={dir} />
           <FinishPanel dir={dir} />
           <label className="exp-phone"><input type="checkbox" checked={clean} onChange={(e) => setClean(e.target.checked)} />
-            <span><b>No text on the picture</b> <span className="dim">Leaves out titles, on-screen text and captions, for editing or translating elsewhere. The captions file (.srt) is still written.</span></span></label>
+            <span><b>{t("No text on the picture")}</b> <span className="dim">{t("Leaves out titles, on-screen text and captions, for editing or translating elsewhere. The captions file (.srt) is still written.")}</span></span></label>
           {preset !== "vertical" && <label className="exp-phone"><input type="checkbox" checked={phone} onChange={(e) => setPhone(e.target.checked)} />
-            <span><b>Also make a vertical copy for phones</b> <span className="dim">A separate 9:16 file for TikTok, Reels and Shorts, made after the film (not for a draft). Free: made on this computer.</span></span></label>}
+            <span><b>{t("Also make a vertical copy for phones")}</b> <span className="dim">{t("A separate 9:16 file for TikTok, Reels and Shorts, made after the film (not for a draft). Free: made on this computer.")}</span></span></label>}
         </div>}
 
 
         {progress && (
           <div style={{ marginTop: 18 }}>
-            <div className="dim">{progress.stage === "assembling" ? `Assembling ${progress.detail ?? ""}` : cap(progress.stage)}</div>
+            <div className="dim">{progress.stage === "assembling" ? t("Assembling {n}", { n: progress.detail ?? "" }) : cap(progress.stage)}</div>
             <div className="progress"><i style={{ width: `${Math.round(progress.p * 100)}%` }} /></div>
           </div>
         )}
         {result && (
           <div className="export-done">
-            <div className="status-ok"><I.Check size={16} /> Exported {result.draft ? "draft " : ""}— {result.width}×{result.height}, {result.fps} fps, {fmtTime(result.duration)}</div>
+            <div className="status-ok"><I.Check size={16} />{" "}{t("Exported")}{" "}{result.draft ? t("draft ") : ""}— {result.width}×{result.height}, {result.fps}{" "}{t("fps,")}{" "}{fmtTime(result.duration)}</div>
             <div className="dim" style={{ wordBreak: "break-all", marginTop: 6 }}>{result.path}</div>
             {!result.draft && (
               <div className="export-ready" role="status">
-                <b>Your film is ready.</b> <span className="dim">{fmtTime(result.duration)} at {result.width}×{result.height}.</span>
+                <b>{t("Your film is ready.")}</b> <span className="dim">{fmtTime(result.duration)}{" "}{t("at")}{" "}{result.width}×{result.height}.</span>
                 <div className="export-ready-row">
-                  <button className="btn primary" onClick={() => revealItemInDir(result.path)}>Show the film in its folder</button>
-                  {ran !== "vertical" && !extra && <button className="btn" disabled={extraBusy || !!progress} onClick={() => void makeVertical()}>{extraBusy ? "Making the vertical version…" : "Also make a vertical version for phones"}</button>}
+                  <button className="btn primary" onClick={() => revealItemInDir(result.path)}>{t("Show the film in its folder")}</button>
+                  {ran !== "vertical" && !extra && <button className="btn" disabled={extraBusy || !!progress} onClick={() => void makeVertical()}>{extraBusy ? t("Making the vertical version…") : t("Also make a vertical version for phones")}</button>}
                 </div>
-                {ran !== "vertical" && !extra && <p className="dim">A separate file for TikTok, Reels and Shorts, framed for a phone with captions kept clear of the bottom. The film above is not changed. Free: it is made on this computer.</p>}
+                {ran !== "vertical" && !extra && <p className="dim">{t("A separate file for TikTok, Reels and Shorts, framed for a phone with captions kept clear of the bottom. The film above is not changed. Free: it is made on this computer.")}</p>}
                 {extra && (
                   <div className="export-extra">
-                    <div className="status-ok"><I.Check size={16} /> The vertical version is ready — {extra.width}×{extra.height}, {fmtTime(extra.duration)}</div>
+                    <div className="status-ok"><I.Check size={16} />{" "}{t("The vertical version is ready —")}{" "}{extra.width}×{extra.height}, {fmtTime(extra.duration)}</div>
                     <div className="dim" style={{ wordBreak: "break-all" }}>{extra.path}</div>
-                    <button className="link" onClick={() => revealItemInDir(extra.path)}>Show the vertical version in its folder</button>
+                    <button className="link" onClick={() => revealItemInDir(extra.path)}>{t("Show the vertical version in its folder")}</button>
                   </div>)}
               </div>)}
-            {result.delivery && <div className="exp-made" role="status" aria-label="What was made">
-              <div className="status-ok"><I.Check size={14} /> {result.delivery.same_as_film ? `The ${result.delivery.quality} file is the film itself.` : `${result.delivery.quality} file made beside the film.`}</div>
-              <div className="dim">Read back from the file: {result.delivery.info.w}×{result.delivery.info.h}, {result.delivery.info.video ?? "no picture"}, {result.delivery.info.audio ?? "no sound"}{result.delivery.info.audio_hz ? ` ${result.delivery.info.audio_hz / 1000} kHz` : ""}, .{result.delivery.container}, {bytesWords(result.delivery.info.bytes)}{result.delivery.audio_from ? `; sound from ${result.delivery.audio_from}` : ""}.</div>
+            {result.delivery && <div className="exp-made" role="status" aria-label={t("What was made")}>
+              <div className="status-ok"><I.Check size={14} /> {result.delivery.same_as_film ? t("The {quality} file is the film itself.", { quality: result.delivery.quality }) : t("{quality} file made beside the film.", { quality: result.delivery.quality })}</div>
+              <div className="dim">{t("Read back from the file:")}{" "}{result.delivery.info.w}×{result.delivery.info.h}, {result.delivery.info.video ?? t("no picture")}, {result.delivery.info.audio ?? t("no sound")}{result.delivery.info.audio_hz ? ` ${result.delivery.info.audio_hz / 1000} kHz` : ""}, .{result.delivery.container}, {bytesWords(result.delivery.info.bytes)}{result.delivery.audio_from ? t("; sound from {audio_from}", { audio_from: result.delivery.audio_from }) : ""}.</div>
               {!result.delivery.same_as_film && <><div className="dim" style={{ wordBreak: "break-all" }}>{result.delivery.path}</div>
-                <button className="link" onClick={() => revealItemInDir(result.delivery!.path)}>Show the {result.delivery.quality} file in its folder</button></>}
+                <button className="link" onClick={() => revealItemInDir(result.delivery!.path)}>{t("Show the {quality} file in its folder", { quality: result.delivery.quality })}</button></>}
             </div>}
             {result.delivery_error && <div className="error-text">{result.delivery_error}</div>}
-            {result.loudness && <div className="dim" title="Integrated loudness of the whole film in LUFS, its loudness range in LU, and its highest peak">
-              Loudness {result.loudness.lufs} LUFS{result.loudness.true_peak_db != null ? `, peak ${result.loudness.true_peak_db} dB` : ""}.
-              {result.loudness.lufs > -11 ? " Louder than most streaming sites play (about -14 LUFS), so they will turn it down." : result.loudness.lufs < -20 ? " Quiet next to most films (streaming sites play at about -14 LUFS)." : " Close to what streaming sites play (about -14 LUFS)."}</div>}
+            {result.loudness && <div className="dim" title={t("Integrated loudness of the whole film in LUFS, its loudness range in LU, and its highest peak")}>
+              {t("Loudness")}{" "}{result.loudness.lufs}{" "}{t("LUFS")}{result.loudness.true_peak_db != null ? t(", peak {true_peak_db} dB", { true_peak_db: result.loudness.true_peak_db }) : ""}.
+              {result.loudness.lufs > -11 ? t(" Louder than most streaming sites play (about -14 LUFS), so they will turn it down.") : result.loudness.lufs < -20 ? t(" Quiet next to most films (streaming sites play at about -14 LUFS).") : t(" Close to what streaming sites play (about -14 LUFS).")}</div>}
             {result.check && <ExportChecked check={result.check} />}
-            {!!result.captions && <div className="dim">Captions drawn{result.subtitles ? <>; subtitles file written: <span style={{ wordBreak: "break-all" }}>{result.subtitles}</span></> : "."}</div>}
-            {!!result.overlays && <div className="dim">{result.overlays} on-screen text{result.overlays === 1 ? "" : "s"} drawn.</div>}
-            {result.overlay_error && <div className="error-text">On-screen text wasn't added: {result.overlay_error} The film itself is fine.</div>}
+            {!!result.captions && <div className="dim">{t("Captions drawn")}{result.subtitles ? <>{t("; subtitles file written:")}{" "}<span style={{ wordBreak: "break-all" }}>{result.subtitles}</span></> : "."}</div>}
+            {!!result.overlays && <div className="dim">{result.overlays}{" "}{t("on-screen text")}{result.overlays === 1 ? "" : "s"}{" "}{t("drawn.")}</div>}
+            {result.overlay_error && <div className="error-text">{t("On-screen text wasn't added: {overlay_error} The film itself is fine.", { overlay_error: result.overlay_error })}</div>}
             <div className="editor-send">
-              <span className="dim">Edit it further:</span>
-              <button className="btn sm" disabled={!!sending} onClick={() => toEditor("premiere")} title="Writes one import file: a bin with this film and its shots as timelines">
-                {sending === "premiere" ? "Preparing…" : "Send to Premiere Pro"}</button>
-              <button className="btn sm" disabled={!!sending} onClick={() => toEditor("resolve")} title="Writes one import file: a media pool with this film and its shots as timelines">
-                {sending === "resolve" ? "Preparing…" : "Send to DaVinci Resolve"}</button>
+              <span className="dim">{t("Edit it further:")}</span>
+              <button className="btn sm" disabled={!!sending} onClick={() => toEditor("premiere")} title={t("Writes one import file: a bin with this film and its shots as timelines")}>
+                {sending === "premiere" ? t("Preparing…") : t("Send to Premiere Pro")}</button>
+              <button className="btn sm" disabled={!!sending} onClick={() => toEditor("resolve")} title={t("Writes one import file: a media pool with this film and its shots as timelines")}>
+                {sending === "resolve" ? t("Preparing…") : t("Send to DaVinci Resolve")}</button>
             </div>
             {pkg && <div className="editor-done">
-              <div className="status-ok"><I.Check size={16} /> Import file for {pkg.app} is ready</div>
+              <div className="status-ok"><I.Check size={16} />{" "}{t("Import file for")}{" "}{pkg.app}{" "}{t("is ready")}</div>
               <div className="dim">{pkg.steps}</div>
-              <div className="dim">{pkg.sequences === 2 ? `Two timelines: the finished film, and ${pkg.shot_clips} shot${pkg.shot_clips === 1 ? "" : "s"} laid out to re-edit` : "One timeline: the finished film"}.
-                {pkg.missing.length > 0 ? ` ${pkg.missing.length} shot${pkg.missing.length === 1 ? " has" : "s have"} no take yet and ${pkg.missing.length === 1 ? "is" : "are"} left out of the shots timeline.` : ""}
-                {" "}The files are used where they are: keep them in place, or relink in {pkg.app} if you move them.</div>
-              <button className="link" onClick={() => revealItemInDir(pkg.path)}>Show the import file</button>
+              <div className="dim">{pkg.sequences === 2 ? t("Two timelines: the finished film, and {shot_clips} shot{n} laid out to re-edit", { shot_clips: pkg.shot_clips, n: pkg.shot_clips === 1 ? "" : "s" }) : t("One timeline: the finished film")}.
+                {pkg.missing.length > 0 ? t(" {n} shot{n2} no take yet and {n3} left out of the shots timeline.", { n: pkg.missing.length, n2: pkg.missing.length === 1 ? " has" : "s have", n3: pkg.missing.length === 1 ? "is" : "are" }) : ""}
+                {" "}{t("The files are used where they are: keep them in place, or relink in")}{" "}{pkg.app}{" "}{t("if you move them.")}</div>
+              <button className="link" onClick={() => revealItemInDir(pkg.path)}>{t("Show the import file")}</button>
             </div>}
           </div>
         )}
         {error && <div className="error-text">{error}</div>}
 
         <div className="sheet-actions exp-actions">
-          {!progress && !result && <div className="exp-will" role="status" aria-label="What the file will be">
-          <b>Will be:</b> {size.w}×{size.h}, 24 fps, {est.video}, {est.sound}, .{est.container}
-          {seconds ? <>, about {sizeWords(est.low)} to {sizeWords(est.high)}</> : null}.{" "}
-          <span className="dim">{est.sameAsFilm ? "The film itself, as it is made." : `The film is made as usual, and a ${qLabel} file is written beside it; nothing is replaced.`}</span>
+          {!progress && !result && <div className="exp-will" role="status" aria-label={t("What the file will be")}>
+          <b>{t("Will be:")}</b> {size.w}×{size.h}{t(", 24 fps,")}{" "}{est.video}, {est.sound}, .{est.container}
+          {seconds ? <>{t(", about")}{" "}{sizeWords(est.low)}{" "}{t("to")}{" "}{sizeWords(est.high)}</> : null}.{" "}
+          <span className="dim">{est.sameAsFilm ? t("The film itself, as it is made.") : t("The film is made as usual, and a {qLabel} file is written beside it; nothing is replaced.", { qLabel: qLabel })}</span>
         </div>}
-          {result && <button className="btn" onClick={() => revealItemInDir(result.path)}>Show in folder</button>}
-          <button className="btn primary" onClick={run} disabled={!!progress}>{progress ? "Exporting…" : result ? "Export again" : "Export video"}</button>
+          {result && <button className="btn" onClick={() => revealItemInDir(result.path)}>{t("Show in folder")}</button>}
+          <button className="btn primary" onClick={run} disabled={!!progress}>{progress ? t("Exporting…") : result ? t("Export again") : t("Export video")}</button>
         </div>
     </Sheet>
   );
@@ -255,11 +256,11 @@ export const platformNote = (id: string): string => {
 /** What reading the finished film back found. Faults first; a clean film says so in one line. */
 function ExportChecked({ check }: { check: NonNullable<ExportResult["check"]> }) {
   const fix = check.findings.filter((f) => f.level === "fix"), look = check.findings.filter((f) => f.level === "look"), note = check.findings.filter((f) => f.level === "note");
-  if (check.ok === null) return <div className="dim">{note[0]?.what ?? "The finished film could not be checked."}</div>;
+  if (check.ok === null) return <div className="dim">{note[0]?.what ?? t("The finished film could not be checked.")}</div>;
   return (
     <div className="export-check" role={fix.length ? "alert" : "status"}>
-      {!fix.length && !look.length ? <div className="status-ok"><I.Check size={14} /> Checked the finished film: the picture{check.has_sound ? " and sound are" : " is"} the length they should be{check.frames ? ` (${check.frames} frames)` : ""}, with nothing black or frozen.</div>
-        : <div className={fix.length ? "error-text" : "dim"}><b>{fix.length ? "The finished film has a fault:" : "Worth a look in the finished film:"}</b></div>}
+      {!fix.length && !look.length ? <div className="status-ok"><I.Check size={14} />{" "}{t("Checked the finished film: the picture")}{check.has_sound ? t(" and sound are") : t(" is")}{" "}{t("the length they should be")}{check.frames ? t(" ({frames} frames)", { frames: check.frames }) : ""}{t(", with nothing black or frozen.")}</div>
+        : <div className={fix.length ? "error-text" : "dim"}><b>{fix.length ? t("The finished film has a fault:") : t("Worth a look in the finished film:")}</b></div>}
       {[...fix, ...look].map((f, i) => <div key={i} className={f.level === "fix" ? "error-text" : "dim"}>{f.what}</div>)}
       {note.map((f, i) => <div key={`n${i}`} className="dim">{f.what}</div>)}
     </div>

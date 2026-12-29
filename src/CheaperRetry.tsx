@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { api, errorText, type Job } from "./api";
 import { ask } from "./ask";
@@ -37,19 +38,19 @@ export function CheaperRetry({ dir, job, onJobs }: { dir: string; job: Job; onJo
   };
   return (
     <div className="cr">
-      {!open && <button className="btn ghost small" onClick={load} title="See cheaper models that FilmCrafter has proved with a real render. Free: nothing is sent until you confirm.">Try a cheaper model…</button>}
+      {!open && <button className="btn ghost small" onClick={load} title={t("See cheaper models that FilmCrafter has proved with a real render. Free: nothing is sent until you confirm.")}>{t("Try a cheaper model…")}</button>}
       {open && <div className="cr-box">
-        {busy && !opts && <span className="dim"><span className="spin sm" /> Looking at the prices…</span>}
+        {busy && !opts && <span className="dim"><span className="spin sm" />{" "}{t("Looking at the prices…")}</span>}
         {opts && !opts.can && <p className="dim">{opts.reason}</p>}
         {opts?.can && <>
-          <p className="dim">{opts.original_usd != null ? `The failed model costs about ${usd(opts.original_usd)}. ` : ""}These are proved with a real render here.</p>
+          <p className="dim">{opts.original_usd != null ? t("The failed model costs about {n}. ", { n: usd(opts.original_usd) }) : ""}{t("These are proved with a real render here.")}</p>
           <ul className="cr-list">{opts.options.map((o) => (
             <li key={o.provider + o.model}>
               <span><b>{optionLine(o)}</b>{o.strength && <span className="dim"> — {o.strength}</span>}</span>
-              <button className="btn small" disabled={busy} onClick={() => send(o)}>Use this</button>
+              <button className="btn small" disabled={busy} onClick={() => send(o)}>{t("Use this")}</button>
             </li>))}</ul></>}
         {err && <p className="error-text" role="alert">{err}</p>}
-        <button className="link" onClick={() => setOpen(false)}>Close</button>
+        <button className="link" onClick={() => setOpen(false)}>{t("Close")}</button>
       </div>}
     </div>
   );

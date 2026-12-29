@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
@@ -55,7 +56,7 @@ export default function App() {
     if (isProducerPackage(dir)) { setError(LEGACY); return; }
     try {
       if (/\.(filmpack|pulse)$/i.test(dir)) {   // a film in one file (.filmpack, or .pulse from an earlier version): unpack it into the projects folder first, then open what came out
-        setToast("Unpacking the project…");
+        setToast(tr("Unpacking the project…"));
         dir = await api.openPulse(dir);
         setToast("");
       }
@@ -98,24 +99,24 @@ export default function App() {
           case "settings": setSettings(true); break;
           case "help": setHelp(true); break;
           case "save":
-            if (current) { await api.saveProject(current.dir); await api.backups(current.dir, "backup", "saved").catch(() => {}); say("Saved"); }
-            else if (filmDir) say("Your film is saved as you work.");
-            else say("Open a film to save it.");
+            if (current) { await api.saveProject(current.dir); await api.backups(current.dir, "backup", "saved").catch(() => {}); say(tr("Saved")); }
+            else if (filmDir) say(tr("Your film is saved as you work."));
+            else say(tr("Open a film to save it."));
             break;
           case "save_pulse": {
-            if (!filmDir) { say("Open a film first."); break; }
+            if (!filmDir) { say(tr("Open a film first.")); break; }
             const name = filmDir.split(/[\/]/).filter(Boolean).pop() ?? "Film";
             const dest = await saveDialog({ defaultPath: `${name}.filmpack`, filters: [{ name: "FilmCrafter film in one file", extensions: ["filmpack"] }] });
             if (dest) {
-              setToast("Packing the film into one file…");
+              setToast(tr("Packing the film into one file…"));
               const r = await api.packFilm(filmDir, dest);
               setToast("");
-              say(`Saved ${r.files} files as one film file (${(r.bytes / 1e6).toFixed(0)} MB)`);
+              say(tr("Saved {files} files as one film file ({n} MB)", { files: r.files, n: (r.bytes / 1e6).toFixed(0) }));
               await revealItemInDir(r.path).catch(() => {});
             }
             break;
           }
-          case "backups": if (current || filmDir) setRestoring(true); else say("Open a film first."); break;
+          case "backups": if (current || filmDir) setRestoring(true); else say(tr("Open a film first.")); break;
           case "reveal": if (current) await revealItemInDir(current.doc ?? current.dir); else if (filmDir) await revealItemInDir(filmDir); break;
           case "close": setView({ name: "home" }); break;
           default: window.dispatchEvent(new CustomEvent("pf-menu", { detail: id })); // screen-level items: Export, Simple and Director mode, the inspector, the Director's command
@@ -150,7 +151,7 @@ export default function App() {
       {settings && <Settings onClose={() => setSettings(false)} onHelp={() => { setSettings(false); setHelp(true); }} />}
       {help && <HelpSheet onClose={() => setHelp(false)} />}
       {restoring && (current || filmDir) && <BackupsSheet dir={current?.dir ?? null} filmDir={filmDir} onClose={() => setRestoring(false)}
-                                             onRestored={() => { setRestoring(false); if (current) openProject(current.dir); else if (filmDir) window.location.reload(); say("Restored. The state before is kept as a backup."); }} />}
+                                             onRestored={() => { setRestoring(false); if (current) openProject(current.dir); else if (filmDir) window.location.reload(); say(tr("Restored. The state before is kept as a backup.")); }} />}
       {error && <div className="toast glass" role="alert"><div className="t" style={{ color: "var(--error)" }}>{t("Could not open")}</div>
         <div className="s">{error}</div><div className="toast-acts"><button className="btn ghost" onClick={() => setError("")}>{t("Dismiss")}</button>
         <button className="btn primary" onClick={() => { setError(""); void chooseProject(); }}>{t("Open another…")}</button></div></div>}

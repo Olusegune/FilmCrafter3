@@ -1,11 +1,12 @@
+import { t } from "./i18n";
 import type { ProductionMode } from "./api";
 
 export const DEFAULT_PRODUCTION: ProductionMode = { mode: "full", screen: "green", framing: "full", light: "front", angle: "eye", movement: "still" };
 
 export const MODE_WORDS: Record<ProductionMode["mode"], { label: string; blurb: string }> = {
-  full: { label: "Full scene", blurb: "The picture is made with the people and the place together, as always." },
-  green_screen: { label: "Green screen", blurb: "The subject is asked for against a flat, evenly lit screen, and the place is left out. Check the plate, key it in the Cutout studio, and put it on a background." },
-  transparent: { label: "Transparent", blurb: "The picture models here do not make transparency themselves, so this asks for a flat screen too and the Cutout studio turns it into a transparent cutout." },
+  full: { label: t("Full scene"), blurb: t("The picture is made with the people and the place together, as always.") },
+  green_screen: { label: t("Green screen"), blurb: t("The subject is asked for against a flat, evenly lit screen, and the place is left out. Check the plate, key it in the Cutout studio, and put it on a background.") },
+  transparent: { label: t("Transparent"), blurb: t("The picture models here do not make transparency themselves, so this asks for a flat screen too and the Cutout studio turns it into a transparent cutout.") },
 };
 
 const FRAMING: [string, string][] = [["full", "Full body"], ["half", "Waist up"], ["close", "Head and shoulders"], ["prop", "An object alone"]];
@@ -26,17 +27,17 @@ export function ProductionModePicker({ value, onChange, locked }: { value?: Prod
   const sel = (label: string, key: "framing" | "light" | "angle" | "movement", list: [string, string][]) => (
     <label className="field"><span>{label}</span><select className="text-input" aria-label={label} value={p[key]} disabled={locked} onChange={(e) => set({ [key]: e.target.value })}>{list.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>);
   return (
-    <section className="sl-production" aria-label="How this shot is made">
-      <label className="field"><span>How this shot is made <span className="dim">production mode</span></span>
-        <select className="text-input" aria-label="Production mode" value={p.mode} disabled={locked} onChange={(e) => set({ mode: e.target.value as ProductionMode["mode"] })}>
+    <section className="sl-production" aria-label={t("How this shot is made")}>
+      <label className="field"><span>{t("How this shot is made")}{" "}<span className="dim">{t("production mode")}</span></span>
+        <select className="text-input" aria-label={t("Production mode")} value={p.mode} disabled={locked} onChange={(e) => set({ mode: e.target.value as ProductionMode["mode"] })}>
           {(Object.keys(MODE_WORDS) as ProductionMode["mode"][]).map((k) => <option key={k} value={k}>{MODE_WORDS[k].label}</option>)}
-          <option value="layered" disabled>Layered scene (not built yet)</option></select></label>
+          <option value="layered" disabled>{t("Layered scene (not built yet)")}</option></select></label>
       <p className="dim" role="status">{modeSentence(p)}</p>
       {p.mode !== "full" && <>
         <div className="cw-grid2">
-          <label className="field"><span>Screen colour</span><select className="text-input" aria-label="Screen colour" value={p.screen} disabled={locked} onChange={(e) => set({ screen: e.target.value as "green" | "blue" })}><option value="green">Green</option><option value="blue">Blue</option></select></label>
+          <label className="field"><span>{t("Screen colour")}</span><select className="text-input" aria-label={t("Screen colour")} value={p.screen} disabled={locked} onChange={(e) => set({ screen: e.target.value as "green" | "blue" })}><option value="green">{t("Green")}</option><option value="blue">{t("Blue")}</option></select></label>
           {sel("Framing of the subject", "framing", FRAMING)}{sel("Light on the subject", "light", LIGHT)}{sel("Camera angle", "angle", ANGLE)}{sel("What the subject does", "movement", MOVE)}</div>
-        <p className="dim sm-note">A generated screen is rarely perfectly even. When the picture is made, bring it into the Cutout studio (rail, More, Cutouts) and check the screen before keying.</p></>}
+        <p className="dim sm-note">{t("A generated screen is rarely perfectly even. When the picture is made, bring it into the Cutout studio (rail, More, Cutouts) and check the screen before keying.")}</p></>}
     </section>
   );
 }

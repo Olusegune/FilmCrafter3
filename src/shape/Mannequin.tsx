@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useMemo } from 'react'
 import { createProfile, schematic, type ProportionProfile, type Schematic, type SchematicShape } from './proportions'
 
@@ -123,7 +124,7 @@ export function Mannequin({ profile, annotate = false, compare = false }: Props)
   const hipY = torso ? torso.y + (torso.h ?? 0) : 0
 
   return (
-    <svg className="prop-svg" viewBox={`0 0 ${WIDTH} ${viewH}`} role="img" aria-label="Schematic preview of the target proportions" data-testid="schematic">
+    <svg className="prop-svg" viewBox={`0 0 ${WIDTH} ${viewH}`} role="img" aria-label={t("Schematic preview of the target proportions")} data-testid="schematic">
       <defs>
         <linearGradient id="mq-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8fb0ff" /><stop offset="1" stopColor="#5b6fd6" /></linearGradient>
         <linearGradient id="mq-limb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={viewH}><stop offset="0" stopColor="#9db8ff" /><stop offset="1" stopColor="#6f86e6" /></linearGradient>
@@ -133,7 +134,7 @@ export function Mannequin({ profile, annotate = false, compare = false }: Props)
         {annotate && (
           <g className="prop-ruler" aria-hidden="true">
             {Array.from({ length: marks + 1 }, (_, i) => <g key={i}><line x1={22} x2={WIDTH - 20} y1={top + i * unit} y2={top + i * unit} /><text x={8} y={top + i * unit + 3}>{i}</text></g>)}
-            <text className="prop-ruler-title" x={8} y={top - 6}>Head units</text>
+            <text className="prop-ruler-title" x={8} y={top - 6}>{t("Head units")}</text>
           </g>
         )}
         {floor && <ellipse className="prop-ground" cx={CX_SHIFT + 150} cy={floorY + 1} rx={96} ry={7} fill="url(#mq-ground)" />}
@@ -142,20 +143,20 @@ export function Mannequin({ profile, annotate = false, compare = false }: Props)
         {annotate && torso && (
           <g className="prop-notes">
             {Math.abs(floorY - v('heightInHeads') * unit - top) > 1 && (
-              <g className="prop-target-line" aria-label="Target total height">
+              <g className="prop-target-line" aria-label={t("Target total height")}>
                 <line x1={44} x2={WIDTH - 20} y1={floorY - v('heightInHeads') * unit} y2={floorY - v('heightInHeads') * unit} />
-                <text x={WIDTH - 20} y={floorY - v('heightInHeads') * unit - 3} textAnchor="end">Target {v('heightInHeads')} heads: the parts do not add up to it</text>
+                <text x={WIDTH - 20} y={floorY - v('heightInHeads') * unit - 3} textAnchor="end">{t("Target")}{" "}{v('heightInHeads')}{" "}{t("heads: the parts do not add up to it")}</text>
               </g>
             )}
             <Bracket x1={44} y1={top} x2={44} y2={floorY} />
-            <text x={50} y={(top + floorY) / 2 - 4}>Total</text>
-            <text x={50} y={(top + floorY) / 2 + 8}>{v('heightInHeads')} heads</text>
-            {hand && <><Bracket x1={right} y1={torso.y} x2={right} y2={hand.y2 ?? torso.y} /><text x={right + 7} y={(torso.y + (hand.y2 ?? torso.y)) / 2 - 2}>Arm</text><text x={right + 7} y={(torso.y + (hand.y2 ?? torso.y)) / 2 + 10}>{v('armLength')} heads</text></>}
+            <text x={50} y={(top + floorY) / 2 - 4}>{t("Total")}</text>
+            <text x={50} y={(top + floorY) / 2 + 8}>{v('heightInHeads')}{" "}{t("heads")}</text>
+            {hand && <><Bracket x1={right} y1={torso.y} x2={right} y2={hand.y2 ?? torso.y} /><text x={right + 7} y={(torso.y + (hand.y2 ?? torso.y)) / 2 - 2}>{t("Arm")}</text><text x={right + 7} y={(torso.y + (hand.y2 ?? torso.y)) / 2 + 10}>{v('armLength')}{" "}{t("heads")}</text></>}
             <Bracket x1={right} y1={hipY} x2={right} y2={floorY} />
-            <text x={right + 7} y={(hipY + floorY) / 2 - 2}>Leg</text>
-            <text x={right + 7} y={(hipY + floorY) / 2 + 10}>{v('legLength')} heads</text>
+            <text x={right + 7} y={(hipY + floorY) / 2 - 2}>{t("Leg")}</text>
+            <text x={right + 7} y={(hipY + floorY) / 2 + 10}>{v('legLength')}{" "}{t("heads")}</text>
             <Bracket x1={CX_SHIFT + torso.x} y1={torso.y - 9} x2={CX_SHIFT + torso.x + (torso.w ?? 0)} y2={torso.y - 9} />
-            <text className="prop-note-top" x={CX_SHIFT + torso.x + (torso.w ?? 0) + 6} y={torso.y - 5}>{v('shoulderWidth')} head widths</text>
+            <text className="prop-note-top" x={CX_SHIFT + torso.x + (torso.w ?? 0) + 6} y={torso.y - 5}>{v('shoulderWidth')}{" "}{t("head widths")}</text>
           </g>
         )}
         {floor && <line className="prop-floor" x1={22} x2={WIDTH - 20} y1={floorY} y2={floorY} />}

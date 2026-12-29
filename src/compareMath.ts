@@ -1,4 +1,5 @@
 /** The sums behind comparing two takes side by side: one clock for both videos, one frame at a time, and the facts that differ. Pure, so it can be tested without a video. */
+import { t as tr } from "./i18n";
 import type { Version } from "./api";
 
 export const FRAME_FPS = 24;                    // a step is one frame of a typical 24 fps take
@@ -31,10 +32,10 @@ const cost = (v: Version) => (v.cost == null ? "not known" : `${v.cost} ${v.cost
 /** What differs between two takes: model, length, price. Each row says whether the two sides disagree, and the price row says which was cheaper when both are in the same unit. */
 export function compareFacts(a: Version, b: Version, lenA: number | null, lenB: number | null): Fact[] {
   const rows: Fact[] = [
-    { label: "Model", a: `${a.provider}: ${modelName(a.model)}`, b: `${b.provider}: ${modelName(b.model)}`, differs: a.provider !== b.provider || a.model !== b.model },
-    { label: "Length", a: secs(lenA), b: secs(lenB), differs: lenA != null && lenB != null && Math.abs(lenA - lenB) > 0.05 },
+    { label: tr("Model"), a: `${a.provider}: ${modelName(a.model)}`, b: `${b.provider}: ${modelName(b.model)}`, differs: a.provider !== b.provider || a.model !== b.model },
+    { label: tr("Length"), a: secs(lenA), b: secs(lenB), differs: lenA != null && lenB != null && Math.abs(lenA - lenB) > 0.05 },
   ];
-  const price: Fact = { label: "Price", a: cost(a), b: cost(b), differs: a.cost !== b.cost || a.cost_unit !== b.cost_unit };
+  const price: Fact = { label: tr("Price"), a: cost(a), b: cost(b), differs: a.cost !== b.cost || a.cost_unit !== b.cost_unit };
   if (a.cost != null && b.cost != null && a.cost_unit === b.cost_unit && a.cost !== b.cost) price.note = a.cost < b.cost ? "Left cost less" : "Right cost less";
   rows.push(price);
   return rows;

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, type BoardShot, type Estimate } from "./api";
 import { PanelHead } from "./Dock";
@@ -24,24 +25,24 @@ export function UpgradePanel({ dir, shot, open, onDone }: { dir: string; shot?: 
   };
   const send = async () => {
     if (!pick) return;
-    setBusy("Sending…"); setErr("");
+    setBusy(t("Sending…")); setErr("");
     try { await api.queueRender(dir, [shot.id], pick.provider, pick.model, {}); setPick(null); onDone(); }
     catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
   const price = (r: Row) => listPrice(r.price_usd);
   return (
     <details className={`panel upgrade ${open ? "hl" : ""}`} open={open || undefined}>
-      <summary><PanelHead icon={<I.Layers size={18} />} title="Quality ladder" tag="Re-render on a better model" tone="free" right={<I.Chevron size={16} />} /></summary>
-      <p className="dim">Now using {current}. Re-render from the same keyframe on any proven model; the new take becomes a version you can compare. The prices in the list are for a typical 5-second shot so the models can be compared; pick one to see the price of this shot ({shotLength(shot.start, shot.end)}).</p>
+      <summary><PanelHead icon={<I.Layers size={18} />} title={t("Quality ladder")} tag="Re-render on a better model" tone="free" right={<I.Chevron size={16} />} /></summary>
+      <p className="dim">{t("Now using")}{" "}{current}{t(". Re-render from the same keyframe on any proven model; the new take becomes a version you can compare. The prices in the list are for a typical 5-second shot so the models can be compared; pick one to see the price of this shot (")}{shotLength(shot.start, shot.end)}).</p>
       <div className="up-list">{rows.map((r) => (
         <button key={r.provider + r.model} className={`mp-row ${pick === r ? "on" : ""}`} onClick={() => choose(r)}>
           <span className="mp-name">{r.label} <span className="dim">· {r.provider}</span></span><span className="mp-price">{price(r)}</span><span />
         </button>))}</div>
       {pick && <div className="sup-confirm" style={{ marginTop: 8, flexWrap: "wrap" }}>
-        <span style={{ flex: "1 1 100%" }}>{pick.label} on {pick.provider}, this shot ({shotLength(shot.start, shot.end)}): <b>{shotPrice(est, price(pick))}</b></span>
+        <span style={{ flex: "1 1 100%" }}>{pick.label}{" "}{t("on")}{" "}{pick.provider}{t(", this shot (")}{shotLength(shot.start, shot.end)}): <b>{shotPrice(est, price(pick))}</b></span>
         {est?.basis && <span className="dim" style={{ flex: "1 1 100%", fontSize: 12 }}>{est.basis}</span>}
-        <button className="btn primary small" onClick={send} disabled={!!busy}>{busy || "Render"}</button>
-        <button className="btn ghost small" onClick={() => setPick(null)}>Cancel</button></div>}
+        <button className="btn primary small" onClick={send} disabled={!!busy}>{busy || t("Render")}</button>
+        <button className="btn ghost small" onClick={() => setPick(null)}>{t("Cancel")}</button></div>}
       {err && <div className="error-text">{err}</div>}
     </details>
   );

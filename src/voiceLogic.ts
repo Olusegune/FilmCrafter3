@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { VoiceMatch, VoiceShot, VoiceStatus } from "./api";
 
 export const AUDIO = ["wav", "mp3", "m4a", "flac", "aac", "ogg"];
@@ -5,7 +6,7 @@ export const FILTERS = [{ name: "Recordings", extensions: AUDIO }];
 
 /** What a row of the match table will do, in words. */
 export const MATCH_WORDS: Record<VoiceMatch["status"], string> = {
-  ok: "Ready", replace: "Replaces the recording now there", ambiguous: "Who is this?", no_shot: "Which shot?", no_speaker: "Who is speaking?",
+  ok: t("Ready"), replace: "Replaces the recording now there", ambiguous: "Who is this?", no_shot: "Which shot?", no_speaker: "Who is speaking?",
   not_in_shot: "Not in this shot", duplicate: "Already in this batch", bad_file: "Can't use this file",
 };
 /** A row the person can confirm as it stands. */

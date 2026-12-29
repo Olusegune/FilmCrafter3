@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type BibleView, type RefItem, type RefKind } from "./api";
@@ -50,7 +51,7 @@ export function RefEditor({ dir, filmDir, item, kinds, onDone, onChanged }: { di
   const addBible = async () => {
     const f = await open({ multiple: true, filters: PICTURES });
     const list = typeof f === "string" ? [f] : Array.isArray(f) ? f : [];
-    for (const file of list) await bibleOp("add_media", { file, label: "Reference", media_kind: (entry?.media.length ?? 0) || list.indexOf(file) ? "reference" : "master" });
+    for (const file of list) await bibleOp("add_media", { file, label: t("Reference"), media_kind: (entry?.media.length ?? 0) || list.indexOf(file) ? "reference" : "master" });
   };
   const importOne = async (p: string) => (await api.importReference(dir, p)).ref.replace(/^project:/, "");
   const replaceLib = async (i: number) => {
@@ -82,28 +83,28 @@ export function RefEditor({ dir, filmDir, item, kinds, onDone, onChanged }: { di
     </li>);
 
   return (
-    <div className="ref-editor" role="group" aria-label={`Edit ${item.name}`}>
-      {fromBible && <p className="why">This one comes from <b>Cast &amp; World</b>, so your changes are made there and last. Pictures you replace or take off stay in the project folder.</p>}
-      <label className="field"><span>Name</span><input className="text-input" value={name} onChange={(e) => setName(e.target.value)} disabled={busy} /></label>
-      {!fromBible && <label className="field"><span>Kind</span><select className="text-input" value={kind} onChange={(e) => setKind(e.target.value as RefKind)} disabled={busy}>{kinds.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>}
-      <label className="field"><span>{fromBible ? (bk === "character" ? "What she, he or it looks like" : bk === "environment" ? "What the place is" : "Notes") : "Notes (sent with the reference)"}</span>
+    <div className="ref-editor" role="group" aria-label={t("Edit {name}", { name: item.name })}>
+      {fromBible && <p className="why">{t("This one comes from")}{" "}<b>{t("Cast & World")}</b>{t(", so your changes are made there and last. Pictures you replace or take off stay in the project folder.")}</p>}
+      <label className="field"><span>{t("Name")}</span><input className="text-input" value={name} onChange={(e) => setName(e.target.value)} disabled={busy} /></label>
+      {!fromBible && <label className="field"><span>{t("Kind")}</span><select className="text-input" value={kind} onChange={(e) => setKind(e.target.value as RefKind)} disabled={busy}>{kinds.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</select></label>}
+      <label className="field"><span>{fromBible ? (bk === "character" ? t("What she, he or it looks like") : bk === "environment" ? t("What the place is") : t("Notes")) : t("Notes (sent with the reference)")}</span>
         <textarea className="text-input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={busy} /></label>
-      <h4>{fromBible ? "Pictures" : "Files"}</h4>
+      <h4>{fromBible ? t("Pictures") : t("Files")}</h4>
       <ul className="re-files">
         {fromBible && entry && entry.media.map((m) => pictureRow(`${filmDir}/${m.path}`, m.path.split("/").pop() ?? m.path, <>
-          <button className="btn ghost sm" disabled={busy} onClick={() => void replaceBible(m.path)} title="Choose another picture to take its place">Replace…</button>
-          <button className="btn ghost sm" disabled={busy} onClick={() => void bibleOp("remove_media", { path: m.path })} title="Take it off (the file stays in the project folder)">Remove</button></>,
-          <select className="text-input re-kind" aria-label="What this picture shows" value={m.kind} disabled={busy} onChange={(e) => void bibleOp("update_media", { path: m.path, media_kind: e.target.value })}>
-            {(mediaKinds.length ? mediaKinds : [m.kind]).map((k) => <option key={k} value={k}>{k === "master" ? "Master sheet" : k}</option>)}</select>))}
+          <button className="btn ghost sm" disabled={busy} onClick={() => void replaceBible(m.path)} title={t("Choose another picture to take its place")}>{t("Replace…")}</button>
+          <button className="btn ghost sm" disabled={busy} onClick={() => void bibleOp("remove_media", { path: m.path })} title={t("Take it off (the file stays in the project folder)")}>{t("Remove")}</button></>,
+          <select className="text-input re-kind" aria-label={t("What this picture shows")} value={m.kind} disabled={busy} onChange={(e) => void bibleOp("update_media", { path: m.path, media_kind: e.target.value })}>
+            {(mediaKinds.length ? mediaKinds : [m.kind]).map((k) => <option key={k} value={k}>{k === "master" ? t("Master sheet") : k}</option>)}</select>))}
         {!fromBible && files.map((f, i) => pictureRow(`${dir}/${f}`, f.split("/").pop() ?? f, <>
-          <button className="btn ghost sm" disabled={busy} onClick={() => void replaceLib(i)} title="Choose another file to take its place">Replace…</button>
-          <button className="btn ghost sm" disabled={busy} onClick={() => setFiles((l) => l.filter((_, k) => k !== i))} title="Take it off (the file stays in the project folder)">Remove</button></>))}
+          <button className="btn ghost sm" disabled={busy} onClick={() => void replaceLib(i)} title={t("Choose another file to take its place")}>{t("Replace…")}</button>
+          <button className="btn ghost sm" disabled={busy} onClick={() => setFiles((l) => l.filter((_, k) => k !== i))} title={t("Take it off (the file stays in the project folder)")}>{t("Remove")}</button></>))}
       </ul>
-      {((fromBible && entry && entry.media.length === 0) || (!fromBible && files.length === 0)) && <p className="dim">No pictures yet.</p>}
-      <button className="btn ghost sm" disabled={busy} onClick={() => void (fromBible ? addBible() : addLib())}>+ Add pictures…</button>
+      {((fromBible && entry && entry.media.length === 0) || (!fromBible && files.length === 0)) && <p className="dim">{t("No pictures yet.")}</p>}
+      <button className="btn ghost sm" disabled={busy} onClick={() => void (fromBible ? addBible() : addLib())}>{t("+ Add pictures…")}</button>
       {err && <p className="error-text" role="alert">{err}</p>}
-      <div className="sheet-actions"><button className="btn ghost" disabled={busy} onClick={onDone}>{fromBible ? "Close" : "Cancel"}</button>
-        <button className="btn primary" disabled={busy || !name.trim()} onClick={() => void save()}>{busy ? "Working…" : fromBible ? "Save changes" : "Save"}</button></div>
+      <div className="sheet-actions"><button className="btn ghost" disabled={busy} onClick={onDone}>{fromBible ? t("Close") : t("Cancel")}</button>
+        <button className="btn primary" disabled={busy || !name.trim()} onClick={() => void save()}>{busy ? t("Working…") : fromBible ? t("Save changes") : t("Save")}</button></div>
     </div>
   );
 }

@@ -66,7 +66,7 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
         const story = p.paths.find(isStoryFile);
         if (proj) onOpen(proj);
         else if (story) onNewFilm({ file: story });
-        else setHint("Drop a screenplay (Fountain, text, Markdown, PDF or Word), or a FilmCrafter project.");
+        else setHint(t("Drop a screenplay (Fountain, text, Markdown, PDF or Word), or a FilmCrafter project."));
       }
     });
     return () => { un.then((f) => f()); };
@@ -86,7 +86,7 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
   return (
     <div className="home hm">
       <div className="home-top">
-        <div className="wordmark"><Mark size={24} /> FilmCrafter</div>
+        <div className="wordmark"><Mark size={24} />{" "}{t("FilmCrafter")}</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <UpdatePill />
           <button className="btn ghost" onClick={onHelp} title={t("The user guide (F1)")}>{t("Documentation")}</button>

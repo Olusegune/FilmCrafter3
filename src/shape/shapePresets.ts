@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { controlIds, controlSpecs, setControl, setLinked, specFor, stackedOf, type ControlId, type ControlValue, type ProportionProfile } from './proportions'
 
 /**
@@ -91,14 +92,14 @@ export const groupLabel: Record<PresetGroup, string> = { whole: 'Whole body', pa
 /** A character type: several presets at once. Each one can still be taken off on its own afterwards. */
 export interface Recipe { id: string; label: string; hint: string; traits: ReadonlyArray<readonly [string, Level]>; iconSubject: string }
 export const recipes: ReadonlyArray<Recipe> = [
-  { id: 'cartoon-villain', label: 'Cartoon villain', hint: 'Big head, long thin limbs, pointed chin, big ears.', traits: [['big-head', 2], ['long-arms', 2], ['pointed-chin', 2], ['big-ears', 2], ['long-nose', 2]], iconSubject: 'a cartoon villain: big head, long thin arms, pointed chin, big ears, long nose' },
-  { id: 'brute', label: 'Brute', hint: 'Huge shoulders and hands, small head, heavy brow.', traits: [['stocky', 2], ['broad-shoulders', 3], ['huge-hands', 2], ['no-neck', 2], ['heavy-brow', 2], ['strong-jaw', 2]], iconSubject: 'a brute: enormous shoulders, huge hands, small head sunk in shoulders, heavy brow' },
-  { id: 'imp', label: 'Imp', hint: 'Small, big-headed, big pointed ears and eyes.', traits: [['child', 2], ['pointed-ears', 3], ['huge-eyes', 2], ['long-nose', 1], ['thin-lips', 1]], iconSubject: 'an imp: small body, big head, huge pointed ears and big eyes' },
-  { id: 'gentle-giant', label: 'Gentle giant', hint: 'Towering, heavy, round face, small eyes.', traits: [['giant', 2], ['heavy', 1], ['round-face', 2], ['small-eyes', 1], ['full-lips', 1]], iconSubject: 'a gentle giant: towering, heavy-set, round soft face' },
-  { id: 'model', label: 'Runway model', hint: 'Very tall, long neck and legs, high cheekbones.', traits: [['fashion', 3], ['long-neck', 2], ['high-cheekbones', 2], ['narrow-hips', 1]], iconSubject: 'a runway model: extremely tall and slender, long neck, long legs, high cheekbones' },
-  { id: 'sidekick', label: 'Sidekick', hint: 'Short and round with a big friendly face.', traits: [['stocky', 1], ['big-head', 1], ['round-face', 2], ['huge-eyes', 1], ['big-feet', 2]], iconSubject: 'a sidekick: short, round, big friendly face, big feet' },
-  { id: 'noir-thin', label: 'Gaunt noir', hint: 'Tall, thin, narrow shoulders, long face, heavy brow.', traits: [['wiry', 3], ['narrow-shoulders', 2], ['long-face', 2], ['heavy-brow', 1], ['long-neck', 1]], iconSubject: 'a gaunt noir figure: very tall and thin, narrow shoulders, long face, heavy brow' },
-  { id: 'elder', label: 'Elder', hint: 'Stooped, thin, long nose and ears, small hands.', traits: [['wiry', 1], ['short-torso', 1], ['long-nose', 2], ['big-ears', 1], ['thin-lips', 2], ['narrow-shoulders', 1]], iconSubject: 'an elder: thin, slightly stooped, long nose, big ears' },
+  { id: 'cartoon-villain', label: tr("Cartoon villain"), hint: tr("Big head, long thin limbs, pointed chin, big ears."), traits: [['big-head', 2], ['long-arms', 2], ['pointed-chin', 2], ['big-ears', 2], ['long-nose', 2]], iconSubject: 'a cartoon villain: big head, long thin arms, pointed chin, big ears, long nose' },
+  { id: 'brute', label: tr("Brute"), hint: tr("Huge shoulders and hands, small head, heavy brow."), traits: [['stocky', 2], ['broad-shoulders', 3], ['huge-hands', 2], ['no-neck', 2], ['heavy-brow', 2], ['strong-jaw', 2]], iconSubject: 'a brute: enormous shoulders, huge hands, small head sunk in shoulders, heavy brow' },
+  { id: 'imp', label: tr("Imp"), hint: tr("Small, big-headed, big pointed ears and eyes."), traits: [['child', 2], ['pointed-ears', 3], ['huge-eyes', 2], ['long-nose', 1], ['thin-lips', 1]], iconSubject: 'an imp: small body, big head, huge pointed ears and big eyes' },
+  { id: 'gentle-giant', label: tr("Gentle giant"), hint: tr("Towering, heavy, round face, small eyes."), traits: [['giant', 2], ['heavy', 1], ['round-face', 2], ['small-eyes', 1], ['full-lips', 1]], iconSubject: 'a gentle giant: towering, heavy-set, round soft face' },
+  { id: 'model', label: tr("Runway model"), hint: tr("Very tall, long neck and legs, high cheekbones."), traits: [['fashion', 3], ['long-neck', 2], ['high-cheekbones', 2], ['narrow-hips', 1]], iconSubject: 'a runway model: extremely tall and slender, long neck, long legs, high cheekbones' },
+  { id: 'sidekick', label: tr("Sidekick"), hint: tr("Short and round with a big friendly face."), traits: [['stocky', 1], ['big-head', 1], ['round-face', 2], ['huge-eyes', 1], ['big-feet', 2]], iconSubject: 'a sidekick: short, round, big friendly face, big feet' },
+  { id: 'noir-thin', label: tr("Gaunt noir"), hint: tr("Tall, thin, narrow shoulders, long face, heavy brow."), traits: [['wiry', 3], ['narrow-shoulders', 2], ['long-face', 2], ['heavy-brow', 1], ['long-neck', 1]], iconSubject: 'a gaunt noir figure: very tall and thin, narrow shoulders, long face, heavy brow' },
+  { id: 'elder', label: tr("Elder"), hint: tr("Stooped, thin, long nose and ears, small hands."), traits: [['wiry', 1], ['short-torso', 1], ['long-nose', 2], ['big-ears', 1], ['thin-lips', 2], ['narrow-shoulders', 1]], iconSubject: 'an elder: thin, slightly stooped, long nose, big ears' },
 ]
 export const recipeById = (id: string): Recipe | undefined => recipes.find((r) => r.id === id)
 

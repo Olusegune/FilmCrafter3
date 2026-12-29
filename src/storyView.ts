@@ -3,11 +3,11 @@ import { t } from "./i18n";
 import type { FilmAdvice, FilmScene, StoryKind, StoryPreview } from "./api";
 
 export const STORY_KINDS: { id: StoryKind; label: string; blurb: string }[] = [
-  { id: "screenplay", label: "A screenplay", blurb: "A script with scenes and dialogue. It is kept exactly as written." },
-  { id: "idea", label: "An idea or logline", blurb: "A spark: a sentence or two about who wants what." },
-  { id: "synopsis", label: "A synopsis", blurb: "The story in a paragraph or a page." },
-  { id: "treatment", label: "A treatment", blurb: "The story told in prose, scene by scene." },
-  { id: "outline", label: "A scene outline", blurb: "A numbered list of the scenes." },
+  { id: "screenplay", label: t("A screenplay"), blurb: t("A script with scenes and dialogue. It is kept exactly as written.") },
+  { id: "idea", label: t("An idea or logline"), blurb: t("A spark: a sentence or two about who wants what.") },
+  { id: "synopsis", label: t("A synopsis"), blurb: t("The story in a paragraph or a page.") },
+  { id: "treatment", label: t("A treatment"), blurb: t("The story told in prose, scene by scene.") },
+  { id: "outline", label: t("A scene outline"), blurb: t("A numbered list of the scenes.") },
 ];
 
 export const STORY_EXT = ["txt", "md", "fountain", "text", "pdf", "docx"];
@@ -15,11 +15,11 @@ export const isStoryFile = (path: string) => STORY_EXT.includes(String(path).spl
 
 /** The steps of a film, in the order it is made. Making the film (pictures, video, review) is one step: the Studio, seen as cards or as a timeline. */
 export const STAGES: { id: string; label: string; ready: boolean }[] = [
-  { id: "story", label: "Story", ready: true },
-  { id: "cast", label: "Cast & World", ready: true },
-  { id: "shots", label: "Shots", ready: true },
-  { id: "make", label: "Studio", ready: true },
-  { id: "export", label: "Export", ready: true },
+  { id: "story", label: t("Story"), ready: true },
+  { id: "cast", label: t("Cast & World"), ready: true },
+  { id: "shots", label: t("Shots"), ready: true },
+  { id: "make", label: t("Studio"), ready: true },
+  { id: "export", label: t("Export"), ready: true },
 ];
 
 const SLUG = /^\s*(?:\.[A-Za-z0-9]|(?:INT|EXT|EST|INT\.?\/EXT|EXT\.?\/INT|I\/E)[. ])/im;

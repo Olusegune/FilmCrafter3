@@ -1,4 +1,5 @@
 /** The presets the Home screen shows, read straight from the engine's own list (the same file the Presets sheet uses), so there is one set of definitions and the two can never disagree. Pure, so it can be tested. */
+import { t } from "./i18n";
 import registry from "../analysis/filmcrafter_engine/presets_builtin.json";
 
 export type HomePreset = {
@@ -27,8 +28,8 @@ export function find(list: HomePreset[], query: string, type: string): HomePrese
 
 /** The layer presets that can be added to a production preset when a film is set up, by what each changes (the later one wins over the earlier). */
 export const SETUP_LAYERS: { key: "visual" | "acting" | "editing" | "color"; label: string; type: string }[] = [
-  { key: "visual", label: "Visual style", type: "visual" }, { key: "acting", label: "Acting", type: "performance" },
-  { key: "editing", label: "Editing", type: "editing" }, { key: "color", label: "Colour", type: "color" }];
+  { key: "visual", label: t("Visual style"), type: "visual" }, { key: "acting", label: t("Acting"), type: "performance" },
+  { key: "editing", label: t("Editing"), type: "editing" }, { key: "color", label: t("Colour"), type: "color" }];
 export const layerChoices = (type: string): HomePreset[] => ALL.filter((p) => p.type === type);
 
 /** Lengths offered when a film is set up (seconds), with the preset's own length first in the list when it is not one of them. */

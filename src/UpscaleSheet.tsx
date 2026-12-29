@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type EngineEvent, type UpscaleRun, type UpscaleTool } from "./api";
@@ -23,15 +24,15 @@ export function UpscaleChoices({ tools, tool, factor, busy, onTool, onFactor }: 
   const t = tools.find((x) => x.id === tool);
   return (
     <div className="up-choices">
-      <div role="radiogroup" aria-label="Upscaler" className="up-tools">
+      <div role="radiogroup" aria-label={tr("Upscaler")} className="up-tools">
         {tools.map((x) => (
           <button key={x.id} role="radio" aria-checked={x.id === tool} disabled={busy || !x.ready} className={`up-tool ${x.id === tool ? "on" : ""}`} onClick={() => onTool(x.id)}
-                  title={x.ready ? x.blurb : `Add your ${x.provider === "kie" ? "Kie.ai" : "fal.ai"} key in Settings to use this`}>
-            <b>{x.label}</b><span>{x.ready ? x.blurb : `needs a ${x.provider === "kie" ? "Kie.ai" : "fal.ai"} key`}</span></button>))}
+                  title={x.ready ? x.blurb : tr("Add your {n} key in Settings to use this", { n: x.provider === "kie" ? "Kie.ai" : "fal.ai" })}>
+            <b>{x.label}</b><span>{x.ready ? x.blurb : tr("needs a {n} key", { n: x.provider === "kie" ? "Kie.ai" : "fal.ai" })}</span></button>))}
       </div>
-      <div role="radiogroup" aria-label="How much bigger" className="up-factors">
-        {(t?.factors ?? [2, 4]).map((n) => <button key={n} role="radio" aria-checked={n === factor} disabled={busy} className={`btn small ${n === factor ? "primary" : "ghost"}`} onClick={() => onFactor(n)}>{n}× bigger</button>)}
-        <span className="dim">Width and height each ×{factor}: {factor * factor}× the pixels.</span>
+      <div role="radiogroup" aria-label={tr("How much bigger")} className="up-factors">
+        {(t?.factors ?? [2, 4]).map((n) => <button key={n} role="radio" aria-checked={n === factor} disabled={busy} className={`btn small ${n === factor ? "primary" : "ghost"}`} onClick={() => onFactor(n)}>{tr("{n}× bigger", { n: n })}</button>)}
+        <span className="dim">{tr("Width and height each ×")}{factor}: {factor * factor}{tr("× the pixels.")}</span>
       </div>
     </div>
   );
@@ -63,33 +64,33 @@ export function UpscaleSheet({ dir, req, onClose, onChanged }: { dir: string; re
   const go = async () => {
     if (!chosen) return;
     const what = req.kind === "keyframe" ? `${req.shot}'s approved keyframe` : `this take of ${req.shot}`;
-    if (!await ask(`Upscale ${what} ${factor}× with ${chosen.label}? ${chosen.provider === "kie" ? "Kie.ai bills it in credits" : "fal.ai bills it"}; the price is shown on your provider's dashboard, not here. The original is kept and you can undo it.`, { ok: "Upscale" })) return;
-    setBusy("Sending…"); setErr(""); setDone(null);
+    if (!await ask(`Upscale ${what} ${factor}× with ${chosen.label}? ${chosen.provider === "kie" ? "Kie.ai bills it in credits" : "fal.ai bills it"}; the price is shown on your provider's dashboard, not here. The original is kept and you can undo it.`, { ok: tr("Upscale") })) return;
+    setBusy(tr("Sending…")); setErr(""); setDone(null);
     try {
       const r = await api.upscale<UpscaleRun>(dir, "run", { tool, kind: req.kind, shot: req.shot, job: req.job, factor });
-      if (r.state === "failed") setErr(r.error ?? "The upscale failed."); else { setDone(r); onChanged(); }
+      if (r.state === "failed") setErr(r.error ?? tr("The upscale failed.")); else { setDone(r); onChanged(); }
       load();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
   const undo = async () => {
-    setBusy("Undoing…"); setErr("");
+    setBusy(tr("Undoing…")); setErr("");
     try { await api.upscale(dir, "revert", { shot: req.shot, kind: req.kind }); setDone(null); onChanged(); await load(); } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
   return (
-    <Sheet label="Upscale" className="up-sheet" onDismiss={() => !busy && onClose()}>
-        <div className="vs-head"><h2><I.Sparkle size={18} /> Upscale {req.kind === "keyframe" ? "the keyframe" : "this take"} of {req.shot}</h2><div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close" disabled={!!busy}><I.Close size={18} /></button></div>
-        <p className="sub">Sharper and larger: Topaz and Recraft on Kie.ai, and more on fal.ai. {req.kind === "keyframe"
-          ? "The upscaled picture becomes the keyframe for this shot (takes already made from it stay as they are)."
-          : "The upscaled video is added as a new take of this shot and used in the film; the original take is kept."}</p>
-        {tools.length === 0 && !err ? <p className="dim">Looking for upscalers…</p> : <UpscaleChoices tools={tools} tool={tool} factor={factor} busy={!!busy} onTool={chooseTool} onFactor={setFactor} />}
-        {tools.length > 0 && !tools.some((x) => x.ready) && <p className="mp-warn" role="note">No upscaler is ready: add your Kie.ai or fal.ai key in Settings.</p>}
+    <Sheet label={tr("Upscale")} className="up-sheet" onDismiss={() => !busy && onClose()}>
+        <div className="vs-head"><h2><I.Sparkle size={18} />{" "}{tr("Upscale")}{" "}{req.kind === "keyframe" ? tr("the keyframe") : tr("this take")}{" "}{tr("of")}{" "}{req.shot}</h2><div style={{ flex: 1 }} />
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")} disabled={!!busy}><I.Close size={18} /></button></div>
+        <p className="sub">{tr("Sharper and larger: Topaz and Recraft on Kie.ai, and more on fal.ai.")}{" "}{req.kind === "keyframe"
+          ? tr("The upscaled picture becomes the keyframe for this shot (takes already made from it stay as they are).")
+          : tr("The upscaled video is added as a new take of this shot and used in the film; the original take is kept.")}</p>
+        {tools.length === 0 && !err ? <p className="dim">{tr("Looking for upscalers…")}</p> : <UpscaleChoices tools={tools} tool={tool} factor={factor} busy={!!busy} onTool={chooseTool} onFactor={setFactor} />}
+        {tools.length > 0 && !tools.some((x) => x.ready) && <p className="mp-warn" role="note">{tr("No upscaler is ready: add your Kie.ai or fal.ai key in Settings.")}</p>}
         <div className="wiz-row" style={{ marginTop: 12 }}>
-          <button className="btn primary" onClick={go} disabled={!!busy || !chosen?.ready}>{busy || `Upscale ${factor}×`}</button>
-          {past.length > 0 && <button className="btn ghost" onClick={undo} disabled={!!busy} title="Go back to the picture or take that was upscaled">Undo the last upscale</button>}
-          <span className="dim" style={{ fontSize: 12 }}>Magnific has its own account and API and is not connected; Topaz and Clarity cover the same ground.</span>
+          <button className="btn primary" onClick={go} disabled={!!busy || !chosen?.ready}>{busy || tr("Upscale {factor}×", { factor: factor })}</button>
+          {past.length > 0 && <button className="btn ghost" onClick={undo} disabled={!!busy} title={tr("Go back to the picture or take that was upscaled")}>{tr("Undo the last upscale")}</button>}
+          <span className="dim" style={{ fontSize: 12 }}>{tr("Magnific has its own account and API and is not connected; Topaz and Clarity cover the same ground.")}</span>
         </div>
-        {done && <div className="note ok" role="status"><I.Check size={14} /> Done. {req.kind === "keyframe" ? "This is now the keyframe for the shot." : "The upscaled take is now the one in the film."}</div>}
+        {done && <div className="note ok" role="status"><I.Check size={14} />{" "}{tr("Done.")}{" "}{req.kind === "keyframe" ? tr("This is now the keyframe for the shot.") : tr("The upscaled take is now the one in the film.")}</div>}
         {err && <div className="error-text" role="alert" style={{ marginTop: 8 }}>{err}</div>}
     </Sheet>
   );

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import * as I from "./icons";
@@ -38,15 +39,15 @@ export function NoticeCentre({ needs = [] }: { needs?: Need[] }) {
   return (
     <>
       <button ref={bell} data-k="notices" className={open ? "active" : ""} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((v) => !v)}
-              title={count ? `${count} thing${count === 1 ? "" : "s"} for you` : "Nothing needs you"}>
-        <I.Bell /><span>Notices</span>{count ? <i className="rail-badge" aria-label={`${count} need attention`}>{count > 99 ? "99+" : count}</i> : null}
+              title={count ? t("{count} thing{n} for you", { count: count, n: count === 1 ? "" : "s" }) : t("Nothing needs you")}>
+        <I.Bell /><span>{t("Notices")}</span>{count ? <i className="rail-badge" aria-label={t("{count} need attention", { count: count })}>{count > 99 ? "99+" : count}</i> : null}
       </button>
       {open && createPortal(                                               /* outside the rail, so the rail's own button style does not reach the list */
-        <div ref={box} className="notice-centre glass" role="dialog" aria-label="Notices">
-          <header><h3>Notices</h3><button className="btn ghost small" onClick={() => setOpen(false)} aria-label="Close notices">✕</button></header>
-          <section aria-label="Needs you">
-            <p className="nc-head">Needs you{needs.length ? ` · ${needs.length}` : ""}</p>
-            {needs.length === 0 ? <p className="dim nc-empty">Nothing is waiting for you.</p> : (
+        <div ref={box} className="notice-centre glass" role="dialog" aria-label={t("Notices")}>
+          <header><h3>{t("Notices")}</h3><button className="btn ghost small" onClick={() => setOpen(false)} aria-label={t("Close notices")}>✕</button></header>
+          <section aria-label={t("Needs you")}>
+            <p className="nc-head">{t("Needs you")}{needs.length ? ` · ${needs.length}` : ""}</p>
+            {needs.length === 0 ? <p className="dim nc-empty">{t("Nothing is waiting for you.")}</p> : (
               <ul>{needs.map((n) => (
                 <li key={n.id} className={n.tone === "error" ? "bad" : ""}>
                   <div className="nc-t">{n.title}</div><div className="nc-s">{n.text}</div>
@@ -54,9 +55,9 @@ export function NoticeCentre({ needs = [] }: { needs?: Need[] }) {
                 </li>))}
               </ul>)}
           </section>
-          <section aria-label="Earlier">
-            <p className="nc-head">Earlier{all.length ? ` · ${all.length}` : ""}</p>
-            {all.length === 0 ? <p className="dim nc-empty">Messages you have seen this session are kept here.</p> : (
+          <section aria-label={t("Earlier")}>
+            <p className="nc-head">{t("Earlier")}{all.length ? ` · ${all.length}` : ""}</p>
+            {all.length === 0 ? <p className="dim nc-empty">{t("Messages you have seen this session are kept here.")}</p> : (
               <ul>{all.map((n) => (
                 <li key={n.id} className={n.tone === "error" ? "bad" : ""}>
                   <div className="nc-t">{n.title} <span className="nc-when">{ago(n.at, now)}</span></div><div className="nc-s">{n.text}</div>

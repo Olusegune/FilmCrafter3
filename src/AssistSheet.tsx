@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type AssistKind, type BibleView } from "./api";
@@ -38,7 +39,7 @@ export function rows(kind: AssistKind, p: Proposal, b: BibleView, id?: string | 
 export async function askForHelp(dir: string, kind: AssistKind, id: string | null, name: string): Promise<Proposal | null> {
   const est = await api.assist("estimate", dir, { kind, id });
   const price = est.local ? "free (your own model writes it)" : `about $${est.usd.toFixed(est.usd < 0.01 ? 4 : 3)}`;
-  if (!await ask(`Write suggestions for ${name}?\n\nThis sends ${est.sends} to your writing AI. Price: ${price}.\nNothing in your Bible changes until you choose what to use.`, { ok: "Write suggestions" })) return null;
+  if (!await ask(t("Write suggestions for {name}?\n\nThis sends {sends} to your writing AI. Price: {price}.\nNothing in your Bible changes until you choose what to use.", { name: name, sends: est.sends, price: price }), { ok: t("Write suggestions") })) return null;
   return (await api.assist("suggest", dir, { kind, id })).proposal;
 }
 
@@ -77,23 +78,23 @@ export function AssistSheet({ dir, kind, id, name, proposal, bible, onClose, onA
   };
 
   return (
-    <Sheet label={`Suggestions for ${name}`} className="as-sheet" onDismiss={busy ? undefined : onClose}>
-        <div className="vs-head"><h2><I.Sparkle size={16} /> Suggestions for {name}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-        <p className="sub">Written from your story. Tick what you want to use and change any words first. What you already wrote is marked <b>yours</b> and stays unless you tick the suggestion.</p>
-        {list.length === 0 && wardrobe.length === 0 && states.length === 0 && <p className="dim">Nothing new to suggest: the writing helper had no more to add.</p>}
+    <Sheet label={t("Suggestions for {name}", { name: name })} className="as-sheet" onDismiss={busy ? undefined : onClose}>
+        <div className="vs-head"><h2><I.Sparkle size={16} />{" "}{t("Suggestions for")}{" "}{name}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
+        <p className="sub">{t("Written from your story. Tick what you want to use and change any words first. What you already wrote is marked")}{" "}<b>{t("yours")}</b>{" "}{t("and stays unless you tick the suggestion.")}</p>
+        {list.length === 0 && wardrobe.length === 0 && states.length === 0 && <p className="dim">{t("Nothing new to suggest: the writing helper had no more to add.")}</p>}
         <div className="as-rows">
           {list.map((r) => { const k = `${r.group}.${r.key}`; return (
             <label key={k} className={`as-row ${on[k] ? "on" : ""}`}>
               <input type="checkbox" checked={!!on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />
-              <span className="as-label">{r.label}{r.mine && <em> · yours: {r.mine.length > 70 ? r.mine.slice(0, 70) + "…" : r.mine}</em>}</span>
+              <span className="as-label">{r.label}{r.mine && <em>{" "}{t("· yours:")}{" "}{r.mine.length > 70 ? r.mine.slice(0, 70) + "…" : r.mine}</em>}</span>
               {r.key === "lane" ? <b className="as-lane">{text[k]}</b> : <textarea className="text-input" rows={2} value={text[k]} onChange={(e) => setText({ ...text, [k]: e.target.value })} />}
             </label>); })}
-          {wardrobe.length > 0 && <div className="as-group"><h3>Outfits</h3>{wardrobe.map((w) => <label key={w.name} className="as-row on"><input type="checkbox" checked={!!on[`w:${w.name}`]} onChange={(e) => setOn({ ...on, [`w:${w.name}`]: e.target.checked })} /><span className="as-label"><b>{w.name}</b> <em>{w.notes}</em></span></label>)}</div>}
-          {states.length > 0 && <div className="as-group"><h3>Other states</h3>{states.map((s) => <label key={s.label} className="as-row on"><input type="checkbox" checked={!!on[`s:${s.label}`]} onChange={(e) => setOn({ ...on, [`s:${s.label}`]: e.target.checked })} /><span className="as-label"><b>{s.label}</b> <em>{[s.age && `age ${s.age}`, s.notes].filter(Boolean).join(" · ")}</em></span></label>)}</div>}
+          {wardrobe.length > 0 && <div className="as-group"><h3>{t("Outfits")}</h3>{wardrobe.map((w) => <label key={w.name} className="as-row on"><input type="checkbox" checked={!!on[`w:${w.name}`]} onChange={(e) => setOn({ ...on, [`w:${w.name}`]: e.target.checked })} /><span className="as-label"><b>{w.name}</b> <em>{w.notes}</em></span></label>)}</div>}
+          {states.length > 0 && <div className="as-group"><h3>{t("Other states")}</h3>{states.map((s) => <label key={s.label} className="as-row on"><input type="checkbox" checked={!!on[`s:${s.label}`]} onChange={(e) => setOn({ ...on, [`s:${s.label}`]: e.target.checked })} /><span className="as-label"><b>{s.label}</b> <em>{[s.age && `age ${s.age}`, s.notes].filter(Boolean).join(" · ")}</em></span></label>)}</div>}
         </div>
         {err && <p className="error-text" role="alert">{err}</p>}
-        <div className="sheet-actions"><button className="btn ghost" onClick={onClose} disabled={busy}>Not now</button>
-          <button className="btn primary" onClick={apply} disabled={busy || chosen === 0}>{busy ? "Adding…" : `Use ${chosen} ${chosen === 1 ? "suggestion" : "suggestions"}`}</button></div>
+        <div className="sheet-actions"><button className="btn ghost" onClick={onClose} disabled={busy}>{t("Not now")}</button>
+          <button className="btn primary" onClick={apply} disabled={busy || chosen === 0}>{busy ? t("Adding…") : t("Use {chosen} {n}", { chosen: chosen, n: chosen === 1 ? "suggestion" : "suggestions" })}</button></div>
     </Sheet>
   );
 }

@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { VoicePerson, VoiceShot, VoiceStatus } from "./api";
 import { notifyVoice, useCast } from "./voiceHooks";
@@ -54,18 +55,18 @@ export function VoiceLanes({ dir, st, shots, pps, top, view, rows, open, onToggl
   const summary = st ? (st.people ? `${st.recorded} of ${st.people} lines voiced` : "") : "";
 
   return (
-    <div className="vl" style={{ top }} aria-label="Voices on the timeline">
+    <div className="vl" style={{ top }} aria-label={tr("Voices on the timeline")}>
       <div className="vl-head" style={{ left: pin }}>
-        <b>Voices</b><span className="dim">{summary}</span>
-        {people.length > VOICE_ROWS && <button className="link" onClick={onToggle} aria-expanded={open}>{open ? "Show fewer" : `Show all ${people.length}`}</button>}
+        <b>{tr("Voices")}</b><span className="dim">{summary}</span>
+        {people.length > VOICE_ROWS && <button className="link" onClick={onToggle} aria-expanded={open}>{open ? tr("Show fewer") : tr("Show all {n}", { n: people.length })}</button>}
       </div>
       <div className={`vl-scroll ${more ? "more" : ""}`} ref={scroller} onScroll={check} style={{ maxHeight: rows * VLANE_H }}>
         {people.map((p, i) => {
           const voice = cast?.people[p.key];
           return (
             <div key={p.key} className="vl-lane" style={{ height: VLANE_H, ["--vc" as string]: colour(i) }}>
-              <button className={`vl-name ${voice ? "has" : ""}`} style={{ left: pin }} onClick={() => setMaking(p.name)} title={voice ? `${p.name}'s voice: ${voice.voice_name || "chosen"}. Click to change it.` : `Give ${p.name} a voice (from your ElevenLabs library, designed, or cloned from you)`}>
-                <i className="vl-dot" /><b>{p.name}</b>{!voice && <span className="vl-plus" aria-label="no voice yet">+</span>}</button>
+              <button className={`vl-name ${voice ? "has" : ""}`} style={{ left: pin }} onClick={() => setMaking(p.name)} title={voice ? tr("{name}'s voice: {n}. Click to change it.", { name: p.name, n: voice.voice_name || "chosen" }) : tr("Give {name} a voice (from your ElevenLabs library, designed, or cloned from you)", { name: p.name })}>
+                <i className="vl-dot" /><b>{p.name}</b>{!voice && <span className="vl-plus" aria-label={tr("no voice yet")}>+</span>}</button>
               {(st?.shots ?? []).filter((s) => (s.people ?? []).some((q) => q.key === p.key)).map((s) => {
                 const b = where[s.id];
                 const person = s.people.find((q) => q.key === p.key) as VoicePerson;
@@ -77,10 +78,10 @@ export function VoiceLanes({ dir, st, shots, pps, top, view, rows, open, onToggl
                 return (
                   <button key={s.id} data-shot-id={s.id} data-voice-person={p.name} onClick={(e) => { e.stopPropagation(); setStudio({ shot: s.id, who: p.name }); }}
                           className={`vl-clip ${person.recording ? "rec" : "gap"} ${gen ? "gen" : ""} ${w <= 56 ? "narrow" : ""}`} style={{ left, width: w }}
-                          title={person.recording ? `${p.name} in ${s.id}: ${person.recording.seconds.toFixed(1)}s${gen ? ", spoken by ElevenLabs" : ", your recording"}. Click to direct it, or drop another file here.` : `${p.name} in ${s.id} has no voice yet: “${person.lines.join(" ")}”. Click, or drop a file here.`}
+                          title={person.recording ? `${p.name} in ${s.id}: ${person.recording.seconds.toFixed(1)}s${gen ? ", spoken by ElevenLabs" : ", your recording"}. Click to direct it, or drop another file here.` : tr("{name} in {id} has no voice yet: “{n}”. Click, or drop a file here.", { name: p.name, id: s.id, n: person.lines.join(" ") })}
                           aria-label={`${w > 56 ? (person.recording ? (gen ? "spoken. " : "") : `${person.lines.join(" ") || "no line"}. `) : ""}${p.name}, ${s.id}: ${person.recording ? "recorded" : "no voice yet"}`}>
                     {person.recording ? <Waveform src={api.mediaUrl(`${dir}/${person.recording.file}`)} /> : null}
-                    {w > 56 && <span className="vl-text">{person.recording ? (gen ? "spoken" : "") : person.lines.join(" ") || "no line"}</span>}
+                    {w > 56 && <span className="vl-text">{person.recording ? (gen ? tr("spoken") : "") : person.lines.join(" ") || tr("no line")}</span>}
                   </button>);
               })}
             </div>);

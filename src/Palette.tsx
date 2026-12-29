@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as I from "./icons";
 import "./palette.css";
@@ -41,7 +42,7 @@ export function arrangePalette(query: string, commands: Command[], shots: ShotRe
   }
   const rows: PaletteRow[] = [];
   const used = recent.map((id) => commands.find((c) => c.id === id)).filter((c): c is Command => !!c);
-  if (used.length) rows.push({ kind: "head", label: "Recent" }, ...used.map((c) => ({ kind: "cmd" as const, c })));
+  if (used.length) rows.push({ kind: "head", label: t("Recent") }, ...used.map((c) => ({ kind: "cmd" as const, c })));
   const rest = commands.filter((c) => !used.includes(c));
   const names = [...GROUPS, ...new Set(rest.map(groupOf).filter((g) => !(GROUPS as readonly string[]).includes(g)))];
   for (const g of names) {
@@ -79,7 +80,7 @@ export function Palette({ commands, shots, onShot, onClose }: { commands: Comman
   const lines = useMemo(() => arrangePalette(q, commands, shots, recent).map((r) => (
     r.kind === "head" ? { head: r.label, key: `head-${r.label}` }
     : r.kind === "cmd" ? { key: r.c.id, label: r.c.label, hint: r.c.hint, keys: r.c.keys, run: () => { rememberCommand(r.c.id); r.c.run(); } }
-    : { key: `shot-${r.s.id}`, label: `Go to shot ${r.s.id}`, hint: undefined, keys: undefined, run: () => onShot(r.s.id) })), [q, commands, shots, recent, onShot]);
+    : { key: `shot-${r.s.id}`, label: t("Go to shot {id}", { id: r.s.id }), hint: undefined, keys: undefined, run: () => onShot(r.s.id) })), [q, commands, shots, recent, onShot]);
   const rows = useMemo(() => lines.filter((l): l is Exclude<typeof l, { head: string }> => !("head" in l)), [lines]);
   useEffect(() => { box.current?.focus(); }, []);
   useEffect(() => { setAt(0); }, [q]);
@@ -96,9 +97,9 @@ export function Palette({ commands, shots, onShot, onClose }: { commands: Comman
   };
   return (
     <div className="overlay palette-wrap" onClick={onClose}>
-      <div className="palette glass" role="dialog" aria-label="Command palette" onClick={(e) => e.stopPropagation()} onKeyDown={key}>
+      <div className="palette glass" role="dialog" aria-label={t("Command palette")} onClick={(e) => e.stopPropagation()} onKeyDown={key}>
         <div className="pl-search"><I.Search size={16} />
-          <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type what you want to do, or a shot number" aria-label="Search commands and shots"
+          <input ref={box} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Type what you want to do, or a shot number")} aria-label={t("Search commands and shots")}
                  role="combobox" aria-expanded="true" aria-controls="pl-list" aria-activedescendant={rows[at] ? `pl-${rows[at].key}` : undefined} /></div>
         <ul id="pl-list" className="pl-list" role="listbox" ref={list}>
           {lines.map((r) => {
@@ -111,9 +112,9 @@ export function Palette({ commands, shots, onShot, onClose }: { commands: Comman
                 {r.keys && <kbd>{r.keys}</kbd>}
               </li>);
           })}
-          {!rows.length && <li className="pl-none" role="option" aria-selected="false">Nothing matches “{q}”.</li>}
+          {!rows.length && <li className="pl-none" role="option" aria-selected="false">{t("Nothing matches “{q}”.", { q: q })}</li>}
         </ul>
-        <div className="pl-foot"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>Enter</kbd> do it <kbd>Esc</kbd> close</div>
+        <div className="pl-foot"><kbd>↑</kbd><kbd>↓</kbd>{" "}{t("choose")}{" "}<kbd>Enter</kbd>{" "}{t("do it")}{" "}<kbd>Esc</kbd>{" "}{t("close")}</div>
       </div>
     </div>
   );

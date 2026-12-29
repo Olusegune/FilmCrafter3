@@ -95,11 +95,11 @@ export function PresetGallerySheet({ onPick, onClose }: { onPick: (p: HomePreset
       <div className="vs-head"><h2>{t("Presets")} <span className="dim pd-sub">{t("{n} ready-made", { n: ALL.length })}</span></h2><div style={{ flex: 1 }} />
         <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
       <label className="field"><span>{t("Search")}</span><input ref={box} className="text-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("micro-drama, storybook, vertical…")} /></label>
-      <div className="hm-chips" role="group" aria-label="Kind of preset">
+      <div className="hm-chips" role="group" aria-label={t("Kind of preset")}>
         {["all", ...TYPES].map((k) => <button key={k} type="button" className={`hm-chip ${type === k ? "on" : ""}`} aria-pressed={type === k} onClick={() => setType(k)}>{k === "all" ? t("All") : t(TYPE_LABEL[k])}</button>)}
       </div>
       {shown.length === 0 ? <p className="dim" role="status">{t("No preset matches “{q}”.", { q })}</p>
-        : <ul className="hm-presets" aria-label="Presets">{shown.map((p) => <PresetCard key={p.id} p={p} onPick={onPick} />)}</ul>}
+        : <ul className="hm-presets" aria-label={t("Presets")}>{shown.map((p) => <PresetCard key={p.id} p={p} onPick={onPick} />)}</ul>}
     </Sheet>
   );
 }

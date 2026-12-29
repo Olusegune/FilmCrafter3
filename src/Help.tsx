@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "./Sheet";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -75,20 +76,20 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
   }, [q]);   // eslint-disable-line react-hooks/exhaustive-deps
   const go = (title: string) => body.current?.querySelector("#" + slug(title))?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
-    <Sheet label="Documentation" className="help-sheet docs-sheet" onDismiss={onClose}>
+    <Sheet label={tr("Documentation")} className="help-sheet docs-sheet" onDismiss={onClose}>
         <div className="docs-head">
-          <h2>Documentation</h2>
-          <input className="docs-search" type="search" placeholder="Search the guide" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the guide" autoFocus />
-          <button className="btn ghost sm" onClick={() => openUrl(ONLINE)} title="The same guide on GitHub">View online</button>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>
+          <h2>{tr("Documentation")}</h2>
+          <input className="docs-search" type="search" placeholder={tr("Search the guide")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={tr("Search the guide")} autoFocus />
+          <button className="btn ghost sm" onClick={() => openUrl(ONLINE)} title={tr("The same guide on GitHub")}>{tr("View online")}</button>
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close /></button>
         </div>
         <div className="docs-body">
-          <nav className="docs-toc" aria-label="Contents">
+          <nav className="docs-toc" aria-label={tr("Contents")}>
             {shown.map((s) => <button key={s.title} className="link" onClick={() => go(s.title)}>{s.title.replace(/^\d+\.\s*/, "")}</button>)}
           </nav>
           <article className="guide" ref={body}>
             {!q && renderGuide(intro)}
-            {shown.length ? shown.map((s) => <Fragment key={s.title}>{renderGuide(s.md)}</Fragment>) : <p>Nothing in the guide matches "{q}".</p>}
+            {shown.length ? shown.map((s) => <Fragment key={s.title}>{renderGuide(s.md)}</Fragment>) : <p>{tr("Nothing in the guide matches \"{q}\".", { q: q })}</p>}
           </article>
         </div>
     </Sheet>

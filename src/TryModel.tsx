@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type Estimate, type MakeShot } from "./api";
 import { ask } from "./ask";
@@ -71,7 +72,7 @@ export function TryModelSheet({ dir, rd, stage, s, onClose, onChanged }: { dir: 
   const priceOf = (o: Alternative) => shotPrice(prices[o.model] ?? null, listPrice(o.price_usd));
   const make = async (o: Alternative) => {
     setErr("");
-    if (!await ask(tryText(o, s.id, stage, priceOf(o)), { ok: "Make" })) return;
+    if (!await ask(tryText(o, s.id, stage, priceOf(o)), { ok: tr("Make") })) return;
     setBusy(o.model);
     try {
       if (stage === "video" && used && !s.video.approved) await api.make("choose", dir, { shot: s.id, stage, job: used.job });     // or the newest take would quietly become the film's
@@ -93,36 +94,36 @@ export function TryModelSheet({ dir, rd, stage, s, onClose, onChanged }: { dir: 
   const noun = stage === "video" ? "Take" : "Picture";
 
   return (
-    <Sheet label="Try another model" className="tm-sheet" onDismiss={onClose}>
-      <div className="vs-head"><h2>Try another model · {s.id}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-      <p className="sub">When a {stage === "video" ? "take" : "picture"} came out wrong, make this one shot on another model and compare. Nothing replaces what you have until you pick it.</p>
+    <Sheet label={tr("Try another model")} className="tm-sheet" onDismiss={onClose}>
+      <div className="vs-head"><h2>{tr("Try another model · {id}", { id: s.id })}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
+      <p className="sub">{tr("When a")}{" "}{stage === "video" ? tr("take") : tr("picture")}{" "}{tr("came out wrong, make this one shot on another model and compare. Nothing replaces what you have until you pick it.")}</p>
       <div className="tm-pair">
-        <section className="tm-side" aria-label="In the film now">
-          {used ? view(used, `${noun} ${used.n}, in the film now`) : <div className="tm-empty dim">{takes.length ? "None chosen yet" : "Nothing finished yet"}</div>}
-          <div className="film-actions"><b>In the film now</b>{used && <span className="dim">{noun} {used.n} · {shortModel(used.model)} on {providerName(used.provider)}</span>}</div>
+        <section className="tm-side" aria-label={tr("In the film now")}>
+          {used ? view(used, `${noun} ${used.n}, in the film now`) : <div className="tm-empty dim">{takes.length ? tr("None chosen yet") : tr("Nothing finished yet")}</div>}
+          <div className="film-actions"><b>{tr("In the film now")}</b>{used && <span className="dim">{noun} {used.n} · {shortModel(used.model)}{" "}{tr("on")}{" "}{providerName(used.provider)}</span>}</div>
         </section>
-        <section className="tm-side" aria-label="Compare with">
-          {beside ? view(beside, `${noun} ${beside.n}, to compare`) : <div className="tm-empty dim" role="status">{making ? `Making it with ${shortModel(making.model)}… it appears here.` : "Another one appears here to compare."}</div>}
+        <section className="tm-side" aria-label={tr("Compare with")}>
+          {beside ? view(beside, `${noun} ${beside.n}, to compare`) : <div className="tm-empty dim" role="status">{making ? tr("Making it with {n}… it appears here.", { n: shortModel(making.model) }) : tr("Another one appears here to compare.")}</div>}
           <div className="film-actions">
-            <b>Compare with</b>
-            {rest.length > 0 && <select className="text-input" aria-label="Which one to compare" value={beside?.job ?? ""} onChange={(e) => setOther(e.target.value)}>
+            <b>{tr("Compare with")}</b>
+            {rest.length > 0 && <select className="text-input" aria-label={tr("Which one to compare")} value={beside?.job ?? ""} onChange={(e) => setOther(e.target.value)}>
               {rest.map((t) => <option key={t.job} value={t.job}>{noun} {t.n} · {shortModel(t.model)}</option>)}</select>}
-            {beside && <button className="btn primary sm" disabled={!!busy || locked} onClick={() => pick(beside.job)}>Use this one</button>}
-            {making && beside && <span className="dim" role="status">Making another…</span>}
+            {beside && <button className="btn primary sm" disabled={!!busy || locked} onClick={() => pick(beside.job)}>{tr("Use this one")}</button>}
+            {making && beside && <span className="dim" role="status">{tr("Making another…")}</span>}
           </div>
         </section>
       </div>
-      {failed && <p className="error-text" role="alert">The last try failed: {failed.error ?? "no reason was given"}</p>}
-      {locked && <p className="dim" role="note">This picture is locked. Unlock it to try another model or to change which one is used.</p>}
-      <h3>Models to try</h3>
-      {!offer && !err && <p className="dim">Reading the models…</p>}
+      {failed && <p className="error-text" role="alert">{tr("The last try failed:")}{" "}{failed.error ?? tr("no reason was given")}</p>}
+      {locked && <p className="dim" role="note">{tr("This picture is locked. Unlock it to try another model or to change which one is used.")}</p>}
+      <h3>{tr("Models to try")}</h3>
+      {!offer && !err && <p className="dim">{tr("Reading the models…")}</p>}
       {offer && !offer.options.length && <p className="dim">{offer.reason}</p>}
       <div className="tm-list">{offer?.options.map((o) => (
         <div className="tm-row" key={o.provider + o.model}>
           <div><b>{o.label}</b> <span className="dim">· {providerName(o.provider)}</span>
-            <p className="dim">{o.strength}{o.tried ? ` Already tried on this shot (${o.tried}).` : ""}{o.last_error ? ` Failed here last time: ${o.last_error}` : ""}</p></div>
+            <p className="dim">{o.strength}{o.tried ? tr(" Already tried on this shot ({tried}).", { tried: o.tried }) : ""}{o.last_error ? tr(" Failed here last time: {last_error}", { last_error: o.last_error }) : ""}</p></div>
           <span className="num">{priceOf(o)}</span>
-          <button className="btn sm" disabled={!!busy || !!making || locked} onClick={() => make(o)} aria-label={`Try ${o.label}`}>{busy === o.model ? "Sending…" : "Try it…"}</button>
+          <button className="btn sm" disabled={!!busy || !!making || locked} onClick={() => make(o)} aria-label={tr("Try {label}", { label: o.label })}>{busy === o.model ? tr("Sending…") : tr("Try it…")}</button>
         </div>))}</div>
       {err && <p className="error-text" role="alert">{err}</p>}
     </Sheet>

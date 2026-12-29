@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { api, errorText, type MakeShot } from "./api";
 import { clock, durationFromDrag, insertIndex, layout } from "./stripMath";
@@ -62,8 +63,8 @@ export function FilmStrip({ dir, rd, shots, selected, onSelect, onChanged }: { d
     return b.left + b.width + 1;
   })();
   return (
-    <div className="fs" ref={box} aria-label="The film as a timeline">
-      <div className="fs-ruler" aria-hidden="true">{ticks.map((t) => <span key={t} style={{ left: t * scale }}>{clock(t)}</span>)}<span className="fs-total">{clock(total)} total</span></div>
+    <div className="fs" ref={box} aria-label={tr("The film as a timeline")}>
+      <div className="fs-ruler" aria-hidden="true">{ticks.map((t) => <span key={t} style={{ left: t * scale }}>{clock(t)}</span>)}<span className="fs-total">{clock(total)}{" "}{tr("total")}</span></div>
       <div className="fs-track" style={{ width: last ? last.left + last.width : 0 }}>
         {shots.map((s, i) => {
           const b = blocks[i]; if (!b) return null;
@@ -73,7 +74,7 @@ export function FilmStrip({ dir, rd, shots, selected, onSelect, onChanged }: { d
                  onPointerDown={(e) => dragBlock(e, s)} role="button" tabIndex={0} aria-label={`${s.id} ${secs[i]}s`}
                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSelect(s.id); }}>
               <span className="fs-id num">{s.id}</span>{" "}<span className="fs-len num">{secs[i]}s</span>
-              <span className="fs-edge" title="Drag to make the shot shorter or longer" onPointerDown={(e) => resize(e, s)} />
+              <span className="fs-edge" title={tr("Drag to make the shot shorter or longer")} onPointerDown={(e) => resize(e, s)} />
             </div>);
         })}
         {drop && <i className="fs-drop" style={{ left: dropLeft }} />}

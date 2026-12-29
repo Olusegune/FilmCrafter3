@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { budgetNote, budgetOf, GROUPS, type PromptBlock } from "./promptShare";
 import "./sound.css";
 
@@ -9,7 +10,7 @@ export function PromptBudget({ blocks }: { blocks: PromptBlock[] | null | undefi
   const note = budgetNote(b);
   return (
     <details className="prompt-budget">
-      <summary>Where the prompt's words go <span className="dim num">{b.total.toLocaleString()} characters</span></summary>
+      <summary>{t("Where the prompt's words go")}{" "}<span className="dim num">{t("{n} characters", { n: b.total.toLocaleString() })}</span></summary>
       <div className="pb-bar" role="img" aria-label={b.shares.map((s) => `${GROUPS.find((g) => g.id === s.id)?.label} ${s.pct}%`).join(", ")}>
         {b.shares.filter((s) => s.pct > 0).map((s) => <i key={s.id} className={`pb-${s.id}`} style={{ width: `${s.pct}%` }} />)}
       </div>

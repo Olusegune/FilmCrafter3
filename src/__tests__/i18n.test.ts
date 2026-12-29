@@ -8,7 +8,7 @@ import { SETUP_LAYERS, TYPE_LABEL } from "../presetShelf";
 const screens = import.meta.glob("../*.{ts,tsx}", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const places = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
 const used = Object.entries(screens).filter(([f]) => !f.endsWith("/i18n.ts"))
-  .flatMap(([, text]) => [...text.matchAll(/\bt\(("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]) as string));
+  .flatMap(([, text]) => [...text.matchAll(/\b(?:t|tr|tx)\(("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]) as string));
 const listed = [...STORY_KINDS.flatMap((k) => [k.label, k.blurb]), ...STAGES.map((s) => s.label), ...TOOLS.flatMap((x) => [x.label, ...(x.why ? [x.why] : [])]),
   ...SETUP_LAYERS.map((l) => l.label), ...Object.values(TYPE_LABEL), "Live action or other", "Anime", "2D Cartoon", "Stylized 3D", "Direct", "Picture", "Sets"];
 

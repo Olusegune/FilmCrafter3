@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, type AgentProposal, type Brain } from "./api";
 
@@ -26,21 +27,21 @@ export function DirectorChat({ dir, onClose, onChanged }: { dir: string; onClose
     setBusy(true); setError("");
     try {
       const r = await api.directorChat<{ requires_spend_confirmation?: boolean }>(dir, action, { id: p.id });
-      if (r.requires_spend_confirmation) setError("Paid work was not started. Open Manual Studio to review the live price and confirm it there.");
+      if (r.requires_spend_confirmation) setError(t("Paid work was not started. Open Manual Studio to review the live price and confirm it there."));
       await refresh(); onChanged();
     } catch (e) { setError(errorText(e)); } finally { setBusy(false); }
   };
   const pending = proposals.filter((p) => p.state === "pending");
   return <div className="director-chat-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
     <section className="director-chat" role="dialog" aria-modal="true" aria-labelledby="director-chat-title">
-      <header><div><h2 id="director-chat-title">Ask the director</h2><p>Plan, inspect and propose changes to this project.</p></div><button className="icon-btn" onClick={onClose} aria-label="Close">×</button></header>
+      <header><div><h2 id="director-chat-title">{t("Ask the director")}</h2><p>{t("Plan, inspect and propose changes to this project.")}</p></div><button className="icon-btn" onClick={onClose} aria-label={t("Close")}>×</button></header>
       <div className="director-chat-body">
-        {!messages.length && <div className="director-chat-welcome"><b>How can I help with your film?</b><p>I can inspect shots and keyframes, suggest a filmmaker craft profile, or prepare a revision for your approval.</p><div>{STARTERS.map((x) => <button key={x} onClick={() => send(x)}>{x}</button>)}</div></div>}
+        {!messages.length && <div className="director-chat-welcome"><b>{t("How can I help with your film?")}</b><p>{t("I can inspect shots and keyframes, suggest a filmmaker craft profile, or prepare a revision for your approval.")}</p><div>{STARTERS.map((x) => <button key={x} onClick={() => send(x)}>{x}</button>)}</div></div>}
         {messages.map((m, i) => <div key={i} className={`director-message ${m.role}`}>{m.content}</div>)}
-        {busy && <div className="director-message assistant" role="status">Thinking…</div>}
-        {!!pending.length && <div className="director-suggestions"><h3>Review {pending.length} suggestion{pending.length === 1 ? "" : "s"}</h3>{pending.map((p) => <article key={p.id}><div><b>{label(p.tool)}</b><small>{p.risk === "spend" ? "Paid request · never starts from chat" : "Project change"}</small><code>{summary(p)}</code></div><div><button className="btn primary small" onClick={() => decide(p, "apply")} disabled={busy}>{p.risk === "spend" ? "Review cost" : "Apply"}</button><button className="btn ghost small" onClick={() => decide(p, "reject")} disabled={busy}>Reject</button></div></article>)}</div>}
+        {busy && <div className="director-message assistant" role="status">{t("Thinking…")}</div>}
+        {!!pending.length && <div className="director-suggestions"><h3>{t("Review")}{" "}{pending.length}{" "}{t("suggestion")}{pending.length === 1 ? "" : "s"}</h3>{pending.map((p) => <article key={p.id}><div><b>{label(p.tool)}</b><small>{p.risk === "spend" ? t("Paid request · never starts from chat") : t("Project change")}</small><code>{summary(p)}</code></div><div><button className="btn primary small" onClick={() => decide(p, "apply")} disabled={busy}>{p.risk === "spend" ? t("Review cost") : t("Apply")}</button><button className="btn ghost small" onClick={() => decide(p, "reject")} disabled={busy}>{t("Reject")}</button></div></article>)}</div>}
       </div>
-      <footer><label className="director-immediate"><input type="checkbox" checked={immediate} onChange={(e) => setImmediate(e.target.checked)} /> Make non-paid changes straight away</label><div className="director-compose"><textarea aria-label="Message the director" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder="Ask about the film or request a change…" /><button onClick={() => send()} disabled={busy || !text.trim()} aria-label="Send">→</button></div><small>Project details are sent to {brain ? providerName(brain.provider) : "your chosen AI provider"}. Paid generation always requires a separate cost confirmation.</small>{error && <p className="error-text" role="alert">{error}</p>}</footer>
+      <footer><label className="director-immediate"><input type="checkbox" checked={immediate} onChange={(e) => setImmediate(e.target.checked)} />{" "}{t("Make non-paid changes straight away")}</label><div className="director-compose"><textarea aria-label={t("Message the director")} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder={t("Ask about the film or request a change…")} /><button onClick={() => send()} disabled={busy || !text.trim()} aria-label={t("Send")}>→</button></div><small>{t("Project details are sent to")}{" "}{brain ? providerName(brain.provider) : t("your chosen AI provider")}{t(". Paid generation always requires a separate cost confirmation.")}</small>{error && <p className="error-text" role="alert">{error}</p>}</footer>
     </section>
   </div>;
 }

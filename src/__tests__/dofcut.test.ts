@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { plain } from "./unwrapped";
 
 describe("depth of field and J and L cuts on a shot", () => {
-  const lab = readFileSync("src/ShotLab.tsx", "utf8");
-  const cut = readFileSync("src/SoundCut.tsx", "utf8");
+  const lab = plain(readFileSync("src/ShotLab.tsx", "utf8"));
+  const cut = plain(readFileSync("src/SoundCut.tsx", "utf8"));
   it("the Camera tab has a depth-of-field choice named by its aperture, with an automatic default", () => {
     expect(lab).toMatch(/aria-label="Depth of field"/);
     expect(lab).toMatch(/Automatic \(soft behind people, left alone in wide shots\)/);

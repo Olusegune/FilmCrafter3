@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { Job } from "./api";
 
 /**
@@ -88,8 +89,8 @@ export function swapHeadline(ups: { verdict: Verdict }[]): { title: string; deta
   const wait = ups.filter((u) => u.verdict === "checking").length;
   const blind = ups.filter((u) => u.verdict === "unchecked").length;
   const title = `${n} new version${n === 1 ? "" : "s"} ready to swap in`;
-  if (bad) return { title, detail: n === 1 ? "It still has issues the check found." : bad === n ? "All of them still have issues the check found." : `${bad} of them still ${bad === 1 ? "has" : "have"} issues the check found.` };
-  if (wait) return { title, detail: `${wait} ${wait === 1 ? "is" : "are"} still being checked.` };
-  if (blind) return { title, detail: "They were not checked by eye (no vision model is set): look before you swap." };
-  return { title, detail: "All of them look good." };
+  if (bad) return { title, detail: n === 1 ? t("It still has issues the check found.") : bad === n ? t("All of them still have issues the check found.") : t("{bad} of them still {n} issues the check found.", { bad: bad, n: bad === 1 ? "has" : "have" }) };
+  if (wait) return { title, detail: t("{wait} {n} still being checked.", { wait: wait, n: wait === 1 ? "is" : "are" }) };
+  if (blind) return { title, detail: t("They were not checked by eye (no vision model is set): look before you swap.") };
+  return { title, detail: t("All of them look good.") };
 }

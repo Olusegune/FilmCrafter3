@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { t } from "./i18n";
 import { useEffect, useState, type ReactNode, Fragment } from "react";
 import { notify } from "./notices";
@@ -16,21 +17,21 @@ const NEEDS = "Needs a shot plan first: make the shots in the Shots or Studio st
  * the Project page is the Studio's right-hand panel); their ids still open them, from the palette and from the guide.
  */
 export const TOOLS: { id: ToolId; label: string; icon: ReactNode; more?: boolean; needsShots?: boolean; why?: string }[] = [
-  { id: "review", label: "Review", icon: <I.Review />, needsShots: true, why: NEEDS },
-  { id: "look", label: "Look", icon: <I.Mountain />, why: "Everything that decides how the film looks: the film's look, Looks and directions, the reference library and Director style." },
-  { id: "agent", label: "AI Agent", icon: <I.Wand />, why: "Give FilmCrafter an instruction, review its plan and approve production milestones." },
-  { id: "supervisor", label: "Supervisor", icon: <I.Wand />, more: true, needsShots: true, why: NEEDS },
-  { id: "acting", label: "Acting", icon: <I.User />, more: true, needsShots: true, why: NEEDS },
-  { id: "continuity", label: "Continuity", icon: <I.Film />, more: true, needsShots: true, why: NEEDS },
-  { id: "layers", label: "Layers", icon: <I.Layers />, more: true, needsShots: true, why: NEEDS },
-  { id: "lighting", label: "Lighting", icon: <I.Light />, more: true, needsShots: true, why: NEEDS },
-  { id: "presets", label: "Presets", icon: <I.Wand />, more: true, needsShots: true, why: NEEDS },
-  { id: "color", label: "Color", icon: <I.Sliders />, more: true, needsShots: true, why: NEEDS },
-  { id: "colourmatch", label: "Colour match", icon: <I.Lens />, more: true, needsShots: true, why: NEEDS },
-  { id: "clean", label: "Clean up", icon: <I.Trash />, more: true, needsShots: true, why: NEEDS },
-  { id: "worldlock", label: "Sets", icon: <I.Cube />, more: true, why: "All the sets of this film, for editing. To make one, open a place in Cast > Places and press Make a set." },
-  { id: "directorcam", label: "DirectorCam", icon: <I.Camera />, more: true, why: "Plan the shots of a story beat on a set: cameras, moves, blocking, advice, and shot packages." },
-  { id: "cutouts", label: "Cutouts", icon: <I.Mask />, more: true, why: "Cut a subject out of a green or blue screen and put it on another picture." },
+  { id: "review", label: tr("Review"), icon: <I.Review />, needsShots: true, why: NEEDS },
+  { id: "look", label: tr("Look"), icon: <I.Mountain />, why: tr("Everything that decides how the film looks: the film's look, Looks and directions, the reference library and Director style.") },
+  { id: "agent", label: tr("AI Agent"), icon: <I.Wand />, why: tr("Give FilmCrafter an instruction, review its plan and approve production milestones.") },
+  { id: "supervisor", label: tr("Supervisor"), icon: <I.Wand />, more: true, needsShots: true, why: NEEDS },
+  { id: "acting", label: tr("Acting"), icon: <I.User />, more: true, needsShots: true, why: NEEDS },
+  { id: "continuity", label: tr("Continuity"), icon: <I.Film />, more: true, needsShots: true, why: NEEDS },
+  { id: "layers", label: tr("Layers"), icon: <I.Layers />, more: true, needsShots: true, why: NEEDS },
+  { id: "lighting", label: tr("Lighting"), icon: <I.Light />, more: true, needsShots: true, why: NEEDS },
+  { id: "presets", label: tr("Presets"), icon: <I.Wand />, more: true, needsShots: true, why: NEEDS },
+  { id: "color", label: tr("Color"), icon: <I.Sliders />, more: true, needsShots: true, why: NEEDS },
+  { id: "colourmatch", label: tr("Colour match"), icon: <I.Lens />, more: true, needsShots: true, why: NEEDS },
+  { id: "clean", label: tr("Clean up"), icon: <I.Trash />, more: true, needsShots: true, why: NEEDS },
+  { id: "worldlock", label: tr("Sets"), icon: <I.Cube />, more: true, why: tr("All the sets of this film, for editing. To make one, open a place in Cast > Places and press Make a set.") },
+  { id: "directorcam", label: "DirectorCam", icon: <I.Camera />, more: true, why: tr("Plan the shots of a story beat on a set: cameras, moves, blocking, advice, and shot packages.") },
+  { id: "cutouts", label: tr("Cutouts"), icon: <I.Mask />, more: true, why: tr("Cut a subject out of a green or blue screen and put it on another picture.") },
 ];
 
 /** Where each group of the extra tools begins. */
@@ -50,8 +51,8 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
   const toggle = () => setMore((v) => { try { localStorage.setItem("pf-rail-more", v ? "0" : "1"); } catch { /* remembering it is a convenience only */ } return !v; });
   useEffect(() => {                                                       // once, on the first film screen after the update: say where the buttons went, in Notices
     try { if (localStorage.getItem("pf-nav-moved") === "1") return; localStorage.setItem("pf-nav-moved", "1"); } catch { return; }
-    notify({ title: "The left rail is simpler", text: "It now holds the places of your film. Library and Looks are in Look, with Director style, and the Project page is the Studio's right-hand panel when no shot is chosen.",
-      actions: [{ label: "Open Look", run: () => onTool("look") }] });
+    notify({ title: tr("The left rail is simpler"), text: tr("It now holds the places of your film. Library and Looks are in Look, with Director style, and the Project page is the Studio's right-hand panel when no shot is chosen."),
+      actions: [{ label: tr("Open Look"), run: () => onTool("look") }] });
   }, []);                                                                // eslint-disable-line react-hooks/exhaustive-deps
   const shownMore = more || !!alwaysMore || (!!activeTool && !!TOOLS.find((t) => t.id === activeTool)?.more);
   const tool = (x: (typeof TOOLS)[number]) => {
@@ -62,7 +63,7 @@ export function FilmRail({ steps, onHome, onSettings, onTool, hasShots, activeTo
       </button>);
   };
   return (
-    <nav className="rail film-rail" aria-label="Main">
+    <nav className="rail film-rail" aria-label={tr("Main")}>
       <div className="logo"><I.Mark size={26} /></div>
       <button data-k="home" onClick={onHome} title={t("Home: all your films")}><I.Home /><span>{t("Home")}</span></button>
       {bell}                                                              {/* at the top, under Home: on a short window the rail scrolls, and what needs you must never be below the fold */}
@@ -90,6 +91,6 @@ export function railSteps({ pro, progress, active, go, disabled }: { pro: boolea
   const list = STAGES.filter((s) => s.ready && (pro || s.id !== "shots"));
   const done = list.filter((s) => stageDone(s.id, progress)).map((s) => s.id);
   const nextId = list.find((s) => !done.includes(s.id) && s.id !== "export")?.id;
-  return list.map((s, i) => ({ id: s.id, label: s.id === "cast" ? "Cast" : s.label, icon: STEP_ICON[s.id], active: s.id === active, done: done.includes(s.id), next: s.id === nextId && s.id !== active, disabled: !!disabled?.[s.id],
+  return list.map((s, i) => ({ id: s.id, label: s.id === "cast" ? tr("Cast") : s.label, icon: STEP_ICON[s.id], active: s.id === active, done: done.includes(s.id), next: s.id === nextId && s.id !== active, disabled: !!disabled?.[s.id],
     title: disabled?.[s.id] ?? `${t("Step {n}: {name}", { n: i + 1, name: t(s.label) })}${done.includes(s.id) ? ` ${t("(done)")}` : s.id === nextId ? ` ${t("(next)")}` : ""}`, onClick: () => go(s.id) }));
 }

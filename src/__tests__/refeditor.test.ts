@@ -7,6 +7,7 @@ vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
 
 import { bibleBacked } from "../RefEditor";
 import type { RefItem } from "../api";
+import { plain } from "./unwrapped";
 
 const item = (id: string, kind: RefItem["kind"]) => ({ id, kind, name: "x", files: [], notes: "" }) as RefItem;
 
@@ -24,9 +25,9 @@ describe("which references are edited in Cast & World", () => {
 });
 
 describe("changing an asset", () => {
-  const board = readFileSync("src/Board.tsx", "utf8");
-  const editor = readFileSync("src/RefEditor.tsx", "utf8");
-  const cast = readFileSync("src/CastWorld.tsx", "utf8");
+  const board = plain(readFileSync("src/Board.tsx", "utf8"));
+  const editor = plain(readFileSync("src/RefEditor.tsx", "utf8"));
+  const cast = plain(readFileSync("src/CastWorld.tsx", "utf8"));
   it("Edit opens the form in the card you clicked, not at the top of a long list", () => {
     expect(board).toMatch(/setEditId\(it\.id\)/);
     expect(board).toMatch(/editId === it\.id/);

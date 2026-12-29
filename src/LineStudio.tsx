@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -103,7 +104,7 @@ export function LineEditor({ dir, shotId, who }: { dir: string; shotId: string; 
     const e = est ?? await api.castVoice<CastEstimate>("estimate", dir, { items: [{ shot: shotId, speaker: who, text }] });
     const row = e.rows[0];
     if (!row.ok) throw new Error(row.why);
-    if (!row.cached && !(await ask(`Speak ${shotId} as ${who}?\n\n“${text}”\n\n${priceWords(e)}`, { ok: "Speak it" }))) return;
+    if (!row.cached && !(await ask(tr("Speak {shotId} as {who}?\n\n“{text}”\n\n{n}", { shotId: shotId, who: who, text: text, n: priceWords(e) }), { ok: tr("Speak it") }))) return;
     await api.castVoice("speak", dir, { shot: shotId, speaker: who, text, confirmed: true });
     notifyVoice(); loadTakes();
   });
@@ -111,14 +112,14 @@ export function LineEditor({ dir, shotId, who }: { dir: string; shotId: string; 
   const backToWritten = () => run("spoken", async () => { await api.voiceDirect("performance_clear", dir, { shot: shotId, speaker: who }); setSpoken(null); setText(written); });
   const natural = () => run("natural", async () => {
     const est = await api.voiceDirect<AiPrice>("natural_estimate", dir, { shot: shotId, speaker: who });
-    if (!(await ask(aiAskWords(`Suggest more natural ways to say ${who}'s line in ${shotId}?`, est.sends, est), { ok: "Suggest" }))) return;
+    if (!(await ask(aiAskWords(`Suggest more natural ways to say ${who}'s line in ${shotId}?`, est.sends, est), { ok: tr("Suggest") }))) return;
     setIdeas((await api.voiceDirect<{ suggestions: NaturalSuggestion[] }>("natural_suggest", dir, { shot: shotId, speaker: who })).suggestions);
   });
   const anotherTake = () => run("another", async () => {
     const e = await api.castVoice<CastEstimate>("estimate", dir, { items: [{ shot: shotId, speaker: who, text, new_take: true }] });
     const row = e.rows[0];
     if (!row.ok) throw new Error(row.why);
-    if (!(await ask(confirmWords({ action: `Make another take of ${shotId} as ${who}?\n\n“${text}”\n\nSame words, a different performance. Your other takes are kept.`, provider: "ElevenLabs", cost: priceWords({ characters: row.characters, credits: row.credits }) }), { ok: "Make another take" }))) return;
+    if (!(await ask(confirmWords({ action: `Make another take of ${shotId} as ${who}?\n\n“${text}”\n\nSame words, a different performance. Your other takes are kept.`, provider: "ElevenLabs", cost: priceWords({ characters: row.characters, credits: row.credits }) }), { ok: tr("Make another take") }))) return;
     await api.castVoice("speak", dir, { shot: shotId, speaker: who, text, new_take: true, confirmed: true });
     notifyVoice(); loadTakes();
   });
@@ -135,64 +136,64 @@ export function LineEditor({ dir, shotId, who }: { dir: string; shotId: string; 
 
   return (
     <div className="ls-body">
-        <section className="ls-sec" aria-label="The recording now">
-          <h3>Now in the film</h3>
+        <section className="ls-sec" aria-label={tr("The recording now")}>
+          <h3>{tr("Now in the film")}</h3>
           {rec ? <div className="ls-now">
-            <button className="vchip-play" onClick={() => play(rec.file)} aria-label={`${playing === rec.file ? "Stop" : "Play"} the current recording`}>{playing === rec.file ? <I.Pause size={12} /> : <I.Play size={12} />}<span className="num">{rec.seconds.toFixed(1)}s</span></button>
+            <button className="vchip-play" onClick={() => play(rec.file)} aria-label={tr("{n} the current recording", { n: playing === rec.file ? "Stop" : "Play" })}>{playing === rec.file ? <I.Pause size={12} /> : <I.Play size={12} />}<span className="num">{rec.seconds.toFixed(1)}s</span></button>
             <div className="vo-wave has ls-wave"><Waveform src={api.mediaUrl(`${dir}/${rec.file}`)} /></div>
-            <span className="dim">{rec.source === "elevenlabs" ? "spoken by ElevenLabs" : "your recording"}</span>
-          </div> : <p className="dim ls-gap">No voice yet. {person?.lines.length ? <>The line: “{person.lines.join(" ")}”</> : "Nothing is written for this person here."}</p>}
+            <span className="dim">{rec.source === "elevenlabs" ? tr("spoken by ElevenLabs") : tr("your recording")}</span>
+          </div> : <p className="dim ls-gap">{tr("No voice yet.")}{" "}{person?.lines.length ? <>{tr("The line: “")}{person.lines.join(" ")}”</> : tr("Nothing is written for this person here.")}</p>}
           <div className="ls-btns">
-            <button className="btn sm" disabled={!!busy} onClick={() => setRecording(true)}><I.Mic size={13} /> {rec ? "Re-record" : "Record"}</button>
-            <button className="btn sm" disabled={!!busy} onClick={() => void addFile()}><I.Upload size={13} /> {rec ? "Replace with a file…" : "Add a file…"}</button>
-            {rec && <button className="link" disabled={!!busy} onClick={() => void remove()}>Remove</button>}
-            <span className="dim">or drop a file on this person's clip on the timeline</span>
+            <button className="btn sm" disabled={!!busy} onClick={() => setRecording(true)}><I.Mic size={13} /> {rec ? tr("Re-record") : tr("Record")}</button>
+            <button className="btn sm" disabled={!!busy} onClick={() => void addFile()}><I.Upload size={13} /> {rec ? tr("Replace with a file…") : tr("Add a file…")}</button>
+            {rec && <button className="link" disabled={!!busy} onClick={() => void remove()}>{tr("Remove")}</button>}
+            <span className="dim">{tr("or drop a file on this person's clip on the timeline")}</span>
           </div>
         </section>
 
-        <section className="ls-sec" aria-label="Have it spoken">
-          <h3>Have it spoken</h3>
-          {!cast?.key && <p className="dim">Add your ElevenLabs key in <b>Settings</b> to have lines spoken in a voice you choose.</p>}
-          {cast?.key && !voice && <p className="dim">{who} has no voice yet. <button className="link" onClick={() => setMaking(true)}>Choose, design or clone one…</button></p>}
+        <section className="ls-sec" aria-label={tr("Have it spoken")}>
+          <h3>{tr("Have it spoken")}</h3>
+          {!cast?.key && <p className="dim">{tr("Add your ElevenLabs key in")}{" "}<b>{tr("Settings")}</b>{" "}{tr("to have lines spoken in a voice you choose.")}</p>}
+          {cast?.key && !voice && <p className="dim">{who}{" "}{tr("has no voice yet.")}{" "}<button className="link" onClick={() => setMaking(true)}>{tr("Choose, design or clone one…")}</button></p>}
           {voice && <>
-            <div className="ls-voice"><I.Mic size={13} /> <b>{voice.voice_name || "A voice"}</b>
-              <label className="cv-model">Model <select value={voice.model} disabled={!!busy} onChange={(e) => void changeModel(e.target.value)}>{cast!.models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
-              <button className="link" onClick={() => setMaking(true)}>Change voice…</button></div>
-            <textarea ref={box} className="ls-text" rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-label="What is spoken" placeholder="What they say…" />
+            <div className="ls-voice"><I.Mic size={13} /> <b>{voice.voice_name || tr("A voice")}</b>
+              <label className="cv-model">{tr("Model")}{" "}<select value={voice.model} disabled={!!busy} onChange={(e) => void changeModel(e.target.value)}>{cast!.models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
+              <button className="link" onClick={() => setMaking(true)}>{tr("Change voice…")}</button></div>
+            <textarea ref={box} className="ls-text" rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-label={tr("What is spoken")} placeholder={tr("What they say…")} />
             <div className="ls-spoken">
-              {spoken?.written_changed && <p className="error-text">The written line has changed since you made this spoken version. The written line now reads: “{written}”</p>}
-              {spoken ? <span className="dim">This is your spoken version{spoken.source === "assistant" ? " (from a suggestion you accepted)" : ""}. The written line stays: “{written}”.</span>
-                : <span className="dim">This is the written line. Change it here and save it as your spoken version; the film's written dialogue is never changed.</span>}
+              {spoken?.written_changed && <p className="error-text">{tr("The written line has changed since you made this spoken version. The written line now reads: “{written}”", { written: written })}</p>}
+              {spoken ? <span className="dim">{tr("This is your spoken version")}{spoken.source === "assistant" ? tr(" (from a suggestion you accepted)") : ""}{tr(". The written line stays: “")}{written}”.</span>
+                : <span className="dim">{tr("This is the written line. Change it here and save it as your spoken version; the film's written dialogue is never changed.")}</span>}
               <div className="ls-btns">
-                <button className="btn sm" disabled={!!busy || !text.trim() || text.trim() === (spoken?.text ?? written).trim()} onClick={() => void saveSpoken()}>Save as the spoken version</button>
-                {spoken && <button className="link" disabled={!!busy} onClick={() => void backToWritten()}>Go back to the written line</button>}
-                <button className="btn sm ghost" disabled={!!busy || !text.trim()} onClick={() => void natural()}>{busy === "natural" ? "Listening…" : "Make this sound more natural…"}</button>
+                <button className="btn sm" disabled={!!busy || !text.trim() || text.trim() === (spoken?.text ?? written).trim()} onClick={() => void saveSpoken()}>{tr("Save as the spoken version")}</button>
+                {spoken && <button className="link" disabled={!!busy} onClick={() => void backToWritten()}>{tr("Go back to the written line")}</button>}
+                <button className="btn sm ghost" disabled={!!busy || !text.trim()} onClick={() => void natural()}>{busy === "natural" ? tr("Listening…") : tr("Make this sound more natural…")}</button>
               </div>
-              {ideas && <div className="ls-ideas" aria-label="Suggestions">
-                {ideas.length === 0 && <p className="dim">Nothing better to suggest for this line. It already reads naturally.</p>}
+              {ideas && <div className="ls-ideas" aria-label={tr("Suggestions")}>
+                {ideas.length === 0 && <p className="dim">{tr("Nothing better to suggest for this line. It already reads naturally.")}</p>}
                 {ideas.map((s) => <div key={s.text} className="ls-idea"><q>{s.text}</q><span className="dim">{s.why} {s.keeps_meaning_check}</span>
-                  <button className="btn sm" onClick={() => { setText(s.text); setIdeas(null); }}>Try this</button></div>)}
-                {ideas.length > 0 && <button className="link" onClick={() => setIdeas(null)}>Not now</button>}
+                  <button className="btn sm" onClick={() => { setText(s.text); setIdeas(null); }}>{tr("Try this")}</button></div>)}
+                {ideas.length > 0 && <button className="link" onClick={() => setIdeas(null)}>{tr("Not now")}</button>}
               </div>}
             </div>
-            {tagged ? <div className="ls-dir" aria-label="Direction">
-              <div><span className="dim">Feeling (starts the line)</span>{FEELINGS.map((f) => <button key={f} className="ls-chip" onClick={() => insert(f, true)}>{f}</button>)}</div>
-              <div><span className="dim">Reaction (where the cursor is)</span>{REACTIONS.map((f) => <button key={f} className="ls-chip" onClick={() => insert(f, false)}>{f}</button>)}</div>
-              <p className="dim ls-tip">Any feeling works in plain words: type <b>[tired but trying to smile]</b>. “…” slows a line, “—” cuts it off, “!” adds force. The film's written dialogue is not changed.</p>
-            </div> : <p className="dim ls-tip">This model speaks the words as written. Choose <b>Eleven v4</b> above to direct feeling and reactions with [tags].</p>}
-            <div className="ls-btns"><button className="btn primary" disabled={!!busy || !text.trim()} onClick={() => void speak()}><I.Sparkle size={14} /> {busy === "speak" ? "Speaking…" : "Speak this"}</button>
-              {takes.some((t) => t.text === text.trim()) && <button className="btn" disabled={!!busy} onClick={() => void anotherTake()}>{busy === "another" ? "Making…" : "Make another take"}</button>}
-              <span className="dim">{price || "The price is shown first."}</span></div>
+            {tagged ? <div className="ls-dir" aria-label={tr("Direction")}>
+              <div><span className="dim">{tr("Feeling (starts the line)")}</span>{FEELINGS.map((f) => <button key={f} className="ls-chip" onClick={() => insert(f, true)}>{f}</button>)}</div>
+              <div><span className="dim">{tr("Reaction (where the cursor is)")}</span>{REACTIONS.map((f) => <button key={f} className="ls-chip" onClick={() => insert(f, false)}>{f}</button>)}</div>
+              <p className="dim ls-tip">{tr("Any feeling works in plain words: type")}{" "}<b>{tr("[tired but trying to smile]")}</b>{tr(". “…” slows a line, “—” cuts it off, “!” adds force. The film's written dialogue is not changed.")}</p>
+            </div> : <p className="dim ls-tip">{tr("This model speaks the words as written. Choose")}{" "}<b>{tr("Eleven v4")}</b>{" "}{tr("above to direct feeling and reactions with [tags].")}</p>}
+            <div className="ls-btns"><button className="btn primary" disabled={!!busy || !text.trim()} onClick={() => void speak()}><I.Sparkle size={14} /> {busy === "speak" ? tr("Speaking…") : tr("Speak this")}</button>
+              {takes.some((t) => t.text === text.trim()) && <button className="btn" disabled={!!busy} onClick={() => void anotherTake()}>{busy === "another" ? tr("Making…") : tr("Make another take")}</button>}
+              <span className="dim">{price || tr("The price is shown first.")}</span></div>
           </>}
-          {takes.length > 0 && <div className="ls-takes"><h4>Takes <span className="dim">({takes.length}) · switching between them is free</span></h4>
+          {takes.length > 0 && <div className="ls-takes"><h4>{tr("Takes")}{" "}<span className="dim">{tr("({n}) · switching between them is free", { n: takes.length })}</span></h4>
             {takes.map((t) => (
               <div key={t.file} className={`ls-take ${t.current ? "cur" : ""}`}>
-                <button className="vchip-play" onClick={() => play(t.file)} aria-label={`${playing === t.file ? "Stop" : "Hear"} this take`}>{playing === t.file ? <I.Pause size={12} /> : <I.Play size={12} />}</button>
-                {t.kind === "revoice" ? <><q>Performed by {t.performed_by || "a person"}, in {who}'s voice</q><span className="dim ls-model">re-voiced on this computer · synthetic</span></>
-                  : t.kind === "adr" ? <><q>ADR retake{t.performed_by ? ` by ${t.performed_by}` : ""}</q><span className="dim ls-model">{t.note || "a new recording of the line"}</span></>
-                  : t.kind === "dubfit" ? <><q>Fitted to the shot</q><span className="dim ls-model">{t.note || "tempo changed, pitch kept"}</span></>
-                  : <><q>{t.text}</q><span className="dim ls-model">{t.model?.replace("eleven_", "").replace("_", " ")}{t.another_take ? " · another take" : ""}</span></>}
-                {t.current ? <span className="ls-cur">in the film</span> : <button className="btn sm" disabled={!!busy} onClick={() => void useTake(t)}>Use this take</button>}
+                <button className="vchip-play" onClick={() => play(t.file)} aria-label={tr("{n} this take", { n: playing === t.file ? "Stop" : "Hear" })}>{playing === t.file ? <I.Pause size={12} /> : <I.Play size={12} />}</button>
+                {t.kind === "revoice" ? <><q>{tr("Performed by")}{" "}{t.performed_by || tr("a person")}{tr(", in")}{" "}{who}{tr("'s voice")}</q><span className="dim ls-model">{tr("re-voiced on this computer · synthetic")}</span></>
+                  : t.kind === "adr" ? <><q>{tr("ADR retake")}{t.performed_by ? tr(" by {performed_by}", { performed_by: t.performed_by }) : ""}</q><span className="dim ls-model">{t.note || tr("a new recording of the line")}</span></>
+                  : t.kind === "dubfit" ? <><q>{tr("Fitted to the shot")}</q><span className="dim ls-model">{t.note || tr("tempo changed, pitch kept")}</span></>
+                  : <><q>{t.text}</q><span className="dim ls-model">{t.model?.replace("eleven_", "").replace("_", " ")}{t.another_take ? tr(" · another take") : ""}</span></>}
+                {t.current ? <span className="ls-cur">{tr("in the film")}</span> : <button className="btn sm" disabled={!!busy} onClick={() => void useTake(t)}>{tr("Use this take")}</button>}
               </div>))}
           </div>}
         </section>
@@ -200,7 +201,7 @@ export function LineEditor({ dir, shotId, who }: { dir: string; shotId: string; 
         <TimingAdr dir={dir} shotId={shotId} who={who} onChanged={() => { loadTakes(); notifyVoice(); }} />
         <Revoice dir={dir} shotId={shotId} who={who} takes={takes} onChanged={loadTakes} />
         {err && <p className="error-text" role="alert">{err}</p>}
-        <p className="dim vr-hint">Nothing is deleted: a take or recording you replace is kept in the film's voice/_removed folder.</p>
+        <p className="dim vr-hint">{tr("Nothing is deleted: a take or recording you replace is kept in the film's voice/_removed folder.")}</p>
       {recording && <VoiceRecorder dir={dir} shotId={shotId} speaker={who} onClose={() => setRecording(false)} />}
       {making && cast && <VoiceMaker dir={dir} person={who} cast={cast} plan={null} onClose={() => setMaking(false)} onDone={() => { setMaking(false); notifyVoice(); }} />}
     </div>);
@@ -216,9 +217,9 @@ export function LineStudio({ dir, shotId, who, onClose }: { dir: string; shotId:
     return () => window.removeEventListener("keydown", k, true);
   }, [onClose]);
   return (
-    <Sheet label={`${who} in ${shotId}`} className="ls" onDismiss={onClose}>
+    <Sheet label={tr("{who} in {shotId}", { who: who, shotId: shotId })} className="ls" onDismiss={onClose}>
         <div className="vs-head"><h2><span className="num">{shotId}</span> · {who}</h2><span className="dim">{shot ? `${shot.seconds}s shot` : ""}</span>
-          <div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+          <div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
         <LineEditor dir={dir} shotId={shotId} who={who} />
     </Sheet>);
 }

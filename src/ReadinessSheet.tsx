@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type Readiness, type ReadinessItem } from "./api";
 import * as I from "./icons";
@@ -23,28 +24,28 @@ export function ReadinessSheet({ dir, onClose, onGo, onChanged }: { dir: string;
   };
   const lengthen = async (it: ReadinessItem) => { if (!it.fix) return; await setSeconds(it.fix.shot, it.fix.seconds); setUndo({ shot: it.fix.shot, was: it.fix.was }); };
   return (
-    <Sheet label="Is this film ready?" className="rd" onDismiss={onClose}>
-      <div className="vs-head"><h2>Is this film ready?</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+    <Sheet label={t("Is this film ready?")} className="rd" onDismiss={onClose}>
+      <div className="vs-head"><h2>{t("Is this film ready?")}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
       {err && <p className="why" role="alert">{err}</p>}
-      {!r && !err && <p className="why">Looking over the film…</p>}
-      {undo && <p className="why rd-undo" role="status">{undo.shot} was lengthened. <button className="link" disabled={busy} onClick={async () => { await setSeconds(undo.shot, undo.was); setUndo(null); }}>Put it back to {undo.was} s</button></p>}
+      {!r && !err && <p className="why">{t("Looking over the film…")}</p>}
+      {undo && <p className="why rd-undo" role="status">{undo.shot}{" "}{t("was lengthened.")}{" "}<button className="link" disabled={busy} onClick={async () => { await setSeconds(undo.shot, undo.was); setUndo(null); }}>{t("Put it back to {was} s", { was: undo.was })}</button></p>}
       {r && <>
-        <p className="rd-lead">{r.ready ? "Yes: nothing is left to do before you export." : <>{r.counts.fix > 0 && <><b>{r.counts.fix}</b> to fix, </>}<b>{r.counts.look}</b> worth doing, <b>{r.counts.note}</b> to know.</>}</p>
+        <p className="rd-lead">{r.ready ? t("Yes: nothing is left to do before you export.") : <>{r.counts.fix > 0 && <><b>{r.counts.fix}</b>{" "}{t("to fix,")}{" "}</>}<b>{r.counts.look}</b>{" "}{t("worth doing,")}{" "}<b>{r.counts.note}</b>{" "}{t("to know.")}</>}</p>
         <ol className="rd-list">
           {r.items.map((it, i) => (
             <li key={i} className={`rd-item ${it.level}`}>
               <span className="rd-level">{levelWords(it.level)}</span>
               <div className="rd-main"><b>{it.what}</b><p className="why">{it.why}</p></div>
               <div className="rd-acts">
-                {it.fix && <button className="btn sm" disabled={busy} onClick={() => lengthen(it)} title={`Sets ${it.fix.shot} to ${it.fix.seconds} s. You can put it back.`}>{it.fix.label}</button>}
+                {it.fix && <button className="btn sm" disabled={busy} onClick={() => lengthen(it)} title={t("Sets {shot} to {seconds} s. You can put it back.", { shot: it.fix.shot, seconds: it.fix.seconds })}>{it.fix.label}</button>}
                 <button className="btn ghost sm" onClick={() => (it.go === "soundplan" ? setPlan(true) : onGo(it))}>{goLabel(it.go)}</button>
               </div>
             </li>))}
         </ol>
-        {r.unread.length > 0 && <p className="why">Not read this time: {r.unread.join(", ")}.</p>}
+        {r.unread.length > 0 && <p className="why">{t("Not read this time:")}{" "}{r.unread.join(", ")}.</p>}
         <p className="why">{r.note}</p>
       </>}
-      <div className="cv-actions"><button className="btn" onClick={onClose}>Close</button></div>
+      <div className="cv-actions"><button className="btn" onClick={onClose}>{t("Close")}</button></div>
       {plan && <SoundPlan dir={dir} onClose={() => { setPlan(false); void load(); }} onGo={(id) => { setPlan(false); onGo({ step: "voices", level: "note", what: "", why: "", go: "shots", shot: id, fix: null }); }} />}
     </Sheet>
   );

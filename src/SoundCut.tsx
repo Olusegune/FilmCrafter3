@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useState } from "react";
 
 /**
@@ -11,13 +12,13 @@ export function SoundCut({ lead, tail, max, onChange }: { lead: number; tail: nu
   useEffect(() => { setL(lead); setT(tail); }, [lead, tail]);
   const commit = (k: "lead" | "tail", v: number) => onChange({ [k]: v });
   return (
-    <section className="sound-cut" aria-label="J and L cuts">
-      <h4>Sound and picture <span className="dim">J and L cuts for this shot's dialogue</span></h4>
-      <label className="field"><span>The line starts before the picture: {l.toFixed(1)} s <span className="dim">(a J cut)</span></span>
-        <input type="range" min={0} max={max} step={0.1} value={l} aria-label="How long the line leads its picture" onChange={(e) => setL(Number(e.target.value))} onPointerUp={() => commit("lead", l)} onKeyUp={() => commit("lead", l)} /></label>
-      <label className="field"><span>The line carries on over the next picture: {t.toFixed(1)} s <span className="dim">(an L cut)</span></span>
-        <input type="range" min={0} max={max} step={0.1} value={t} aria-label="How long the line trails into the next picture" onChange={(e) => setT(Number(e.target.value))} onPointerUp={() => commit("tail", t)} onKeyUp={() => commit("tail", t)} /></label>
-      <p className="dim">Used when the film is exported. The recording and the picture are not changed.</p>
+    <section className="sound-cut" aria-label={tr("J and L cuts")}>
+      <h4>{tr("Sound and picture")}{" "}<span className="dim">{tr("J and L cuts for this shot's dialogue")}</span></h4>
+      <label className="field"><span>{tr("The line starts before the picture:")}{" "}{l.toFixed(1)} s <span className="dim">{tr("(a J cut)")}</span></span>
+        <input type="range" min={0} max={max} step={0.1} value={l} aria-label={tr("How long the line leads its picture")} onChange={(e) => setL(Number(e.target.value))} onPointerUp={() => commit("lead", l)} onKeyUp={() => commit("lead", l)} /></label>
+      <label className="field"><span>{tr("The line carries on over the next picture:")}{" "}{t.toFixed(1)} s <span className="dim">{tr("(an L cut)")}</span></span>
+        <input type="range" min={0} max={max} step={0.1} value={t} aria-label={tr("How long the line trails into the next picture")} onChange={(e) => setT(Number(e.target.value))} onPointerUp={() => commit("tail", t)} onKeyUp={() => commit("tail", t)} /></label>
+      <p className="dim">{tr("Used when the film is exported. The recording and the picture are not changed.")}</p>
     </section>
   );
 }

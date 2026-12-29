@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Badge, lookGlyph } from "./glyphs";
 import { Sheet } from "./Sheet";
 import { useEffect, useMemo, useState } from "react";
@@ -55,15 +56,15 @@ export function LookPicker({ value, director, onCancel, onSave, shot }: {
   });
 
   return (
-    <Sheet label={shot ? `Choose a look for shot ${shot.id}` : "Choose a look"} className="look-sheet" onDismiss={onCancel}>
+    <Sheet label={shot ? t("Choose a look for shot {id}", { id: shot.id }) : t("Choose a look")} className="look-sheet" onDismiss={onCancel}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 12 }}>
           <div>
-            <h2>{shot ? `Look for shot ${shot.id}` : "Look"}</h2>
-            <p className="sub">{shot ? "Only this shot is made in it. Pictures and takes already made are left as they are, and a new take shows its price first." : "One style for the whole video. FilmCrafter applies it to every shot automatically."}</p>
+            <h2>{shot ? t("Look for shot {id}", { id: shot.id }) : t("Look")}</h2>
+            <p className="sub">{shot ? t("Only this shot is made in it. Pictures and takes already made are left as they are, and a new take shows its price first.") : t("One style for the whole video. FilmCrafter applies it to every shot automatically.")}</p>
           </div>
-          <button className="icon-btn" onClick={onCancel} aria-label="Close"><I.Close /></button>
+          <button className="icon-btn" onClick={onCancel} aria-label={t("Close")}><I.Close /></button>
         </div>
-        <input className="text-input" placeholder="Search looks" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 14 }} />
+        <input className="text-input" placeholder={t("Search looks")} value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 14 }} />
         <div className="look-scroll">
           {groups.map(([g, list]) => (
             <div key={g} className="look-group">
@@ -83,25 +84,25 @@ export function LookPicker({ value, director, onCancel, onSave, shot }: {
           ))}
         </div>
         {!shot && <div className="field" style={{ marginTop: 14 }}>
-          <label htmlFor="look-notes">Your notes <span className="opt">Optional · added to every shot, e.g. “keep Sege's beard and linen shirt”</span></label>
+          <label htmlFor="look-notes">{t("Your notes")}{" "}<span className="opt">{t("Optional · added to every shot, e.g. “keep Sege's beard and linen shirt”")}</span></label>
           <input id="look-notes" className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>}
         {!shot && director && chosen && (
           <div className="look-advanced">
             <div className="field">
-              <label htmlFor="look-prompt">Prompt wording <span className="opt">Sent with every shot · leave empty for the library wording</span></label>
+              <label htmlFor="look-prompt">{t("Prompt wording")}{" "}<span className="opt">{t("Sent with every shot · leave empty for the library wording")}</span></label>
               <textarea id="look-prompt" className="text-input" rows={3} placeholder={chosen.prompt} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
             </div>
             <div className="field">
-              <label htmlFor="look-avoid">Avoid <span className="opt">Negative prompt when the model supports one</span></label>
+              <label htmlFor="look-avoid">{t("Avoid")}{" "}<span className="opt">{t("Negative prompt when the model supports one")}</span></label>
               <input id="look-avoid" className="text-input" placeholder={chosen.avoid} value={avoid} onChange={(e) => setAvoid(e.target.value)} />
             </div>
           </div>
         )}
         <div className="sheet-actions">
-          <button className="btn ghost" onClick={onCancel}>Cancel</button>
+          <button className="btn ghost" onClick={onCancel}>{t("Cancel")}</button>
           {shot?.own && <button className="btn ghost" onClick={shot.onClear}>{shot.sameAs}</button>}
-          <button className="btn primary" onClick={save} disabled={!sel}>Use {chosen?.name ?? "this look"}</button>
+          <button className="btn primary" onClick={save} disabled={!sel}>{t("Use")}{" "}{chosen?.name ?? t("this look")}</button>
         </div>
     </Sheet>
   );

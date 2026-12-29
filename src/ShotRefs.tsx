@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSheetsShown } from "./sheetsPref";
 import { api, errorText, type BoardShot, type Library, type RefItem } from "./api";
@@ -5,8 +6,8 @@ import { PanelHead } from "./Dock";
 import * as I from "./icons";
 
 const KINDS: Record<string, { label: string; icon: ReactNode }> = {
-  character: { label: "People", icon: <I.User size={13} /> }, wardrobe: { label: "Outfits", icon: <I.Shirt size={13} /> },
-  prop: { label: "Props", icon: <I.Cube size={13} /> }, set: { label: "Places", icon: <I.Mountain size={13} /> },
+  character: { label: tr("People"), icon: <I.User size={13} /> }, wardrobe: { label: tr("Outfits"), icon: <I.Shirt size={13} /> },
+  prop: { label: tr("Props"), icon: <I.Cube size={13} /> }, set: { label: tr("Places"), icon: <I.Mountain size={13} /> },
 };
 const FROM: Record<string, string> = { project: "whole project", scene: "this scene", shot: "this shot only", performer: "performs here" };
 
@@ -31,8 +32,8 @@ export function ShotRefs({ dir, shot, library, thumbs, want, onChanged }: {
   const auto = () => act(async () => { for (const id of new Set([...(own.add ?? []), ...(own.remove ?? [])])) await api.library(dir, "reset", { scope: "shot", key: shot.id, id }); });
   return (
     <section className="panel shotrefs">
-      <PanelHead icon={<I.Layers size={18} />} title="Pictures used in this shot" tag={`${on.size} on`} tone="free"
-                 hint="These pictures are shown to the model to keep faces, outfits, props and places the same. Click one to turn it on or off for this shot only." right={<>{changed && <button className="link" onClick={auto} disabled={busy}>Back to automatic</button>}<button className="link" onClick={toggleShown} aria-expanded={shown} title="Hide or show the pictures in every shot panel. It only changes what is drawn.">{shown ? "Hide pictures" : "Show pictures"}</button></>} />
+      <PanelHead icon={<I.Layers size={18} />} title={tr("Pictures used in this shot")} tag={`${on.size} on`} tone="free"
+                 hint={tr("These pictures are shown to the model to keep faces, outfits, props and places the same. Click one to turn it on or off for this shot only.")} right={<>{changed && <button className="link" onClick={auto} disabled={busy}>{tr("Back to automatic")}</button>}<button className="link" onClick={toggleShown} aria-expanded={shown} title={tr("Hide or show the pictures in every shot panel. It only changes what is drawn.")}>{shown ? tr("Hide pictures") : tr("Show pictures")}</button></>} />
       {shown && Object.entries(KINDS).map(([kind, k]) => {
         const list = items.filter((i) => i.kind === kind);
         if (!list.length) return null;
@@ -43,10 +44,10 @@ export function ShotRefs({ dir, shot, library, thumbs, want, onChanged }: {
               const t = thumbs[it.files[0]];
               const src = on.get(it.id);
               return (
-                <button key={it.id} className={`sr-item ${src ? "on" : ""}`} onClick={() => toggle(it)} disabled={busy} aria-pressed={!!src} title={src ? `On (${FROM[src] ?? src}). Click to turn off for this shot.` : "Off. Click to use it in this shot."}>
+                <button key={it.id} className={`sr-item ${src ? "on" : ""}`} onClick={() => toggle(it)} disabled={busy} aria-pressed={!!src} title={src ? tr("On ({n}). Click to turn off for this shot.", { n: FROM[src] ?? src }) : tr("Off. Click to use it in this shot.")}>
                   <span className="sr-thumb" style={t ? { backgroundImage: `url("${api.mediaUrl(`${dir}/${t}`)}")` } : undefined} />
                   <span className="sr-name">{it.name}</span>
-                  <span className="sr-state">{src ? (FROM[src] ?? "on") : "off"}</span>
+                  <span className="sr-state">{src ? (FROM[src] ?? tr("on")) : tr("off")}</span>
                   {src && <i className="sr-tick"><I.Check size={10} /></i>}
                 </button>);
             })}</div>

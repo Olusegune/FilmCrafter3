@@ -17,7 +17,7 @@ export function setLanguage(id: string): void {
 }
 
 /** `english` in the chosen language, with {name} places filled from `vars`. */
-export function t(english: string, vars: Record<string, string | number> = {}): string {
+export function t(english: string, vars: Record<string, unknown> = {}): string {
   const lang = language();
   const said = lang === "en" ? english : WORDS[english]?.[lang === "ko" ? 0 : 1] ?? english;
   return said.replace(/\{(\w+)\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all));

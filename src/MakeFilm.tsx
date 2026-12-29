@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { PlaceNotice } from "./PlaceNotice";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -23,10 +24,10 @@ import { TryModelSheet } from "./TryModel";
 
 export type MakeTab = "storyboard" | "keyframe" | "video" | "deliver";
 const TABS: { id: MakeTab; label: string; blurb: string }[] = [
-  { id: "keyframe", label: "Pictures", blurb: "The picture each shot starts from. Make a few, choose one and lock it: it is where the video starts. Or use your own." },
-  { id: "video", label: "Video", blurb: "Each shot brought to life from its locked picture. Compare takes and approve the one to use." },
-  { id: "storyboard", label: "Panels (optional)", blurb: "A cheaper first pass: a quick picture of each shot's composition. Choose one and lock it, and the picture is then made from it. Skip this if you like." },
-  { id: "deliver", label: "Export", blurb: "The soundtrack, then the finished film or a hand-off to an editor." },
+  { id: "keyframe", label: tr("Pictures"), blurb: tr("The picture each shot starts from. Make a few, choose one and lock it: it is where the video starts. Or use your own.") },
+  { id: "video", label: tr("Video"), blurb: tr("Each shot brought to life from its locked picture. Compare takes and approve the one to use.") },
+  { id: "storyboard", label: tr("Panels (optional)"), blurb: tr("A cheaper first pass: a quick picture of each shot's composition. Choose one and lock it, and the picture is then made from it. Skip this if you like.") },
+  { id: "deliver", label: tr("Export"), blurb: tr("The soundtrack, then the finished film or a hand-off to an editor.") },
 ];
 const NOUN = { storyboard: "storyboard panel", keyframe: "keyframe", video: "video" } as const;
 const PRESETS: [string, string][] = [...EXPORT_FORMATS.map((f): [string, string] => [f.id, `${f.label} ${f.sub.split(" · ")[0]}`]), ["preview", "Quick preview"]];
@@ -99,15 +100,15 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
   const checkHands = async () => {
     if (!hc) return;
     if (!hc.can_check) { setErr(hc.unavailable); return; }
-    if (!hc.shots.length) { setNote("Every chosen picture has been checked already."); return; }
-    if (!await ask(`Look at the hands, bodies and faces in ${hc.shots.length} chosen picture${hc.shots.length === 1 ? "" : "s"}?\n\nAbout $${hc.usd_est.toFixed(2)} (one AI look each). It only looks; nothing is changed or re-made.`, { ok: "Check" })) return;
+    if (!hc.shots.length) { setNote(tr("Every chosen picture has been checked already.")); return; }
+    if (!await ask(tr("Look at the hands, bodies and faces in {n} chosen picture{n2}?\n\nAbout ${n3} (one AI look each). It only looks; nothing is changed or re-made.", { n: hc.shots.length, n2: hc.shots.length === 1 ? "" : "s", n3: hc.usd_est.toFixed(2) }), { ok: tr("Check") })) return;
     setBusy("check"); setErr(""); setNote("");
     try {
       const res = await api.keyframeSet<CheckRun>(rd, "check_run", { shots: hc.shots });
       const bits = [`${res.passed} fine`];
       if (res.failed.length) bits.push(`${res.failed.length} need a new picture (${res.failed.map((f) => f.shot).join(", ")})`);
       if (res.look.length) bits.push(`${res.look.length} worth a closer look (${res.look.map((f) => f.shot).join(", ")})`);
-      setNote(`Checked ${res.checked}: ${bits.join("; ")}.`);
+      setNote(tr("Checked {checked}: {n}.", { checked: res.checked, n: bits.join("; ") }));
       if (res.errors.length) setErr(res.errors.map((e) => `${e.shot}: ${e.error}`).join(" "));
       loadChecks();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
@@ -121,7 +122,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
     try {
       const kind = stage === "video" ? "video" : "image";
       const pick = await api.routing<Pick>(rd, "pick", { kind });
-      if (!pick?.provider || !pick.model) { setErr(pick?.reason || "Choose a model first: press Plan & budget, beside Make all."); return; }
+      if (!pick?.provider || !pick.model) { setErr(pick?.reason || tr("Choose a model first: press Plan & budget, beside Make all.")); return; }
       const n = stage === "video" ? 1 : variants;
       const est = await api.renderEstimate(rd, ids, pick.provider, pick.model, kind).catch(() => null);
       const price = batchPrice(est, n);
@@ -130,14 +131,14 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
       const bad = stage === "video" ? ids.filter((id) => flagFor(id)?.state === "fail") : [];
       const warn = bad.length ? `\n\nHeads up: the picture for ${bad.join(", ")} was flagged for hands, body or face. The video will inherit it. Consider a new picture first.` : "";
       const again = stage !== "video" && pick.provider !== "comfyui" ? "\nIf the picture check is on and finds a serious fault in one, that picture is made once more and billed again." : "";
-      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.${again}${pick.mode === "premium" ? "\nThe plan is Premium: the best and dearest models. Plan & budget, beside Make all, has cheaper ones and a spending limit." : ""}\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: "Make" })) return;
+      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.${again}${pick.mode === "premium" ? "\nThe plan is Premium: the best and dearest models. Plan & budget, beside Make all, has cheaper ones and a spending limit." : ""}\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: tr("Make") })) return;
       setBusy("make");
       const made = await api.queueRender(rd, ids, pick.provider, pick.model, stage === "video" ? {} : { _variants: n }, [], kind);
       if (stage !== "video") {
         await api.make("tag", dir, { jobs: made.map((j) => j.id), purpose: stage });
         if (stage === "keyframe") for (const id of ids) await api.make("reference", dir, { shot: id }).catch(() => {});
       }
-      setNote(`Started ${made.length} ${made.length === 1 ? "job" : "jobs"}. They appear here as they finish.`);
+      setNote(tr("Started {n} {n2}. They appear here as they finish.", { n: made.length, n2: made.length === 1 ? "job" : "jobs" }));
       await load();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
@@ -161,7 +162,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
     try { const r = await api.interchange(dir); setHandoff(r); await revealItemInDir(r.dir).catch(() => {}); } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
 
-  if (!st) return <div className="mk"><div className="film-load dim">{err || "Getting the film ready…"}</div></div>;
+  if (!st) return <div className="mk"><div className="film-load dim">{err || tr("Getting the film ready…")}</div></div>;
   const t = TABS.find((x) => x.id === tab)!;
   const stage = tab === "deliver" ? null : tab;
 
@@ -176,29 +177,29 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
       {batches && <Batches dir={dir} onClose={() => { setBatches(false); void load(); }} />}
       <div className="mk-head">
         {tab !== "deliver" ? <div className="cw-tabs" role="tablist">{TABS.filter((x) => x.id !== "deliver").map((x) => <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => onTab(x.id)}>{x.label}
-          <span className="dim"> {st.counts[x.id as "storyboard" | "keyframe" | "video"]}/{st.counts.shots}</span></button>)}</div> : <h2 className="mk-title">Export</h2>}
+          <span className="dim"> {st.counts[x.id as "storyboard" | "keyframe" | "video"]}/{st.counts.shots}</span></button>)}</div> : <h2 className="mk-title">{tr("Export")}</h2>}
         <div style={{ flex: 1 }} />
-        {tab !== "deliver" && <button className="btn small ghost" onClick={() => setCoverage(true)} title="What each scene may be missing: suggestions you accept or dismiss. Nothing is made.">Coverage…</button>}
-        {tab !== "deliver" && <button className="btn small ghost" onClick={() => setBatches(true)} title="Make several shots one at a time, inside a spending limit you sign. You see the price first.">Batches…</button>}
-        {st.active > 0 && <span className="mk-active" role="status">Making {st.active}…</span>}
+        {tab !== "deliver" && <button className="btn small ghost" onClick={() => setCoverage(true)} title={tr("What each scene may be missing: suggestions you accept or dismiss. Nothing is made.")}>{tr("Coverage…")}</button>}
+        {tab !== "deliver" && <button className="btn small ghost" onClick={() => setBatches(true)} title={tr("Make several shots one at a time, inside a spending limit you sign. You see the price first.")}>{tr("Batches…")}</button>}
+        {st.active > 0 && <span className="mk-active" role="status">{tr("Making {active}…", { active: st.active })}</span>}
       </div>
       {tab !== "deliver" && <FilmStrip dir={dir} rd={rd} shots={st.shots} selected={picked} onChanged={() => void load()}
                  onSelect={(id) => { setPicked(id); document.getElementById(`mk-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }} />}
       <p className="dim mk-blurb">{t.blurb}</p>
       {stage && stage !== "video" && <PlaceNotice dir={dir} onOpenPlaces={onOpenPlaces} />}
       {stage && <GoldenNotes stage={stage} shots={st.shots} voices={voices} onVoices={() => setVoiceOpen(true)} />}
-      {note && <p className="cw-note" role="status">{note} <button className="link" onClick={() => setNote("")}>OK</button></p>}
+      {note && <p className="cw-note" role="status">{note} <button className="link" onClick={() => setNote("")}>{tr("OK")}</button></p>}
       {err && <p className="error-text" role="alert">{err}</p>}
 
       {stage && <>
         <div className="mk-bar">
-          <button className={`btn ghost sm ${grid ? "on" : ""}`} aria-pressed={grid} onClick={() => setGrid((g) => { try { localStorage.setItem("pf-thirds", g ? "0" : "1"); } catch { /* a convenience only */ } return !g; })} title="Draw the rule-of-thirds lines over the pictures, to judge where people sit in the frame">Thirds grid</button>
+          <button className={`btn ghost sm ${grid ? "on" : ""}`} aria-pressed={grid} onClick={() => setGrid((g) => { try { localStorage.setItem("pf-thirds", g ? "0" : "1"); } catch { /* a convenience only */ } return !g; })} title={tr("Draw the rule-of-thirds lines over the pictures, to judge where people sit in the frame")}>{tr("Thirds grid")}</button>
           <button className="btn primary" disabled={!!busy} onClick={() => generate(stage, st.shots.filter((s) => ready(s, stage) && (stage === "video" || !s[stage].locked) && !done(s, stage)).map((s) => s.id))}>
-            Make all that are missing</button>
-          <button className="btn ghost sm" onClick={() => setPlanOpen(true)} title="Which models make this film, and the most it may spend">Plan & budget…</button>
+            {tr("Make all that are missing")}</button>
+          <button className="btn ghost sm" onClick={() => setPlanOpen(true)} title={tr("Which models make this film, and the most it may spend")}>{tr("Plan & budget…")}</button>
           {stage === "keyframe" && <button className="btn" disabled={!!busy || !hc || st.counts.keyframe === 0} onClick={checkHands}
-            title="One AI look at each chosen picture for wrong hands, bodies and faces, before any video is made from it. About two cents each.">{busy === "check" ? "Checking…" : `Check hands & faces${hc?.shots.length ? ` (${hc.shots.length})` : ""}`}</button>}
-          <span className="mk-sum num">{st.counts[stage]} of {st.counts.shots} done</span><span className="dim">Each one shows its price first. Locked and chosen work is never replaced.</span>
+            title={tr("One AI look at each chosen picture for wrong hands, bodies and faces, before any video is made from it. About two cents each.")}>{busy === "check" ? tr("Checking…") : tr("Check hands & faces{n}", { n: hc?.shots.length ? ` (${hc.shots.length})` : "" })}</button>}
+          <span className="mk-sum num">{st.counts[stage]}{" "}{tr("of")}{" "}{st.counts.shots}{" "}{tr("done")}</span><span className="dim">{tr("Each one shows its price first. Locked and chosen work is never replaced.")}</span>
         </div>
         <CostForecast dir={dir} />
         <div className="mk-grid">{st.shots.map((s) => <Card key={s.id} dir={dir} rd={rd} stage={stage} s={s} busy={!!busy}
@@ -206,48 +207,48 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
           onChoose={(job) => call("choose", () => api.make("choose", dir, { shot: s.id, stage, job }))}
           flag={flagFor(s.id)}
           onTry={() => setTrying(s.id)}
-          onLock={async (on) => { const f = flagFor(s.id); if (on && stage === "keyframe" && f?.state === "fail" && !await ask(`The check found a problem in this picture: ${f.detail || "hands, body or face look wrong"}.\n\nLock it anyway?`, { ok: "Lock anyway" })) return; await call("lock", () => api.make("lock", dir, { shot: s.id, stage, on })); }} />)}</div></>}
+          onLock={async (on) => { const f = flagFor(s.id); if (on && stage === "keyframe" && f?.state === "fail" && !await ask(`The check found a problem in this picture: ${f.detail || "hands, body or face look wrong"}.\n\nLock it anyway?`, { ok: tr("Lock anyway") })) return; await call("lock", () => api.make("lock", dir, { shot: s.id, stage, on })); }} />)}</div></>}
 
       {tab === "deliver" && <div className="mk-deliver">
         <div className="mk-ready" role="status">
-          <div><b className="num">{st.counts.video}</b><span>of {st.counts.shots} shots have a take</span></div>
+          <div><b className="num">{st.counts.video}</b><span>{tr("of {shots} shots have a take", { shots: st.counts.shots })}</span></div>
           <div className="mk-meter" aria-hidden="true"><i style={{ width: `${st.counts.shots ? Math.round((100 * st.counts.video) / st.counts.shots) : 0}%` }} /></div>
-          <span className={st.counts.video === st.counts.shots && st.counts.shots > 0 ? "mk-flag ok" : "mk-flag"}>{st.counts.video === st.counts.shots && st.counts.shots > 0 ? "Complete" : "Draft: missing shots show as pictures"}</span>
+          <span className={st.counts.video === st.counts.shots && st.counts.shots > 0 ? "mk-flag ok" : "mk-flag"}>{st.counts.video === st.counts.shots && st.counts.shots > 0 ? tr("Complete") : tr("Draft: missing shots show as pictures")}</span>
         </div>
         <FirstLook dir={dir} rd={rd} pictures={st.counts.storyboard + st.counts.keyframe} disabled={!!busy} />
         <CostForecast dir={dir} />
         <div className="mk-panels">
-          <section className="mk-panel"><span className="mk-n num">1</span><h3>Soundtrack</h3>
-            <p className="mk-big">{st.soundtrack.kind === "file" ? <>Using <b>{st.soundtrack.name ?? st.soundtrack.file}</b></> : "Silence, the length of the film"}</p>
-            <p className="dim">Music, a dialogue mix or an ADR track you made elsewhere. It is copied in untouched and laid under the film.</p>
-            <p className="dim mk-voices">{voices ? (voices.people === 0 ? "Nobody speaks in this film yet." : `Your own voices: ${voices.recorded} of ${voices.people} recorded.`) : ""} <button className="link" onClick={() => setVoiceOpen(true)}>Voiceover…</button></p>
-            <div className="film-actions"><button className="btn" disabled={!!busy} onClick={soundtrack}>Choose a soundtrack…</button>
-              {st.soundtrack.kind === "file" && <button className="btn ghost" disabled={!!busy} onClick={() => call("sound", () => api.make("soundtrack", dir, { file: null }))}>Use silence</button>}</div></section>
-          <section className="mk-panel"><span className="mk-n num">2</span><h3>Export the film</h3>
-            <p className="mk-big">One video file</p>
-            <p className="dim">Shots without a take appear as picture cards, so the film is marked as a draft until every shot has one.</p>
-            <div className="film-actions"><select className="text-input" value={preset} onChange={(e) => { setPresetTouched(true); setPreset(e.target.value); }} aria-label="Format">{PRESETS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
-              <button className="btn primary" disabled={!!busy || st.counts.video === 0} onClick={doExport}>{busy === "export" ? "Exporting…" : "Export the film"}</button></div>
+          <section className="mk-panel"><span className="mk-n num">1</span><h3>{tr("Soundtrack")}</h3>
+            <p className="mk-big">{st.soundtrack.kind === "file" ? <>{tr("Using")}{" "}<b>{st.soundtrack.name ?? st.soundtrack.file}</b></> : tr("Silence, the length of the film")}</p>
+            <p className="dim">{tr("Music, a dialogue mix or an ADR track you made elsewhere. It is copied in untouched and laid under the film.")}</p>
+            <p className="dim mk-voices">{voices ? (voices.people === 0 ? tr("Nobody speaks in this film yet.") : tr("Your own voices: {recorded} of {people} recorded.", { recorded: voices.recorded, people: voices.people })) : ""} <button className="link" onClick={() => setVoiceOpen(true)}>{tr("Voiceover…")}</button></p>
+            <div className="film-actions"><button className="btn" disabled={!!busy} onClick={soundtrack}>{tr("Choose a soundtrack…")}</button>
+              {st.soundtrack.kind === "file" && <button className="btn ghost" disabled={!!busy} onClick={() => call("sound", () => api.make("soundtrack", dir, { file: null }))}>{tr("Use silence")}</button>}</div></section>
+          <section className="mk-panel"><span className="mk-n num">2</span><h3>{tr("Export the film")}</h3>
+            <p className="mk-big">{tr("One video file")}</p>
+            <p className="dim">{tr("Shots without a take appear as picture cards, so the film is marked as a draft until every shot has one.")}</p>
+            <div className="film-actions"><select className="text-input" value={preset} onChange={(e) => { setPresetTouched(true); setPreset(e.target.value); }} aria-label={tr("Format")}>{PRESETS.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
+              <button className="btn primary" disabled={!!busy || st.counts.video === 0} onClick={doExport}>{busy === "export" ? tr("Exporting…") : tr("Export the film")}</button></div>
             <div className="mk-options">
-              <select className="text-input" value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label="Quality" title={QUALITIES.find((q) => q.id === quality)?.use}>
-                {QUALITIES.map((q) => <option key={q.id} value={q.id}>{q.label}{q.sameAsFilm ? " (the film as made)" : q.id === "master" ? " (ProRes, lossless sound)" : ""}</option>)}</select>
-              <select className="text-input" value={sound} onChange={(e) => setSound(e.target.value as SoundId | "")} aria-label="Sound quality">
-                <option value="">Sound as the quality</option>{SOUNDS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
-              {preset !== formatFor(aspect) && <select className="text-input" value={fit} onChange={(e) => setFit(e.target.value as Fit)} aria-label="How the picture fits">
-                <option value="fill">Crop to fill</option><option value="blur">Keep the whole picture, blurred behind</option></select>}</div>
-            {st.counts.video === 0 && <p className="dim mk-gate">Make at least one video first.</p>}
-            {result && <div className="mk-result"><b>{result.draft ? "Draft exported" : "Exported"}</b> · {result.width}×{result.height} · {result.duration.toFixed(1)}s<br />
-              <span className="dim">{result.path}</span><br /><button className="link" onClick={() => revealItemInDir(result.path)}>Show in folder</button>
+              <select className="text-input" value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label={tr("Quality")} title={QUALITIES.find((q) => q.id === quality)?.use}>
+                {QUALITIES.map((q) => <option key={q.id} value={q.id}>{q.label}{q.sameAsFilm ? tr(" (the film as made)") : q.id === "master" ? tr(" (ProRes, lossless sound)") : ""}</option>)}</select>
+              <select className="text-input" value={sound} onChange={(e) => setSound(e.target.value as SoundId | "")} aria-label={tr("Sound quality")}>
+                <option value="">{tr("Sound as the quality")}</option>{SOUNDS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+              {preset !== formatFor(aspect) && <select className="text-input" value={fit} onChange={(e) => setFit(e.target.value as Fit)} aria-label={tr("How the picture fits")}>
+                <option value="fill">{tr("Crop to fill")}</option><option value="blur">{tr("Keep the whole picture, blurred behind")}</option></select>}</div>
+            {st.counts.video === 0 && <p className="dim mk-gate">{tr("Make at least one video first.")}</p>}
+            {result && <div className="mk-result"><b>{result.draft ? tr("Draft exported") : tr("Exported")}</b> · {result.width}×{result.height} · {result.duration.toFixed(1)}s<br />
+              <span className="dim">{result.path}</span><br /><button className="link" onClick={() => revealItemInDir(result.path)}>{tr("Show in folder")}</button>
               {result.delivery && !result.delivery.same_as_film && <><br /><b>{result.delivery.quality}</b> · {result.delivery.info.video} · {result.delivery.info.audio} · {bytesWords(result.delivery.info.bytes)}<br />
-                <button className="link" onClick={() => revealItemInDir(result.delivery!.path)}>Show the {result.delivery.quality} file</button></>}
+                <button className="link" onClick={() => revealItemInDir(result.delivery!.path)}>{tr("Show the {quality} file", { quality: result.delivery.quality })}</button></>}
               {result.delivery_error && <><br /><span className="why" role="alert">{result.delivery_error}</span></>}</div>}</section>
-          <section className="mk-panel"><span className="mk-n num">3</span><h3>Hand off to an editor</h3>
-            <p className="mk-big">Your film is never trapped here</p>
-            <p className="dim">One folder: the cut as an EDL (Premiere Pro, Resolve, Avid), OpenTimelineIO and Final Cut Pro XML, a shot manifest, subtitles, and copies of the takes and soundtrack.</p>
-            <div className="film-actions"><button className="btn" disabled={!!busy || st.counts.video === 0} onClick={doHandoff}>{busy === "handoff" ? "Writing…" : "Write the hand-off folder"}</button></div>
-            {handoff && <div className="mk-result"><b>Written</b> · {handoff.placed} of {handoff.shots} shots placed{handoff.missing.length ? `; no take yet: ${handoff.missing.join(", ")}` : ""}<br />
-              {(handoff.audio_tracks?.length ?? 0) > 0 && <>Sound on {handoff.audio_tracks!.length} tracks ({handoff.audio_tracks!.map((t) => t.name).join(", ")}){handoff.stems?.length ? `, and each as one file in audio/stems` : ""}.<br /></>}
-              {handoff.problems?.length === 0 && <span className="ok">Read back as an editor would: nothing missing, nothing overlapping.<br /></span>}
+          <section className="mk-panel"><span className="mk-n num">3</span><h3>{tr("Hand off to an editor")}</h3>
+            <p className="mk-big">{tr("Your film is never trapped here")}</p>
+            <p className="dim">{tr("One folder: the cut as an EDL (Premiere Pro, Resolve, Avid), OpenTimelineIO and Final Cut Pro XML, a shot manifest, subtitles, and copies of the takes and soundtrack.")}</p>
+            <div className="film-actions"><button className="btn" disabled={!!busy || st.counts.video === 0} onClick={doHandoff}>{busy === "handoff" ? tr("Writing…") : tr("Write the hand-off folder")}</button></div>
+            {handoff && <div className="mk-result"><b>{tr("Written")}</b> · {handoff.placed}{" "}{tr("of")}{" "}{handoff.shots}{" "}{tr("shots placed")}{handoff.missing.length ? tr("; no take yet: {n}", { n: handoff.missing.join(", ") }) : ""}<br />
+              {(handoff.audio_tracks?.length ?? 0) > 0 && <>{tr("Sound on")}{" "}{handoff.audio_tracks!.length}{" "}{tr("tracks (")}{handoff.audio_tracks!.map((t) => t.name).join(", ")}){handoff.stems?.length ? tr(", and each as one file in audio/stems") : ""}.<br /></>}
+              {handoff.problems?.length === 0 && <span className="ok">{tr("Read back as an editor would: nothing missing, nothing overlapping.")}<br /></span>}
               {handoff.problems?.map((p, i) => <span key={i} className="why" role="alert">{p}<br /></span>)}
               <span className="dim">{handoff.dir}</span></div>}</section>
         </div>
@@ -275,8 +276,8 @@ function GoldenNotes({ stage, shots, voices, onVoices }: { stage: "storyboard" |
   if (stage === "storyboard" || (!g.test && !g.voices)) return null;
   return (
     <div className="mk-golden">
-      {g.voices && <p role="note"><I.Mic size={13} /> <b>{voices!.missing} of {voices!.people} voices have no recording yet.</b> Attach them before you make the video, so each mouth follows its voice. <button className="link" onClick={onVoices}>Voiceover…</button></p>}
-      {g.test && <p role="note"><I.Clapper size={13} /> Before you make all {shots.length}, <b>test one shot</b>: {g.test.id}. If it looks right, make the rest. <button className="link" onClick={() => document.getElementById(`mk-${g.test!.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}>Show {g.test.id}</button></p>}
+      {g.voices && <p role="note"><I.Mic size={13} /> <b>{voices!.missing}{" "}{tr("of")}{" "}{voices!.people}{" "}{tr("voices have no recording yet.")}</b>{" "}{tr("Attach them before you make the video, so each mouth follows its voice.")}{" "}<button className="link" onClick={onVoices}>{tr("Voiceover…")}</button></p>}
+      {g.test && <p role="note"><I.Clapper size={13} />{" "}{tr("Before you make all")}{" "}{shots.length}, <b>{tr("test one shot")}</b>: {g.test.id}{tr(". If it looks right, make the rest.")}{" "}<button className="link" onClick={() => document.getElementById(`mk-${g.test!.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}>{tr("Show {id}", { id: g.test.id })}</button></p>}
     </div>
   );
 }
@@ -298,27 +299,27 @@ function Card({ dir, rd, stage, s, busy, flag, onMake, onBring, onChoose, onLock
   return (
     <article id={`mk-${s.id}`} data-shot-id={s.id} className={`mk-card ${locked ? "locked" : ""}`}>
       <div className="mk-pic">
-        {preview ? (stage === "video" ? <video src={url(preview)} controls preload="metadata" /> : <img src={url(preview)} alt={`${s.id}`} />) : <span className="dim">{open_ ? "Making…" : waiting ? "Pick one below" : "Nothing yet"}</span>}
-        <span className="mk-id num">{s.id}</span>{flag && stage !== "storyboard" && <span className={`mk-check ${flag.state}`} title={flag.detail}>{flag.state === "fail" ? "hands or face?" : "look closely"}</span>}{open_ && <span className="mk-busy">making</span>}{locked && <span className="mk-lock">locked</span>}
+        {preview ? (stage === "video" ? <video src={url(preview)} controls preload="metadata" /> : <img src={url(preview)} alt={`${s.id}`} />) : <span className="dim">{open_ ? tr("Making…") : waiting ? tr("Pick one below") : tr("Nothing yet")}</span>}
+        <span className="mk-id num">{s.id}</span>{flag && stage !== "storyboard" && <span className={`mk-check ${flag.state}`} title={flag.detail}>{flag.state === "fail" ? tr("hands or face?") : tr("look closely")}</span>}{open_ && <span className="mk-busy">{tr("making")}</span>}{locked && <span className="mk-lock">{tr("locked")}</span>}
       </div>
       <div className="mk-meta"><b>{s.title || s.id}</b><span className="dim">{s.framing || "—"} · {s.duration}s</span></div>
       <VoiceChip dir={dir} shotId={s.id} compact />
       {stage === "video" && s.video.takes.length > 1 && <div className="mk-opts">{s.video.takes.filter((t) => t.ok).reverse().map((t, i) => (      /* the list arrives newest first; Take 1 stays the first one made, so a new take never renumbers the others */
-        <button key={t.job} className={t.approved ? "on" : ""} onClick={() => onChoose(t.job)} title={`${t.model}${t.approved ? " (approved)" : ""}`}>Take {i + 1}{t.approved ? " ✓" : ""}</button>))}</div>}
+        <button key={t.job} className={t.approved ? "on" : ""} onClick={() => onChoose(t.job)} title={`${t.model}${t.approved ? " (approved)" : ""}`}>{tr("Take")}{" "}{i + 1}{t.approved ? " ✓" : ""}</button>))}</div>}
       {options.length > 0 && <div className="mk-opts">{options.map((o) => (
         <button key={o.job} className={s[stage as "storyboard" | "keyframe"].chosen === o.image ? "on" : ""} disabled={locked} onClick={() => onChoose(o.job)} title={o.model}>
           <img src={url(o.image)} alt="option" /></button>))}</div>}
-      {s[stage === "video" ? "keyframe" : stage].options.some((o) => o.state === "failed") && <p className="error-text mk-fail">One failed: {s[stage === "video" ? "keyframe" : stage].options.find((o) => o.state === "failed")?.error ?? "try again"}</p>}
-      {flag && stage === "keyframe" && flag.detail && <p className={`mk-flagtext ${flag.state}`}>{flag.detail} <span className="dim">Make more, or fix the hand in the Timeline view.</span></p>}
+      {s[stage === "video" ? "keyframe" : stage].options.some((o) => o.state === "failed") && <p className="error-text mk-fail">{tr("One failed:")}{" "}{s[stage === "video" ? "keyframe" : stage].options.find((o) => o.state === "failed")?.error ?? tr("try again")}</p>}
+      {flag && stage === "keyframe" && flag.detail && <p className={`mk-flagtext ${flag.state}`}>{flag.detail} <span className="dim">{tr("Make more, or fix the hand in the Timeline view.")}</span></p>}
       {gate && <p className="dim mk-gate">{gate}</p>}
       <div className="mk-actions">
-        <button className="btn primary sm" disabled={busy || !!gate || locked || open_} onClick={() => onMake(2)}>{preview ? "Make more" : "Make"}</button>
-        {stage !== "video" && <button className="btn ghost sm" disabled={busy || locked} onClick={onBring}>Use mine…</button>}
-        {stage === "video" && <button className="btn ghost sm" disabled={busy} onClick={onBring}>Use my video…</button>}
-        {stage !== "video" && (locked ? <button className="link" disabled={busy} onClick={() => onLock(false)}>Unlock</button>
-          : <button className="link" disabled={busy || !s[stage].chosen} onClick={() => onLock(true)}>Lock</button>)}
+        <button className="btn primary sm" disabled={busy || !!gate || locked || open_} onClick={() => onMake(2)}>{preview ? tr("Make more") : tr("Make")}</button>
+        {stage !== "video" && <button className="btn ghost sm" disabled={busy || locked} onClick={onBring}>{tr("Use mine…")}</button>}
+        {stage === "video" && <button className="btn ghost sm" disabled={busy} onClick={onBring}>{tr("Use my video…")}</button>}
+        {stage !== "video" && (locked ? <button className="link" disabled={busy} onClick={() => onLock(false)}>{tr("Unlock")}</button>
+          : <button className="link" disabled={busy || !s[stage].chosen} onClick={() => onLock(true)}>{tr("Lock")}</button>)}
       </div>
-      {canTry(s, stage) && <button className="link mk-try" onClick={onTry} title="Not what you wanted? Make this one shot on another model and compare the two">Try another model…</button>}
+      {canTry(s, stage) && <button className="link mk-try" onClick={onTry} title={tr("Not what you wanted? Make this one shot on another model and compare the two")}>{tr("Try another model…")}</button>}
     </article>
   );
 }

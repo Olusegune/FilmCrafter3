@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { plain } from "./unwrapped";
 
 /** The structure the accessibility scan (PF_A11Y=1 node scripts/docshots-edge.mjs) found wrong, kept right: each is a small rule about how a control is built. */
-const src = (f: string) => readFileSync(`src/${f}`, "utf8");
+const src = (f: string) => plain(readFileSync(`src/${f}`, "utf8"));
 
 describe("controls are not nested inside controls", () => {
   it("the Lighting runs keep their tick beside the summary, not inside it", () => {

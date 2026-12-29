@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type ExportResult } from "./api";
@@ -20,16 +21,16 @@ export function PreviewSheet({ dir, from, duration, onClose }: { dir: string; fr
     try { setMade(await api.exportPreview(dir, start, end)); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
   return (
-    <Sheet label="Preview" className="preview-sheet" onDismiss={onClose}>
-        <div className="vs-head"><h2>Preview</h2><div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-        <p className="sub">A small, quick version of {start.toFixed(1)} s to {end.toFixed(1)} s with its layers, captions and sound. Free: nothing is sent anywhere. It shows the shots as they are now (slates where nothing is rendered).</p>
+    <Sheet label={t("Preview")} className="preview-sheet" onDismiss={onClose}>
+        <div className="vs-head"><h2>{t("Preview")}</h2><div style={{ flex: 1 }} />
+          <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
+        <p className="sub">{t("A small, quick version of {n} s to {n2} s with its layers, captions and sound. Free: nothing is sent anywhere. It shows the shots as they are now (slates where nothing is rendered).", { n: start.toFixed(1), n2: end.toFixed(1) })}</p>
         <div className="if-row">
-          <label className="field"><span>Length</span>
-            <select className="text-input" value={length} onChange={(e) => setLength(Number(e.target.value))}>{[5, 10, 20, 30].map((n) => <option key={n} value={n}>{n} seconds</option>)}</select></label>
-          <button className="btn primary" disabled={busy} onClick={go}><I.Play size={14} /> {busy ? "Making the preview…" : made ? "Make it again" : "Make the preview"}</button></div>
+          <label className="field"><span>{t("Length")}</span>
+            <select className="text-input" value={length} onChange={(e) => setLength(Number(e.target.value))}>{[5, 10, 20, 30].map((n) => <option key={n} value={n}>{t("{n} seconds", { n: n })}</option>)}</select></label>
+          <button className="btn primary" disabled={busy} onClick={go}><I.Play size={14} /> {busy ? t("Making the preview…") : made ? t("Make it again") : t("Make the preview")}</button></div>
         {err && <p className="error-text" role="alert">{err}</p>}
-        {made?.overlay_error && <p className="error-text">The layers were not drawn: {made.overlay_error}</p>}
+        {made?.overlay_error && <p className="error-text">{t("The layers were not drawn: {overlay_error}", { overlay_error: made.overlay_error })}</p>}
         {made && <video className="pv-video" src={api.mediaUrl(made.path)} controls autoPlay playsInline />}
     </Sheet>
   );

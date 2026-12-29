@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -41,66 +42,66 @@ export function ShotPackage({ dir, initialShot, onClose }: { dir: string; initia
 
   return (
     createPortal(      // its own layer: opened from DirectorCam's panel, which would otherwise clip it
-    <Sheet label="Rough animation from Blender" className="library-sheet sp-sheet" onDismiss={onClose}>
-      <div className="vs-head"><h2>Rough animation from Blender</h2><div style={{ flex: 1 }} />
-        <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-      <p className="sub">Bring a shot's rough animation (a <code>.shotbridge</code> package) in as a reference to look at. Free: nothing is sent, nothing is rendered, no take is changed.</p>
-      <p className="dim sp-note" role="note">{st?.note ?? "A package is a reference. No model here takes a camera path as data, so a provider is never made to follow the camera."}</p>
+    <Sheet label={t("Rough animation from Blender")} className="library-sheet sp-sheet" onDismiss={onClose}>
+      <div className="vs-head"><h2>{t("Rough animation from Blender")}</h2><div style={{ flex: 1 }} />
+        <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
+      <p className="sub">{t("Bring a shot's rough animation (a")}{" "}<code>.shotbridge</code>{" "}{t("package) in as a reference to look at. Free: nothing is sent, nothing is rendered, no take is changed.")}</p>
+      <p className="dim sp-note" role="note">{st?.note ?? t("A package is a reference. No model here takes a camera path as data, so a provider is never made to follow the camera.")}</p>
       {err && <p className="error-text" role="alert">{err}</p>}
 
-      <label className="field"><span>Shot</span>
-        <select className="text-input" value={shot} onChange={(e) => setShot(e.target.value)} aria-label="Shot">
-          {shots.length === 0 && <option value="">No shots yet: make the shot list first</option>}
+      <label className="field"><span>{t("Shot")}</span>
+        <select className="text-input" value={shot} onChange={(e) => setShot(e.target.value)} aria-label={t("Shot")}>
+          {shots.length === 0 && <option value="">{t("No shots yet: make the shot list first")}</option>}
           {shots.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.title}</option>)}</select></label>
 
       <div className="sheet-actions">
-        <button className="btn" disabled={!shot || !!busy} onClick={() => void choose()}>{busy === "check" ? "Looking inside…" : "Choose a package…"}</button>
-        <span className="dim">{shot ? "It is checked before anything is copied into the film." : "Choose a shot first."}</span>
+        <button className="btn" disabled={!shot || !!busy} onClick={() => void choose()}>{busy === "check" ? t("Looking inside…") : t("Choose a package…")}</button>
+        <span className="dim">{shot ? t("It is checked before anything is copied into the film.") : t("Choose a shot first.")}</span>
       </div>
 
       {picked && (
-        <section className="sp-found" aria-label="What is in the package">
-          <h3>In this package</h3>
+        <section className="sp-found" aria-label={t("What is in the package")}>
+          <h3>{t("In this package")}</h3>
           <ul>
-            <li>Made for shot {picked.info.shot.id}{picked.info.shot.name ? ` (“${picked.info.shot.name}”)` : ""} with {picked.info.created_by.tool}{picked.info.created_by.blenderVersion ? `, Blender ${picked.info.created_by.blenderVersion}` : ""}</li>
-            <li>{picked.info.timing.frames} frames at {fps(picked.info.timing.package_fps)} = {picked.info.timing.seconds} s{picked.info.timing.film_fps ? `; the film is ${fps(picked.info.timing.film_fps)}` : ""}</li>
-            <li>{picked.info.camera ? `Camera “${picked.info.camera_name}”, every frame` : "No camera data: the picture is the only reference"}; {picked.info.stills} chosen frames; {picked.info.cues} cues</li>
-            {picked.info.assignments.length > 0 && <li>Object labels (kept and shown, nothing is placed from them): {picked.info.assignments.map((a) => `${a.objectName} → ${a.assetId}`).join(", ")}</li>}
+            <li>{t("Made for shot")}{" "}{picked.info.shot.id}{picked.info.shot.name ? ` (“${picked.info.shot.name}”)` : ""}{" "}{t("with")}{" "}{picked.info.created_by.tool}{picked.info.created_by.blenderVersion ? t(", Blender {blenderVersion}", { blenderVersion: picked.info.created_by.blenderVersion }) : ""}</li>
+            <li>{picked.info.timing.frames}{" "}{t("frames at")}{" "}{fps(picked.info.timing.package_fps)} = {picked.info.timing.seconds} s{picked.info.timing.film_fps ? t("; the film is {n}", { n: fps(picked.info.timing.film_fps) }) : ""}</li>
+            <li>{picked.info.camera ? t("Camera “{camera_name}”, every frame", { camera_name: picked.info.camera_name }) : t("No camera data: the picture is the only reference")}; {picked.info.stills}{" "}{t("chosen frames;")}{" "}{picked.info.cues}{" "}{t("cues")}</li>
+            {picked.info.assignments.length > 0 && <li>{t("Object labels (kept and shown, nothing is placed from them):")}{" "}{picked.info.assignments.map((a) => `${a.objectName} → ${a.assetId}`).join(", ")}</li>}
           </ul>
           {picked.info.warnings.map((w) => <p key={w} className="dim" role="note">{w}</p>)}
           <div className="sheet-actions">
-            <button className="btn ghost" onClick={() => setPicked(null)}>Cancel</button><div style={{ flex: 1 }} />
-            <button className="btn primary" disabled={!!busy} onClick={() => void run("import", () => api.shotPackage<ShotPackageState>(dir, "import", { path: picked.path, shot }))}>{busy === "import" ? "Copying…" : `Add as a new revision of ${shot}`}</button>
+            <button className="btn ghost" onClick={() => setPicked(null)}>{t("Cancel")}</button><div style={{ flex: 1 }} />
+            <button className="btn primary" disabled={!!busy} onClick={() => void run("import", () => api.shotPackage<ShotPackageState>(dir, "import", { path: picked.path, shot }))}>{busy === "import" ? t("Copying…") : t("Add as a new revision of {shot}", { shot: shot })}</button>
           </div>
         </section>)}
 
-      <section aria-label="Revisions" className="sp-revs">
-        <h3>Revisions of {shot || "this shot"}</h3>
-        {st && revisions.length === 0 && <p className="dim">No package has been added to this shot yet.</p>}
+      <section aria-label={t("Revisions")} className="sp-revs">
+        <h3>{t("Revisions of")}{" "}{shot || t("this shot")}</h3>
+        {st && revisions.length === 0 && <p className="dim">{t("No package has been added to this shot yet.")}</p>}
         {revisions.map((r) => (
           <article key={r.n} className={`sp-rev ${r.status}`}>
-            <div className="sp-revhead"><b>Revision {r.n}</b><span className={r.status === "accepted" ? "" : "dim"}>{STATUS[r.status]}</span>
-              <span className="dim">{r.timing.frames} frames · {r.timing.seconds} s · {fps(r.timing.package_fps)} · {r.camera ? "camera data" : "no camera data"} · from {r.source_name}</span></div>
-            {r.video_exists ? <video className="sp-video" controls muted src={api.mediaUrl(`${dir}/${r.dir}/rough.mp4`)} aria-label={`Rough animation, revision ${r.n}`} /> : <p className="error-text">This revision's video is missing from the film.</p>}
+            <div className="sp-revhead"><b>{t("Revision {n}", { n: r.n })}</b><span className={r.status === "accepted" ? "" : "dim"}>{STATUS[r.status]}</span>
+              <span className="dim">{r.timing.frames}{" "}{t("frames ·")}{" "}{r.timing.seconds} s · {fps(r.timing.package_fps)} · {r.camera ? t("camera data") : t("no camera data")}{" "}{t("· from")}{" "}{r.source_name}</span></div>
+            {r.video_exists ? <video className="sp-video" controls muted src={api.mediaUrl(`${dir}/${r.dir}/rough.mp4`)} aria-label={t("Rough animation, revision {n}", { n: r.n })} /> : <p className="error-text">{t("This revision's video is missing from the film.")}</p>}
             {r.warnings.map((w) => <p key={w} className="dim" role="note">{w}</p>)}
-            {!r.video_checked && <p className="dim">The video's size and length were not checked.</p>}
-            {r.unknown_assets.length > 0 && <p className="dim">Not in Cast & World: {r.unknown_assets.join(", ")}. They are kept as labels only.</p>}
-            {r.note && <p className="dim">Your note: {r.note}</p>}
+            {!r.video_checked && <p className="dim">{t("The video's size and length were not checked.")}</p>}
+            {r.unknown_assets.length > 0 && <p className="dim">{t("Not in Cast & World:")}{" "}{r.unknown_assets.join(", ")}{t(". They are kept as labels only.")}</p>}
+            {r.note && <p className="dim">{t("Your note: {note}", { note: r.note })}</p>}
             <div className="rp-actions">
               {r.status === "imported" && <>
-                <button className="btn sm primary" disabled={!!busy || !r.video_exists} onClick={() => void run("accept", () => api.shotPackage<ShotPackageState>(dir, "review", { shot, revision: r.n, decision: "accept" }))}>Accept revision {r.n}</button>
-                <button className="btn sm ghost" disabled={!!busy} onClick={() => void run("reject", () => api.shotPackage<ShotPackageState>(dir, "review", { shot, revision: r.n, decision: "reject" }))}>Reject</button></>}
-              {r.status === "rejected" && <button className="btn sm" disabled={!!busy || !r.video_exists} onClick={() => void run("accept", () => api.shotPackage<ShotPackageState>(dir, "review", { shot, revision: r.n, decision: "accept" }))}>Accept after all</button>}
+                <button className="btn sm primary" disabled={!!busy || !r.video_exists} onClick={() => void run("accept", () => api.shotPackage<ShotPackageState>(dir, "review", { shot, revision: r.n, decision: "accept" }))}>{t("Accept revision {n}", { n: r.n })}</button>
+                <button className="btn sm ghost" disabled={!!busy} onClick={() => void run("reject", () => api.shotPackage<ShotPackageState>(dir, "review", { shot, revision: r.n, decision: "reject" }))}>{t("Reject")}</button></>}
+              {r.status === "rejected" && <button className="btn sm" disabled={!!busy || !r.video_exists} onClick={() => void run("accept", () => api.shotPackage<ShotPackageState>(dir, "review", { shot, revision: r.n, decision: "accept" }))}>{t("Accept after all")}</button>}
             </div>
           </article>))}
       </section>
 
       {impact && (
-        <section aria-label="What this touches" className="sp-impact">
-          <h3>What this touches</h3>
+        <section aria-label={t("What this touches")} className="sp-impact">
+          <h3>{t("What this touches")}</h3>
           <ul>
-            <li>Takes already made for {impact.shot}: {impact.takes.length ? `${impact.takes.length} (they may have been made against an earlier rough animation: look and decide)` : "none"}</li>
-            <li>Other shots that share its characters, places or props: {impact.shots_sharing_assets.length ? impact.shots_sharing_assets.join(", ") : "none"}</li>
+            <li>{t("Takes already made for")}{" "}{impact.shot}: {impact.takes.length ? t("{n} (they may have been made against an earlier rough animation: look and decide)", { n: impact.takes.length }) : t("none")}</li>
+            <li>{t("Other shots that share its characters, places or props:")}{" "}{impact.shots_sharing_assets.length ? impact.shots_sharing_assets.join(", ") : t("none")}</li>
             <li className="dim">{impact.changes_nothing}</li></ul>
         </section>)}
     </Sheet>, document.body)

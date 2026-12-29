@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import type { Job } from "./api";
 import { needsAttention } from "./Review";
 
@@ -11,9 +12,9 @@ export function shotNeeds(shots: { id: string }[], latest: Map<string, Job>, tak
   const out: ShotNeed[] = [];
   shots.forEach((s, i) => {
     const n = `Shot ${i + 1}`, j = latest.get(s.id), t = takes.get(s.id);
-    if (j?.state === "failed") out.push({ id: `failed:${s.id}`, kind: "failed", shot: s.id, title: `${n} did not render`, text: first(j.error) || "No reason was given." });
-    if (needsAttention(t)) out.push({ id: `review:${s.id}`, kind: "review", shot: s.id, title: `${n}: Review asks you to look`, text: first(t?.review?.issues?.[0]?.detail) || "Something in this take may be wrong." });
-    if (keyframeCheck(s.id) === "fail") out.push({ id: `keyframe:${s.id}`, kind: "keyframe", shot: s.id, title: `${n}: the keyframe failed its check`, text: "Look at it before you make the video from it." });
+    if (j?.state === "failed") out.push({ id: `failed:${s.id}`, kind: "failed", shot: s.id, title: tr("{n} did not render", { n: n }), text: first(j.error) || "No reason was given." });
+    if (needsAttention(t)) out.push({ id: `review:${s.id}`, kind: "review", shot: s.id, title: tr("{n}: Review asks you to look", { n: n }), text: first(t?.review?.issues?.[0]?.detail) || "Something in this take may be wrong." });
+    if (keyframeCheck(s.id) === "fail") out.push({ id: `keyframe:${s.id}`, kind: "keyframe", shot: s.id, title: tr("{n}: the keyframe failed its check", { n: n }), text: tr("Look at it before you make the video from it.") });
   });
   const order = { failed: 0, review: 1, keyframe: 2 };
   return out.sort((a, b) => order[a.kind] - order[b.kind]);

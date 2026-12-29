@@ -1,13 +1,14 @@
+import { t as tr } from "./i18n";
 /** Where the words of a video prompt go: what happens and how it is played, the locks that keep the look steady, camera and set, style and world, and the standing rules. */
 export type PromptBlock = { priority: number; text: string; kept: boolean };
 export type BudgetGroup = "acting" | "locks" | "camera" | "style" | "rules";
 
 export const GROUPS: { id: BudgetGroup; label: string; what: string }[] = [
-  { id: "acting", label: "Action and acting", what: "what happens, how it is played, the lines and the movement" },
-  { id: "locks", label: "Locks and continuity", what: "who looks like what, who stands where, the references" },
-  { id: "camera", label: "Camera, set and light", what: "the lens, the room, the light, the wardrobe" },
-  { id: "style", label: "Style and world", what: "the look, the world rules and the palette" },
-  { id: "rules", label: "Standing rules", what: "no text on screen, no lip-sync for others" },
+  { id: "acting", label: tr("Action and acting"), what: "what happens, how it is played, the lines and the movement" },
+  { id: "locks", label: tr("Locks and continuity"), what: "who looks like what, who stands where, the references" },
+  { id: "camera", label: tr("Camera, set and light"), what: "the lens, the room, the light, the wardrobe" },
+  { id: "style", label: tr("Style and world"), what: "the look, the world rules and the palette" },
+  { id: "rules", label: tr("Standing rules"), what: "no text on screen, no lip-sync for others" },
 ];
 
 const ACTING = /^(Emotion:|Performance|Face:|Body and blocking:|Choreography|Dance direction|Movement style|Movement direction|Keep people alive|Near-stillness|Lively micro-motion|Charged stillness|Constant rhythmic life|Play it|Underplay|Commit fully|Let the feeling|Heighten|Spoken dialogue|Emotional arc|Signature gestures|Opening moment|Relaxed)/;
