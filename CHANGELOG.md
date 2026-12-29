@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next version)
+## 0.67.0: one map for each scene
 
 - **Scene map.** Breaking down a script now drafts one top-down layout per scene, with a camera for each shot on one side of the line. Move someone once and every shot follows; a move made "from this shot on" carries to the shots after it.
 - **Fixed: false "crossed the line" warnings** when the same two people were listed in the other order, and missed ones when the two talking were not the first two listed.
