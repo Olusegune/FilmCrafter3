@@ -249,7 +249,7 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
                       return (
                         <div key={x.id} className={`sr2-cell ${on ? "on" : ""} ${x.locked ? "locked" : ""}`}>
                           <button className="sr2-pick" disabled={x.locked} aria-pressed={on}
-                                  title={x.locked ? tr("Locked: it cannot be changed here") : tr("{n}\nClick to {n2} · Z to enlarge", { n: x.beat || x.id, n2: on ? "deselect" : "select" })}
+                                  title={x.locked ? tr("Locked: it cannot be changed here") : tr("{n}\nClick to {n2} · Z to enlarge", { n: x.beat || x.id, n2: on ? tr("deselect") : tr("select") })}
                                   onClick={() => toggle(x.id)} onKeyDown={(e) => { if (e.key === "z" || e.key === "Z") { e.preventDefault(); open(); } }}>
                             <span className="sr2-img" style={{ backgroundImage: small ? `url("${media(dir, small)}")` : undefined }}>
                               {!src && <span className="sr2-none">{tr("No picture yet")}</span>}</span>

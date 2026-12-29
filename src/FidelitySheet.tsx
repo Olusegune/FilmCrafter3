@@ -34,7 +34,7 @@ export function BeforeAfter({ before, after, w, h }: { before: string; after: st
   const [full, setFull] = useState<"off" | "before" | "after">("off");
   if (full !== "off") return (
     <div>
-      <div className="fid-compare full" aria-label={t("{n} at 100%", { n: full === "before" ? "Original" : "Cleaned" })}><img src={full === "before" ? before : after} width={w} height={h} alt={full === "before" ? t("Original at 100%") : t("Cleaned at 100%")} /></div>
+      <div className="fid-compare full" aria-label={t("{n} at 100%", { n: full === "before" ? t("Original") : t("Cleaned") })}><img src={full === "before" ? before : after} width={w} height={h} alt={full === "before" ? t("Original at 100%") : t("Cleaned at 100%")} /></div>
       <div className="wiz-row" style={{ marginTop: 8 }}>
         <button className="btn small ghost" onClick={() => setFull(full === "before" ? "after" : "before")}>{t("Show")}{" "}{full === "before" ? t("cleaned") : t("original")}</button>
         <button className="btn small ghost" onClick={() => setFull("off")}>{t("Back to the slider")}</button>

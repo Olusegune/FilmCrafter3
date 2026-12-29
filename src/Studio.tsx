@@ -892,7 +892,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         onShot={(id) => { const sh = shots.find((x) => x.id === id); setSel({ kind: "shot", id }); setInspector(true); if (sh) seek(sh.start); }}
         commands={([
           plan && { id: "director", label: tr("Ask the Director"), hint: tr("Change the video in plain words"), keys: keyText("Ctrl+K"), run: () => setCommanding(true) },
-          plan && (keys.fal || keys.kie) && toRender.length > 0 && { id: "render", label: tr("Render {n} shots", { n: toRender.length === shots.length ? "all" : toRender.length }), hint: tr("Shows the price first"), run: () => setConfirmAll(true) },
+          plan && (keys.fal || keys.kie) && toRender.length > 0 && { id: "render", label: tr("Render {n} shots", { n: toRender.length === shots.length ? tr("all") : toRender.length }), hint: tr("Shows the price first"), run: () => setConfirmAll(true) },
           plan && board && { id: "select", label: tr("Select & review"), hint: tr("Choose shots, approve keyframes, pay for video where it is right"), run: () => setSelecting(true) },
           plan && { id: "preview", label: tr("Preview the next seconds"), hint: tr("A small quick version with layers and sound"), run: () => { if (playing) toggle(); setPreviewOpen(true); } },
           plan && { id: "export", label: tr("Export the film"), keys: keyText("Ctrl+E"), run: () => setExporting(true) },

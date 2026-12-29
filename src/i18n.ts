@@ -22,3 +22,8 @@ export function t(english: string, vars: Record<string, unknown> = {}): string {
   const said = lang === "en" ? english : WORDS[english]?.[lang === "ko" ? 0 : 1] ?? english;
   return said.replace(/\{(\w+)\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all));
 }
+
+/** "3 shots" in the chosen language, for a count that goes into a translated sentence. */
+export function count(n: number, one: string, many = `${one}s`): string {
+  return t(`{n} ${n === 1 ? one : many}`, { n });
+}

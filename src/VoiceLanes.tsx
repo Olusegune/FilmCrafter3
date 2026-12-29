@@ -65,7 +65,7 @@ export function VoiceLanes({ dir, st, shots, pps, top, view, rows, open, onToggl
           const voice = cast?.people[p.key];
           return (
             <div key={p.key} className="vl-lane" style={{ height: VLANE_H, ["--vc" as string]: colour(i) }}>
-              <button className={`vl-name ${voice ? "has" : ""}`} style={{ left: pin }} onClick={() => setMaking(p.name)} title={voice ? tr("{name}'s voice: {n}. Click to change it.", { name: p.name, n: voice.voice_name || "chosen" }) : tr("Give {name} a voice (from your ElevenLabs library, designed, or cloned from you)", { name: p.name })}>
+              <button className={`vl-name ${voice ? "has" : ""}`} style={{ left: pin }} onClick={() => setMaking(p.name)} title={voice ? tr("{name}'s voice: {n}. Click to change it.", { name: p.name, n: voice.voice_name || tr("chosen") }) : tr("Give {name} a voice (from your ElevenLabs library, designed, or cloned from you)", { name: p.name })}>
                 <i className="vl-dot" /><b>{p.name}</b>{!voice && <span className="vl-plus" aria-label={tr("no voice yet")}>+</span>}</button>
               {(st?.shots ?? []).filter((s) => (s.people ?? []).some((q) => q.key === p.key)).map((s) => {
                 const b = where[s.id];

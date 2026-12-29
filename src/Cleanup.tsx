@@ -125,7 +125,7 @@ function Viewer({ items, path, picked, url, onToggle, onMove, onClose }: { items
   const on = picked.has(item.path);
   return (
     <div className="overlay cl-viewer" onClick={(e) => { e.stopPropagation(); onClose(); }}>
-      <div className="cl-view" role="dialog" aria-label={tr("{n} larger", { n: item.shot ?? "File" })} onClick={(e) => e.stopPropagation()}>
+      <div className="cl-view" role="dialog" aria-label={tr("{n} larger", { n: item.shot ?? tr("File") })} onClick={(e) => e.stopPropagation()}>
         <div className="cl-view-media">{item.kind === "video" ? <video key={item.path} src={url(item)} controls autoPlay muted loop playsInline /> : item.kind === "image" ? <img src={url(item)} alt="" /> : <p className="dim">{tr("No preview for this file.")}</p>}</div>
         <div className="cl-view-bar">
           <button className="btn ghost small" onClick={() => go(-1)} aria-label={tr("Previous file")}>{tr("← Previous")}</button>

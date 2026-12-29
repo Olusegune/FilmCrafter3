@@ -59,7 +59,7 @@ export function VoiceChip({ dir, shotId, compact }: { dir: string; shotId: strin
           <button className="link vchip-dir" disabled={busy} onClick={() => setDirect(p.name)} title={t("Direct {name}'s line: hear it, record it, have it spoken with feeling, compare takes", { name: p.name })}>{t("Direct…")}</button>
           {p.recording
             ? <>
-                <button className="vchip-play" onClick={() => play(p)} aria-label={t("{n} {name}'s recording in {shotId}, {n2}s", { n: now === p.key ? "Stop" : "Play", name: p.name, shotId: shotId, n2: p.recording.seconds.toFixed(1) })} title={p.recording.name}>
+                <button className="vchip-play" onClick={() => play(p)} aria-label={t("{n} {name}'s recording in {shotId}, {n2}s", { n: now === p.key ? t("Stop") : t("Play"), name: p.name, shotId: shotId, n2: p.recording.seconds.toFixed(1) })} title={p.recording.name}>
                   {now === p.key ? <I.Pause size={12} /> : <I.Play size={12} />}<span className="num">{p.recording.seconds.toFixed(1)}s</span></button>
                 <button className="link" disabled={busy} onClick={() => pick(p.name)}>{t("Replace")}</button>
                 <button className="link" disabled={busy} onClick={() => setRec(p.name)} title={t("Record {name}'s voice for this shot again", { name: p.name })}>{t("Re-record")}</button>

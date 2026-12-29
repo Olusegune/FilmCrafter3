@@ -221,7 +221,7 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
       </div>
       {eff ? <>
         <div className="rs-slide rs-strength">
-          <label htmlFor="rs-strength"><b>{tr("Strength")}</b> <span className="num">{strength}</span> <span className="dim">{eff.preset.name}{eff.source !== (at.level === "film" ? "project" : at.level) ? tr(" · from the {n}", { n: eff.source === "project" ? "film" : eff.source }) : ""}</span></label>
+          <label htmlFor="rs-strength"><b>{tr("Strength")}</b> <span className="num">{strength}</span> <span className="dim">{eff.preset.name}{eff.source !== (at.level === "film" ? "project" : at.level) ? tr(" · from the {n}", { n: eff.source === "project" ? tr("film") : eff.source }) : ""}</span></label>
           <input id="rs-strength" type="range" min={0} max={100} value={strength} disabled={lockedHere} onChange={(e) => slide("strength", Number(e.target.value))} />
           <p className="dim">{tr("0 adds nothing; 100 is the treatment as it comes.")}</p>
         </div>

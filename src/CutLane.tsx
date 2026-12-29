@@ -183,7 +183,7 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
           );
         }))}
         {cut.sequence.markers.map((m) => (
-          <button type="button" key={m.id} className="tl-marker" style={{ left: m.at_s * pps }} aria-label={`Marker ${m.name || ""} at ${clockTime(m.at_s)}`.replace("  ", " ")} title={tr("{n} at {n2} (click to go there; Delete removes it)", { n: m.name || "Marker", n2: clockTime(m.at_s) })}
+          <button type="button" key={m.id} className="tl-marker" style={{ left: m.at_s * pps }} aria-label={`Marker ${m.name || ""} at ${clockTime(m.at_s)}`.replace("  ", " ")} title={tr("{n} at {n2} (click to go there; Delete removes it)", { n: m.name || tr("Marker"), n2: clockTime(m.at_s) })}
                   onClick={(e) => { e.stopPropagation(); onSeek(m.at_s); }} onKeyDown={(e) => { if (e.key === tr("Delete")) { e.preventDefault(); e.stopPropagation(); void s.edit("marker_remove", { marker: m.id }); } }} />
         ))}
         {drag && <div className="tl-dragline" style={{ left: drag.at * pps }} aria-hidden="true"><span>{clockTime(drag.at)}</span></div>}

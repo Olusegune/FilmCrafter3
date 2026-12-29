@@ -94,7 +94,7 @@ export function AssistSheet({ dir, kind, id, name, proposal, bible, onClose, onA
         </div>
         {err && <p className="error-text" role="alert">{err}</p>}
         <div className="sheet-actions"><button className="btn ghost" onClick={onClose} disabled={busy}>{t("Not now")}</button>
-          <button className="btn primary" onClick={apply} disabled={busy || chosen === 0}>{busy ? t("Adding…") : t("Use {chosen} {n}", { chosen: chosen, n: chosen === 1 ? "suggestion" : "suggestions" })}</button></div>
+          <button className="btn primary" onClick={apply} disabled={busy || chosen === 0}>{busy ? t("Adding…") : t("Use {chosen} {n}", { chosen: chosen, n: chosen === 1 ? t("suggestion") : t("suggestions") })}</button></div>
     </Sheet>
   );
 }

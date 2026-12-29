@@ -182,7 +182,7 @@ export function LayersPanel({ dir, selected, onSelect, onClose, time, onFocus, d
     try {
       const r = await api.overlays(dir, "add", data); setItems(r); onSelect(r[r.length - 1]?.id ?? null); changed();
       const mine = r[r.length - 1], at = typeof data.start === "number" ? data.start : mine?.start ?? 0;
-      setNote({ text: tr("Added “{n}” at {n2}. It is the bar in the Layers row above the shots on the timeline.", { n: mine ? label(mine) : "layer", n2: clock(at) }), at });
+      setNote({ text: tr("Added “{n}” at {n2}. It is the bar in the Layers row above the shots on the timeline.", { n: mine ? label(mine) : tr("layer"), n2: clock(at) }), at });
     }
     catch (e) { setErr(errorText(e)); }
   };

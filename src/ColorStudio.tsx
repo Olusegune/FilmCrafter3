@@ -157,7 +157,7 @@ export function ColorStudioSheet({ dir, onClose, onChanged }: { dir: string; onC
                   <label className="cs-q">{tr("Search")}{" "}<input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Name")} /></label>
                   <ul>{luts.map((l) => (
                     <li key={l.id}><span>{l.name} <span className="dim">{l.kind}, {SPACE_NAME[l.space_in] ?? l.space_in}{" "}{tr("to")}{" "}{SPACE_NAME[l.space_out] ?? l.space_out}, {l.dims}D {l.size}</span></span>
-                      <button type="button" className="btn small ghost" aria-pressed={l.favorite} aria-label={tr("{n} {name} as a favorite", { n: l.favorite ? "Unmark" : "Mark", name: l.name })} onClick={() => call("lut_favorite", { id: l.id, on: !l.favorite })}>{l.favorite ? "★" : "☆"}</button>
+                      <button type="button" className="btn small ghost" aria-pressed={l.favorite} aria-label={tr("{n} {name} as a favorite", { n: l.favorite ? tr("Unmark") : tr("Mark"), name: l.name })} onClick={() => call("lut_favorite", { id: l.id, on: !l.favorite })}>{l.favorite ? "★" : "☆"}</button>
                       <button type="button" className="btn small ghost" aria-label={tr("Remove {name}", { name: l.name })} onClick={() => call("lut_remove", { id: l.id })}>{tr("Remove")}</button></li>))}</ul>
                   {luts.length === 0 && <p className="dim">{tr("No LUT matches.")}</p>}
                 </details>)}

@@ -117,7 +117,7 @@ export function PresetsSheet({ dir, onClose, onChanged }: { dir: string; onClose
                   <li key={p.id} className={`ps-card ${p.in_stack || stack.includes(p.id) ? "on" : ""}`} aria-label={p.name}>
                     {p.thumbnail ? <img src={`/${p.thumbnail}`} alt="" loading="lazy" /> : <div className="ps-noimg" aria-hidden="true">{p.type}</div>}
                     <div className="ps-body">
-                      <div className="ps-title"><b>{p.name}</b><button type="button" className="ps-star" aria-pressed={p.favorite} aria-label={tr("{n} {name} as a favorite", { n: p.favorite ? "Unmark" : "Mark", name: p.name })} onClick={() => void star(p)}>{p.favorite ? "★" : "☆"}</button></div>
+                      <div className="ps-title"><b>{p.name}</b><button type="button" className="ps-star" aria-pressed={p.favorite} aria-label={tr("{n} {name} as a favorite", { n: p.favorite ? tr("Unmark") : tr("Mark"), name: p.name })} onClick={() => void star(p)}>{p.favorite ? "★" : "☆"}</button></div>
                       <p className="dim ps-kind">{p.group}{p.recent ? tr(" · used recently") : ""}</p>
                       <p className="ps-desc">{p.description}</p>
                       {p.includes.length > 0 && <p className="dim ps-inc">{tr("Stacks:")}{" "}{p.includes.map((i) => byId.get(i)?.name ?? i).join(", ")}</p>}
@@ -232,7 +232,7 @@ function SeriesTab({ dir, presets, episodes }: { dir: string; presets: PresetRow
           </div>
           {rep && (
             <section className="ps-report" aria-label={tr("Plan check")}>
-              <p>{rep.written}{" "}{tr("of")}{" "}{rep.episodes}{" "}{tr("episodes have something you wrote.")}{" "}{rep.cliffhangers}{" "}{tr("end on a cliffhanger.")}{" "}{rep.budget_total_usd !== null ? tr("Episode budgets add up to ${n}{n2}.", { n: rep.budget_total_usd.toFixed(2), n2: rep.season_budget_usd !== null ? ` of $${rep.season_budget_usd.toFixed(2)}` : "" }) : tr("No budget is set (nothing is spent by this plan).")}</p>
+              <p>{rep.written}{" "}{tr("of")}{" "}{rep.episodes}{" "}{tr("episodes have something you wrote.")}{" "}{rep.cliffhangers}{" "}{tr("end on a cliffhanger.")}{" "}{rep.budget_total_usd !== null ? tr("Episode budgets add up to ${n}{n2}.", { n: rep.budget_total_usd.toFixed(2), n2: rep.season_budget_usd !== null ? tr(" of ${n}", { n: rep.season_budget_usd.toFixed(2) }) : "" }) : tr("No budget is set (nothing is spent by this plan).")}</p>
               <ul>{rep.notes.slice(0, 12).map((n, i) => <li key={i} className={n.level}>{n.what}</li>)}</ul>
               {rep.notes.length > 12 && <p className="dim">{tr("…and")}{" "}{rep.notes.length - 12}{" "}{tr("more.")}</p>}
             </section>)}

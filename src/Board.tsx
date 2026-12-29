@@ -387,7 +387,7 @@ export function LibrarySheet({ dir, scenes, onClose, onChanged, autoMake, filmDi
                         <label><input type="checkbox" checked={onProject} onChange={(e) => call("assign", { scope: "project", id: it.id, on: e.target.checked })} />{" "}{tr("Whole project")}</label>}
                       {scenes.length > 0 && <span className="scene-chips"><span className="dim" title={tr("Click a scene to override: on, off, or back to inherit")}>{tr("Scenes")}</span>{scenes.map((s) => {
                         const st = sceneState(it.id, s.number);
-                        return <button key={s.number} className={`sc-chip ${st}`} title={tr("Scene {number}: {heading} — {n}", { number: s.number, heading: s.heading, n: st === "inherit" ? "inherits" : st })}
+                        return <button key={s.number} className={`sc-chip ${st}`} title={tr("Scene {number}: {heading} — {n}", { number: s.number, heading: s.heading, n: st === "inherit" ? tr("inherits") : st })}
                                        onClick={() => cycleScene(it, s.number)}>{s.number}</button>;
                       })}</span>}
                     </div>

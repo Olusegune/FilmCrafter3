@@ -69,7 +69,7 @@ export function CaptionsPanel({ dir }: { dir: string }) {
         </details>}
         <div className="ov-add">
           <button className="btn sm" onClick={() => show()}>{t("Preview")}</button>
-          <button className="btn sm ghost" onClick={() => setShowLines(!showLines)} aria-expanded={showLines}>{showLines ? t("Hide lines") : t("Edit lines ({n}{n2})", { n: st.lines.length, n2: edited ? `, ${edited} changed` : "" })}</button>
+          <button className="btn sm ghost" onClick={() => setShowLines(!showLines)} aria-expanded={showLines}>{showLines ? t("Hide lines") : t("Edit lines ({n}{n2})", { n: st.lines.length, n2: edited ? t(", {n} changed", { n: edited }) : "" })}</button>
         </div>
         {preview && <img className="ov-preview" src={api.mediaUrl(`${dir}/${preview}`) + `?t=${Date.now()}`} alt={t("Preview of a caption")} />}
         {showLines && <ul className="ov-list cap-lines">

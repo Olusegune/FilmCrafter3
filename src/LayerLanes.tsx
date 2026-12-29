@@ -27,7 +27,7 @@ export function LayerBar({ o, lane, pps, selected, live, onSelect, onToggle, onP
   const b = barBox(span, pps);
   const name = labelOf(o);
   return (
-    <div role="group" aria-label={tr("Layer {name}, {n} to {n2}{n3}", { name: name, n: clock(span.start), n2: clock(span.end), n3: o.enabled ? "" : ", hidden" })}
+    <div role="group" aria-label={tr("Layer {name}, {n} to {n2}{n3}", { name: name, n: clock(span.start), n2: clock(span.end), n3: o.enabled ? "" : tr(", hidden") })}
          className={["lane-bar", `k-${o.kind}`, selected && "sel", !o.enabled && "off", live && "dragging"].filter(Boolean).join(" ")}
          style={{ left: b.left, width: b.width, top: lane * LANE_H + (live?.dy ?? 0), ...(live ? { zIndex: 5 } : {}) }}
          onClick={(e) => { e.stopPropagation(); onSelect(); }}>

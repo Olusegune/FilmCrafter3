@@ -59,7 +59,7 @@ export function ColourMatchSheet({ dir, onClose }: { dir: string; onClose: () =>
             <li key={r.shot} className={r.adjusted ? "off" : ""}>
               <span className="num">{r.shot}</span>
               <span className="cm-bar"><i style={{ width: `${Math.min(100, r.distance * 250)}%` }} /></span>
-              <span className="dim">{r.is_reference ? t("reference") : r.adjusted ? t("{n} than the typical shot: nudged", { n: r.bright > 0 ? "brighter" : "darker" }) : t("close enough")}</span>
+              <span className="dim">{r.is_reference ? t("reference") : r.adjusted ? t("{n} than the typical shot: nudged", { n: r.bright > 0 ? t("brighter") : t("darker") }) : t("close enough")}</span>
             </li>))}
         </ul>}
         {looked && st!.rows.some((r) => !r.adjusted && !r.is_reference) && <button className="link cm-more" onClick={() => setAll((v) => !v)}>{all ? t("Show only the shots that stand out") : t("Show all {n} shots", { n: st!.rows.length })}</button>}

@@ -20,8 +20,16 @@ describe("the screens in other languages", () => {
     expect(used.length).toBeGreaterThan(100);
     expect([...used, ...listed].filter((s) => !WORDS[s])).toEqual([]);
   });
-  it("keeps the same places to fill in every language", () => {
-    for (const [en, [ko, zh]] of Object.entries(WORDS)) expect([places(ko), places(zh)], en).toEqual([places(en), places(en)]);
+  it("fills only places the English has, and leaves out only English plural endings", () => {
+    // "scene{n}" takes an English "s", and "is" or "has" has no counterpart: a translation must not show them
+    const endings = (en: string) => new Set([...en.matchAll(/(?<=[A-Za-z]{2})\{\w+\}/g)].map((m) => m[0]));
+    const verbs = ["{n} shot{n2} no take yet", "of them still {n} issues", "still being checked.", "Add {kind}{n}"];
+    for (const [en, said] of Object.entries(WORDS)) for (const one of said) {
+      const asked = places(en).split(",").filter(Boolean), used = places(one).split(",").filter(Boolean);
+      expect(used.filter((p) => !asked.includes(p)), en).toEqual([]);
+      if (verbs.some((v) => en.includes(v))) continue;
+      expect(asked.filter((p) => !used.includes(p) && !endings(en).has(p)), en).toEqual([]);
+    }
   });
   it("speaks the chosen language, and English for anything not translated or not chosen", () => {
     chosen("ko");

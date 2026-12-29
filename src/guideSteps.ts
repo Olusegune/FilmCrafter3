@@ -1,5 +1,5 @@
 /** "Your first film": the order a film is made in, worked out from what the film already has. No screen code, nothing here spends or changes anything. */
-import { t } from "./i18n";
+import { count, t } from "./i18n";
 import type { FilmProgress } from "./api";
 
 export type StudioSheet = "presets" | "smart" | "color" | "motion" | "polish" | import("./FilmRail").ToolId;           // "polish" is the three finishing sheets one after another
@@ -43,15 +43,15 @@ export function buildSteps(f: Facts): Step[] {
       costWords: "Free. Nothing is made or bought, and it can be undone", optional: true, go: "studio:presets", detail: t("Skip it to choose each thing yourself.") },
     { id: "voices", title: t("Voices"), what: "Give each speaking character a voice: record your own lines (free), or choose a voice from your ElevenLabs library (free to choose; speaking a line shows its price first). Voice a whole scene with one price and a cap.",
       cost: "your_recordings", costWords: "Free with your own recordings. Speaking lines: price shown first", optional: false, go: "voice",
-      detail: !v ? "" : voicesWait ? t("Waits for the shots: who speaks is read from them.") : v.people === 0 ? t("Nobody speaks in these shots.") : t("{recorded} of {n} have a voice.", { recorded: v.recorded, n: plural(v.people, "line") }) },
+      detail: !v ? "" : voicesWait ? t("Waits for the shots: who speaks is read from them.") : v.people === 0 ? t("Nobody speaks in these shots.") : t("{recorded} of {n} have a voice.", { recorded: v.recorded, n: count(v.people, "line") }) },
     ...(f.pro ? [{ id: "shots" as const, title: t("Shots"), what: "The story is broken into shots you can change: framing, length, who is in them.", cost: "free" as const, costWords: "Free", optional: false, go: "shots" as const,
       detail: !p ? "" : p.shots.count ? `${plural(p.shots.count, "shot")}.` : t("Not broken into shots yet.") }] : []),
     { id: "pictures", title: t("Pictures: test one shot first"), what: "Make the picture for one shot, look at it, then do the rest. A picture is a few cents; the price is shown and confirmed first.", cost: "asks",
-      costWords: "Asks first: the price is shown before anything is made", optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{keyframe} of {n} have a picture.", { keyframe: p.make.keyframe, n: plural(p.make.shots, "shot") }) : t("No shots to make yet.") },
+      costWords: "Asks first: the price is shown before anything is made", optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{keyframe} of {n} have a picture.", { keyframe: p.make.keyframe, n: count(p.make.shots, "shot") }) : t("No shots to make yet.") },
     { id: "video", title: t("Video: test one shot first"), what: "Bring one picture to life, check that the face, the mouth and the voice are right, then make the others. This is the main cost.", cost: "asks",
-      costWords: "Asks first: the price is shown before anything is made", optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{video} of {n} have video.", { video: p.make.video, n: plural(p.make.shots, "shot") }) : t("No shots to make yet.") },
+      costWords: "Asks first: the price is shown before anything is made", optional: false, go: "make", detail: !p ? "" : p.make.shots ? t("{video} of {n} have video.", { video: p.make.video, n: count(p.make.shots, "shot") }) : t("No shots to make yet.") },
     { id: "sound", title: t("Sound and music (optional)"), what: "Plan each scene's sound: free quick ideas, or the sound director (price first). Your own sounds and music are free to import. Making new sound with AI shows its price first.", cost: "free",
-      costWords: "Free to plan. AI-made sound asks first", optional: true, go: "sound", detail: !s ? "" : s.cues ? `${plural(s.cues, "planned sound")}.` : s.assets ? t("{n} in the library, none planned yet.", { n: plural(s.assets, "sound") }) : t("Nothing yet. You can skip this.") },
+      costWords: "Free to plan. AI-made sound asks first", optional: true, go: "sound", detail: !s ? "" : s.cues ? `${plural(s.cues, "planned sound")}.` : s.assets ? t("{n} in the library, none planned yet.", { n: count(s.assets, "sound") }) : t("Nothing yet. You can skip this.") },
     { id: "cut", title: t("Tighten the cut (optional)"), what: "The Smart Editor reads your cut and suggests where a pause could be trimmed or a reaction left to breathe. Each suggestion says why, and shows before and after; nothing changes until you accept it.", cost: "free",
       costWords: "Free. Nothing is made or bought, and it can be undone", optional: true, go: "studio:smart", detail: t("After the video.") },
     { id: "grade", title: t("Colour (optional)"), what: "Give the whole film, a scene or one shot a grade: exposure, contrast, tint, or a look file (.cube). See before and after, and undo it.", cost: "free",

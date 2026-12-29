@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { count, t as tr } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -116,7 +116,7 @@ export function CastVoices({ dir, shots }: { dir: string; shots: VoiceShot[] }) 
         <button className="btn sm ghost" onClick={() => setSceneMode("read")}><I.Play size={13} />{" "}{tr("Listen to a scene")}</button>
         <span className="dim">{tr("A whole scene in one go, with one price and a cap. Or hear it before any video is made.")}</span></div>}
       {sceneMode && <VoiceScene dir={dir} mode={sceneMode} onClose={() => setSceneMode(null)} />}
-      {todo.length > 0 && <div className="cv-all"><button className="btn primary sm" disabled={!!busy} onClick={() => void speakAll()}><I.Sparkle size={14} /> {busy === "all" ? tr("Speaking…") : tr("Speak the {n} with no recording", { n: plural(todo.length, "line") })}</button>
+      {todo.length > 0 && <div className="cv-all"><button className="btn primary sm" disabled={!!busy} onClick={() => void speakAll()}><I.Sparkle size={14} /> {busy === "all" ? tr("Speaking…") : tr("Speak the {n} with no recording", { n: count(todo.length, "line") })}</button>
         <span className="dim">{tr("The price is shown first. Your own recording replaces a spoken line any time.")}</span></div>}
       {heard && <p className="dim cv-heard">{tr("Played a sample (")}{heard.split("/").pop()}).</p>}
       {err && <p className="error-text" role="alert">{err}</p>}

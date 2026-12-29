@@ -138,7 +138,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
         await api.make("tag", dir, { jobs: made.map((j) => j.id), purpose: stage });
         if (stage === "keyframe") for (const id of ids) await api.make("reference", dir, { shot: id }).catch(() => {});
       }
-      setNote(tr("Started {n} {n2}. They appear here as they finish.", { n: made.length, n2: made.length === 1 ? "job" : "jobs" }));
+      setNote(tr("Started {n} {n2}. They appear here as they finish.", { n: made.length, n2: made.length === 1 ? tr("job") : tr("jobs") }));
       await load();
     } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };

@@ -74,7 +74,7 @@ export function RefPackage({ dir, entry, onClose, onChanged }: { dir: string; en
   const approveMaster = () => act("master", "master", { file, shows, inferred, only_them: onlyThem, stylized }, () => { setChoosing(false); onChanged(); });
   const make = async () => {
     if (!est) return;
-    const ok = await ask(`Make ${est.count} reference ${est.count === 1 ? "picture" : "pictures"} of ${entry.name} with ${est.uses?.[0]?.title ?? est.title} on ${m.providerName}?\n\n${est.panels.join("\n")}\n\nPrice${est.count > 1 ? " for all" : ""}: ${price(est)}.${est.basis ? `\n${est.basis}.` : ""}\n\nNothing is sent until you press Make. Every picture is only a proposal: none is used in a shot until you approve it and send it there.`, { ok: tr("Make") });
+    const ok = await ask(`Make ${est.count} reference ${est.count === 1 ? tr("picture") : tr("pictures")} of ${entry.name} with ${est.uses?.[0]?.title ?? est.title} on ${m.providerName}?\n\n${est.panels.join("\n")}\n\nPrice${est.count > 1 ? " for all" : ""}: ${price(est)}.${est.basis ? `\n${est.basis}.` : ""}\n\nNothing is sent until you press Make. Every picture is only a proposal: none is used in a shot until you approve it and send it there.`, { ok: tr("Make") });
     if (!ok) return;
     await act("queue", "queue", { ...request, confirmed: true }, () => setPicked([]));
   };
@@ -173,7 +173,7 @@ export function RefPackage({ dir, entry, onClose, onChanged }: { dir: string; en
           {est && <details className="cp-prompt"><summary>{tr("What will be made")}</summary><ul>{est.panels.map((p) => <li key={p}>{p}</li>)}</ul></details>}
           {priceErr && <p className="error-text" role="alert">{priceErr}</p>}
           <div className="sheet-actions">
-            <span className="dim">{!picked.length ? tr("Tick the panels to make. Each is its own picture and its own price.") : !st?.master_ok ? tr("Approve a master picture first.") : est ? tr("{n} for {count} {n2}", { n: price(est), count: est.count, n2: est.count === 1 ? "picture" : "pictures" }) : priceErr ? "" : tr("Working out the price…")}</span>
+            <span className="dim">{!picked.length ? tr("Tick the panels to make. Each is its own picture and its own price.") : !st?.master_ok ? tr("Approve a master picture first.") : est ? tr("{n} for {count} {n2}", { n: price(est), count: est.count, n2: est.count === 1 ? tr("picture") : tr("pictures") }) : priceErr ? "" : tr("Working out the price…")}</span>
             <div style={{ flex: 1 }} />
             <button className="btn primary" disabled={!est || !!busy || m.noKey || !makeable.length} onClick={() => void make()}>{busy === "queue" ? tr("Sending…") : est && est.count > 1 ? tr("Make {count} pictures…", { count: est.count }) : tr("Make picture…")}</button>
           </div>

@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { count, t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText } from "./api";
@@ -79,13 +79,13 @@ export function KeyframeTools({ dir, onClose, onChanged }: { dir: string; onClos
 
   const runCheck = (again: boolean) => run("check", async () => {
     if (!check) return;
-    if (!(await ask(tr("Look at the hands and bodies in {n}.\n\nCost: {n2} (a few cents a picture, with your AI brain's vision model). Nothing is changed.\n\nStart?", { n: plural(again ? check.shots.length + check.already.length : check.shots.length, "keyframe"), n2: dollars(again ? (check.shots.length + check.already.length) * 0.02 : check.usd_est) })))) return;
+    if (!(await ask(tr("Look at the hands and bodies in {n}.\n\nCost: {n2} (a few cents a picture, with your AI brain's vision model). Nothing is changed.\n\nStart?", { n: count(again ? check.shots.length + check.already.length : check.shots.length, "keyframe"), n2: dollars(again ? (check.shots.length + check.already.length) * 0.02 : check.usd_est) })))) return;
     setSummary(await api.keyframeSet<CheckSummary>(dir, "check_run", { again }));
     onChanged?.(); await loadPlans(target);
   });
   const runRemake = () => run("remake", async () => {
     if (!remake?.shots.length) return;
-    if (!(await ask(tr("Make new keyframes for {n} that failed ({n2}), on the model that made them, with the correction.\n\nCost: {n3}. The old keyframes stay until you choose to use the new ones.\n\nStart?", { n: plural(remake.shots.length, "shot"), n2: remake.shots.join(", "), n3: dollars(remake.usd_est) })))) return;
+    if (!(await ask(tr("Make new keyframes for {n} that failed ({n2}), on the model that made them, with the correction.\n\nCost: {n3}. The old keyframes stay until you choose to use the new ones.\n\nStart?", { n: count(remake.shots.length, "shot"), n2: remake.shots.join(", "), n3: dollars(remake.usd_est) })))) return;
     const r = await api.keyframeSet<{ queued: number }>(dir, "remake_run", {});
     setNote(`Making ${plural(r.queued, "new keyframe")}.`); await loadSwap();
   });

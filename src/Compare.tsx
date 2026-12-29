@@ -99,7 +99,7 @@ export function TakeCompare({ left, right, src, busy, locked, onUse, onSwap }: {
           <label className="tc-rate">{tr("Speed")}{" "}<select value={rate} onChange={(e) => setRate(Number(e.target.value))} aria-label={tr("Speed")}>{RATES.map((r) => <option key={r} value={r}>{r}×</option>)}</select></label>
           <label className="tc-loop"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />{" "}{tr("Loop")}</label>
           <span className="tc-sound" role="group" aria-label={tr("Sound")}>{tr("Sound")}
-            {(["off", "a", "b"] as Side[]).map((k) => <button key={k} className={sound === k ? "on" : ""} aria-pressed={sound === k} onClick={() => setSound(k)} title={k === "off" ? tr("Silent") : tr("Hear the {n} take's own sound", { n: k === "a" ? "left" : "right" })}>{k === "off" ? tr("Off") : k === "a" ? tr("Left") : tr("Right")}</button>)}</span>
+            {(["off", "a", "b"] as Side[]).map((k) => <button key={k} className={sound === k ? "on" : ""} aria-pressed={sound === k} onClick={() => setSound(k)} title={k === "off" ? tr("Silent") : tr("Hear the {n} take's own sound", { n: k === "a" ? tr("left") : tr("right") })}>{k === "off" ? tr("Off") : k === "a" ? tr("Left") : tr("Right")}</button>)}</span>
           <button className="btn ghost small" onClick={onSwap} title={tr("Swap the two takes")}>{tr("⇄ Swap")}</button>
         </div>
         <table className="tc-facts"><tbody>

@@ -139,7 +139,7 @@ export function LineEditor({ dir, shotId, who }: { dir: string; shotId: string; 
         <section className="ls-sec" aria-label={tr("The recording now")}>
           <h3>{tr("Now in the film")}</h3>
           {rec ? <div className="ls-now">
-            <button className="vchip-play" onClick={() => play(rec.file)} aria-label={tr("{n} the current recording", { n: playing === rec.file ? "Stop" : "Play" })}>{playing === rec.file ? <I.Pause size={12} /> : <I.Play size={12} />}<span className="num">{rec.seconds.toFixed(1)}s</span></button>
+            <button className="vchip-play" onClick={() => play(rec.file)} aria-label={tr("{n} the current recording", { n: playing === rec.file ? tr("Stop") : tr("Play") })}>{playing === rec.file ? <I.Pause size={12} /> : <I.Play size={12} />}<span className="num">{rec.seconds.toFixed(1)}s</span></button>
             <div className="vo-wave has ls-wave"><Waveform src={api.mediaUrl(`${dir}/${rec.file}`)} /></div>
             <span className="dim">{rec.source === "elevenlabs" ? tr("spoken by ElevenLabs") : tr("your recording")}</span>
           </div> : <p className="dim ls-gap">{tr("No voice yet.")}{" "}{person?.lines.length ? <>{tr("The line: “")}{person.lines.join(" ")}”</> : tr("Nothing is written for this person here.")}</p>}
@@ -188,7 +188,7 @@ export function LineEditor({ dir, shotId, who }: { dir: string; shotId: string; 
           {takes.length > 0 && <div className="ls-takes"><h4>{tr("Takes")}{" "}<span className="dim">{tr("({n}) · switching between them is free", { n: takes.length })}</span></h4>
             {takes.map((t) => (
               <div key={t.file} className={`ls-take ${t.current ? "cur" : ""}`}>
-                <button className="vchip-play" onClick={() => play(t.file)} aria-label={tr("{n} this take", { n: playing === t.file ? "Stop" : "Hear" })}>{playing === t.file ? <I.Pause size={12} /> : <I.Play size={12} />}</button>
+                <button className="vchip-play" onClick={() => play(t.file)} aria-label={tr("{n} this take", { n: playing === t.file ? tr("Stop") : tr("Hear") })}>{playing === t.file ? <I.Pause size={12} /> : <I.Play size={12} />}</button>
                 {t.kind === "revoice" ? <><q>{tr("Performed by")}{" "}{t.performed_by || tr("a person")}{tr(", in")}{" "}{who}{tr("'s voice")}</q><span className="dim ls-model">{tr("re-voiced on this computer · synthetic")}</span></>
                   : t.kind === "adr" ? <><q>{tr("ADR retake")}{t.performed_by ? tr(" by {performed_by}", { performed_by: t.performed_by }) : ""}</q><span className="dim ls-model">{t.note || tr("a new recording of the line")}</span></>
                   : t.kind === "dubfit" ? <><q>{tr("Fitted to the shot")}</q><span className="dim ls-model">{t.note || tr("tempo changed, pitch kept")}</span></>
