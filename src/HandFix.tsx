@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText } from "./api";
@@ -31,7 +32,7 @@ export function priceLine(p: Plan | null, versions: number): string {
   return `${versions} version${versions === 1 ? "" : "s"} on ${p.model.label}: about $${total < 0.1 ? total.toFixed(3) : total.toFixed(2)}`;
 }
 
-const EDGES: { i: 0 | 1 | 2 | 3; label: string }[] = [{ i: 0, label: "Left edge" }, { i: 2, label: "Right edge" }, { i: 1, label: "Top edge" }, { i: 3, label: "Bottom edge" }];
+const EDGES: { i: 0 | 1 | 2 | 3; label: string }[] = [{ i: 0, label: t("Left edge") }, { i: 2, label: t("Right edge") }, { i: 1, label: t("Top edge") }, { i: 3, label: t("Bottom edge") }];
 
 /**
  * Fix only the bad hand. Mark the hand on the keyframe (drag a box, or let FilmCrafter suggest one), and only that part is redrawn; the rest of the picture stays exactly as it is.
@@ -60,7 +61,7 @@ export function HandFix({ dir, shot, image, onClose, onQueued }: { dir: string; 
   const up = () => setDrag(null);
 
   const find = async () => {
-    if (!(await ask("Look for the hands that are drawn wrongly in this keyframe.\n\nCost: about two cents, with your AI brain's vision model. Nothing is changed.\n\nLook?"))) return;
+    if (!(await ask(t("Look for the hands that are drawn wrongly in this keyframe.\n\nCost: about two cents, with your AI brain's vision model. Nothing is changed.\n\nLook?")))) return;
     setBusy("find"); setErr(""); setInfo("");
     try {
       const r = await api.handFix<{ boxes: Suggestion[] }>(dir, "locate", { shot });
@@ -74,38 +75,38 @@ export function HandFix({ dir, shot, image, onClose, onQueued }: { dir: string; 
     if (!usableBox(box)) return;
     let p: Plan;
     try { p = await api.handFix<Plan>(dir, "plan", { shot, variants: versions }); setPlan(p); } catch (e) { setErr(errorText(e)); return; }
-    if (!(await ask(`Redraw only the marked part of ${shot}'s keyframe, ${priceLine(p, versions)}.\n\nThe rest of the picture and your current keyframe are not touched. The new versions wait until you choose to use one.\n\nStart?`))) return;
+    if (!(await ask(t("Redraw only the marked part of {shot}'s keyframe, {n}.\n\nThe rest of the picture and your current keyframe are not touched. The new versions wait until you choose to use one.\n\nStart?", { shot: shot, n: priceLine(p, versions) })))) return;
     setBusy("go"); setErr("");
     try { await api.handFix(dir, "queue", { shot, box, note, variants: versions }); onQueued?.(); window.dispatchEvent(new Event("pf-open-keyframe-tools")); onClose(); }
     catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
 
   return (
-    <Sheet label={`Fix a hand in ${shot}`} className="hf-sheet" onDismiss={onClose}>
-        <div className="rv-head"><div><h2>Fix a hand</h2><p className="sub">Mark the hand. Only that part is redrawn; the rest of {shot} stays exactly as it is.</p></div></div>
+    <Sheet label={t("Fix a hand in {shot}", { shot: shot })} className="hf-sheet" onDismiss={onClose}>
+        <div className="rv-head"><div><h2>{t("Fix a hand")}</h2><p className="sub">{t("Mark the hand. Only that part is redrawn; the rest of {shot} stays exactly as it is.", { shot: shot })}</p></div></div>
         <div className="hf-stage" ref={stage} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          <img src={api.mediaUrl(`${dir}/${image}`)} alt={`The keyframe of ${shot}`} draggable={false} />
-          {found.map((f, i) => <button key={i} type="button" className="hf-found" style={boxStyle(f.box)} title={f.why} aria-label={`Suggested hand ${i + 1}: ${f.why}`}
+          <img src={api.mediaUrl(`${dir}/${image}`)} alt={t("The keyframe of {shot}", { shot: shot })} draggable={false} />
+          {found.map((f, i) => <button key={i} type="button" className="hf-found" style={boxStyle(f.box)} title={f.why} aria-label={t("Suggested hand {n}: {why}", { n: i + 1, why: f.why })}
                                         onPointerDown={(e) => e.stopPropagation()} onClick={() => setBox(f.box)} />)}
           {box && <div className={`hf-box ${usableBox(box) ? "" : "faint"}`} style={boxStyle(box)} />}
         </div>
         <div className="hf-row">
-          <button className="btn ghost small" disabled={!!busy} onClick={find}>{busy === "find" ? "Looking…" : "Find the hands for me"}</button>
-          <span className="dim">{usableBox(box) ? "Drag again to change the box." : "Drag on the picture around the hand (or both hands, if they hold each other)."}</span>
+          <button className="btn ghost small" disabled={!!busy} onClick={find}>{busy === "find" ? t("Looking…") : t("Find the hands for me")}</button>
+          <span className="dim">{usableBox(box) ? t("Drag again to change the box.") : t("Drag on the picture around the hand (or both hands, if they hold each other).")}</span>
         </div>
-        {found.length > 0 && <ul className="hf-found-list">{found.map((f, i) => <li key={i}><button className="link" onClick={() => setBox(f.box)}>Hand {i + 1}</button> <span className="dim">{f.why}</span></li>)}</ul>}
+        {found.length > 0 && <ul className="hf-found-list">{found.map((f, i) => <li key={i}><button className="link" onClick={() => setBox(f.box)}>{t("Hand")}{" "}{i + 1}</button> <span className="dim">{f.why}</span></li>)}</ul>}
         {info && <p className="dim" role="status">{info}</p>}
-        <details className="hf-adjust"><summary>Adjust with sliders</summary>
+        <details className="hf-adjust"><summary>{t("Adjust with sliders")}</summary>
           {EDGES.map((e) => <label key={e.i} className="hf-slide">{e.label}<input type="range" min={0} max={100} value={Math.round((box?.[e.i] ?? (e.i < 2 ? 0.3 : 0.6)) * 100)} onChange={(ev) => nudge(e.i, Number(ev.target.value) / 100)} aria-label={e.label} /></label>)}
         </details>
-        <label className="fr-label" htmlFor="hf-note">Anything to add? <span className="dim">(optional, e.g. “the right hand is the wrong one”)</span></label>
+        <label className="fr-label" htmlFor="hf-note">{t("Anything to add?")}{" "}<span className="dim">{t("(optional, e.g. “the right hand is the wrong one”)")}</span></label>
         <input id="hf-note" className="text-input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
         <div className="hf-row hf-go">
-          <label className="dim">Versions <select value={versions} onChange={(e) => setVersions(Number(e.target.value))} aria-label="Versions to make">{[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+          <label className="dim">{t("Versions")}{" "}<select value={versions} onChange={(e) => setVersions(Number(e.target.value))} aria-label={t("Versions to make")}>{[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
           <span className="dim">{priceLine(plan, versions)}</span>
           <div style={{ flex: 1 }} />
-          <button className="btn ghost" onClick={onClose}>Cancel</button>
-          <button className="btn primary" disabled={!usableBox(box) || !!busy} onClick={go}>{busy === "go" ? "Starting…" : "Fix this hand"}</button>
+          <button className="btn ghost" onClick={onClose}>{t("Cancel")}</button>
+          <button className="btn primary" disabled={!usableBox(box) || !!busy} onClick={go}>{busy === "go" ? t("Starting…") : t("Fix this hand")}</button>
         </div>
         {err && <p className="error-text" role="alert">{err}</p>}
     </Sheet>

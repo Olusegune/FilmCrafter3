@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { type Overlay } from "./api";
 import { EASES, KEY_PROPS, MAX_KEYS, evalKeys, upsertKey, type Ease, type Key, type KeyProp } from "./overlayKeys";
 
@@ -31,23 +32,23 @@ export function KeysEditor({ sel, time, save }: { sel: Overlay; time: number; sa
   }).sort((a, b) => a.t - b.t));
   return (
     <div className="ke">
-      <div className="ke-head"><b>Keyframes</b><span className="dim">{keys.length ? `${keys.length} of ${MAX_KEYS}` : "none"}</span><div style={{ flex: 1 }} />
-        <button className="btn small" disabled={!here || keys.length >= MAX_KEYS} onClick={add} title={here ? "Record the layer as it looks at the playhead" : "Move the playhead inside this layer's time first"}>+ Keyframe here</button>
-        {keys.length > 0 && <button className="btn small ghost" onClick={() => save([])}>Clear</button>}</div>
-      {keys.length === 0 && <p className="dim">Move the playhead inside this layer, change nothing, and add a keyframe; move on in time, add another, and drag the layer on the player to a new place. It then travels between them.</p>}
+      <div className="ke-head"><b>{t("Keyframes")}</b><span className="dim">{keys.length ? t("{n} of {MAX_KEYS}", { n: keys.length, MAX_KEYS: MAX_KEYS }) : t("none")}</span><div style={{ flex: 1 }} />
+        <button className="btn small" disabled={!here || keys.length >= MAX_KEYS} onClick={add} title={here ? t("Record the layer as it looks at the playhead") : t("Move the playhead inside this layer's time first")}>{t("+ Keyframe here")}</button>
+        {keys.length > 0 && <button className="btn small ghost" onClick={() => save([])}>{t("Clear")}</button>}</div>
+      {keys.length === 0 && <p className="dim">{t("Move the playhead inside this layer, change nothing, and add a keyframe; move on in time, add another, and drag the layer on the player to a new place. It then travels between them.")}</p>}
       {keys.length > 0 && <>
         <div className="ke-track" aria-hidden>
           {keys.map((k, i) => <i key={i} className="ke-dot" style={{ left: `${Math.min(100, (k.t / span) * 100)}%` }} />)}
           {here && <i className="ke-now" style={{ left: `${(rel / span) * 100}%` }} />}</div>
-        <p className="dim">The layer follows these instead of its Movement. X and Y are where its centre is (0 to 1 across the frame); Scale and Opacity multiply its own; Turn adds degrees. Leave a box empty to leave that setting alone.</p>
+        <p className="dim">{t("The layer follows these instead of its Movement. X and Y are where its centre is (0 to 1 across the frame); Scale and Opacity multiply its own; Turn adds degrees. Leave a box empty to leave that setting alone.")}</p>
         {keys.map((k, i) => (
           <div key={`${i}-${k.t}`} className="ke-row">
-            <label className="ke-cell"><span>At (s)</span><Num value={k.t} step={0.1} onCommit={(v) => v != null && change(i, { t: Math.max(0, v) })} /></label>
+            <label className="ke-cell"><span>{t("At (s)")}</span><Num value={k.t} step={0.1} onCommit={(v) => v != null && change(i, { t: Math.max(0, v) })} /></label>
             {KEY_PROPS.map((p) => <label key={p} className="ke-cell"><span>{LABEL[p]}</span><Num value={k[p]} step={STEP[p]} onCommit={(v) => change(i, { [p]: v } as Partial<Key>)} /></label>)}
-            <label className="ke-cell ke-wide"><span>Then</span>
+            <label className="ke-cell ke-wide"><span>{t("Then")}</span>
               <select className="text-input" value={k.ease ?? "ease_in_out"} onChange={(e) => change(i, { ease: e.target.value as Ease })}>
                 {EASES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
-            <button className="icon-btn" title="Remove this keyframe" onClick={() => save(keys.filter((_, j) => j !== i))}>×</button>
+            <button className="icon-btn" title={t("Remove this keyframe")} onClick={() => save(keys.filter((_, j) => j !== i))}>×</button>
           </div>))}</>}
     </div>
   );

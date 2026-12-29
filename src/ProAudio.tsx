@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { api, errorText, type ProAudioPlan, type ProAudioResult, type ProAudioSpec } from "./api";
@@ -33,40 +34,40 @@ export function ProAudio({ dir }: { dir: string }) {
   const set = (patch: Partial<ProAudioSpec>) => { setSpec({ ...spec, ...patch }); setPlan(null); };
   const toggle = (k: "stems" | "mixes", v: string) => set({ [k]: spec[k].includes(v) ? spec[k].filter((x) => x !== v) : [...spec[k], v] } as Partial<ProAudioSpec>);
 
-  if (!open) return <section aria-label="Audio for a sound editor"><h3>Audio for a sound editor <span className="dim">stems, mixes, cue sheet</span></h3>
-    <p className="dim">Every lane as its own file, a FINAL mix and an M&amp;E mix, as Broadcast WAV with timecode, a cue sheet and an editable timeline. Free; nothing is sent anywhere.</p>
-    <button className="btn sm" onClick={() => setOpen(true)}>Open audio export…</button></section>;
+  if (!open) return <section aria-label={t("Audio for a sound editor")}><h3>{t("Audio for a sound editor")}{" "}<span className="dim">{t("stems, mixes, cue sheet")}</span></h3>
+    <p className="dim">{t("Every lane as its own file, a FINAL mix and an M&E mix, as Broadcast WAV with timecode, a cue sheet and an editable timeline. Free; nothing is sent anywhere.")}</p>
+    <button className="btn sm" onClick={() => setOpen(true)}>{t("Open audio export…")}</button></section>;
 
   return (
-    <section aria-label="Audio for a sound editor" className="pa">
-      <h3>Audio for a sound editor</h3>
+    <section aria-label={t("Audio for a sound editor")} className="pa">
+      <h3>{t("Audio for a sound editor")}</h3>
       <div className="cw-fields">
-        <label className="field"><span>Sample rate</span><select value={spec.rate} onChange={(e) => set({ rate: Number(e.target.value) })}><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz (film)</option><option value={96000}>96 kHz</option></select></label>
-        <label className="field"><span>Bit depth</span><select value={spec.bits} onChange={(e) => set({ bits: Number(e.target.value) })}><option value={16}>16-bit</option><option value={24}>24-bit</option><option value={32}>32-bit float</option></select></label>
-        <label className="field"><span>Start timecode</span><select value={spec.start_tc} onChange={(e) => set({ start_tc: e.target.value })}><option value="00:00:00:00">00:00:00:00</option><option value="01:00:00:00">01:00:00:00 (film reel)</option></select></label>
-        <label className="field"><span>Loudness of the FINAL and M&amp;E mixes</span><select value={spec.target_lufs === null ? "" : String(spec.target_lufs)} onChange={(e) => set({ target_lufs: e.target.value === "" ? null : Number(e.target.value) })}>{TARGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <label className="field"><span>Never louder than</span><select value={spec.peak_db} onChange={(e) => set({ peak_db: Number(e.target.value) })}><option value={-1}>-1 dBFS</option><option value={-2}>-2 dBFS</option><option value={-3}>-3 dBFS</option><option value={-6}>-6 dBFS</option></select></label>
+        <label className="field"><span>{t("Sample rate")}</span><select value={spec.rate} onChange={(e) => set({ rate: Number(e.target.value) })}><option value={44100}>{t("44.1 kHz")}</option><option value={48000}>{t("48 kHz (film)")}</option><option value={96000}>{t("96 kHz")}</option></select></label>
+        <label className="field"><span>{t("Bit depth")}</span><select value={spec.bits} onChange={(e) => set({ bits: Number(e.target.value) })}><option value={16}>{t("16-bit")}</option><option value={24}>{t("24-bit")}</option><option value={32}>{t("32-bit float")}</option></select></label>
+        <label className="field"><span>{t("Start timecode")}</span><select value={spec.start_tc} onChange={(e) => set({ start_tc: e.target.value })}><option value="00:00:00:00">00:00:00:00</option><option value="01:00:00:00">{t("01:00:00:00 (film reel)")}</option></select></label>
+        <label className="field"><span>{t("Loudness of the FINAL and M&E mixes")}</span><select value={spec.target_lufs === null ? "" : String(spec.target_lufs)} onChange={(e) => set({ target_lufs: e.target.value === "" ? null : Number(e.target.value) })}>{TARGETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="field"><span>{t("Never louder than")}</span><select value={spec.peak_db} onChange={(e) => set({ peak_db: Number(e.target.value) })}><option value={-1}>{t("-1 dBFS")}</option><option value={-2}>{t("-2 dBFS")}</option><option value={-3}>{t("-3 dBFS")}</option><option value={-6}>{t("-6 dBFS")}</option></select></label>
       </div>
-      <div className="sm-row" role="group" aria-label="Stems"><span className="dim">Stems:</span>{STEMS.map((k) => <label key={k} className="ov-check"><input type="checkbox" checked={spec.stems.includes(k)} onChange={() => toggle("stems", k)} /> {STEM_LABEL[k]}</label>)}</div>
-      <div className="sm-row" role="group" aria-label="Mixes"><span className="dim">Mixes:</span>
-        <label className="ov-check"><input type="checkbox" checked={spec.mixes.includes("final")} onChange={() => toggle("mixes", "final")} /> FINAL</label>
-        <label className="ov-check"><input type="checkbox" checked={spec.mixes.includes("me")} onChange={() => toggle("mixes", "me")} /> M&amp;E (no dialogue)</label></div>
+      <div className="sm-row" role="group" aria-label={t("Stems")}><span className="dim">{t("Stems:")}</span>{STEMS.map((k) => <label key={k} className="ov-check"><input type="checkbox" checked={spec.stems.includes(k)} onChange={() => toggle("stems", k)} /> {STEM_LABEL[k]}</label>)}</div>
+      <div className="sm-row" role="group" aria-label={t("Mixes")}><span className="dim">{t("Mixes:")}</span>
+        <label className="ov-check"><input type="checkbox" checked={spec.mixes.includes("final")} onChange={() => toggle("mixes", "final")} />{" "}{t("FINAL")}</label>
+        <label className="ov-check"><input type="checkbox" checked={spec.mixes.includes("me")} onChange={() => toggle("mixes", "me")} />{" "}{t("M&E (no dialogue)")}</label></div>
       <div className="sm-row">
-        <label className="ov-check"><input type="checkbox" checked={spec.bwf} onChange={(e) => set({ bwf: e.target.checked })} /> Broadcast WAV (timecode and loudness in the file)</label>
-        <label className="ov-check"><input type="checkbox" checked={spec.media} onChange={(e) => set({ media: e.target.checked })} /> Timeline with copies of the original sounds</label></div>
+        <label className="ov-check"><input type="checkbox" checked={spec.bwf} onChange={(e) => set({ bwf: e.target.checked })} />{" "}{t("Broadcast WAV (timecode and loudness in the file)")}</label>
+        <label className="ov-check"><input type="checkbox" checked={spec.media} onChange={(e) => set({ media: e.target.checked })} />{" "}{t("Timeline with copies of the original sounds")}</label></div>
 
       <div className="sm-row">
-        <button className="btn ghost" disabled={!!busy || (!spec.stems.length && !spec.mixes.length)} onClick={() => void run("plan", async () => setPlan(await api.proAudio<ProAudioPlan>("plan", dir, spec)))}>{busy === "plan" ? "Looking…" : "What would be made"}</button>
-        <button className="btn primary" disabled={!!busy || (!spec.stems.length && !spec.mixes.length)} onClick={() => void run("export", async () => { setRes(await api.proAudio<ProAudioResult>("export", dir, spec)); })}>{busy === "export" ? "Writing the files…" : "Export the audio"}</button>
+        <button className="btn ghost" disabled={!!busy || (!spec.stems.length && !spec.mixes.length)} onClick={() => void run("plan", async () => setPlan(await api.proAudio<ProAudioPlan>("plan", dir, spec)))}>{busy === "plan" ? t("Looking…") : t("What would be made")}</button>
+        <button className="btn primary" disabled={!!busy || (!spec.stems.length && !spec.mixes.length)} onClick={() => void run("export", async () => { setRes(await api.proAudio<ProAudioResult>("export", dir, spec)); })}>{busy === "export" ? t("Writing the files…") : t("Export the audio")}</button>
       </div>
-      {plan && <div aria-label="Plan"><p>{planWords(plan)}</p><p className="dim">{plan.positions}</p></div>}
-      {res && <div aria-label="Export result">
-        <p role="status">{res.ok ? `Done: ${res.files} files in ${res.relative}. Every file was read back and checked.` : "The files were written, but reading them back found problems:"}</p>
+      {plan && <div aria-label={t("Plan")}><p>{planWords(plan)}</p><p className="dim">{plan.positions}</p></div>}
+      {res && <div aria-label={t("Export result")}>
+        <p role="status">{res.ok ? t("Done: {files} files in {relative}. Every file was read back and checked.", { files: res.files, relative: res.relative }) : t("The files were written, but reading them back found problems:")}</p>
         {res.problems.length > 0 && <ul className="error-text">{res.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
-        {res.mixes.map((m) => <p key={m.file} className="dim">{m.file.split("/").pop()}: {m.lufs !== null ? `${m.lufs} LUFS, ` : ""}{m.true_peak_db !== null ? `true peak ${m.true_peak_db} dBFS, ` : ""}master gain {m.master_gain_db > 0 ? "+" : ""}{m.master_gain_db} dB.{m.note ? ` ${m.note}` : ""}</p>)}
-        {Object.keys(res.lanes_without_sound).length > 0 && <p className="dim">No stem for: {Object.entries(res.lanes_without_sound).map(([k, v]) => `${STEM_LABEL[k] ?? k} (${v})`).join("; ")}</p>}
-        <button className="btn sm" onClick={() => void Promise.resolve(revealItemInDir(res.folder)).catch(() => {})}>Show the folder</button>
-        <details><summary>What was not checked</summary><ul>{res.not_checked.map((n) => <li key={n}>{n}</li>)}</ul></details>
+        {res.mixes.map((m) => <p key={m.file} className="dim">{m.file.split("/").pop()}: {m.lufs !== null ? `${m.lufs} LUFS, ` : ""}{m.true_peak_db !== null ? t("true peak {true_peak_db} dBFS, ", { true_peak_db: m.true_peak_db }) : ""}{t("master gain")}{" "}{m.master_gain_db > 0 ? "+" : ""}{m.master_gain_db}{" "}{t("dB.")}{m.note ? ` ${m.note}` : ""}</p>)}
+        {Object.keys(res.lanes_without_sound).length > 0 && <p className="dim">{t("No stem for:")}{" "}{Object.entries(res.lanes_without_sound).map(([k, v]) => `${STEM_LABEL[k] ?? k} (${v})`).join("; ")}</p>}
+        <button className="btn sm" onClick={() => void Promise.resolve(revealItemInDir(res.folder)).catch(() => {})}>{t("Show the folder")}</button>
+        <details><summary>{t("What was not checked")}</summary><ul>{res.not_checked.map((n) => <li key={n}>{n}</li>)}</ul></details>
       </div>}
       {err && <p className="error-text" role="alert">{err}</p>}
     </section>

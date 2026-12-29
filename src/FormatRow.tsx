@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useMemo } from "react";
 import type { Manifest, ManifestInput } from "./api";
 import { ASPECTS, QUALITY, sentShape, shapeDiffers } from "./frame";
@@ -29,12 +30,12 @@ export function FormatRow({ manifest, auto, pins, setPins, frame, quality, onFra
   const label = (name: string, r?: string) => (r === "duration" ? "Length" : r === "resolution" ? "Resolution" : name === "quality" ? "Detail" : name);
   return (
     <div className="fmt-row">
-      <label className="fmt-f"><span><I.FrameSize size={13} /> Shape</span>
-        <select value={frame} onChange={(e) => onFrame("aspect_ratio", e.target.value)} aria-label="Shape of the frame">
+      <label className="fmt-f"><span><I.FrameSize size={13} />{" "}{t("Shape")}</span>
+        <select value={frame} onChange={(e) => onFrame("aspect_ratio", e.target.value)} aria-label={t("Shape of the frame")}>
           {ASPECTS.map(([v, l]) => <option key={v} value={v}>{v} · {l.split(" · ")[0]}</option>)}
         </select></label>
-      <label className="fmt-f"><span><I.Sliders size={13} /> Quality</span>
-        <select value={quality} onChange={(e) => onFrame("quality", e.target.value)} aria-label="Quality for the whole project">
+      <label className="fmt-f"><span><I.Sliders size={13} />{" "}{t("Quality")}</span>
+        <select value={quality} onChange={(e) => onFrame("quality", e.target.value)} aria-label={t("Quality for the whole project")}>
           {QUALITY.map(([v, l]) => <option key={v} value={v}>{l.split(" · ")[0]}{l.includes("·") ? ` · ${l.split(" · ")[1].replace("best the model offers", "best")}` : ""}</option>)}
         </select></label>
       {own.map((f) => {
@@ -44,17 +45,16 @@ export function FormatRow({ manifest, auto, pins, setPins, frame, quality, onFra
           <label key={f.name} className={`fmt-f ${pinned ? "pinned" : ""}`}><span>{label(f.name, roleOf[f.name])}</span>
             {f.enum?.length
               ? <select value={pinned ? String(pins[f.name]) : ""} onChange={(e) => set(f.name, e.target.value, f)} aria-label={label(f.name, roleOf[f.name])}>
-                  <option value="">Auto{shown !== undefined && shown !== null ? ` · ${String(shown)}` : ""}</option>
+                  <option value="">{t("Auto")}{shown !== undefined && shown !== null ? ` · ${String(shown)}` : ""}</option>
                   {f.enum.map((o) => <option key={String(o)} value={String(o)}>{String(o)}</option>)}
                 </select>
-              : <input type="number" min={f.minimum ?? undefined} max={f.maximum ?? undefined} placeholder={`Auto${shown ? ` · ${String(shown)}` : ""}`}
+              : <input type="number" min={f.minimum ?? undefined} max={f.maximum ?? undefined} placeholder={t("Auto{n}", { n: shown ? ` · ${String(shown)}` : "" })}
                        value={pinned ? String(pins[f.name]) : ""} onChange={(e) => set(f.name, e.target.value, f)} aria-label={label(f.name, roleOf[f.name])} />}
           </label>);
       })}
       {shape && (differs
-        ? <Pill tone="warn" icon={<I.Alert size={12} />} title="This model can't make your frame shape exactly, so the picture is trimmed to your shape afterwards.">
-            Model makes {shape.label}: trimmed to {frame}</Pill>
-        : <Pill tone="ok" icon={<I.Check size={12} />} title="What will be asked of the model">Sends {shape.label}</Pill>)}
+        ? <Pill tone="warn" icon={<I.Alert size={12} />} title={t("This model can't make your frame shape exactly, so the picture is trimmed to your shape afterwards.")}>{t("Model makes {label}: trimmed to {frame}", { label: shape.label, frame: frame })}</Pill>
+        : <Pill tone="ok" icon={<I.Check size={12} />} title={t("What will be asked of the model")}>{t("Sends {label}", { label: shape.label })}</Pill>)}
     </div>
   );
 }

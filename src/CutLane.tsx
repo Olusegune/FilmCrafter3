@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { keyText } from "./platform";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorText, type Cut, type CutAction, type CutClip } from "./api";
@@ -53,7 +54,7 @@ export function useCut(dir: string, enabled: boolean, time: number) {
     if (k === "undo" || k === "redo") { await run(k); return; }
     if (k === "marker") { await edit("marker_set", { at: t }); return; }
     if (k === "split") { await edit("split", { at: t, ...(c && t > c.start_s && t < c.start_s + c.duration_s ? { clip: c.id } : {}) }); return; }
-    if (!c) { setErr("Choose a clip first (click it, or put the playhead on it)."); return; }
+    if (!c) { setErr(tr("Choose a clip first (click it, or put the playhead on it).")); return; }
     if (k === "delete" || k === "ripple_delete") { if (await edit("delete", { clip: c.id, ripple: k === "ripple_delete" })) setSelected(null); return; }
     await edit("trim", { clip: c.id, edge: k === "trim_in" ? "in" : "out", to: t, ripple });
   }, [cut, clipFor, run, edit, ripple]);
@@ -99,7 +100,7 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
     e.stopPropagation(); e.preventDefault();
     s.setSelected(clip.id);
     const x0 = e.clientX;
-    const origin = kind === "in" ? clip.start_s : kind === "move" ? clip.start_s : clip.start_s + clip.duration_s;
+    const origin = kind === tr("in") ? clip.start_s : kind === "move" ? clip.start_s : clip.start_s + clip.duration_s;
     let at = origin;
     setDrag({ kind, clip, at, from: origin });
     const move = (ev: PointerEvent) => {
@@ -126,64 +127,64 @@ export function CutLane({ s, pps, top, time, width, onSeek, free, onSuggest }: {
     void s.edit("move", { clip: c.id, to: Math.max(0, c.start_s + by), ripple: s.ripple });
   };
 
-  if (!cut) return <div className="tl-cut" style={{ top, height: CUT_H }}><div className="tl-cutbar"><span className="dim">{s.err || "Reading the cut…"}</span></div></div>;
+  if (!cut) return <div className="tl-cut" style={{ top, height: CUT_H }}><div className="tl-cutbar"><span className="dim">{s.err || tr("Reading the cut…")}</span></div></div>;
   const notes = cutNotes(cut, free);
   const main = cut.sequence.tracks.filter((t) => t.role !== "broll");
   const locked = main.some((t) => t.locked);
   const sel = main.flatMap((t) => t.clips).find((c) => c.id === s.selected) ?? null;
   const edited = cut.stored;
   return (
-    <div className="tl-cut" style={{ top, height: CUT_H, width: Math.max(width, cut.sequence.length_s * pps) }} role="group" aria-label="The cut">
+    <div className="tl-cut" style={{ top, height: CUT_H, width: Math.max(width, cut.sequence.length_s * pps) }} role="group" aria-label={tr("The cut")}>
       <div className="tl-cutbar" style={{ width }}>
-        <b className="tl-cuttitle">Cut</b>
-        <button type="button" className="btn small" onClick={() => void s.key("undo")} disabled={s.busy || !cut.can_undo} title={keyText("Undo the last change to the cut, a grade or a saved look (Ctrl+Z)")}>Undo</button>
-        <button type="button" className="btn small" onClick={() => void s.key("redo")} disabled={s.busy || !cut.can_redo} title={keyText("Do it again (Ctrl+Shift+Z or Ctrl+Y)")}>Redo</button>
-        <button type="button" className="btn small" onClick={() => void s.key("split")} disabled={s.busy || locked} title="Cut the clip at the playhead (S)">Split</button>
-        <button type="button" className="btn small" onClick={() => void s.key("delete")} disabled={s.busy || locked} title="Take the chosen clip out and leave a gap (Delete)">Delete</button>
-        {onSuggest && <button type="button" className="btn small" onClick={onSuggest} title="Suggestions for the cut, each explained and previewable; nothing changes until you accept one">Suggest…</button>}
-        <details className="tl-cutmore"><summary>More</summary>
+        <b className="tl-cuttitle">{tr("Cut")}</b>
+        <button type="button" className="btn small" onClick={() => void s.key("undo")} disabled={s.busy || !cut.can_undo} title={keyText("Undo the last change to the cut, a grade or a saved look (Ctrl+Z)")}>{tr("Undo")}</button>
+        <button type="button" className="btn small" onClick={() => void s.key("redo")} disabled={s.busy || !cut.can_redo} title={keyText("Do it again (Ctrl+Shift+Z or Ctrl+Y)")}>{tr("Redo")}</button>
+        <button type="button" className="btn small" onClick={() => void s.key("split")} disabled={s.busy || locked} title={tr("Cut the clip at the playhead (S)")}>{tr("Split")}</button>
+        <button type="button" className="btn small" onClick={() => void s.key("delete")} disabled={s.busy || locked} title={tr("Take the chosen clip out and leave a gap (Delete)")}>{tr("Delete")}</button>
+        {onSuggest && <button type="button" className="btn small" onClick={onSuggest} title={tr("Suggestions for the cut, each explained and previewable; nothing changes until you accept one")}>{tr("Suggest…")}</button>}
+        <details className="tl-cutmore"><summary>{tr("More")}</summary>
           <div className="tl-cutmenu" onClick={(e) => { if ((e.target as HTMLElement).closest("button")) (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open"); }} onKeyDown={(e) => { if (e.key === "Escape") (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open"); }}>
-            <button type="button" className="btn small" onClick={() => void s.key("ripple_delete")} disabled={s.busy || locked} title="Take the clip out and close the gap (Shift+Delete)">Ripple delete</button>
-            <button type="button" className="btn small" onClick={() => void s.key("trim_in")} disabled={s.busy || locked} title="Trim the start of the chosen clip to the playhead (Q)">Trim start to playhead</button>
-            <button type="button" className="btn small" onClick={() => void s.key("trim_out")} disabled={s.busy || locked} title="Trim the end of the chosen clip to the playhead (W)">Trim end to playhead</button>
-            <button type="button" className="btn small" onClick={() => sel && void s.edit("close_gap", { clip: sel.id })} disabled={s.busy || locked || !sel} title="Bring the chosen clip, and what follows, back to the clip before it">Close the gap before it</button>
-            <button type="button" className="btn small" onClick={() => setBroll(true)} title="Pictures and videos laid over the film (cutaways)">B-roll…</button>
-            <button type="button" className="btn small" onClick={() => void s.key("marker")} disabled={s.busy} title="Put a marker at the playhead (B)">Marker</button>
-            <button type="button" className="btn small" onClick={() => void s.edit("track_set", { track: main[0].id, locked: !locked })} disabled={s.busy} aria-pressed={locked}>{locked ? "Unlock the track" : "Lock the track"}</button>
-            <button type="button" className="btn small" onClick={() => void s.proxy("build")} disabled={s.busy} title="Make small copies of big clips so the player scrubs smoothly. The finished film never uses them.">Make preview copies of big clips</button>
-            <button type="button" className="btn small" onClick={() => void s.proxy("clear")} disabled={s.busy} title="Remove the preview copies (your takes are not touched)">Remove preview copies</button>
-            <label><input type="checkbox" checked={s.ripple} onChange={(e) => s.setRipple(e.target.checked)} /> Ripple: what follows moves with an edit</label>
-            <label><input type="checkbox" checked={s.snap} onChange={(e) => s.setSnap(e.target.checked)} /> Snap to cuts, markers and the playhead</label>
+            <button type="button" className="btn small" onClick={() => void s.key("ripple_delete")} disabled={s.busy || locked} title={tr("Take the clip out and close the gap (Shift+Delete)")}>{tr("Ripple delete")}</button>
+            <button type="button" className="btn small" onClick={() => void s.key("trim_in")} disabled={s.busy || locked} title={tr("Trim the start of the chosen clip to the playhead (Q)")}>{tr("Trim start to playhead")}</button>
+            <button type="button" className="btn small" onClick={() => void s.key("trim_out")} disabled={s.busy || locked} title={tr("Trim the end of the chosen clip to the playhead (W)")}>{tr("Trim end to playhead")}</button>
+            <button type="button" className="btn small" onClick={() => sel && void s.edit("close_gap", { clip: sel.id })} disabled={s.busy || locked || !sel} title={tr("Bring the chosen clip, and what follows, back to the clip before it")}>{tr("Close the gap before it")}</button>
+            <button type="button" className="btn small" onClick={() => setBroll(true)} title={tr("Pictures and videos laid over the film (cutaways)")}>{tr("B-roll…")}</button>
+            <button type="button" className="btn small" onClick={() => void s.key("marker")} disabled={s.busy} title={tr("Put a marker at the playhead (B)")}>{tr("Marker")}</button>
+            <button type="button" className="btn small" onClick={() => void s.edit("track_set", { track: main[0].id, locked: !locked })} disabled={s.busy} aria-pressed={locked}>{locked ? tr("Unlock the track") : tr("Lock the track")}</button>
+            <button type="button" className="btn small" onClick={() => void s.proxy("build")} disabled={s.busy} title={tr("Make small copies of big clips so the player scrubs smoothly. The finished film never uses them.")}>{tr("Make preview copies of big clips")}</button>
+            <button type="button" className="btn small" onClick={() => void s.proxy("clear")} disabled={s.busy} title={tr("Remove the preview copies (your takes are not touched)")}>{tr("Remove preview copies")}</button>
+            <label><input type="checkbox" checked={s.ripple} onChange={(e) => s.setRipple(e.target.checked)} />{" "}{tr("Ripple: what follows moves with an edit")}</label>
+            <label><input type="checkbox" checked={s.snap} onChange={(e) => s.setSnap(e.target.checked)} />{" "}{tr("Snap to cuts, markers and the playhead")}</label>
           </div>
         </details>
-        {cut.unplaced.length > 0 && <button type="button" className="btn small" onClick={() => void s.run("place_missing")} disabled={s.busy} title="Put every shot that has no clip on the end of the film">Place {cut.unplaced.length === 1 ? "it" : "them"}</button>}
-        <span className="tl-cutinfo dim">{edited ? "Edited" : "As planned"} · {clockTime(cut.sequence.length_s)}{s.ripple ? " · ripple" : ""}</span>
+        {cut.unplaced.length > 0 && <button type="button" className="btn small" onClick={() => void s.run("place_missing")} disabled={s.busy} title={tr("Put every shot that has no clip on the end of the film")}>{tr("Place")}{" "}{cut.unplaced.length === 1 ? tr("it") : tr("them")}</button>}
+        <span className="tl-cutinfo dim">{edited ? tr("Edited") : tr("As planned")} · {clockTime(cut.sequence.length_s)}{s.ripple ? tr(" · ripple") : ""}</span>
         {s.err && <span className="tl-cuterr" role="alert">{s.err}</span>}
         {!s.err && s.info && <span className="tl-cutnote tl-cutinfo2" role="status">{s.info}</span>}
         {(cut.notes?.length ?? 0) > 0 && <span className="tl-cuterr" role="status">{cut.notes![0]}</span>}
-        {!s.err && notes.length > 0 && <span className="tl-cutnote" role="status">{notes[0]}{notes.length > 1 ? ` (+${notes.length - 1} more)` : ""}</span>}
+        {!s.err && notes.length > 0 && <span className="tl-cutnote" role="status">{notes[0]}{notes.length > 1 ? tr(" (+{n} more)", { n: notes.length - 1 }) : ""}</span>}
       </div>
       {broll && <BrollPanel s={s} time={time} onClose={() => setBroll(false)} />}
       <div className="tl-cutclips" ref={lane} style={{ width: Math.max(width, cut.sequence.length_s * pps) }}>
         {main.map((t) => t.hidden ? null : t.clips.map((c) => {
           const dragging = drag && drag.clip.id === c.id ? drag : null;
-          const l = dragging && dragging.kind === "move" ? dragging.at : dragging && dragging.kind === "in" ? dragging.at : c.start_s;
+          const l = dragging && dragging.kind === "move" ? dragging.at : dragging && dragging.kind === tr("in") ? dragging.at : c.start_s;
           const r = dragging && (dragging.kind === "out" || dragging.kind === "roll") ? dragging.at : dragging && dragging.kind === "move" ? dragging.at + c.duration_s : c.start_s + c.duration_s;
           return (
             <div key={c.id} className={`tl-clip ${s.selected === c.id ? "on" : ""} ${dragging ? "dragging" : ""} ${t.locked ? "locked" : ""}`} style={{ left: l * pps, width: Math.max(6, (r - l) * pps - 1) }}>
-              <button type="button" className="tl-clipbody" aria-pressed={s.selected === c.id} aria-label={clipName(c)} title={`${clipName(c)}. Alt+arrows nudge it a frame (Shift: a second).`}
+              <button type="button" className="tl-clipbody" aria-pressed={s.selected === c.id} aria-label={clipName(c)} title={tr("{n}. Alt+arrows nudge it a frame (Shift: a second).", { n: clipName(c) })}
                       onFocus={() => s.setSelected(c.id)} onClick={(e) => { e.stopPropagation(); s.setSelected(c.id); onSeek(c.start_s); }} onKeyDown={(e) => nudge(e, c)} onPointerDown={(e) => { if (!t.locked && e.button === 0) begin(e, "move", c); }}>
                 <span className="tl-clipname">{c.shot}</span>
-                {c.source_in > 0 && <span className="tl-clipin">in {clockTime(c.source_in_s)}</span>}
+                {c.source_in > 0 && <span className="tl-clipin">{tr("in")}{" "}{clockTime(c.source_in_s)}</span>}
               </button>
-              {!t.locked && <span className="tl-handle in" aria-hidden="true" title="Drag to trim the start" onPointerDown={(e) => begin(e, "in", c)} />}
-              {!t.locked && <span className="tl-handle out" aria-hidden="true" title="Drag to trim the end (hold Alt to roll the cut)" onPointerDown={(e) => begin(e, "out", c)} />}
+              {!t.locked && <span className="tl-handle in" aria-hidden="true" title={tr("Drag to trim the start")} onPointerDown={(e) => begin(e, "in", c)} />}
+              {!t.locked && <span className="tl-handle out" aria-hidden="true" title={tr("Drag to trim the end (hold Alt to roll the cut)")} onPointerDown={(e) => begin(e, "out", c)} />}
             </div>
           );
         }))}
         {cut.sequence.markers.map((m) => (
-          <button type="button" key={m.id} className="tl-marker" style={{ left: m.at_s * pps }} aria-label={`Marker ${m.name || ""} at ${clockTime(m.at_s)}`.replace("  ", " ")} title={`${m.name || "Marker"} at ${clockTime(m.at_s)} (click to go there; Delete removes it)`}
-                  onClick={(e) => { e.stopPropagation(); onSeek(m.at_s); }} onKeyDown={(e) => { if (e.key === "Delete") { e.preventDefault(); e.stopPropagation(); void s.edit("marker_remove", { marker: m.id }); } }} />
+          <button type="button" key={m.id} className="tl-marker" style={{ left: m.at_s * pps }} aria-label={`Marker ${m.name || ""} at ${clockTime(m.at_s)}`.replace("  ", " ")} title={tr("{n} at {n2} (click to go there; Delete removes it)", { n: m.name || tr("Marker"), n2: clockTime(m.at_s) })}
+                  onClick={(e) => { e.stopPropagation(); onSeek(m.at_s); }} onKeyDown={(e) => { if (e.key === tr("Delete")) { e.preventDefault(); e.stopPropagation(); void s.edit("marker_remove", { marker: m.id }); } }} />
         ))}
         {drag && <div className="tl-dragline" style={{ left: drag.at * pps }} aria-hidden="true"><span>{clockTime(drag.at)}</span></div>}
       </div>

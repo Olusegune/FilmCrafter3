@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, errorText, type Cue, type CueList, type MixSettings } from "./api";
 
@@ -7,7 +8,7 @@ export const CUE_EVENT = "fc-cues-changed";
 export const notifyCues = () => window.dispatchEvent(new Event(CUE_EVENT));
 
 const LANES: { kind: "sfx" | "ambience" | "music"; label: string; colour: string }[] = [
-  { kind: "sfx", label: "Effects", colour: "#7fb6e8" }, { kind: "ambience", label: "Ambience", colour: "#7fe0b0" }, { kind: "music", label: "Music", colour: "#c78fe0" },
+  { kind: "sfx", label: t("Effects"), colour: "#7fb6e8" }, { kind: "ambience", label: t("Ambience"), colour: "#7fe0b0" }, { kind: "music", label: t("Music"), colour: "#c78fe0" },
 ];
 
 /** The film's planned cues (Sound & Music > Scene sound), kept fresh while the timeline is open. Null until read; empty when the film has no plan. */
@@ -65,15 +66,15 @@ export function CueLanes({ dir, list, mix, shots, pps, top, view, onChanged }: {
   const flagged = list.cues.filter((c) => c.fresh.length).length;
 
   return (
-    <div className="cl" style={{ top }} aria-label="Planned sound on the timeline">
-      <div className="vl-head" style={{ left: pin }}><b>Sound</b><span className="dim">{count} cue{count === 1 ? "" : "s"} in the film{flagged ? ` · ${flagged} may need another look` : ""}</span>
+    <div className="cl" style={{ top }} aria-label={t("Planned sound on the timeline")}>
+      <div className="vl-head" style={{ left: pin }}><b>{t("Sound")}</b><span className="dim">{count}{" "}{t("cue")}{count === 1 ? "" : "s"}{" "}{t("in the film")}{flagged ? t(" · {flagged} may need another look", { flagged: flagged }) : ""}</span>
         {err && <span className="error-text" role="alert">{err}</span>}</div>
       {kinds.map((kind) => {
         const lane = LANES.find((l) => l.kind === kind)!;
         return (
           <div key={kind} className={`vl-lane cl-lane ${muted.has(kind) ? "muted" : ""}`} style={{ height: CLANE_H, ["--vc" as string]: lane.colour }}>
             <span className="vl-name cl-name" style={{ left: pin }}><i className="vl-dot" /><b>{lane.label}</b>
-              <button className={`cl-m ${muted.has(kind) ? "on" : ""}`} aria-pressed={muted.has(kind)} aria-label={`Leave ${lane.label} out of the film`} title="Mute: leave this lane out of the film and the preview"
+              <button className={`cl-m ${muted.has(kind) ? "on" : ""}`} aria-pressed={muted.has(kind)} aria-label={t("Leave {label} out of the film", { label: lane.label })} title={t("Mute: leave this lane out of the film and the preview")}
                       onClick={(e) => { e.stopPropagation(); void setMix({ mute_lanes: muted.has(kind) ? [...muted].filter((x) => x !== kind) : [...muted, kind] }); }}>M</button></span>
             {list.cues.filter((c) => c.kind === kind && c.approval !== "rejected").map((c) => {
               const a = anchor(c);
@@ -112,19 +113,19 @@ function Clip({ dir, c, left, width, lane, pps, open, onOpen, onSave }: { dir: s
       <button className={`vl-clip cl-clip ${c.muted ? "off" : ""} ${bad ? "stale" : ""} ${c.needs_sound ? "gap" : "rec"}`} style={{ left: left + dx, width, ["--vc" as string]: lane }} onPointerDown={down} onPointerMove={move} onPointerUp={up}
               title={`${c.asset_name ?? c.plan?.description ?? "A sound"}: from ${c.start.toFixed(1)} s, ${c.gain_db} dB${c.muted ? ", left out of the film" : ""}${bad ? `. ${c.fresh[0].why}` : ""}. Drag to move, click to adjust.`}
               aria-label={`${c.asset_name ?? "Planned sound"}, ${c.kind}${c.muted ? ", muted" : ""}${bad ? ", may need another look" : ""}`}>
-        <span className="vl-text">{c.asset_name ?? c.plan?.description ?? "needs a sound"}</span>
+        <span className="vl-text">{c.asset_name ?? c.plan?.description ?? t("needs a sound")}</span>
       </button>
       {open && <div className="cl-pop glass" style={{ left: left + Math.min(width, 40) }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Adjust ${c.asset_name ?? "this cue"}`}>
-        <b>{c.asset_name ?? c.plan?.description ?? "Planned sound"}</b>
-        {c.asset_file && <audio controls preload="none" src={api.mediaUrl(`${dir}/${c.asset_file}`)} aria-label="Hear it" />}
+        <b>{c.asset_name ?? c.plan?.description ?? t("Planned sound")}</b>
+        {c.asset_file && <audio controls preload="none" src={api.mediaUrl(`${dir}/${c.asset_file}`)} aria-label={t("Hear it")} />}
         <div className="cl-grid">
           {(["gain_db", "fade_in", "fade_out", "start"] as const).map((k) => <label key={k}>{{ gain_db: "Level (dB)", fade_in: "Fade in (s)", fade_out: "Fade out (s)", start: "Starts (s into shot)" }[k]}
             <input value={g[k]} inputMode="decimal" onChange={(e) => setG({ ...g, [k]: e.target.value })} onKeyDown={(e) => e.key === "Enter" && onSave({ [k]: g[k] })} onBlur={() => g[k] !== String(k === "start" ? c.start.toFixed(2) : c[k]) && onSave({ [k]: g[k] })} /></label>)}
         </div>
-        <div className="cl-row"><button className="btn sm" aria-pressed={!!c.muted} onClick={() => onSave({ muted: !c.muted })}>{c.muted ? "Put it back in the film" : "Leave it out of the film"}</button>
-          <button className="link" onClick={onOpen}>Close</button></div>
+        <div className="cl-row"><button className="btn sm" aria-pressed={!!c.muted} onClick={() => onSave({ muted: !c.muted })}>{c.muted ? t("Put it back in the film") : t("Leave it out of the film")}</button>
+          <button className="link" onClick={onOpen}>{t("Close")}</button></div>
         {bad && <p className="ss-warn">{c.fresh[0].why}</p>}
-        <p className="dim">Nothing here changes the sound file.</p>
+        <p className="dim">{t("Nothing here changes the sound file.")}</p>
       </div>}
     </>
   );

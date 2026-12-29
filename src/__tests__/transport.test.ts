@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { plain } from "./unwrapped";
 
-const studio = readFileSync("src/Studio.tsx", "utf8");
+const studio = plain(readFileSync("src/Studio.tsx", "utf8"));
 const css = readFileSync("src/studio-shared.css", "utf8");
 
 describe("the player controls", () => {

@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, type Job } from "./api";
 import * as I from "./icons";
@@ -28,21 +29,21 @@ export function Takes({ dir, shotId, takes, approved, onUse, onLipSync }: { dir:
   };
   const src = (j: Job) => api.mediaUrl(`${dir}/${j.output}`);
   return (
-    <section className="takes-pick" aria-label="Takes of this shot">
-      <div className="tk-head"><I.Film size={15} /> <b>Takes</b> <span className="dim">{ordered.length} finished · choose the one for the video</span></div>
+    <section className="takes-pick" aria-label={tr("Takes of this shot")}>
+      <div className="tk-head"><I.Film size={15} /> <b>{tr("Takes")}</b> <span className="dim">{tr("{n} finished · choose the one for the video", { n: ordered.length })}</span></div>
       <div className={`tk-player ${inVideo ? "in" : ""}`}>
         {isVideo(shown.output)
           ? <video key={shown.id} src={src(shown)} controls loop playsInline preload="metadata" />
-          : <img key={shown.id} src={src(shown)} alt={`Take of ${shotId}`} />}
-        {inVideo && <span className="tk-badge"><I.Check size={11} /> In the video</span>}
+          : <img key={shown.id} src={src(shown)} alt={tr("Take of {shotId}", { shotId: shotId })} />}
+        {inVideo && <span className="tk-badge"><I.Check size={11} />{" "}{tr("In the video")}</span>}
       </div>
       <div className="tk-meta">
         <span className="num">{modelName(shown)}</span><span className="dim">{when(shown.created)}</span>
-        {shown.cost != null && <span className="dim num">{shown.cost} {shown.cost_unit === "credits" ? "credits" : ""}</span>}
-        {shown.kind === "lipsync" && <span className="chip">Lip-synced</span>}
+        {shown.cost != null && <span className="dim num">{shown.cost} {shown.cost_unit === tr("credits") ? tr("credits") : ""}</span>}
+        {shown.kind === "lipsync" && <span className="chip">{tr("Lip-synced")}</span>}
       </div>
       {ordered.length > 1 && (
-        <div className="tk-strip" role="listbox" aria-label="Takes">
+        <div className="tk-strip" role="listbox" aria-label={tr("Takes")}>
           {ordered.map((j, i) => (
             <button key={j.id} role="option" aria-selected={j.id === shown.id} className={`tk-thumb ${j.id === shown.id ? "sel" : ""}`} onClick={() => setSel(j.id)}
                     title={`${modelName(j)} · take ${ordered.length - i}${j.id === approved ? " (in the video)" : ""}`}>
@@ -52,13 +53,13 @@ export function Takes({ dir, shotId, takes, approved, onUse, onLipSync }: { dir:
             </button>))}
         </div>)}
       <div className="tk-actions">
-        {inVideo ? <span className="tk-using"><I.Check size={14} /> This take is in the video and on the timeline.</span>
-          : <button className="btn primary" onClick={use} disabled={busy}><I.Check size={14} /> Use this take in the video</button>}
+        {inVideo ? <span className="tk-using"><I.Check size={14} />{" "}{tr("This take is in the video and on the timeline.")}</span>
+          : <button className="btn primary" onClick={use} disabled={busy}><I.Check size={14} />{" "}{tr("Use this take in the video")}</button>}
         {onLipSync && (shown.kind !== "lipsync" || lipSource) &&
-          <button className="btn" onClick={() => onLipSync(lipSource ?? shown)} title="Re-sync the mouth to the isolated vocal under this shot (priced by the second; you confirm first)">
-            <I.Wave size={14} /> {lipSource ? "Lip-sync again from the original take" : "Lip-sync this take"}</button>}
-        {shown.state === "ready" && shown.output && <button className="btn" onClick={() => openUpscale({ kind: "take", shot: shotId, job: shown.id })} title="Make this take sharper and larger (Topaz video)"><I.Sparkle size={14} /> Upscale…</button>}
-        {onLipSync && shown.kind === "lipsync" && !lipSource && <span className="dim">This take is already lip-synced; its original take is gone.</span>}
+          <button className="btn" onClick={() => onLipSync(lipSource ?? shown)} title={tr("Re-sync the mouth to the isolated vocal under this shot (priced by the second; you confirm first)")}>
+            <I.Wave size={14} /> {lipSource ? tr("Lip-sync again from the original take") : tr("Lip-sync this take")}</button>}
+        {shown.state === "ready" && shown.output && <button className="btn" onClick={() => openUpscale({ kind: "take", shot: shotId, job: shown.id })} title={tr("Make this take sharper and larger (Topaz video)")}><I.Sparkle size={14} />{" "}{tr("Upscale…")}</button>}
+        {onLipSync && shown.kind === "lipsync" && !lipSource && <span className="dim">{tr("This take is already lip-synced; its original take is gone.")}</span>}
       </div>
       <ShotSound dir={dir} shotId={shotId} />
       {err && <p className="error-text">{err}</p>}

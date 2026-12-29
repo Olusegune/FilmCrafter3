@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type ManifestInput } from "./api";
@@ -53,18 +54,18 @@ export function MediaInput({ dir, kind, multiple, value, max, onChange }: {
             {isProject(v) && kind === "image" && <img src={api.mediaUrl(`${dir}/${v.slice(8)}`)} alt="" />}
             {isProject(v) && kind === "video" && <video src={api.mediaUrl(`${dir}/${v.slice(8)}`)} muted />}
             {kind === "audio" && <span className="media-ic"><I.Note size={14} /></span>}
-            {multiple && kind !== "audio" && <span className="media-tag">@{kind === "image" ? "Image" : "Video"}{i + 1}</span>}
+            {multiple && kind !== "audio" && <span className="media-tag">@{kind === "image" ? t("Image") : t("Video")}{i + 1}</span>}
             <span className="media-name">{label(v)}</span>
-            <button className="link" onClick={() => set(items.filter((_, k) => k !== i))} aria-label="Remove">✕</button>
+            <button className="link" onClick={() => set(items.filter((_, k) => k !== i))} aria-label={t("Remove")}>✕</button>
           </div>
         ))}
       </div>
       <div className="media-actions">
-        <button className="btn small" onClick={add} disabled={full}>{kind === "audio" ? (multiple ? "Add audio files…" : "Add audio file…") : `Add ${kind}${multiple ? "s" : ""}…`}</button>
-        <input className="text-input" placeholder="or paste a link" value={link} onChange={(e) => setLink(e.target.value)}
+        <button className="btn small" onClick={add} disabled={full}>{kind === "audio" ? (multiple ? t("Add audio files…") : t("Add audio file…")) : t("Add {kind}{n}…", { kind: kind, n: multiple ? "s" : "" })}</button>
+        <input className="text-input" placeholder={t("or paste a link")} value={link} onChange={(e) => setLink(e.target.value)}
                onKeyDown={(e) => { if (e.key === "Enter" && /^https?:\/\//.test(link)) { set([...(multiple ? items : []), link]); setLink(""); } }} />
       </div>
-      {max ? <div className="mi-desc">{items.length} of {max}</div> : null}
+      {max ? <div className="mi-desc">{t("{n} of {max}", { n: items.length, max: max })}</div> : null}
       {error && <div className="error-text">{error}</div>}
     </div>
   );

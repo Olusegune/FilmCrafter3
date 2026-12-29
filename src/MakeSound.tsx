@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type AudioAsset, type GenEstimate, type GenProvider, type GenResult } from "./api";
@@ -61,7 +62,7 @@ export function MakeSound({ dir, kind, onClose, onMade }: { dir: string; kind: "
     setErr(""); setBusy(true); setNote("");
     try {
       if (!free && !(await ask(confirmWords({ action: `Make ${kind === "sfx" ? "this sound" : "this music"} with ${p.label}?\n\n“${prompt.trim()}”`, provider: p.label.replace(/ sound effects$/, ""),
-        cost: est.cost_known ? `${est.basis}` : `${est.basis}. You accepted that the price is unknown.`, note: `It is saved in your library as "commercial use: not known". It is never retried by itself if the answer is unclear.` }), { ok: kind === "sfx" ? "Make the sound" : "Make the music" }))) return;
+        cost: est.cost_known ? `${est.basis}` : `${est.basis}. You accepted that the price is unknown.`, note: `It is saved in your library as "commercial use: not known". It is never retried by itself if the answer is unclear.` }), { ok: kind === "sfx" ? tr("Make the sound") : tr("Make the music") }))) return;
       const r = await api.audioGen<GenResult>("generate", dir, { ...params(), confirmed: true, rights_ack: free ? false : rights, unknown_cost_accepted: unknown });
       setNote(r.note);
       if (r.pending) void loadPending();
@@ -73,41 +74,41 @@ export function MakeSound({ dir, kind, onClose, onMade }: { dir: string; kind: "
     .catch((e) => setErr(errorText(e))).finally(() => setBusy(false)); };
 
   return (
-    <Sheet label={kind === "sfx" ? "Make a sound effect" : "Make music"} className="vsc ms" onDismiss={onClose}>
-        <div className="vs-head"><h2>{kind === "sfx" ? "Make a sound effect" : "Make music"}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+    <Sheet label={kind === "sfx" ? tr("Make a sound effect") : tr("Make music")} className="vsc ms" onDismiss={onClose}>
+        <div className="vs-head"><h2>{kind === "sfx" ? tr("Make a sound effect") : tr("Make music")}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
         <div className="vsc-body">
-          <div className="vr-who" role="tablist" aria-label="Who makes it">
+          <div className="vr-who" role="tablist" aria-label={tr("Who makes it")}>
             {providers.map((x) => <button key={x.id} role="tab" aria-selected={pid === x.id} className={pid === x.id ? "on" : ""} onClick={() => { setPid(x.id); setUnknown(false); }}>{x.label}</button>)}
           </div>
-          {p && <p className="dim ms-cost">{p.cost_words}.{!p.has_key && <> <b>Add the {p.label.includes("Kie") ? "Kie.ai" : "ElevenLabs"} key in Settings first.</b></>}</p>}
-          <label className="field"><span>What should it sound like?</span>
-            <textarea className="text-input" rows={3} value={prompt} onChange={(e) => { setPrompt(e.target.value); setVariation(0); }} placeholder={EXAMPLES[kind][0]} aria-label="Description" /></label>
+          {p && <p className="dim ms-cost">{p.cost_words}.{!p.has_key && <> <b>{tr("Add the")}{" "}{p.label.includes("Kie") ? tr("Kie.ai") : tr("ElevenLabs")}{" "}{tr("key in Settings first.")}</b></>}</p>}
+          <label className="field"><span>{tr("What should it sound like?")}</span>
+            <textarea className="text-input" rows={3} value={prompt} onChange={(e) => { setPrompt(e.target.value); setVariation(0); }} placeholder={EXAMPLES[kind][0]} aria-label={tr("Description")} /></label>
           <div className="cv-ex">{EXAMPLES[kind].map((x) => <button key={x} className="link" onClick={() => { setPrompt(x); setVariation(0); }}>{x.split(",")[0]}</button>)}</div>
           <div className="cw-fields">
-            {p?.duration !== null && <label className="field"><span>Length in seconds (empty: the AI decides)</span>
-              <input className="text-input" inputMode="decimal" value={duration} placeholder={p ? `${p.duration?.[0]} to ${p.duration?.[1]}` : ""} onChange={(e) => { setDuration(e.target.value); setVariation(0); }} /></label>}
-            {p?.loop && <label className="ov-check"><input type="checkbox" checked={loop} onChange={(e) => { setLoop(e.target.checked); setVariation(0); }} /> A smooth loop (for ambience)</label>}
-            {p?.instrumental && <label className="ov-check"><input type="checkbox" checked={instrumental} onChange={(e) => { setInstrumental(e.target.checked); setVariation(0); }} /> No singing (instrumental)</label>}
+            {p?.duration !== null && <label className="field"><span>{tr("Length in seconds (empty: the AI decides)")}</span>
+              <input className="text-input" inputMode="decimal" value={duration} placeholder={p ? tr("{n} to {n2}", { n: p.duration?.[0], n2: p.duration?.[1] }) : ""} onChange={(e) => { setDuration(e.target.value); setVariation(0); }} /></label>}
+            {p?.loop && <label className="ov-check"><input type="checkbox" checked={loop} onChange={(e) => { setLoop(e.target.checked); setVariation(0); }} />{" "}{tr("A smooth loop (for ambience)")}</label>}
+            {p?.instrumental && <label className="ov-check"><input type="checkbox" checked={instrumental} onChange={(e) => { setInstrumental(e.target.checked); setVariation(0); }} />{" "}{tr("No singing (instrumental)")}</label>}
           </div>
-          {kind === "sfx" && <details className="cw-spatial"><summary>More</summary><label className="field"><span>How closely to follow the description (0 to 1)</span>
+          {kind === "sfx" && <details className="cw-spatial"><summary>{tr("More")}</summary><label className="field"><span>{tr("How closely to follow the description (0 to 1)")}</span>
             <input className="text-input" inputMode="decimal" value={influence} placeholder="0.3" onChange={(e) => { setInfluence(e.target.value); setVariation(0); }} /></label></details>}
 
-          {est && <section className="ms-price" aria-label="Price">
-            <p><b>{free ? "Already in your library: free." : est.cost_known ? `About ${(est.expected ?? est.amount)?.toLocaleString()} credits (an estimate).` : "The price is not published."}</b> <span className="dim">{est.basis}</span></p>
+          {est && <section className="ms-price" aria-label={tr("Price")}>
+            <p><b>{free ? tr("Already in your library: free.") : est.cost_known ? tr("About {n} credits (an estimate).", { n: (est.expected ?? est.amount)?.toLocaleString() }) : tr("The price is not published.")}</b> <span className="dim">{est.basis}</span></p>
             {!free && <>
-              {est.needs_unknown_cost_accepted && <label className="ov-check"><input type="checkbox" checked={unknown} onChange={(e) => setUnknown(e.target.checked)} /> I accept that the price is unknown until the provider reports it.</label>}
-              <label className="ov-check ms-rights"><input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} /> <span>{est.rights_note} I understand it is saved as “commercial use: not known”.</span></label>
+              {est.needs_unknown_cost_accepted && <label className="ov-check"><input type="checkbox" checked={unknown} onChange={(e) => setUnknown(e.target.checked)} />{" "}{tr("I accept that the price is unknown until the provider reports it.")}</label>}
+              <label className="ov-check ms-rights"><input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} /> <span>{tr("{rights_note} I understand it is saved as “commercial use: not known”.", { rights_note: est.rights_note })}</span></label>
             </>}
           </section>}
-          <div className="cv-actions"><button className="btn primary" disabled={busy || !ready} onClick={() => void make()}><I.Sparkle size={14} /> {busy ? "Making…" : free ? "Use the one I have" : "Make it…"}</button>
-            <span className="dim">{free ? "Nothing is sent." : "You are asked once more, with the price, before anything is sent."}</span></div>
+          <div className="cv-actions"><button className="btn primary" disabled={busy || !ready} onClick={() => void make()}><I.Sparkle size={14} /> {busy ? tr("Making…") : free ? tr("Use the one I have") : tr("Make it…")}</button>
+            <span className="dim">{free ? tr("Nothing is sent.") : tr("You are asked once more, with the price, before anything is sent.")}</span></div>
 
           {note && <p role="status" className="dim">{note}</p>}
-          {pending.length > 0 && <section><h3>Still being made <span className="dim">already paid for</span></h3>
-            <ul className="vsc-people">{pending.map((t) => <li key={t.task}>{t.prompt.slice(0, 60)} <button className="link" disabled={busy} onClick={() => check(t.task)}>Check again</button></li>)}</ul></section>}
-          {made.length > 0 && <section aria-label="What was made"><h3>Made <span className="dim">saved in your library, waiting for your approval</span></h3>
-            <ul className="vsc-people">{made.map((a) => <li key={a.id}><b>{a.name}</b> <span className="dim">{audioFacts(a)}</span><br /><audio controls preload="none" src={api.mediaUrl(`${dir}/${a.file}`)} aria-label={`Hear ${a.name}`} /></li>)}</ul>
-            <button className="btn sm" onClick={() => { setVariation((v) => v + 1); setMade([]); setNote("Ready for another version: it is a new request, so it is priced and asked about again."); }}>Make a variation</button></section>}
+          {pending.length > 0 && <section><h3>{tr("Still being made")}{" "}<span className="dim">{tr("already paid for")}</span></h3>
+            <ul className="vsc-people">{pending.map((t) => <li key={t.task}>{t.prompt.slice(0, 60)} <button className="link" disabled={busy} onClick={() => check(t.task)}>{tr("Check again")}</button></li>)}</ul></section>}
+          {made.length > 0 && <section aria-label={tr("What was made")}><h3>{tr("Made")}{" "}<span className="dim">{tr("saved in your library, waiting for your approval")}</span></h3>
+            <ul className="vsc-people">{made.map((a) => <li key={a.id}><b>{a.name}</b> <span className="dim">{audioFacts(a)}</span><br /><audio controls preload="none" src={api.mediaUrl(`${dir}/${a.file}`)} aria-label={tr("Hear {name}", { name: a.name })} /></li>)}</ul>
+            <button className="btn sm" onClick={() => { setVariation((v) => v + 1); setMade([]); setNote(tr("Ready for another version: it is a new request, so it is priced and asked about again.")); }}>{tr("Make a variation")}</button></section>}
           {err && <p className="error-text" role="alert">{err}</p>}
         </div>
     </Sheet>

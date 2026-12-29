@@ -1,11 +1,12 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, type VisualDnaFindings, type VisualDnaProfile, type EnhanceAdvice, type GovActivity, type GovRegistry, type GovStanding } from "./api";
 import * as I from "./icons";
 import { Sheet } from "./Sheet";
 
 const POLICIES: { id: string; label: string; blurb: string }[] = [
-  { id: "adaptive", label: "Off (any picture model)", blurb: "Any model may be used. The default: nothing about your film changes." },
-  { id: "locked", label: "Locked", blurb: "One model makes every picture, so the look stays the same. Another model is refused before anything is sent or charged." },
+  { id: "adaptive", label: t("Off (any picture model)"), blurb: t("Any model may be used. The default: nothing about your film changes.") },
+  { id: "locked", label: t("Locked"), blurb: t("One model makes every picture, so the look stays the same. Another model is refused before anything is sent or charged.") },
 ];
 
 /**
@@ -39,56 +40,56 @@ export function AdvisorSheet({ dir, onClose, onGo }: { dir: string; onClose: () 
   };
   const locked = st?.picture_lock.policy === "locked";
   return (
-    <Sheet label="AI and advice" className="pc" onDismiss={onClose}>
-      <div className="vs-head"><h2>AI and advice</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+    <Sheet label={t("AI and advice")} className="pc" onDismiss={onClose}>
+      <div className="vs-head"><h2>{t("AI and advice")}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
       {err && <p className="why" role="alert">{err}</p>}
 
-      <h3>This film now</h3>
-      {!st && !err && <p className="why">Reading…</p>}
+      <h3>{t("This film now")}</h3>
+      {!st && !err && <p className="why">{t("Reading…")}</p>}
       {st && <ul className="pc-list">
-        <li className="pc-item plain note"><div className="pc-main"><b>Production agreement:</b> {st.agreement.signed ? `signed, $${st.agreement.room_usd ?? "?"} left of $${st.agreement.cap_usd ?? "?"}` : "not signed. Supervised batches cannot start; the normal price sheet still works."}
-          {st.agreement.uncertain > 0 && <p className="why">{st.agreement.uncertain} reservation(s) waiting for you to say whether anything was sent.</p>}</div></li>
-        <li className="pc-item plain note"><div className="pc-main"><b>Budget:</b> {st.budget_usd ? `$${st.budget_usd}` : "none set"}</div></li>
-        <li className="pc-item plain note"><div className="pc-main"><b>Picture-model lock:</b> {locked ? `on${st.picture_lock.baseline ? `, pictures are made with ${st.picture_lock.baseline}` : ", the first picture will set the model"}` : "off"}
-          <div className="cv-actions" role="radiogroup" aria-label="Picture-model lock">
+        <li className="pc-item plain note"><div className="pc-main"><b>{t("Production agreement:")}</b> {st.agreement.signed ? t("signed, ${n} left of ${n2}", { n: st.agreement.room_usd ?? "?", n2: st.agreement.cap_usd ?? "?" }) : t("not signed. Supervised batches cannot start; the normal price sheet still works.")}
+          {st.agreement.uncertain > 0 && <p className="why">{t("{uncertain} reservation(s) waiting for you to say whether anything was sent.", { uncertain: st.agreement.uncertain })}</p>}</div></li>
+        <li className="pc-item plain note"><div className="pc-main"><b>{t("Budget:")}</b> {st.budget_usd ? `$${st.budget_usd}` : t("none set")}</div></li>
+        <li className="pc-item plain note"><div className="pc-main"><b>{t("Picture-model lock:")}</b> {locked ? `on${st.picture_lock.baseline ? `, pictures are made with ${st.picture_lock.baseline}` : ", the first picture will set the model"}` : t("off")}
+          <div className="cv-actions" role="radiogroup" aria-label={t("Picture-model lock")}>
             {POLICIES.map((p) => <button key={p.id} className={(locked ? "locked" : "adaptive") === p.id ? "btn primary sm" : "btn sm"} role="radio" aria-checked={(locked ? "locked" : "adaptive") === p.id} title={p.blurb} onClick={() => void setPolicy(p.id)}>{p.label}</button>)}
           </div>
-          <p className="why">{POLICIES.find((p) => p.id === (locked ? "locked" : "adaptive"))?.blurb} Two picture models draw the same person differently, so mixing them makes a film drift.</p></div></li>
+          <p className="why">{POLICIES.find((p) => p.id === (locked ? "locked" : "adaptive"))?.blurb}{" "}{t("Two picture models draw the same person differently, so mixing them makes a film drift.")}</p></div></li>
       </ul>}
 
-      <h3>The film's look</h3>
-      {dna && <ul className="pc-list" aria-label="The film's look">{dna.checklist.map((c) => (
-        <li key={c.id} className={`pc-item plain ${c.state === "set" ? "note" : "look"}`}><div className="pc-main"><b>{c.label}</b>: {c.state === "set" ? "set" : c.state === "partial" ? "partly set" : "missing"}{c.hint && <p className="why">{c.hint}</p>}</div></li>))}</ul>}
+      <h3>{t("The film's look")}</h3>
+      {dna && <ul className="pc-list" aria-label={t("The film's look")}>{dna.checklist.map((c) => (
+        <li key={c.id} className={`pc-item plain ${c.state === t("set") ? "note" : "look"}`}><div className="pc-main"><b>{c.label}</b>: {c.state === t("set") ? t("set") : c.state === "partial" ? t("partly set") : t("missing")}{c.hint && <p className="why">{c.hint}</p>}</div></li>))}</ul>}
       {drift && drift.findings.length > 0 && <>
-        <p className="why">Where a shot may have wandered from the look. These only flag; nothing is changed or remade.</p>
-        <ul className="pc-list" aria-label="Where the look may drift">{drift.findings.map((f, i) => (
+        <p className="why">{t("Where a shot may have wandered from the look. These only flag; nothing is changed or remade.")}</p>
+        <ul className="pc-list" aria-label={t("Where the look may drift")}>{drift.findings.map((f, i) => (
           <li key={i} className={`pc-item plain ${f.severity === "info" ? "note" : "look"}`}><div className="pc-main"><b>{f.title}</b> ({f.shot})<p className="why">{f.detail}</p></div>
-            <button className="btn sm" onClick={() => onGo(f.shot)}>Go to {f.shot}</button></li>))}</ul></>}
+            <button className="btn sm" onClick={() => onGo(f.shot)}>{t("Go to {shot}", { shot: f.shot })}</button></li>))}</ul></>}
 
-      <h3>Better copies</h3>
-      <p className="why">Finds takes that are smaller than the export, or much softer or grainier than the rest. It measures three frames of each take and changes nothing; an upscale is something you start yourself, and it shows its price first.</p>
-      <div className="cv-actions"><button className="btn" disabled={busy} onClick={() => void look()}>{busy ? "Looking…" : "Look at my takes"}</button></div>
+      <h3>{t("Better copies")}</h3>
+      <p className="why">{t("Finds takes that are smaller than the export, or much softer or grainier than the rest. It measures three frames of each take and changes nothing; an upscale is something you start yourself, and it shows its price first.")}</p>
+      <div className="cv-actions"><button className="btn" disabled={busy} onClick={() => void look()}>{busy ? t("Looking…") : t("Look at my takes")}</button></div>
       {enh && <>
-        <p className="why">{enh.measured} measured. {enh.note}</p>
+        <p className="why">{t("{measured} measured. {note}", { measured: enh.measured, note: enh.note })}</p>
         {enh.findings.length > 0 && <ul className="pc-list">{enh.findings.map((f) => (
-          <li key={f.shot} className="pc-item plain look"><div className="pc-main"><b>{f.shot}</b> ({f.kind}): {f.why}<p className="why">{f.tool ? `Suggested: ${f.tool.label}, ${f.factor}×. Price shown when you start.` : "No upscale tool has a key here."}</p></div>
-            <button className="btn sm" onClick={() => onGo(f.shot)}>Go to {f.shot}</button></li>))}</ul>}
+          <li key={f.shot} className="pc-item plain look"><div className="pc-main"><b>{f.shot}</b> ({f.kind}): {f.why}<p className="why">{f.tool ? t("Suggested: {label}, {factor}×. Price shown when you start.", { label: f.tool.label, factor: f.factor }) : t("No upscale tool has a key here.")}</p></div>
+            <button className="btn sm" onClick={() => onGo(f.shot)}>{t("Go to {shot}", { shot: f.shot })}</button></li>))}</ul>}
       </>}
 
-      <h3>What was requested</h3>
+      <h3>{t("What was requested")}</h3>
       {act && <>
-        <p className="why">{act.total} request(s). {act.recorded_usd > 0 ? `$${act.recorded_usd} recorded by providers. ` : ""}{act.note}</p>
-        <ul className="pc-list" aria-label="Recent requests">{act.rows.slice(0, 25).map((r, i) => (
+        <p className="why">{act.total}{" "}{t("request(s).")}{" "}{act.recorded_usd > 0 ? t("${recorded_usd} recorded by providers. ", { recorded_usd: act.recorded_usd }) : ""}{act.note}</p>
+        <ul className="pc-list" aria-label={t("Recent requests")}>{act.rows.slice(0, 25).map((r, i) => (
           <li key={i} className="pc-item plain note"><div className="pc-main"><b>{r.what}</b><p className="why">{r.detail}{r.usd != null ? ` · $${r.usd}` : ""}</p></div></li>))}</ul>
       </>}
 
-      <h3>What each AI part may do</h3>
-      {reg && <div role="list" aria-label="The AI parts">{reg.parts.map((p) => (
-        <details key={p.id} role="listitem"><summary>{p.label} · spends: {p.spends}</summary>
-          <p className="why"><b>Does:</b> {p.what}</p><p className="why"><b>Leaves this computer:</b> {p.sends}</p><p className="why"><b>Changes:</b> {p.changes}</p>
-          <p className="why"><b>Money:</b> {p.spend_note}</p><p className="why"><b>You stay in charge:</b> {p.approval} <b>Undo:</b> {p.undo}</p></details>))}
+      <h3>{t("What each AI part may do")}</h3>
+      {reg && <div role="list" aria-label={t("The AI parts")}>{reg.parts.map((p) => (
+        <details key={p.id} role="listitem"><summary>{t("{label} · spends: {spends}", { label: p.label, spends: p.spends })}</summary>
+          <p className="why"><b>{t("Does:")}</b> {p.what}</p><p className="why"><b>{t("Leaves this computer:")}</b> {p.sends}</p><p className="why"><b>{t("Changes:")}</b> {p.changes}</p>
+          <p className="why"><b>{t("Money:")}</b> {p.spend_note}</p><p className="why"><b>{t("You stay in charge:")}</b> {p.approval} <b>{t("Undo:")}</b> {p.undo}</p></details>))}
         <p className="why">{reg.note}</p></div>}
-      <div className="cv-actions"><button className="btn" onClick={onClose}>Close</button></div>
+      <div className="cv-actions"><button className="btn" onClick={onClose}>{t("Close")}</button></div>
     </Sheet>
   );
 }

@@ -1,3 +1,4 @@
+import { t as tx } from "./i18n";
 import { createPortal } from "react-dom";
 import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -22,14 +23,14 @@ function ClipRow({ c, track, src, s }: { c: CutClip; track: { id: string; locked
     fx: { opacity: Math.round(num(v.opacity, 100)), scale: Math.round(num(v.scale, 100)), x: Math.round(num(v.x, 0)), y: Math.round(num(v.y, 0)), fit: v.fit } });
   return (
     <li className="br-clip">
-      <div className="br-cliphead"><b>{src?.name ?? c.source}</b><span className="dim">{clockTime(c.start_s)} for {clockTime(c.duration_s)}</span>
-        <button type="button" className="btn small ghost" onClick={() => void s.edit("broll_delete", { clip: c.id })} disabled={!!why} title={why || "Take this cutaway out of the film (the source stays in the library)"}>Take out</button></div>
+      <div className="br-cliphead"><b>{src?.name ?? c.source}</b><span className="dim">{clockTime(c.start_s)}{" "}{tx("for")}{" "}{clockTime(c.duration_s)}</span>
+        <button type="button" className="btn small ghost" onClick={() => void s.edit("broll_delete", { clip: c.id })} disabled={!!why} title={why || tx("Take this cutaway out of the film (the source stays in the library)")}>{tx("Take out")}</button></div>
       <div className="br-fields">
         {field("Starts at (s)", "start")}{field("Lasts (s)", "len")}{src?.kind === "video" && field("From inside the video (s)", "inn")}
         {field("Opacity (%)", "opacity", "1")}{field("Size (%)", "scale", "1")}{field("Across (%)", "x", "1")}{field("Down (%)", "y", "1")}
-        <label className="br-field"><span>Fit</span><select value={v.fit} disabled={!!why} onChange={(e) => setV({ ...v, fit: e.target.value as "cover" | "contain" })} aria-label={`Fit, ${src?.name ?? c.source}`}>
-          <option value="cover">Fill the frame</option><option value="contain">Show the whole picture</option></select></label>
-        <button type="button" className="btn small" onClick={apply} disabled={!!why} title={why || "Change this cutaway"}>Apply</button>
+        <label className="br-field"><span>{tx("Fit")}</span><select value={v.fit} disabled={!!why} onChange={(e) => setV({ ...v, fit: e.target.value as "cover" | "contain" })} aria-label={tx("Fit, {n}", { n: src?.name ?? c.source })}>
+          <option value="cover">{tx("Fill the frame")}</option><option value="contain">{tx("Show the whole picture")}</option></select></label>
+        <button type="button" className="btn small" onClick={apply} disabled={!!why} title={why || tx("Change this cutaway")}>{tx("Apply")}</button>
       </div>
     </li>);
 }
@@ -63,49 +64,49 @@ export function BrollPanel({ s, time, onClose }: { s: CutState; time: number; on
 
   return (
     createPortal(      // out of the timeline, whose playhead would otherwise draw over the panel
-    <Sheet label="B-roll" className="library-sheet br-sheet" onDismiss={onClose}>
-      <div className="vs-head"><h2>B-roll <span className="dim">cutaways laid over the film</span></h2><div style={{ flex: 1 }} />
-        <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-      <p className="sub">Pictures and videos shown over the film for a while. Free: nothing is made or sent. They never make the film longer, change a shot or a take, and have no sound of their own (a video's sound is not used). The finished film and the Preview button show them; the main player, which plays each shot's own file, does not. Undo takes any change back.</p>
+    <Sheet label={tx("B-roll")} className="library-sheet br-sheet" onDismiss={onClose}>
+      <div className="vs-head"><h2>{tx("B-roll")}{" "}<span className="dim">{tx("cutaways laid over the film")}</span></h2><div style={{ flex: 1 }} />
+        <button className="icon-btn" onClick={onClose} aria-label={tx("Close")}><I.Close size={18} /></button></div>
+      <p className="sub">{tx("Pictures and videos shown over the film for a while. Free: nothing is made or sent. They never make the film longer, change a shot or a take, and have no sound of their own (a video's sound is not used). The finished film and the Preview button show them; the main player, which plays each shot's own file, does not. Undo takes any change back.")}</p>
       {s.err && <p className="error-text" role="alert">{s.err}</p>}
 
-      <section aria-label="Library"><h3>Library</h3>
-        <div className="sheet-actions"><button type="button" className="btn" onClick={() => void add()} disabled={s.busy}>Add a picture or video…</button>
-          <span className="dim">It is copied into the film; the original is not touched.</span></div>
-        {sources.length === 0 && <p className="dim">Nothing here yet.</p>}
+      <section aria-label={tx("Library")}><h3>{tx("Library")}</h3>
+        <div className="sheet-actions"><button type="button" className="btn" onClick={() => void add()} disabled={s.busy}>{tx("Add a picture or video…")}</button>
+          <span className="dim">{tx("It is copied into the film; the original is not touched.")}</span></div>
+        {sources.length === 0 && <p className="dim">{tx("Nothing here yet.")}</p>}
         <ul className="br-list">{sources.map((x) => (
-          <li key={x.id} className="br-source"><b>{x.name}</b><span className="dim">{x.kind === "video" ? `video, ${clockTime(x.seconds)}` : "picture"} · {x.w}×{x.h} · {size(x.bytes)} · {x.used.length ? `used by ${x.used.length} cutaway${x.used.length === 1 ? "" : "s"}` : "not used"}</span>
+          <li key={x.id} className="br-source"><b>{x.name}</b><span className="dim">{x.kind === "video" ? `video, ${clockTime(x.seconds)}` : tx("picture")} · {x.w}×{x.h} · {size(x.bytes)} · {x.used.length ? tx("used by {n} cutaway{n2}", { n: x.used.length, n2: x.used.length === 1 ? "" : "s" }) : tx("not used")}</span>
             <button type="button" className="btn small ghost" onClick={() => void s.run("source_remove", { source: x.id })} disabled={s.busy || x.used.length > 0}
-                    title={x.used.length ? "A cutaway uses it: take those out first." : "Remove it from the library (the original file is not touched)"}>Remove</button></li>))}</ul>
+                    title={x.used.length ? tx("A cutaway uses it: take those out first.") : tx("Remove it from the library (the original file is not touched)")}>{tx("Remove")}</button></li>))}</ul>
       </section>
 
-      <section aria-label="Tracks"><h3>Tracks</h3>
+      <section aria-label={tx("Tracks")}><h3>{tx("Tracks")}</h3>
         <div className="sheet-actions"><button type="button" className="btn" onClick={() => void s.edit("broll_track_add")} disabled={s.busy || tracks.length >= MAX_TRACKS}
-          title={tracks.length >= MAX_TRACKS ? `There can be at most ${MAX_TRACKS} B-roll tracks.` : "A new track over the film. A higher track is drawn over a lower one."}>Add a B-roll track</button>
-          <span className="dim">A higher track is drawn over a lower one.</span></div>
-        {tracks.length === 0 && <p className="dim">No B-roll track yet.</p>}
+          title={tracks.length >= MAX_TRACKS ? tx("There can be at most {MAX_TRACKS} B-roll tracks.", { MAX_TRACKS: MAX_TRACKS }) : tx("A new track over the film. A higher track is drawn over a lower one.")}>{tx("Add a B-roll track")}</button>
+          <span className="dim">{tx("A higher track is drawn over a lower one.")}</span></div>
+        {tracks.length === 0 && <p className="dim">{tx("No B-roll track yet.")}</p>}
         {tracks.map((t) => (
-          <div key={t.id} className="br-track" role="group" aria-label={`Track ${t.id}`}>
+          <div key={t.id} className="br-track" role="group" aria-label={tx("Track {id}", { id: t.id })}>
             <div className="br-trackhead"><b>{t.id}</b>
-              <button type="button" className="btn small ghost" aria-pressed={t.hidden} onClick={() => void s.edit("track_set", { track: t.id, hidden: !t.hidden })} disabled={s.busy} title="A hidden track is not drawn in the film or in previews">{t.hidden ? "Show" : "Hide"}</button>
-              <button type="button" className="btn small ghost" aria-pressed={t.locked} onClick={() => void s.edit("track_set", { track: t.id, locked: !t.locked })} disabled={s.busy}>{t.locked ? "Unlock" : "Lock"}</button>
-              <button type="button" className="btn small ghost" onClick={() => void s.edit("broll_track_remove", { track: t.id })} disabled={s.busy || t.clips.length > 0} title={t.clips.length ? "It still has cutaways: take them out first." : "Remove this empty track"}>Remove track</button>
-              {t.hidden && <span className="dim">Hidden: not drawn</span>}</div>
-            {t.clips.length === 0 ? <p className="dim">Empty.</p> : <ul className="br-list">{t.clips.map((c) => <ClipRow key={`${c.id}:${c.start}:${c.duration}:${c.source_in}:${JSON.stringify(c.fx)}`} c={c} track={t} src={sources.find((x) => x.id === c.source)} s={s} />)}</ul>}
+              <button type="button" className="btn small ghost" aria-pressed={t.hidden} onClick={() => void s.edit("track_set", { track: t.id, hidden: !t.hidden })} disabled={s.busy} title={tx("A hidden track is not drawn in the film or in previews")}>{t.hidden ? tx("Show") : tx("Hide")}</button>
+              <button type="button" className="btn small ghost" aria-pressed={t.locked} onClick={() => void s.edit("track_set", { track: t.id, locked: !t.locked })} disabled={s.busy}>{t.locked ? tx("Unlock") : tx("Lock")}</button>
+              <button type="button" className="btn small ghost" onClick={() => void s.edit("broll_track_remove", { track: t.id })} disabled={s.busy || t.clips.length > 0} title={t.clips.length ? tx("It still has cutaways: take them out first.") : tx("Remove this empty track")}>{tx("Remove track")}</button>
+              {t.hidden && <span className="dim">{tx("Hidden: not drawn")}</span>}</div>
+            {t.clips.length === 0 ? <p className="dim">{tx("Empty.")}</p> : <ul className="br-list">{t.clips.map((c) => <ClipRow key={`${c.id}:${c.start}:${c.duration}:${c.source_in}:${JSON.stringify(c.fx)}`} c={c} track={t} src={sources.find((x) => x.id === c.source)} s={s} />)}</ul>}
           </div>))}
       </section>
 
-      <section aria-label="Place a cutaway"><h3>Place a cutaway</h3>
+      <section aria-label={tx("Place a cutaway")}><h3>{tx("Place a cutaway")}</h3>
         <div className="br-fields">
-          <label className="br-field"><span>On track</span><select value={tr?.id ?? ""} onChange={(e) => setTrack(e.target.value)} disabled={!tracks.length} aria-label="On track">{tracks.map((t) => <option key={t.id} value={t.id}>{t.id}</option>)}</select></label>
-          <label className="br-field"><span>Showing</span><select value={src?.id ?? ""} onChange={(e) => setSource(e.target.value)} disabled={!sources.length} aria-label="Showing">{sources.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-          <label className="br-field"><span>At (s)</span><input type="number" step="0.01" value={start === "" ? String(time) : start} onChange={(e) => setStart(e.target.value)} aria-label="At" /></label>
-          <label className="br-field"><span>For (s)</span><input type="number" step="0.01" value={len} onChange={(e) => setLen(e.target.value)} aria-label="For" /></label>
-          <button type="button" className="btn primary" onClick={place} disabled={!!reason} title={reason || "Lay it over the film"}>Place it</button>
+          <label className="br-field"><span>{tx("On track")}</span><select value={tr?.id ?? ""} onChange={(e) => setTrack(e.target.value)} disabled={!tracks.length} aria-label={tx("On track")}>{tracks.map((t) => <option key={t.id} value={t.id}>{t.id}</option>)}</select></label>
+          <label className="br-field"><span>{tx("Showing")}</span><select value={src?.id ?? ""} onChange={(e) => setSource(e.target.value)} disabled={!sources.length} aria-label={tx("Showing")}>{sources.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label className="br-field"><span>{tx("At (s)")}</span><input type="number" step="0.01" value={start === "" ? String(time) : start} onChange={(e) => setStart(e.target.value)} aria-label={tx("At")} /></label>
+          <label className="br-field"><span>{tx("For (s)")}</span><input type="number" step="0.01" value={len} onChange={(e) => setLen(e.target.value)} aria-label={tx("For")} /></label>
+          <button type="button" className="btn primary" onClick={place} disabled={!!reason} title={reason || tx("Lay it over the film")}>{tx("Place it")}</button>
         </div>
         {reason && <p className="dim" role="note">{reason}</p>}
-        {!reason && src?.kind === "video" && <p className="dim">A video cutaway cannot be longer than the video ({clockTime(src.seconds)}).</p>}
-        <p className="dim">“At” starts at the playhead. A cutaway cannot go past the end of the film or overlap another on its track.</p>
+        {!reason && src?.kind === "video" && <p className="dim">{tx("A video cutaway cannot be longer than the video (")}{clockTime(src.seconds)}).</p>}
+        <p className="dim">{tx("“At” starts at the playhead. A cutaway cannot go past the end of the film or overlap another on its track.")}</p>
       </section>
     </Sheet>, document.body)
   );

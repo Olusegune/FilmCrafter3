@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { open as openFile, save as saveFile } from "@tauri-apps/plugin-dialog";
 import { Sheet } from "./Sheet";
@@ -60,9 +61,9 @@ export function gridStep(i: number, key: string, n: number, cols: number): numbe
 }
 
 const largeUrl = (p: { id: string }) => `/rendering/large/${p.id}.webp`;
-const SUBJECTS = [{ id: "shot", label: "A shot with people", kind: "shot", text: "two people talking in a room", performers: true },
-                  { id: "prop", label: "A glass prop", kind: "prop", text: "a glass jar of water on a table", performers: false },
-                  { id: "place", label: "A place", kind: "set", text: "an empty stone courtyard", performers: false }] as const;
+const SUBJECTS = [{ id: "shot", label: tr("A shot with people"), kind: "shot", text: tr("two people talking in a room"), performers: true },
+                  { id: "prop", label: tr("A glass prop"), kind: "prop", text: tr("a glass jar of water on a table"), performers: false },
+                  { id: "place", label: tr("A place"), kind: "set", text: tr("an empty stone courtyard"), performers: false }] as const;
 
 type Tile = { id: string; kind: "off" | "inherit" | "preset" | "custom"; name: string; description: string; preset?: RSPreset };
 
@@ -107,8 +108,8 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
   const locked = !!read?.locked;
   const lockedHere = locked && at.level === "film";               // a lock freezes the film's look; scene and shot exceptions still apply
   const tiles: Tile[] = useMemo(() => [
-    ...(at.level === "film" ? [] : [{ id: "inherit", kind: "inherit" as const, name: "Same as the film", description: "Use the film's treatment here." }]),
-    { id: "off", kind: "off" as const, name: "Off", description: at.level === "film" ? "Nothing is added to picture requests: they are exactly as before." : "No treatment here, whatever the film uses." },
+    ...(at.level === "film" ? [] : [{ id: "inherit", kind: "inherit" as const, name: tr("Same as the film"), description: tr("Use the film's treatment here.") }]),
+    { id: "off", kind: "off" as const, name: tr("Off"), description: at.level === "film" ? tr("Nothing is added to picture requests: they are exactly as before.") : tr("No treatment here, whatever the film uses.") },
     ...matchPresets(presets, q).map((p) => ({ id: p.id, kind: p.custom ? "custom" as const : "preset" as const, name: p.name, description: p.description, preset: p })),
   ], [at.level, presets, q]);
   const selectedId = !own ? (at.level === "film" ? "off" : "inherit") : own.mode === "off" ? "off" : own.mode === "inherit" ? "inherit" : own.preset ?? "off";
@@ -174,7 +175,7 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
     return (
       <div key={id} className="rs-slide">
         <label htmlFor={`rs-${id}`}><b>{c.label}</b> <span className="num">{v}</span> <span className="dim">{bandOf(Math.round((v * strength) / 100), reg?.bands)}</span>
-          {explicit && <span className="rs-mine" title="Set here, not from the treatment">set here</span>}</label>
+          {explicit && <span className="rs-mine" title={tr("Set here, not from the treatment")}>{tr("set here")}</span>}</label>
         <input id={`rs-${id}`} type="range" min={0} max={100} value={v} disabled={lockedHere || !eff} onChange={(e) => slide(id, Number(e.target.value))} aria-describedby={`rs-${id}-why`} />
         <p id={`rs-${id}-why`} className="dim">{c.plain}</p>
       </div>
@@ -184,85 +185,85 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
   const customs = read?.custom ?? [];
 
   return (
-    <Sheet label="Rendering & Shading" className="rs-sheet" onDismiss={onClose}>
-      <div className="rv-head"><div><h2>Rendering &amp; Shading</h2>
-        <p className="sub">How light and surfaces look in new pictures. This describes the look you want; <b>results vary by model</b>. Your art style, cast, framing, camera and colour grade stay as they are. Choosing costs nothing.</p></div>
+    <Sheet label={tr("Rendering & Shading")} className="rs-sheet" onDismiss={onClose}>
+      <div className="rv-head"><div><h2>{tr("Rendering & Shading")}</h2>
+        <p className="sub">{tr("How light and surfaces look in new pictures. This describes the look you want;")}{" "}<b>{tr("results vary by model")}</b>{tr(". Your art style, cast, framing, camera and colour grade stay as they are. Choosing costs nothing.")}</p></div>
         <div className="rs-tools">
-          <button className="btn ghost small" disabled={!read?.can_undo} onClick={() => act("undo")}>Undo</button>
-          <button className="btn ghost small" disabled={!read?.can_redo} onClick={() => act("redo")}>Redo</button>
+          <button className="btn ghost small" disabled={!read?.can_undo} onClick={() => act("undo")}>{tr("Undo")}</button>
+          <button className="btn ghost small" disabled={!read?.can_redo} onClick={() => act("redo")}>{tr("Redo")}</button>
           <button className={`btn small ${locked ? "primary" : "ghost"}`} aria-pressed={locked} disabled={!locked && st?.mode !== "on"}
                   onClick={() => act(locked ? "unlock" : "lock", {}, locked ? "Unlocked." : "Locked: every new picture uses this treatment until you unlock it.")}
-                  title={st?.mode === "on" || locked ? "Keep the film's treatment for every batch and retry until you unlock it" : "Choose a treatment for the film first"}>{locked ? "Locked" : "Lock"}</button>
+                  title={st?.mode === "on" || locked ? tr("Keep the film's treatment for every batch and retry until you unlock it") : tr("Choose a treatment for the film first")}>{locked ? tr("Locked") : tr("Lock")}</button>
         </div>
       </div>
-      {start && start.level !== "film" && <div className="rs-scope" role="tablist" aria-label="Where it applies">
-        <button role="tab" aria-selected={at.level === "film"} className={at.level === "film" ? "on" : ""} onClick={() => setAt({ level: "film" })}>Whole film</button>
+      {start && start.level !== "film" && <div className="rs-scope" role="tablist" aria-label={tr("Where it applies")}>
+        <button role="tab" aria-selected={at.level === "film"} className={at.level === "film" ? "on" : ""} onClick={() => setAt({ level: "film" })}>{tr("Whole film")}</button>
         <button role="tab" aria-selected={at.level !== "film"} className={at.level !== "film" ? "on" : ""} onClick={() => setAt(start)}>{start.label}</button>
       </div>}
-      {locked && <p className="rs-note" role="status">Locked to the approved treatment. New pictures, batches and retries all use it{at.level !== "film" ? "; an exception set here still applies" : ""}. Unlock to change it.</p>}
+      {locked && <p className="rs-note" role="status">{tr("Locked to the approved treatment. New pictures, batches and retries all use it")}{at.level !== "film" ? tr("; an exception set here still applies") : ""}{tr(". Unlock to change it.")}</p>}
       {read?.warnings.map((w) => <p key={w} className="rs-note warn" role="alert">{w}</p>)}
-      <div className="rs-search"><input className="text-input" type="search" placeholder="Search treatments" aria-label="Search treatments" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-      <div className="rs-grid" role="radiogroup" aria-label="Treatments" ref={grid} onKeyDown={onGridKey}>
+      <div className="rs-search"><input className="text-input" type="search" placeholder={tr("Search treatments")} aria-label={tr("Search treatments")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <div className="rs-grid" role="radiogroup" aria-label={tr("Treatments")} ref={grid} onKeyDown={onGridKey}>
         {tiles.map((t, i) => {
           const on = t.id === selectedId;
           return (
             <div key={t.id} className={`rs-card ${on ? "on" : ""} rs-k-${t.kind}`}>
               <button role="radio" aria-checked={on} tabIndex={i === focus ? 0 : -1} disabled={lockedHere && !on} onFocus={() => setFocus(i)}
                       onClick={() => choose(t)} title={t.description} aria-label={t.name} aria-describedby={`rs-d-${t.id}`}>
-                <span className="rs-img">{t.preset?.card ? <img src={t.preset.card} alt="" loading="lazy" draggable={false} /> : <span className="rs-blank">{t.kind === "off" ? "Off" : t.kind === "inherit" ? "Film" : "Mine"}</span>}</span>
+                <span className="rs-img">{t.preset?.card ? <img src={t.preset.card} alt="" loading="lazy" draggable={false} /> : <span className="rs-blank">{t.kind === "off" ? tr("Off") : t.kind === "inherit" ? tr("Film") : tr("Mine")}</span>}</span>
                 <span className="rs-name">{t.name}</span>
                 <span id={`rs-d-${t.id}`} className="sr-only">{t.description}</span>
               </button>
-              {t.preset?.card && <button className="rs-zoom" aria-label={`Larger preview of ${t.name}`} title="Larger preview" onClick={() => setLarge(t.preset!)}>⤢</button>}
+              {t.preset?.card && <button className="rs-zoom" aria-label={tr("Larger preview of {name}", { name: t.name })} title={tr("Larger preview")} onClick={() => setLarge(t.preset!)}>⤢</button>}
             </div>
           );
         })}
       </div>
       {eff ? <>
         <div className="rs-slide rs-strength">
-          <label htmlFor="rs-strength"><b>Strength</b> <span className="num">{strength}</span> <span className="dim">{eff.preset.name}{eff.source !== (at.level === "film" ? "project" : at.level) ? ` \u00b7 from the ${eff.source === "project" ? "film" : eff.source}` : ""}</span></label>
+          <label htmlFor="rs-strength"><b>{tr("Strength")}</b> <span className="num">{strength}</span> <span className="dim">{eff.preset.name}{eff.source !== (at.level === "film" ? "project" : at.level) ? tr(" · from the {n}", { n: eff.source === "project" ? tr("film") : eff.source }) : ""}</span></label>
           <input id="rs-strength" type="range" min={0} max={100} value={strength} disabled={lockedHere} onChange={(e) => slide("strength", Number(e.target.value))} />
-          <p className="dim">0 adds nothing; 100 is the treatment as it comes.</p>
+          <p className="dim">{tr("0 adds nothing; 100 is the treatment as it comes.")}</p>
         </div>
-        {eff.preset.drops_colour && at.level === "film" && <div className="rs-note" role="group" aria-label="Colours">
-          <p>{eff.preset.name} draws everything in one colour. When a shot's costume colours are to be kept:</p>
-          <label><input type="radio" name="rs-colour" checked={st?.colour_policy !== "drop"} disabled={lockedHere} onChange={() => act("set", { colour_policy: "keep" })} /> Keep the colours, use only the sculpted matte shading</label>
-          <label><input type="radio" name="rs-colour" checked={st?.colour_policy === "drop"} disabled={lockedHere} onChange={() => act("set", { colour_policy: "drop" })} /> Let the colours go</label>
+        {eff.preset.drops_colour && at.level === "film" && <div className="rs-note" role="group" aria-label={tr("Colours")}>
+          <p>{tr("{name} draws everything in one colour. When a shot's costume colours are to be kept:", { name: eff.preset.name })}</p>
+          <label><input type="radio" name="rs-colour" checked={st?.colour_policy !== "drop"} disabled={lockedHere} onChange={() => act("set", { colour_policy: "keep" })} />{" "}{tr("Keep the colours, use only the sculpted matte shading")}</label>
+          <label><input type="radio" name="rs-colour" checked={st?.colour_policy === "drop"} disabled={lockedHere} onChange={() => act("set", { colour_policy: "drop" })} />{" "}{tr("Let the colours go")}</label>
         </div>}
-        <details className="rs-fine"><summary>Fine-tune the effects</summary>
+        <details className="rs-fine"><summary>{tr("Fine-tune the effects")}</summary>
           <div className="rs-fine-grid">{fine(reg?.controls ?? {})}</div>
-          <details className="rs-fine"><summary>More effects</summary><div className="rs-fine-grid">{fine(reg?.advanced ?? {})}</div></details>
+          <details className="rs-fine"><summary>{tr("More effects")}</summary><div className="rs-fine-grid">{fine(reg?.advanced ?? {})}</div></details>
         </details>
         <div className="rs-row">
-          <button className="btn ghost small" disabled={lockedHere} onClick={reset}>Reset to the treatment</button>
-          {at.level === "film" && (naming === null ? <button className="btn ghost small" onClick={() => setNaming(`${eff.preset.name} (mine)`)}>Save as my own…</button>
+          <button className="btn ghost small" disabled={lockedHere} onClick={reset}>{tr("Reset to the treatment")}</button>
+          {at.level === "film" && (naming === null ? <button className="btn ghost small" onClick={() => setNaming(`${eff.preset.name} (mine)`)}>{tr("Save as my own…")}</button>
             : <form className="rs-name-form" onSubmit={(e) => { e.preventDefault(); const n = naming; setNaming(null); if (n.trim()) act("save_custom", { name: n }, `Saved \u201c${n.trim()}\u201d with this film. Choose it below, or export it to use in another film.`); }}>
-                <input className="text-input" aria-label="Name of your treatment" value={naming} maxLength={60} autoFocus onChange={(e) => setNaming(e.target.value)} />
-                <button className="btn primary small" type="submit" disabled={!naming.trim()}>Save</button>
-                <button className="btn ghost small" type="button" onClick={() => setNaming(null)}>Cancel</button></form>)}
+                <input className="text-input" aria-label={tr("Name of your treatment")} value={naming} maxLength={60} autoFocus onChange={(e) => setNaming(e.target.value)} />
+                <button className="btn primary small" type="submit" disabled={!naming.trim()}>{tr("Save")}</button>
+                <button className="btn ghost small" type="button" onClick={() => setNaming(null)}>{tr("Cancel")}</button></form>)}
         </div>
-      </> : <p className="dim rs-off">{at.level === "film" ? "Off: picture requests are exactly as they were." : "Nothing applies here."}</p>}
-      <section className="rs-words" aria-label="What the picture model reads">
-        <div className="rs-row"><b>What the picture model reads</b>
-          <select aria-label="Example subject" value={subject} onChange={(e) => setSubject(e.target.value as typeof subject)}>{SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></div>
-        <p className="rs-text" aria-live="polite">{words?.added ? `Rendering and shading: ${words.added}` : "Nothing is added."}</p>
-        {!!words?.skipped.length && <ul className="rs-skipped">{words.skipped.slice(0, 4).map((s) => <li key={s.control}><span className="dim">Left out: {labelOf(s.control)} ({s.why}).</span></li>)}</ul>}
-        {!!words?.left_out.length && <p className="dim">Left out to keep it short: {words.left_out.join("; ")}.</p>}
-        <p className="dim">The words are added after the story's own description, which always comes first. The card pictures are never sent.</p>
+      </> : <p className="dim rs-off">{at.level === "film" ? tr("Off: picture requests are exactly as they were.") : tr("Nothing applies here.")}</p>}
+      <section className="rs-words" aria-label={tr("What the picture model reads")}>
+        <div className="rs-row"><b>{tr("What the picture model reads")}</b>
+          <select aria-label={tr("Example subject")} value={subject} onChange={(e) => setSubject(e.target.value as typeof subject)}>{SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></div>
+        <p className="rs-text" aria-live="polite">{words?.added ? tr("Rendering and shading: {added}", { added: words.added }) : tr("Nothing is added.")}</p>
+        {!!words?.skipped.length && <ul className="rs-skipped">{words.skipped.slice(0, 4).map((s) => <li key={s.control}><span className="dim">{tr("Left out:")}{" "}{labelOf(s.control)} ({s.why}).</span></li>)}</ul>}
+        {!!words?.left_out.length && <p className="dim">{tr("Left out to keep it short:")}{" "}{words.left_out.join("; ")}.</p>}
+        <p className="dim">{tr("The words are added after the story's own description, which always comes first. The card pictures are never sent.")}</p>
       </section>
-      {customs.length > 0 && <details className="rs-fine"><summary>Your treatments</summary>
+      {customs.length > 0 && <details className="rs-fine"><summary>{tr("Your treatments")}</summary>
         <ul className="rs-customs">{customs.map((c) => <li key={c.id}><b>{c.name}</b>
-          <button className="link" onClick={() => exportCustom(c.id, c.name)}>Export…</button>
-          <button className="link" disabled={lockedHere} onClick={() => act("delete_custom", { id: c.id })}>Remove</button></li>)}</ul>
+          <button className="link" onClick={() => exportCustom(c.id, c.name)}>{tr("Export…")}</button>
+          <button className="link" disabled={lockedHere} onClick={() => act("delete_custom", { id: c.id })}>{tr("Remove")}</button></li>)}</ul>
       </details>}
-      <div className="rs-row"><button className="link" onClick={importCustom}>Import a treatment…</button><div style={{ flex: 1 }} /><button className="btn primary" onClick={onClose}>Done</button></div>
+      <div className="rs-row"><button className="link" onClick={importCustom}>{tr("Import a treatment…")}</button><div style={{ flex: 1 }} /><button className="btn primary" onClick={onClose}>{tr("Done")}</button></div>
       {info && <p className="dim" role="status">{info}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
       {large && <Sheet label={`${large.name}, larger`} className="rs-large" onDismiss={() => setLarge(null)}>
-        <img src={largeUrl(large)} alt={`${large.name}: an example of this treatment`} />
-        <h3>{large.name}</h3><p>{large.description}</p><p className="dim">An example picture only: your own subjects stay your own.</p>
-        <div className="rs-row"><div style={{ flex: 1 }} /><button className="btn ghost" onClick={() => setLarge(null)}>Close</button>
-          <button className="btn primary" disabled={lockedHere} onClick={() => { const t = tiles.find((x) => x.id === large.id); if (t) choose(t); setLarge(null); }}>Choose {large.name}</button></div>
+        <img src={largeUrl(large)} alt={tr("{name}: an example of this treatment", { name: large.name })} />
+        <h3>{large.name}</h3><p>{large.description}</p><p className="dim">{tr("An example picture only: your own subjects stay your own.")}</p>
+        <div className="rs-row"><div style={{ flex: 1 }} /><button className="btn ghost" onClick={() => setLarge(null)}>{tr("Close")}</button>
+          <button className="btn primary" disabled={lockedHere} onClick={() => { const t = tiles.find((x) => x.id === large.id); if (t) choose(t); setLarge(null); }}>{tr("Choose {name}", { name: large.name })}</button></div>
       </Sheet>}
     </Sheet>
   );

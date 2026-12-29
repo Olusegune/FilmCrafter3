@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { api, errorText, type UpdateInfo } from "./api";
@@ -20,19 +21,19 @@ export async function goToUpdate(u: UpdateInfo): Promise<void> {
 
 /** What a check found, in words. Pure, so it can be tested. */
 export function updateText(u: UpdateInfo): { tone: "ok" | "new" | "warn"; text: string } {
-  if (u.status === "disabled") return { tone: "warn", text: `Update checks are off in this version. You have ${u.current}. New versions are shared with you directly.` };
-  if (u.status === "update") return { tone: "new", text: `FilmCrafter ${u.latest} is available (you have ${u.current}).` };
-  if (u.status === "up_to_date") return { tone: "ok", text: `You have the latest version (${u.current}).` };
-  if (u.status === "offline") return { tone: "warn", text: "Couldn't reach the update list. Check your internet connection and try again." };
-  return { tone: "warn", text: "The update list isn't available to this app right now. Open the releases page to look for a newer version yourself." };
+  if (u.status === "disabled") return { tone: "warn", text: tr("Update checks are off in this version. You have {current}. New versions are shared with you directly.", { current: u.current }) };
+  if (u.status === "update") return { tone: "new", text: tr("FilmCrafter {latest} is available (you have {current}).", { latest: u.latest, current: u.current }) };
+  if (u.status === "up_to_date") return { tone: "ok", text: tr("You have the latest version ({current}).", { current: u.current }) };
+  if (u.status === "offline") return { tone: "warn", text: tr("Couldn't reach the update list. Check your internet connection and try again.") };
+  return { tone: "warn", text: tr("The update list isn't available to this app right now. Open the releases page to look for a newer version yourself.") };
 }
 
 /** Settings: the version, a button to check, and a switch for one automatic check a day (off by default: a check tells GitHub this computer asked). */
 export function UpdateRow() {
   if (!UPDATES_ENABLED) return (
     <div className="field upd">
-      <label style={{ display: "flex", justifyContent: "space-between" }}><span>Updates <span className="opt">checking is off in this version</span></span></label>
-      <p className="upd-msg warn">FilmCrafter does not check for updates yet, because there is no public release list for it to read. New versions are shared with you directly; nothing here contacts anyone.</p>
+      <label style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Updates")}{" "}<span className="opt">{tr("checking is off in this version")}</span></span></label>
+      <p className="upd-msg warn">{tr("FilmCrafter does not check for updates yet, because there is no public release list for it to read. New versions are shared with you directly; nothing here contacts anyone.")}</p>
     </div>);
   return <UpdateRowLive />;
 }
@@ -50,12 +51,12 @@ function UpdateRowLive() {
   const t = info ? updateText(info) : null;
   return (
     <div className="field upd">
-      <label style={{ display: "flex", justifyContent: "space-between" }}><span>Updates <span className="opt">FilmCrafter checks the public release list on GitHub</span></span></label>
+      <label style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Updates")}{" "}<span className="opt">{tr("FilmCrafter checks the public release list on GitHub")}</span></span></label>
       <div className="upd-row">
-        <button className="btn" onClick={run} disabled={busy}><I.Refresh size={14} /> {busy ? "Checking…" : "Check for updates"}</button>
-        {info && info.status !== "offline" && info.status !== "disabled" && <button className="btn ghost" onClick={() => void goToUpdate(info)}>{info.status === "update" ? "Open the download page" : "Open the releases page"}</button>}
-        <label className="ov-check upd-auto" title="Asks once a day. GitHub can see that this computer asked; nothing else is sent."><input type="checkbox" checked={auto}
-               onChange={(e) => { setAuto(e.target.checked); put(AUTO, e.target.checked ? "1" : "0"); }} /> Check once a day</label>
+        <button className="btn" onClick={run} disabled={busy}><I.Refresh size={14} /> {busy ? tr("Checking…") : tr("Check for updates")}</button>
+        {info && info.status !== "offline" && info.status !== "disabled" && <button className="btn ghost" onClick={() => void goToUpdate(info)}>{info.status === "update" ? tr("Open the download page") : tr("Open the releases page")}</button>}
+        <label className="ov-check upd-auto" title={tr("Asks once a day. GitHub can see that this computer asked; nothing else is sent.")}><input type="checkbox" checked={auto}
+               onChange={(e) => { setAuto(e.target.checked); put(AUTO, e.target.checked ? "1" : "0"); }} />{" "}{tr("Check once a day")}</label>
       </div>
       {t && <p className={`upd-msg ${t.tone}`}>{t.text}{info?.status === "update" && info.notes ? <span className="dim"> {info.notes}</span> : null}</p>}
       {err && <p className="error-text">{err}</p>}
@@ -78,5 +79,5 @@ function UpdatePillLive() {
     api.checkUpdate().then((r) => { put(LAST, String(Date.now())); put(FOUND, r.status === "update" ? JSON.stringify(r) : null); setU(r.status === "update" ? r : null); }).catch(() => {});
   }, []);
   if (!u) return null;
-  return <button className="upd-pill" onClick={() => void goToUpdate(u)} title={u.notes || "Open the download page"}><I.Rocket size={13} /> Update {u.latest} available</button>;
+  return <button className="upd-pill" onClick={() => void goToUpdate(u)} title={u.notes || tr("Open the download page")}><I.Rocket size={13} />{" "}{tr("Update")}{" "}{u.latest}{" "}{tr("available")}</button>;
 }

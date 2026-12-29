@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { ModelTrack, TrackStats } from "./api";
 import "./acting.css";
 
@@ -30,7 +31,7 @@ export function TrackRecord({ stats, model, title }: { stats: TrackStats | null;
     <details className="tr-rec">
       <summary>{trackLine(mine, title ?? model)}</summary>
       {others.length > 0 && <ul>{others.map((m) => <li key={`${m.provider}|${m.model}`}>{trackLine(m, m.model)}</li>)}</ul>}
-      <p className="dim">From your own renders in this project, so it only says something once there are a few. Sound is checked on this computer, for free.</p>
+      <p className="dim">{t("From your own renders in this project, so it only says something once there are a few. Sound is checked on this computer, for free.")}</p>
     </details>
   );
 }

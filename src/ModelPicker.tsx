@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useId, useState } from "react";
 import type { CatalogItem } from "./api";
 
@@ -44,26 +45,26 @@ export function ModelPicker({ catalog, value, onChange, onBlur, label, id, onRef
     const on = c.model === value;
     return (
       <button key={c.model} type="button" className={`mp2-card ${on ? "on" : ""}`} aria-pressed={on} title={`${c.title} (${c.model})${marks(c) ? " · " + marks(c) : ""}`} onClick={() => onChange(c.model)}>
-        <span className="mp2-name">{shortName(c)}{c.fresh && <span className="mp-new" aria-label="new"> NEW</span>}</span>
-        <span className="mp2-sub">{split(c)[0]}{c.sees === false ? " · text only" : ""}{c.text ? " · clean text" : ""}{c.max_size ? ` · up to ${c.max_size}` : ""}</span>
+        <span className="mp2-name">{shortName(c)}{c.fresh && <span className="mp-new" aria-label="new">{" "}{tr("NEW")}</span>}</span>
+        <span className="mp2-sub">{split(c)[0]}{c.sees === false ? tr(" · text only") : ""}{c.text ? tr(" · clean text") : ""}{c.max_size ? tr(" · up to {max_size}", { max_size: c.max_size }) : ""}</span>
         {on && <span className="mp2-check" aria-hidden="true">✓</span>}
       </button>);
   };
   return (
     <div className="model-picker mp2">
-      <div className="mp2-head"><span className="mp2-label">{label}</span><span className="mp2-now" title={value}>{picked ? shortName(picked) : value || "none chosen"}</span></div>
+      <div className="mp2-head"><span className="mp2-label">{label}</span><span className="mp2-now" title={value}>{picked ? shortName(picked) : value || tr("none chosen")}</span></div>
       {rec.length > 0 && (
-        <div className="mp2-cards" role="group" aria-label="Recommended models">{rec.map(card)}</div>
+        <div className="mp2-cards" role="group" aria-label={tr("Recommended models")}>{rec.map(card)}</div>
       )}
       {picked && picked.sees === false && (
-        <p className="mp-warn" role="note">This model only reads words: it cannot see your character sheets or style pictures, so faces and the look can drift. For keyframes, pick an edit or image-to-image model (marked above).</p>
+        <p className="mp-warn" role="note">{tr("This model only reads words: it cannot see your character sheets or style pictures, so faces and the look can drift. For keyframes, pick an edit or image-to-image model (marked above).")}</p>
       )}
       {catalog.length > 0 && (
         <details className="mp2-all">
-          <summary>All models <span className="dim">{catalog.length}</span></summary>
-          <input className="text-input mp2-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search models" aria-label={`Search ${label.toLowerCase()}`} />
+          <summary>{tr("All models")}{" "}<span className="dim">{catalog.length}</span></summary>
+          <input className="text-input mp2-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={tr("Search models")} aria-label={tr("Search {n}", { n: label.toLowerCase() })} />
           <div className="mp2-list" role="listbox" aria-label={`${label} (list)`}>
-            {ordered.length === 0 && <p className="dim">Nothing matches.</p>}
+            {ordered.length === 0 && <p className="dim">{tr("Nothing matches.")}</p>}
             {ordered.map(([family, items]) => (
               <div key={family} className="mp2-group">
                 <h4>{family} <span className="dim">{items.length}</span></h4>
@@ -73,16 +74,16 @@ export function ModelPicker({ catalog, value, onChange, onBlur, label, id, onRef
               </div>))}
           </div>
           <div className="mp-tools">
-            {anyText && <label className="mp-check"><input type="checkbox" checked={textOnly} onChange={(e) => setTextOnly(e.target.checked)} /> Only models good at clean text</label>}
+            {anyText && <label className="mp-check"><input type="checkbox" checked={textOnly} onChange={(e) => setTextOnly(e.target.checked)} />{" "}{tr("Only models good at clean text")}</label>}
             {onRefresh && <button type="button" className="btn sm ghost" disabled={busy} onClick={async () => { setBusy(true); try { await onRefresh(); } finally { setBusy(false); } }}
-                                  title="Ask the provider for its current list: shows models added today">{busy ? "Refreshing…" : "Refresh list"}</button>}
+                                  title={tr("Ask the provider for its current list: shows models added today")}>{busy ? tr("Refreshing…") : tr("Refresh list")}</button>}
           </div>
         </details>
       )}
       <details className="mp2-id">
-        <summary>Type a model id</summary>
+        <summary>{tr("Type a model id")}</summary>
         <input id={id} className="text-input" list={listId} value={value} onChange={(e) => onChange(e.target.value)} onBlur={(e) => onBlur?.(e.target.value)}
-               aria-label={label} placeholder="or type a model id" />
+               aria-label={label} placeholder={tr("or type a model id")} />
         <datalist id={listId}>{catalog.map((c) => <option key={c.model} value={c.model}>{c.title}</option>)}</datalist>
       </details>
     </div>

@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useEffect, useMemo, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -14,19 +15,19 @@ export const needsAttention = (j?: Job) =>
 
 const KIND: Record<string, string> = {
   character: "Character", wardrobe: "Wardrobe", environment: "Setting", look: "Look", action: "Action",
-  artifact: "Artifact", anatomy: "Hands and body", text: "On-screen text", framing: "Framing", performance: "Acting", technical: "Technical",
+  artifact: "Artifact", anatomy: "Hands and body", text: tr("On-screen text"), framing: "Framing", performance: "Acting", technical: "Technical",
 };
 
 /** Where a fix is rendered. "same" = the flagged take's own model. */
 const FIX_TARGETS: { id: string; label: string; provider?: string; model?: string }[] = [
-  { id: "same", label: "Same model as the take" },
-  { id: "kie-kling3", label: "Kling 3.0 · Kie.ai", provider: "kie", model: "kling/kling-3-0" },
-  { id: "kie-kling3-turbo", label: "Kling V3 Turbo · Kie.ai", provider: "kie", model: "kling/v3-turbo-image-to-video" },
-  { id: "kie-seedance25", label: "Seedance 2.5 · Kie.ai", provider: "kie", model: "bytedance/seedance-2-5" },
-  { id: "kie-wan", label: "Wan 3.0 · Kie.ai", provider: "kie", model: "wan/3-0-video" },
-  { id: "kie-minimax", label: "MiniMax H3 · Kie.ai", provider: "kie", model: "minimax-h3/image-to-video" },
-  { id: "fal-kling", label: "Kling V3 Turbo Pro · fal.ai", provider: "fal", model: "fal-ai/kling-video/v3/turbo/pro/image-to-video" },
-  { id: "fal-wan", label: "Wan 3.0 · fal.ai", provider: "fal", model: "alibaba/wan-3.0/image-to-video" },
+  { id: "same", label: tr("Same model as the take") },
+  { id: "kie-kling3", label: tr("Kling 3.0 · Kie.ai"), provider: "kie", model: "kling/kling-3-0" },
+  { id: "kie-kling3-turbo", label: tr("Kling V3 Turbo · Kie.ai"), provider: "kie", model: "kling/v3-turbo-image-to-video" },
+  { id: "kie-seedance25", label: tr("Seedance 2.5 · Kie.ai"), provider: "kie", model: "bytedance/seedance-2-5" },
+  { id: "kie-wan", label: tr("Wan 3.0 · Kie.ai"), provider: "kie", model: "wan/3-0-video" },
+  { id: "kie-minimax", label: tr("MiniMax H3 · Kie.ai"), provider: "kie", model: "minimax-h3/image-to-video" },
+  { id: "fal-kling", label: tr("Kling V3 Turbo Pro · fal.ai"), provider: "fal", model: "fal-ai/kling-video/v3/turbo/pro/image-to-video" },
+  { id: "fal-wan", label: tr("Wan 3.0 · fal.ai"), provider: "fal", model: "alibaba/wan-3.0/image-to-video" },
 ];
 
 type Filter = "new" | "major" | "minor" | "all";
@@ -139,22 +140,22 @@ export function ReviewSheet({ dir, shots, jobs = [], inUse = {}, keys, onSelect,
   const actOn = sel.length ? sel : shown.map((x) => x.shot.id);
 
   return (
-    <Sheet label="Review" className="review-sheet" onDismiss={onClose}>
+    <Sheet label={tr("Review")} className="review-sheet" onDismiss={onClose}>
         <div className="rv-head">
           <div>
-            <h2>Review</h2>
+            <h2>{tr("Review")}</h2>
             <p className="sub">{reviewHeadline({ rendered: rendered.length, shots: shots.length, good, minor: minor.length, major: major.length, unchecked: unchecked.length, rendering: queue.active })}</p>
-            {visualOff && <p className="rv-hint">Add an OpenAI key, or a local model that sees images, in Settings to also check characters, wardrobe, look and hands.</p>}
+            {visualOff && <p className="rv-hint">{tr("Add an OpenAI key, or a local model that sees images, in Settings to also check characters, wardrobe, look and hands.")}</p>}
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close /></button>
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close /></button>
         </div>
 
         <QueueBanner q={queue} onOpen={() => onQueue?.()} />
         {flagged.length === 0 && upgrades.length === 0 ? (
-          <EmptyArt id={rendered.length ? "fc-empty-review-clear" : "fc-empty-no-shots"} size={128}><div className="review-empty"><I.Check size={20} /> {rendered.length ? "Every take looks usable." : queue.active ? "Nothing has finished yet. Takes show up here as they do." : "Nothing rendered yet."}</div></EmptyArt>
+          <EmptyArt id={rendered.length ? "fc-empty-review-clear" : "fc-empty-no-shots"} size={128}><div className="review-empty"><I.Check size={20} /> {rendered.length ? tr("Every take looks usable.") : queue.active ? tr("Nothing has finished yet. Takes show up here as they do.") : tr("Nothing rendered yet.")}</div></EmptyArt>
         ) : <>
           <div className="rv-tabs" role="tablist">
-            {([...(upgrades.length ? [["new", "New versions", upgrades.length] as const] : []), ["major", "Needs attention", major.length], ["minor", "Minor", minor.length], ["all", "All flagged", flagged.length]] as const).map(([k, l, n]) => (
+            {([...(upgrades.length ? [["new", tr("New versions"), upgrades.length] as const] : []), ["major", tr("Needs attention"), major.length], ["minor", tr("Minor"), minor.length], ["all", tr("All flagged"), flagged.length]] as const).map(([k, l, n]) => (
               <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? "on" : ""} onClick={() => { setFilter(k); setPicked(new Set()); }}>{l}<span className="rv-count">{n}</span></button>
             ))}
           </div>
@@ -162,53 +163,53 @@ export function ReviewSheet({ dir, shots, jobs = [], inUse = {}, keys, onSelect,
             {upgrades.length > 0 && <div className="rv-listhead">
               <div><b>{swapHeadline(upgrades).title}</b><span className="dim">{swapHeadline(upgrades).detail}</span></div>
               <div className="rv-listhead-actions">
-                {goodOnes.length > 0 && goodOnes.length < upgrades.length && <button className="btn small ghost" disabled={swapping} onClick={() => swap(goodOnes)}>Only the {goodOnes.length} that look good</button>}
-                <button className="btn primary small" disabled={swapping} onClick={() => swap(upgrades)} title="Swapping replaces the take in your video. Nothing is deleted.">Use all {upgrades.length}</button>
+                {goodOnes.length > 0 && goodOnes.length < upgrades.length && <button className="btn small ghost" disabled={swapping} onClick={() => swap(goodOnes)}>{tr("Only the {n} that look good", { n: goodOnes.length })}</button>}
+                <button className="btn primary small" disabled={swapping} onClick={() => swap(upgrades)} title={tr("Swapping replaces the take in your video. Nothing is deleted.")}>{tr("Use all {n}", { n: upgrades.length })}</button>
               </div>
             </div>}
             {upgrades.map((u) => (
               <div key={u.shot.id} className={`rv-item up ${u.verdict}`}>
                 <div className="up-pair">
-                  <figure><RvMedia dir={dir} job={u.cur} thumb={u.cur.output ? thumbs[u.cur.output] : null} onOpen={() => onOpen?.(u.shot.id)} /><figcaption>In your video now</figcaption></figure>
+                  <figure><RvMedia dir={dir} job={u.cur} thumb={u.cur.output ? thumbs[u.cur.output] : null} onOpen={() => onOpen?.(u.shot.id)} /><figcaption>{tr("In your video now")}</figcaption></figure>
                   <span className="up-arrow" aria-hidden="true">→</span>
-                  <figure><RvMedia dir={dir} job={u.next} thumb={u.next.output ? thumbs[u.next.output] : null} onOpen={() => onOpen?.(u.shot.id)} /><figcaption>New version</figcaption></figure>
+                  <figure><RvMedia dir={dir} job={u.next} thumb={u.next.output ? thumbs[u.next.output] : null} onOpen={() => onOpen?.(u.shot.id)} /><figcaption>{tr("New version")}</figcaption></figure>
                 </div>
                 <div className="rv-body">
                   <div className="rv-meta"><span className="rv-id num">{u.shot.id}</span><span className="dim num">{fmtTime(u.shot.start)}</span>
                     <span className={`rv-sev up-${u.verdict}`}><i />{VERDICT_WORDS[u.verdict]}</span>
                     <span className="dim rv-model">{PROVIDER_NAME[u.next.provider] ?? u.next.provider} · {u.next.model.split("/").slice(-2).join("/")}</span></div>
-                  <div className="rv-sum">{u.next.review?.summary ?? (u.verdict === "checking" ? "The new version is being checked now." : "")}</div>
+                  <div className="rv-sum">{u.next.review?.summary ?? (u.verdict === "checking" ? tr("The new version is being checked now.") : "")}</div>
                   {(u.verdict === "minor" || u.verdict === "major") && <Issues issues={u.next.review?.issues} />}
                   <div className="rv-actions">
-                    <button className="btn small primary" disabled={swapping} onClick={() => swap([u])}>Use new version</button>
-                    <button className="btn small ghost" disabled={swapping} onClick={() => keepOld(u)}>Keep the old one</button>
-                    <button className="btn small ghost" onClick={() => { onSelect(u.shot.id); onClose(); }}>Show in timeline</button>
+                    <button className="btn small primary" disabled={swapping} onClick={() => swap([u])}>{tr("Use new version")}</button>
+                    <button className="btn small ghost" disabled={swapping} onClick={() => keepOld(u)}>{tr("Keep the old one")}</button>
+                    <button className="btn small ghost" onClick={() => { onSelect(u.shot.id); onClose(); }}>{tr("Show in timeline")}</button>
                   </div>
                 </div>
               </div>))}
-            {!upgrades.length && <div className="dim" style={{ padding: 12 }}>Nothing waiting to be swapped.</div>}
+            {!upgrades.length && <div className="dim" style={{ padding: 12 }}>{tr("Nothing waiting to be swapped.")}</div>}
           </div> : <div className="review-list">
-            {shown.length === 0 && <div className="dim" style={{ padding: 12 }}>Nothing here.</div>}
+            {shown.length === 0 && <div className="dim" style={{ padding: 12 }}>{tr("Nothing here.")}</div>}
             {shown.map(({ shot, job }) => {
               const t = job.output ? thumbs[job.output] : null;
               const isMajor = job.review!.status === "needs_attention";
               return (
                 <div key={shot.id} className={`rv-item ${isMajor ? "major" : "minor"} ${picked.has(shot.id) ? "picked" : ""}`}>
-                  <label className="rv-check" title="Select"><input type="checkbox" aria-label={`Select shot ${shot.id}`} checked={picked.has(shot.id)} onChange={() => toggle(shot.id)} /></label>
+                  <label className="rv-check" title={tr("Select")}><input type="checkbox" aria-label={tr("Select shot {id}", { id: shot.id })} checked={picked.has(shot.id)} onChange={() => toggle(shot.id)} /></label>
                   <RvMedia dir={dir} job={job} thumb={t} onOpen={() => onOpen?.(shot.id)} />
                   <div className="rv-body">
                     <div className="rv-meta">
                       <span className="rv-id num">{shot.id}</span>
                       <span className="dim num">{fmtTime(shot.start)}</span>
-                      <span className={`rv-sev ${isMajor ? "major" : "minor"}`}><i />{isMajor ? "Needs attention" : "Minor"}</span>
+                      <span className={`rv-sev ${isMajor ? "major" : "minor"}`}><i />{isMajor ? tr("Needs attention") : tr("Minor")}</span>
                       <span className="dim rv-model">{PROVIDER_NAME[job.provider] ?? job.provider} · {job.model.split("/").slice(-2).join("/")}</span>
                     </div>
                     <div className="rv-sum">{job.review!.summary}</div>
                     <Issues issues={job.review!.issues} />
                     <div className="rv-actions">
-                      {fixing(shot.id) ? <span className="chip gen"><span className="spin sm" /> Fixing: re-rendering</span> : upgradeOf.has(shot.id) ? <button className="btn small primary" disabled={swapping} onClick={() => { setFilter("new"); }}>New version ready: see it</button> : <button className="btn small primary" onClick={() => setConfirm([shot.id])}>Fix</button>}
-                      <button className="btn small ghost" onClick={() => accept([shot.id])}>Keep</button>
-                      <button className="btn small ghost" onClick={() => { onSelect(shot.id); onClose(); }}>Show in timeline</button>
+                      {fixing(shot.id) ? <span className="chip gen"><span className="spin sm" />{" "}{tr("Fixing: re-rendering")}</span> : upgradeOf.has(shot.id) ? <button className="btn small primary" disabled={swapping} onClick={() => { setFilter("new"); }}>{tr("New version ready: see it")}</button> : <button className="btn small primary" onClick={() => setConfirm([shot.id])}>{tr("Fix")}</button>}
+                      <button className="btn small ghost" onClick={() => accept([shot.id])}>{tr("Keep")}</button>
+                      <button className="btn small ghost" onClick={() => { onSelect(shot.id); onClose(); }}>{tr("Show in timeline")}</button>
                     </div>
                   </div>
                 </div>
@@ -220,20 +221,20 @@ export function ReviewSheet({ dir, shots, jobs = [], inUse = {}, keys, onSelect,
         {queued && <div className="note ok" role="status"><I.Check size={14} /> {queued}</div>}
         <div className="rv-foot">
           {flagged.length > 0 && filter !== "new" && <>
-            <label className="rv-target"><span className="dim">Fix with</span>
+            <label className="rv-target"><span className="dim">{tr("Fix with")}</span>
               <select className="text-input" value={target} onChange={(e) => setTarget(e.target.value)}>
                 {FIX_TARGETS.map((t) => <option key={t.id} value={t.id} disabled={!!t.provider && !keys[t.provider as keyof KeyStatus]}>
-                  {t.label}{t.provider && !keys[t.provider as keyof KeyStatus] ? " (no key)" : ""}</option>)}
+                  {t.label}{t.provider && !keys[t.provider as keyof KeyStatus] ? tr(" (no key)") : ""}</option>)}
               </select></label>
             <div style={{ flex: 1 }} />
-            <button className="btn ghost" disabled={!shown.length} onClick={() => accept(actOn)}>Keep {sel.length ? sel.length : "all"}</button>
+            <button className="btn ghost" disabled={!shown.length} onClick={() => accept(actOn)}>{tr("Keep")}{" "}{sel.length ? sel.length : tr("all")}</button>
             <button className="btn primary" disabled={!shown.length || !!tgtBlocked || !actOn.every(canFix)} onClick={() => setConfirm(actOn)}>
-              Fix {sel.length ? `${sel.length} selected` : `all ${shown.length}`}</button>
+              {tr("Fix")}{" "}{sel.length ? tr("{n} selected", { n: sel.length }) : tr("all {n}", { n: shown.length })}</button>
           </>}
-          {(!flagged.length || filter === "new") && <><div style={{ flex: 1 }} /><button className="btn" onClick={onClose}>Close</button></>}
+          {(!flagged.length || filter === "new") && <><div style={{ flex: 1 }} /><button className="btn" onClick={onClose}>{tr("Close")}</button></>}
         </div>
-        <p className="dim rv-note">Fix re-renders with the reviewer's corrections added. The current take stays until you choose the new version.
-          {filter !== "major" && minor.length > 0 && " Minor flags are usually fine to keep."}</p>
+        <p className="dim rv-note">{tr("Fix re-renders with the reviewer's corrections added. The current take stays until you choose the new version.")}
+          {filter !== "major" && minor.length > 0 && tr(" Minor flags are usually fine to keep.")}</p>
 
         {confirm && <ConfirmRender count={confirm.length} seconds={0} provider={tgtProvider(confirm[0])}
                                    model={target === "same" ? `${base(confirm[0]).model.split("/").slice(-2).join("/")} (the model that drew the flagged video), with the reviewer's corrections` : `${tgt.label}, with the reviewer's corrections`}
@@ -251,7 +252,7 @@ function Issues({ issues }: { issues?: { kind: string; severity: string; detail:
   return (
     <div className="rv-issues-wrap">
       <ul className="rv-issues">{row(first, 0)}</ul>
-      {rest.length > 0 && <details className="rv-more"><summary>{rest.length} more detail{rest.length === 1 ? "" : "s"}</summary><ul className="rv-issues">{rest.map((i, k) => row(i, k + 1))}</ul></details>}
+      {rest.length > 0 && <details className="rv-more"><summary>{rest.length}{" "}{tr("more detail")}{rest.length === 1 ? "" : "s"}</summary><ul className="rv-issues">{rest.map((i, k) => row(i, k + 1))}</ul></details>}
     </div>
   );
 }
@@ -260,7 +261,7 @@ function Issues({ issues }: { issues?: { kind: string; severity: string; detail:
 function RvMedia({ dir, job, thumb, onOpen }: { dir: string; job: Job; thumb?: string | null; onOpen: () => void }) {
   const [play, setPlay] = useState(false);
   return (
-    <button className="rv-media" onClick={onOpen} onMouseEnter={() => setPlay(true)} onMouseLeave={() => setPlay(false)} title="Open this shot">
+    <button className="rv-media" onClick={onOpen} onMouseEnter={() => setPlay(true)} onMouseLeave={() => setPlay(false)} title={tr("Open this shot")}>
       {play && job.output ? <video src={api.mediaUrl(`${dir}/${job.output}`)} autoPlay muted loop playsInline />
         : thumb ? <img src={api.mediaUrl(`${dir}/${thumb}`)} alt="" /> : <span className="dim">…</span>}
       <span className="rv-play"><I.Play size={12} /></span>

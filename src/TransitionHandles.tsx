@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { api, errorText, type BoardShot } from "./api";
 import { MAX_TRANSITION_S, MIN_TRANSITION_S, TRANSITION_LIST, transitionGlyph, transitionInfo, transitionSeconds } from "./transitions";
@@ -16,7 +17,7 @@ export function TransitionPicker({ shot, prev, busy, err, scene, onPick, onLengt
   useEffect(() => setV(len), [len]);
   const done = () => Math.abs(v - len) > 0.004 && onLength(Math.round(v * 20) / 20);
   return (
-    <div className="tr-pop" role="dialog" aria-label={`Transition into ${shot.id}`} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
+    <div className="tr-pop" role="dialog" aria-label={tr("Transition into {id}", { id: shot.id })} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
       <b>{prev.id} → {shot.id}</b>
       {GROUPS.map((g) => (
         <div key={g} role="group" aria-label={g}>
@@ -29,14 +30,14 @@ export function TransitionPicker({ shot, prev, busy, err, scene, onPick, onLengt
           </div>
         </div>))}
       {kind !== "cut" && (
-        <label className="tr-row">Length
-          <input type="range" min={MIN_TRANSITION_S} max={MAX_TRANSITION_S} step={0.05} value={v} disabled={busy} aria-label="Transition length in seconds"
+        <label className="tr-row">{tr("Length")}
+          <input type="range" min={MIN_TRANSITION_S} max={MAX_TRANSITION_S} step={0.05} value={v} disabled={busy} aria-label={tr("Transition length in seconds")}
                  onChange={(e) => setV(Number(e.target.value))} onPointerUp={done} onKeyUp={done} onBlur={done} />
           <span className="num">{v.toFixed(2)} s</span></label>)}
-      {kind !== "cut" && <p className="dim" style={{ margin: 0 }}>The old picture is taken away over the first {v.toFixed(2)} s of {shot.id}; no shot is moved in time.</p>}
+      {kind !== "cut" && <p className="dim" style={{ margin: 0 }}>{tr("The old picture is taken away over the first {n} s of {id}; no shot is moved in time.", { n: v.toFixed(2), id: shot.id })}</p>}
       <div className="tr-row">
-        <button className="btn small ghost" disabled={busy} onClick={() => onApply("scene")} title={`Use ${transitionInfo(kind).label.toLowerCase()} on every cut inside scene ${scene}`}>Apply to this scene</button>
-        <button className="btn small ghost" disabled={busy} onClick={() => onApply("all")} title="Use it on every cut in the film">Apply to every cut</button>
+        <button className="btn small ghost" disabled={busy} onClick={() => onApply("scene")} title={tr("Use {n} on every cut inside scene {scene}", { n: transitionInfo(kind).label.toLowerCase(), scene: scene })}>{tr("Apply to this scene")}</button>
+        <button className="btn small ghost" disabled={busy} onClick={() => onApply("all")} title={tr("Use it on every cut in the film")}>{tr("Apply to every cut")}</button>
       </div>
       {err && <p className="error-text" role="alert" style={{ margin: 0 }}>{err}</p>}
     </div>
@@ -64,13 +65,13 @@ export function TransitionHandles({ dir, shots, pps, top, onChanged }: { dir: st
   const idx = open ? ordered.findIndex((s) => s.id === open) : -1;
   const shot = idx > 0 ? ordered[idx] : null;
   return (
-    <div className="tl-trans" ref={ref} style={{ top }} aria-label="Transitions between shots">
+    <div className="tl-trans" ref={ref} style={{ top }} aria-label={tr("Transitions between shots")}>
       {ordered.slice(1).map((s, i) => {
         const kind = s.transition ?? "cut";
         const info = transitionInfo(kind);
         return (
           <button key={s.id} className={`tr-handle ${kind === "cut" ? "" : "set"}`} style={{ left: s.start * pps }} aria-expanded={open === s.id} aria-haspopup="dialog"
-                  aria-label={`Transition into ${s.id}: ${info.label}`} title={`${ordered[i].id} → ${s.id}: ${info.label}`}
+                  aria-label={tr("Transition into {id}: {label}", { id: s.id, label: info.label })} title={`${ordered[i].id} → ${s.id}: ${info.label}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     const r = e.currentTarget.getBoundingClientRect();

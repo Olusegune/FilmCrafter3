@@ -1,12 +1,13 @@
 /** The small, testable parts of the story screens: what a start is called, how a file is read as a story, how a count is said. No screen code. */
+import { t } from "./i18n";
 import type { FilmAdvice, FilmScene, StoryKind, StoryPreview } from "./api";
 
 export const STORY_KINDS: { id: StoryKind; label: string; blurb: string }[] = [
-  { id: "screenplay", label: "A screenplay", blurb: "A script with scenes and dialogue. It is kept exactly as written." },
-  { id: "idea", label: "An idea or logline", blurb: "A spark: a sentence or two about who wants what." },
-  { id: "synopsis", label: "A synopsis", blurb: "The story in a paragraph or a page." },
-  { id: "treatment", label: "A treatment", blurb: "The story told in prose, scene by scene." },
-  { id: "outline", label: "A scene outline", blurb: "A numbered list of the scenes." },
+  { id: "screenplay", label: t("A screenplay"), blurb: t("A script with scenes and dialogue. It is kept exactly as written.") },
+  { id: "idea", label: t("An idea or logline"), blurb: t("A spark: a sentence or two about who wants what.") },
+  { id: "synopsis", label: t("A synopsis"), blurb: t("The story in a paragraph or a page.") },
+  { id: "treatment", label: t("A treatment"), blurb: t("The story told in prose, scene by scene.") },
+  { id: "outline", label: t("A scene outline"), blurb: t("A numbered list of the scenes.") },
 ];
 
 export const STORY_EXT = ["txt", "md", "fountain", "text", "pdf", "docx"];
@@ -14,11 +15,11 @@ export const isStoryFile = (path: string) => STORY_EXT.includes(String(path).spl
 
 /** The steps of a film, in the order it is made. Making the film (pictures, video, review) is one step: the Studio, seen as cards or as a timeline. */
 export const STAGES: { id: string; label: string; ready: boolean }[] = [
-  { id: "story", label: "Story", ready: true },
-  { id: "cast", label: "Cast & World", ready: true },
-  { id: "shots", label: "Shots", ready: true },
-  { id: "make", label: "Studio", ready: true },
-  { id: "export", label: "Export", ready: true },
+  { id: "story", label: t("Story"), ready: true },
+  { id: "cast", label: t("Cast & World"), ready: true },
+  { id: "shots", label: t("Shots"), ready: true },
+  { id: "make", label: t("Studio"), ready: true },
+  { id: "export", label: t("Export"), ready: true },
 ];
 
 const SLUG = /^\s*(?:\.[A-Za-z0-9]|(?:INT|EXT|EST|INT\.?\/EXT|EXT\.?\/INT|I\/E)[. ])/im;
@@ -40,12 +41,12 @@ export function titleFromFile(name: string): string {
 
 export function minutes(seconds: number): string {
   if (!(seconds > 0)) return "";
-  if (seconds < 90) return `about ${Math.max(10, Math.round(seconds / 10) * 10)} seconds`;
+  if (seconds < 90) return t("about {n} seconds", { n: Math.max(10, Math.round(seconds / 10) * 10) });
   const m = seconds / 60;
-  return `about ${m < 10 ? m.toFixed(1).replace(/\.0$/, "") : Math.round(m)} minutes`;
+  return t("about {n} minutes", { n: m < 10 ? m.toFixed(1).replace(/\.0$/, "") : Math.round(m) });
 }
 
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many = one + "s") => t(`{n} ${n === 1 ? one : many}`, { n });
 
 /** The one line under the story box: what was found in it. */
 export function previewLine(p: StoryPreview | null): string {
@@ -56,7 +57,7 @@ export function previewLine(p: StoryPreview | null): string {
     const len = minutes(p.seconds);
     return len ? `${parts.join(" · ")} · ${len}` : parts.join(" · ");
   }
-  if (p.kind === "outline") return p.scenes ? `${plural(p.scenes, "scene")} listed` : `${plural(p.words, "word")}`;
+  if (p.kind === "outline") return p.scenes ? t("{what} listed", { what: plural(p.scenes, "scene") }) : `${plural(p.words, "word")}`;
   return plural(p.words, "word");
 }
 
@@ -78,20 +79,20 @@ export const sceneLine = (s: FilmScene): number => (typeof s.line === "number" ?
 
 /** A short plain description of where the story stands, for the Home card and the status line. */
 export function storyState(s: { kind: StoryKind; locked: number | null; as_is: number | null; current: number }): string {
-  if (s.locked !== null) return s.locked === s.current ? `Story locked (version ${s.locked})` : `Version ${s.locked} is locked; version ${s.current} is a draft`;
-  if (s.as_is === s.current && s.kind === "screenplay") return "Using the story as it is";
-  return s.kind === "screenplay" ? "Screenplay, not locked yet" : `Still a ${s.kind === "idea" ? "logline or idea" : s.kind}`;
+  if (s.locked !== null) return s.locked === s.current ? t("Story locked (version {n})", { n: s.locked }) : t("Version {n} is locked; version {n2} is a draft", { n: s.locked, n2: s.current });
+  if (s.as_is === s.current && s.kind === "screenplay") return t("Using the story as it is");
+  return s.kind === "screenplay" ? t("Screenplay, not locked yet") : t("Still a {kind}", { kind: s.kind === "idea" ? t("logline or idea") : t(s.kind) });
 }
 
 /** A small word under a step along the top: how far it is. Empty when there is nothing to say yet. */
 export function stageBadge(id: string, p: import("./api").FilmProgress | null): string {
   if (!p || !p.story || !p.cast || !p.shots || !p.make) return "";                 // a reply with a part missing shows no badge instead of taking the screen down
   switch (id) {
-    case "story": return p.story.locked ? "locked" : "";
+    case "story": return p.story.locked ? t("locked") : "";
     case "cast": return p.cast.characters + p.cast.places > 0 ? `${p.cast.characters} \u00b7 ${p.cast.places}` : "";
     case "shots": return p.shots.count ? String(p.shots.count) : "";
-    case "make": return !p.make.shots ? "" : p.make.video > 0 ? `${p.make.video}/${p.make.shots} video` : p.make.keyframe > 0 ? `${p.make.keyframe}/${p.make.shots} frames` : "";
-    case "export": return p.make.video > 0 ? "ready" : "";
+    case "make": return !p.make.shots ? "" : p.make.video > 0 ? t("{n}/{n2} video", { n: p.make.video, n2: p.make.shots }) : p.make.keyframe > 0 ? t("{n}/{n2} frames", { n: p.make.keyframe, n2: p.make.shots }) : "";
+    case "export": return p.make.video > 0 ? t("ready") : "";
     default: return "";
   }
 }
@@ -110,11 +111,11 @@ export function stageDone(id: string, p: import("./api").FilmProgress | null): b
 
 const FLOW = ["story", "cast", "shots", "make", "export"];
 const HINT: Record<string, string> = {
-  story: "Lock the story when it is final. Everything else is made from it.",
-  cast: "Add the people and places, and choose a visual style. Optional: the writing helper can suggest details.",
-  shots: "The story is broken into shots you can change.",
-  make: "Test one shot first, then make each picture, choose one, attach your voices (Voiceover), and bring it to life. Switch to Timeline for the full editing studio.",
-  export: "Your recordings are laid over their shots. Choose a soundtrack if you want one, then export the film or hand it to an editor.",
+  story: t("Lock the story when it is final. Everything else is made from it."),
+  cast: t("Add the people and places, and choose a visual style. Optional: the writing helper can suggest details."),
+  shots: t("The story is broken into shots you can change."),
+  make: t("Test one shot first, then make each picture, choose one, attach your voices (Voiceover), and bring it to life. Switch to Timeline for the full editing studio."),
+  export: t("Your recordings are laid over their shots. Choose a soundtrack if you want one, then export the film or hand it to an editor."),
 };
 /** The step before and after this one (Simple mode skips Shots), with what to do here. */
 export function neighbours(id: string, studio: boolean): { prev: string | null; next: string | null; hint: string } {

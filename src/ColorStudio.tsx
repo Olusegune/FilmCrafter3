@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Sheet } from "./Sheet";
@@ -7,9 +8,9 @@ import "./color.css";
 
 type Num = keyof Pick<Grade, "exposure" | "brightness" | "contrast" | "highlights" | "shadows" | "whites" | "blacks" | "saturation" | "vibrance" | "hue" | "temperature" | "tint" | "gamma" | "lift" | "gain">;
 const GROUPS: { title: string; items: [Num, string, number][] }[] = [
-  { title: "Light", items: [["exposure", "Exposure", 0.05], ["brightness", "Brightness", 0.01], ["contrast", "Contrast", 0.01], ["highlights", "Highlights", 0.01], ["shadows", "Shadows", 0.01], ["whites", "Whites", 0.01], ["blacks", "Blacks", 0.01]] },
-  { title: "Colour", items: [["temperature", "Temperature", 0.01], ["tint", "Tint", 0.01], ["saturation", "Saturation", 0.01], ["vibrance", "Vibrance", 0.01], ["hue", "Hue", 1]] },
-  { title: "Balance", items: [["lift", "Lift", 0.01], ["gamma", "Gamma", 0.01], ["gain", "Gain", 0.01]] },
+  { title: tr("Light"), items: [["exposure", "Exposure", 0.05], ["brightness", "Brightness", 0.01], ["contrast", "Contrast", 0.01], ["highlights", "Highlights", 0.01], ["shadows", "Shadows", 0.01], ["whites", "Whites", 0.01], ["blacks", "Blacks", 0.01]] },
+  { title: tr("Colour"), items: [["temperature", "Temperature", 0.01], ["tint", "Tint", 0.01], ["saturation", "Saturation", 0.01], ["vibrance", "Vibrance", 0.01], ["hue", "Hue", 1]] },
+  { title: tr("Balance"), items: [["lift", "Lift", 0.01], ["gamma", "Gamma", 0.01], ["gain", "Gain", 0.01]] },
 ];
 const RGB: [keyof Pick<Grade, "lift_rgb" | "gamma_rgb" | "gain_rgb">, string][] = [["lift_rgb", "Lift"], ["gamma_rgb", "Gamma"], ["gain_rgb", "Gain"]];
 const SPACE_NAME: Record<string, string> = { rec709: "Rec.709", srgb: "sRGB", log: "Log", hdr_pq: "HDR (PQ)", hdr_hlg: "HDR (HLG)", dci_p3: "DCI-P3", other: "Other" };
@@ -93,37 +94,37 @@ export function ColorStudioSheet({ dir, onClose, onChanged }: { dir: string; onC
   const count = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
   return (
-    <Sheet label="Color Studio" className="cs-sheet" onDismiss={onClose}>
-      <div className="vs-head"><h2>Color <span className="dim pd-sub">Color Studio</span></h2><div style={{ flex: 1 }} />
-        <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-      <p className="sub">Grade a shot, a scene or the whole film. Your takes are never changed: the grade is added when the film is put together, and it can be undone. Free; nothing is sent anywhere.</p>
+    <Sheet label={tr("Color Studio")} className="cs-sheet" onDismiss={onClose}>
+      <div className="vs-head"><h2>{tr("Color")}{" "}<span className="dim pd-sub">{tr("Color Studio")}</span></h2><div style={{ flex: 1 }} />
+        <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
+      <p className="sub">{tr("Grade a shot, a scene or the whole film. Your takes are never changed: the grade is added when the film is put together, and it can be undone. Free; nothing is sent anywhere.")}</p>
       {err && <p className="error-text" role="alert">{err}</p>}
-      {!st ? <p className="dim">Loading…</p> : (
+      {!st ? <p className="dim">{tr("Loading…")}</p> : (
         <div className="cs-grid">
-          <nav className="cs-scope" aria-label="Where the grade goes">
+          <nav className="cs-scope" aria-label={tr("Where the grade goes")}>
             <button type="button" className={scope.kind === "film" ? "on" : ""} aria-current={scope.kind === "film" ? "true" : undefined} onClick={() => setScope({ kind: "film", key: "" })}>
-              Whole film{Object.keys(st.grades.film).length ? <span className="pd-flag mine" title="Has a grade">●</span> : null}</button>
+              {tr("Whole film")}{Object.keys(st.grades.film).length ? <span className="pd-flag mine" title={tr("Has a grade")}>●</span> : null}</button>
             {scenes.map(([n, h]) => (
               <button type="button" key={n} className={scope.kind === "scene" && scope.key === String(n) ? "on" : ""} aria-current={scope.kind === "scene" && scope.key === String(n) ? "true" : undefined} onClick={() => setScope({ kind: "scene", key: String(n) })}>
-                <span className="num">{n}</span> {h || "Scene"}{st.grades.scenes[String(n)] ? <span className="pd-flag mine" title="Has a grade">●</span> : null}</button>))}
-            {shots.length > 0 && <details className="cs-shots"><summary>Single shots <span className="dim">({count(shots.length, "shot")})</span></summary>
+                <span className="num">{n}</span> {h || tr("Scene")}{st.grades.scenes[String(n)] ? <span className="pd-flag mine" title={tr("Has a grade")}>●</span> : null}</button>))}
+            {shots.length > 0 && <details className="cs-shots"><summary>{tr("Single shots")}{" "}<span className="dim">({count(shots.length, "shot")})</span></summary>
               {shots.map((s) => (
                 <button type="button" key={s.id} className={scope.kind === "shot" && scope.key === s.id ? "on" : ""} aria-current={scope.kind === "shot" && scope.key === s.id ? "true" : undefined} onClick={() => setScope({ kind: "shot", key: s.id })}>
-                  {s.id}{st.grades.shots[s.id] ? <span className="pd-flag mine" title="Has a grade">●</span> : null}</button>))}</details>}
+                  {s.id}{st.grades.shots[s.id] ? <span className="pd-flag mine" title={tr("Has a grade")}>●</span> : null}</button>))}</details>}
           </nav>
 
           <div className="cs-main">
-            <h3 className="perf-h">Grade for {where}</h3>
-            <div className="cs-preview" aria-label="Before and after">
-              <div className="cs-view" role="group" aria-label="Show">
-                {(["split", "before", "after"] as const).map((v) => <button key={v} type="button" className={view === v ? "on" : ""} aria-pressed={view === v} onClick={() => setView(v)}>{v === "split" ? "Before and after" : v === "before" ? "Before" : "After"}</button>)}
-                {scope.kind !== "shot" && inScope.length > 1 && <label className="cs-look">Shot to look at <select value={look} onChange={(e) => setLook(e.target.value)}>{inScope.map((s) => <option key={s.id} value={s.id}>{s.id}</option>)}</select></label>}
+            <h3 className="perf-h">{tr("Grade for {where}", { where: where })}</h3>
+            <div className="cs-preview" aria-label={tr("Before and after")}>
+              <div className="cs-view" role="group" aria-label={tr("Show")}>
+                {(["split", "before", "after"] as const).map((v) => <button key={v} type="button" className={view === v ? "on" : ""} aria-pressed={view === v} onClick={() => setView(v)}>{v === "split" ? tr("Before and after") : v === "before" ? tr("Before") : tr("After")}</button>)}
+                {scope.kind !== "shot" && inScope.length > 1 && <label className="cs-look">{tr("Shot to look at")}{" "}<select value={look} onChange={(e) => setLook(e.target.value)}>{inScope.map((s) => <option key={s.id} value={s.id}>{s.id}</option>)}</select></label>}
               </div>
-              {!look ? <p className="dim cs-ph">No shot to look at yet.</p> : shown && pic ? (
+              {!look ? <p className="dim cs-ph">{tr("No shot to look at yet.")}</p> : shown && pic ? (
                 <div className={`cs-frames ${view}`}>
-                  {view !== "after" && <figure><img src={shown(pic.before)} alt="Before the grade" /><figcaption>Before</figcaption></figure>}
-                  {view !== "before" && <figure><img src={shown(pic.after)} alt="With the grade" /><figcaption>{dirty ? "After (not saved)" : "After"}</figcaption></figure>}
-                </div>) : <p className="dim cs-ph" role="status">{note || "Making the preview frame…"}</p>}
+                  {view !== "after" && <figure><img src={shown(pic.before)} alt={tr("Before the grade")} /><figcaption>{tr("Before")}</figcaption></figure>}
+                  {view !== "before" && <figure><img src={shown(pic.after)} alt={tr("With the grade")} /><figcaption>{dirty ? tr("After (not saved)") : tr("After")}</figcaption></figure>}
+                </div>) : <p className="dim cs-ph" role="status">{note || tr("Making the preview frame…")}</p>}
               {note && pic && <p className="dim" role="status">{note}</p>}
             </div>
 
@@ -132,7 +133,7 @@ export function ColorStudioSheet({ dir, onClose, onChanged }: { dir: string; onC
                 <fieldset key={g.title}><legend>{g.title}</legend>
                   {g.items.map(([k, label, step]) => { const [lo, hi] = range(k); return <Slider key={k} id={`cs-${k}`} label={label} value={draft[k] ?? 0} min={lo} max={hi} step={step} onChange={(v) => set(k, v)} />; })}
                 </fieldset>))}
-              <details className="cs-rgb" open={RGB.some(([k]) => draft[k])}><summary>Red, green and blue separately</summary>
+              <details className="cs-rgb" open={RGB.some(([k]) => draft[k])}><summary>{tr("Red, green and blue separately")}</summary>
                 {RGB.map(([k, label]) => (
                   <fieldset key={k}><legend>{label}</legend>
                     {["Red", "Green", "Blue"].map((c, i) => <Slider key={c} id={`cs-${k}-${i}`} label={c} value={draft[k]?.[i] ?? 0} min={-1} max={1} step={0.01} onChange={(v) => setRgb(k, i, v)} />)}
@@ -140,50 +141,50 @@ export function ColorStudioSheet({ dir, onClose, onChanged }: { dir: string; onC
               </details>
             </div>
 
-            <section className="cs-lut" aria-label="LUT">
-              <h4 className="pd-h">LUT <span className="dim">a colour look from a .cube file</span></h4>
+            <section className="cs-lut" aria-label={tr("LUT")}>
+              <h4 className="pd-h">{tr("LUT")}{" "}<span className="dim">{tr("a colour look from a .cube file")}</span></h4>
               <div className="cs-lutrow">
-                <label>Look <select value={draft.lut?.id ?? ""} onChange={(e) => setDraft((g) => { const n = { ...g }; if (e.target.value) n.lut = { id: e.target.value, intensity: g.lut?.intensity ?? 1 }; else delete n.lut; return n; })}>
-                  <option value="">None</option>
-                  {st.luts.map((l) => <option key={l.id} value={l.id}>{l.favorite ? "★ " : ""}{l.name}{lutOk(l) ? "" : " (not for Rec.709)"}</option>)}</select></label>
-                <button type="button" className="btn small" onClick={importLut} disabled={busy}>Import a LUT…</button>
+                <label>{tr("Look")}{" "}<select value={draft.lut?.id ?? ""} onChange={(e) => setDraft((g) => { const n = { ...g }; if (e.target.value) n.lut = { id: e.target.value, intensity: g.lut?.intensity ?? 1 }; else delete n.lut; return n; })}>
+                  <option value="">{tr("None")}</option>
+                  {st.luts.map((l) => <option key={l.id} value={l.id}>{l.favorite ? "★ " : ""}{l.name}{lutOk(l) ? "" : tr(" (not for Rec.709)")}</option>)}</select></label>
+                <button type="button" className="btn small" onClick={importLut} disabled={busy}>{tr("Import a LUT…")}</button>
               </div>
-              {draft.lut && <Slider id="cs-lutk" label="Intensity" value={draft.lut.intensity} min={0} max={1} step={0.01} onChange={(v) => setDraft((g) => ({ ...g, lut: { id: g.lut!.id, intensity: v } }))} />}
-              {draft.lut && lutOf(draft.lut.id) && <p className="dim">{lutOf(draft.lut.id)!.kind === "technical" ? "Technical" : "Creative"} LUT: expects {SPACE_NAME[lutOf(draft.lut.id)!.space_in] ?? "other"} pictures, makes {SPACE_NAME[lutOf(draft.lut.id)!.space_out] ?? "other"}.
-                {!lutOk(lutOf(draft.lut.id)!) && <b> FilmCrafter's pictures are Rec.709, so this one is not applied.</b>}</p>}
+              {draft.lut && <Slider id="cs-lutk" label={tr("Intensity")} value={draft.lut.intensity} min={0} max={1} step={0.01} onChange={(v) => setDraft((g) => ({ ...g, lut: { id: g.lut!.id, intensity: v } }))} />}
+              {draft.lut && lutOf(draft.lut.id) && <p className="dim">{lutOf(draft.lut.id)!.kind === "technical" ? tr("Technical") : tr("Creative")}{" "}{tr("LUT: expects")}{" "}{SPACE_NAME[lutOf(draft.lut.id)!.space_in] ?? tr("other")}{" "}{tr("pictures, makes")}{" "}{SPACE_NAME[lutOf(draft.lut.id)!.space_out] ?? tr("other")}.
+                {!lutOk(lutOf(draft.lut.id)!) && <b>{" "}{tr("FilmCrafter's pictures are Rec.709, so this one is not applied.")}</b>}</p>}
               {st.luts.length > 0 && (
-                <details className="cs-lib"><summary>LUT library <span className="dim">({count(st.luts.length, "LUT")})</span></summary>
-                  <label className="cs-q">Search <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name" /></label>
+                <details className="cs-lib"><summary>{tr("LUT library")}{" "}<span className="dim">({count(st.luts.length, "LUT")})</span></summary>
+                  <label className="cs-q">{tr("Search")}{" "}<input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Name")} /></label>
                   <ul>{luts.map((l) => (
-                    <li key={l.id}><span>{l.name} <span className="dim">{l.kind}, {SPACE_NAME[l.space_in] ?? l.space_in} to {SPACE_NAME[l.space_out] ?? l.space_out}, {l.dims}D {l.size}</span></span>
-                      <button type="button" className="btn small ghost" aria-pressed={l.favorite} aria-label={`${l.favorite ? "Unmark" : "Mark"} ${l.name} as a favorite`} onClick={() => call("lut_favorite", { id: l.id, on: !l.favorite })}>{l.favorite ? "★" : "☆"}</button>
-                      <button type="button" className="btn small ghost" aria-label={`Remove ${l.name}`} onClick={() => call("lut_remove", { id: l.id })}>Remove</button></li>))}</ul>
-                  {luts.length === 0 && <p className="dim">No LUT matches.</p>}
+                    <li key={l.id}><span>{l.name} <span className="dim">{l.kind}, {SPACE_NAME[l.space_in] ?? l.space_in}{" "}{tr("to")}{" "}{SPACE_NAME[l.space_out] ?? l.space_out}, {l.dims}D {l.size}</span></span>
+                      <button type="button" className="btn small ghost" aria-pressed={l.favorite} aria-label={tr("{n} {name} as a favorite", { n: l.favorite ? tr("Unmark") : tr("Mark"), name: l.name })} onClick={() => call("lut_favorite", { id: l.id, on: !l.favorite })}>{l.favorite ? "★" : "☆"}</button>
+                      <button type="button" className="btn small ghost" aria-label={tr("Remove {name}", { name: l.name })} onClick={() => call("lut_remove", { id: l.id })}>{tr("Remove")}</button></li>))}</ul>
+                  {luts.length === 0 && <p className="dim">{tr("No LUT matches.")}</p>}
                 </details>)}
             </section>
 
             {swingNote && (swingNote.clipped_whites || swingNote.crushed_blacks) && (
-              <p className="cs-warn" role="status">{swingNote.clipped_whites ? "The brightest parts of this grade are pushed past white and will lose detail. " : ""}{swingNote.crushed_blacks ? "The darkest parts are pushed to pure black and will lose detail. " : ""}Ease off the sliders to keep them.</p>)}
+              <p className="cs-warn" role="status">{swingNote.clipped_whites ? tr("The brightest parts of this grade are pushed past white and will lose detail. ") : ""}{swingNote.crushed_blacks ? tr("The darkest parts are pushed to pure black and will lose detail. ") : ""}{tr("Ease off the sliders to keep them.")}</p>)}
 
             <div className="pd-field-actions cs-actions">
-              <button type="button" className="btn small primary" disabled={busy || !dirty} onClick={() => call("set_grade", { scope: scope.kind, key, grade: draft })}>Save grade for {where}</button>
-              <button type="button" className="btn small" disabled={busy || !dirty} onClick={() => setDraft(saved)}>Undo my changes</button>
-              <button type="button" className="btn small ghost" disabled={busy || Object.keys(saved).length === 0} onClick={() => call("clear_grade", { scope: scope.kind, key })}>Take the grade off {where}</button>
+              <button type="button" className="btn small primary" disabled={busy || !dirty} onClick={() => call("set_grade", { scope: scope.kind, key, grade: draft })}>{tr("Save grade for {where}", { where: where })}</button>
+              <button type="button" className="btn small" disabled={busy || !dirty} onClick={() => setDraft(saved)}>{tr("Undo my changes")}</button>
+              <button type="button" className="btn small ghost" disabled={busy || Object.keys(saved).length === 0} onClick={() => call("clear_grade", { scope: scope.kind, key })}>{tr("Take the grade off {where}", { where: where })}</button>
               <span className="cs-sp" />
-              <button type="button" className="btn small ghost" disabled={busy || st.history.length === 0} onClick={() => call("undo")} title={st.history.length ? `Undo: ${st.history[st.history.length - 1].what}` : "Nothing to undo"}>Undo last save</button>
+              <button type="button" className="btn small ghost" disabled={busy || st.history.length === 0} onClick={() => call("undo")} title={st.history.length ? tr("Undo: {what}", { what: st.history[st.history.length - 1].what }) : tr("Nothing to undo")}>{tr("Undo last save")}</button>
             </div>
 
-            <section className="cs-mine" aria-label="My looks">
-              <h4 className="pd-h">My looks</h4>
+            <section className="cs-mine" aria-label={tr("My looks")}>
+              <h4 className="pd-h">{tr("My looks")}</h4>
               <div className="cs-lutrow">
-                <label>Name <input type="text" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Soft evening" /></label>
-                <button type="button" className="btn small" disabled={busy || !name.trim() || Object.keys(saved).length === 0} onClick={async () => { if (await call("preset_save", { name, scope: scope.kind, key })) setName(""); }}>Save {where === "the whole film" ? "the film's" : "this"} grade as a look</button>
+                <label>{tr("Name")}{" "}<input type="text" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={tr("Soft evening")} /></label>
+                <button type="button" className="btn small" disabled={busy || !name.trim() || Object.keys(saved).length === 0} onClick={async () => { if (await call("preset_save", { name, scope: scope.kind, key })) setName(""); }}>{tr("Save")}{" "}{where === "the whole film" ? tr("the film's") : tr("this")}{" "}{tr("grade as a look")}</button>
               </div>
-              {st.presets.length === 0 ? <p className="dim">Save a grade you like and put it on any scope in one press.</p> : (
+              {st.presets.length === 0 ? <p className="dim">{tr("Save a grade you like and put it on any scope in one press.")}</p> : (
                 <ul>{st.presets.map((p) => (
                   <li key={p.name}><span>{p.name}</span>
-                    <button type="button" className="btn small" disabled={busy} aria-label={`Put ${p.name} on ${where}`} onClick={() => call("preset_apply", { name: p.name, scope: scope.kind, key })}>Put on {where}</button>
-                    <button type="button" className="btn small ghost" aria-label={`Delete the look ${p.name}`} onClick={() => call("preset_delete", { name: p.name })}>Delete</button></li>))}</ul>)}
+                    <button type="button" className="btn small" disabled={busy} aria-label={tr("Put {name} on {where}", { name: p.name, where: where })} onClick={() => call("preset_apply", { name: p.name, scope: scope.kind, key })}>{tr("Put on {where}", { where: where })}</button>
+                    <button type="button" className="btn small ghost" aria-label={tr("Delete the look {name}", { name: p.name })} onClick={() => call("preset_delete", { name: p.name })}>{tr("Delete")}</button></li>))}</ul>)}
             </section>
           </div>
         </div>)}

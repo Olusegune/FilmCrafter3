@@ -3,6 +3,7 @@
  * deterministic schematic preview; it is not a measurement of any generated picture. Measurement conventions are in docs/design/proportions.md.
  */
 
+import { t as tr } from "../i18n";
 import { applyTrait, readTraits, statedControls, traitKey, traitsOf, traitWords, type Level, type Trait } from './shapePresets'
 
 /**
@@ -40,23 +41,23 @@ export interface ControlSpec {
 }
 
 export const controlSpecs: ControlSpec[] = [
-  { id: 'heightInHeads', label: 'Total height', group: 'body', unit: 'heads', shown: 'head units', min: 1.5, max: 16, default: 7.5, step: 0.1, measure: 'Whole height measured in head units: total height divided by the height of one head (chin to crown). A smaller number means a larger head for the same body.', main: true, stylizedTarget: 5 },
-  { id: 'torsoLength', label: 'Torso length', group: 'body', unit: 'heads', min: 0.8, max: 8, default: 3, step: 0.1, measure: 'Shoulder line to crotch, in head heights.', main: false, stylizedTarget: 1.85 },
-  { id: 'legLength', label: 'Leg length', group: 'body', unit: 'heads', min: 0.5, max: 10, default: 3.2, step: 0.1, measure: 'Crotch to floor, in head heights.', main: true, stylizedTarget: 2 },
-  { id: 'legBalance', label: 'Upper / lower leg balance', group: 'limbs', unit: 'percent', min: 20, max: 80, default: 50, step: 1, measure: 'Thigh length as a share of the whole leg (hip to ankle). 50 is an even split.', main: false },
-  { id: 'armLength', label: 'Arm length', group: 'limbs', unit: 'heads', min: 0.8, max: 9, default: 3, step: 0.1, measure: 'Shoulder joint to fingertip, in head heights.', main: true, stylizedTarget: 2.2 },
-  { id: 'armBalance', label: 'Upper / lower arm balance', group: 'limbs', unit: 'percent', min: 20, max: 80, default: 52, step: 1, measure: 'Upper arm as a share of shoulder-to-wrist length.', main: false },
-  { id: 'handSize', label: 'Hand size', group: 'limbs', unit: 'head heights', min: 0.2, max: 3, default: 0.75, step: 0.05, measure: 'Wrist to middle fingertip, as a fraction of head height.', main: false, stylizedTarget: 0.95 },
-  { id: 'footSize', label: 'Foot size', group: 'limbs', unit: 'head heights', min: 0.2, max: 3, default: 1, step: 0.05, measure: 'Heel to toe, as a fraction of head height.', main: false, stylizedTarget: 1.2 },
-  { id: 'shoulderWidth', label: 'Shoulder width', group: 'body', unit: 'head widths', min: 0.6, max: 8, default: 2.6, step: 0.1, measure: 'Shoulder to shoulder, in head widths (face width at the cheekbones).', main: true },
-  { id: 'hipWidth', label: 'Hip width', group: 'body', unit: 'head widths', min: 0.6, max: 8, default: 2, step: 0.1, measure: 'Widest point of the hips, in head widths.', main: false },
-  { id: 'neckLength', label: 'Neck length', group: 'body', unit: 'heads', min: 0, max: 2.5, default: 0.3, step: 0.05, measure: 'Chin to shoulder line, in head heights.', main: false, stylizedTarget: 0.15 },
-  { id: 'eyeSize', label: 'Eye size', group: 'face', unit: 'face widths', min: 0.05, max: 0.6, default: 0.2, step: 0.01, measure: 'Width of one eye as a fraction of face width.', main: true, stylizedTarget: 0.3 },
-  { id: 'eyeSpacing', label: 'Eye spacing', group: 'face', unit: 'eye widths', min: 0.2, max: 4, default: 1, step: 0.05, measure: 'Gap between the inner corners of the eyes, in eye widths.', main: false },
-  { id: 'noseLength', label: 'Nose length', group: 'face', unit: 'head heights', min: 0.05, max: 0.8, default: 0.25, step: 0.01, measure: 'Brow line to base of the nose, as a fraction of head height.', main: false },
-  { id: 'jawChin', label: 'Jaw and chin', group: 'face', unit: 'ratio', min: 0.3, max: 1.4, default: 0.75, step: 0.01, measure: 'Jaw width at the mouth line divided by face width at the cheekbones. Lower is a narrower, more pointed chin.', main: false, stylizedTarget: 0.62 },
-  { id: 'facialElongation', label: 'Facial elongation', group: 'face', unit: 'ratio', min: 0.6, max: 3, default: 1.35, step: 0.01, measure: 'Face height (crown to chin) divided by face width. Higher is a longer face.', main: false, stylizedTarget: 1.2 },
-  { id: 'shapeLanguage', label: 'Rounded to angular', group: 'shape', unit: 'score', min: -100, max: 100, default: 0, step: 5, measure: 'A style score for the shapes of the body and face: -100 fully rounded, 0 neutral, 100 fully angular.', main: true },
+  { id: 'heightInHeads', label: tr("Total height"), group: 'body', unit: 'heads', shown: 'head units', min: 1.5, max: 16, default: 7.5, step: 0.1, measure: 'Whole height measured in head units: total height divided by the height of one head (chin to crown). A smaller number means a larger head for the same body.', main: true, stylizedTarget: 5 },
+  { id: 'torsoLength', label: tr("Torso length"), group: 'body', unit: 'heads', min: 0.8, max: 8, default: 3, step: 0.1, measure: 'Shoulder line to crotch, in head heights.', main: false, stylizedTarget: 1.85 },
+  { id: 'legLength', label: tr("Leg length"), group: 'body', unit: 'heads', min: 0.5, max: 10, default: 3.2, step: 0.1, measure: 'Crotch to floor, in head heights.', main: true, stylizedTarget: 2 },
+  { id: 'legBalance', label: tr("Upper / lower leg balance"), group: 'limbs', unit: 'percent', min: 20, max: 80, default: 50, step: 1, measure: 'Thigh length as a share of the whole leg (hip to ankle). 50 is an even split.', main: false },
+  { id: 'armLength', label: tr("Arm length"), group: 'limbs', unit: 'heads', min: 0.8, max: 9, default: 3, step: 0.1, measure: 'Shoulder joint to fingertip, in head heights.', main: true, stylizedTarget: 2.2 },
+  { id: 'armBalance', label: tr("Upper / lower arm balance"), group: 'limbs', unit: 'percent', min: 20, max: 80, default: 52, step: 1, measure: 'Upper arm as a share of shoulder-to-wrist length.', main: false },
+  { id: 'handSize', label: tr("Hand size"), group: 'limbs', unit: 'head heights', min: 0.2, max: 3, default: 0.75, step: 0.05, measure: 'Wrist to middle fingertip, as a fraction of head height.', main: false, stylizedTarget: 0.95 },
+  { id: 'footSize', label: tr("Foot size"), group: 'limbs', unit: 'head heights', min: 0.2, max: 3, default: 1, step: 0.05, measure: 'Heel to toe, as a fraction of head height.', main: false, stylizedTarget: 1.2 },
+  { id: 'shoulderWidth', label: tr("Shoulder width"), group: 'body', unit: 'head widths', min: 0.6, max: 8, default: 2.6, step: 0.1, measure: 'Shoulder to shoulder, in head widths (face width at the cheekbones).', main: true },
+  { id: 'hipWidth', label: tr("Hip width"), group: 'body', unit: 'head widths', min: 0.6, max: 8, default: 2, step: 0.1, measure: 'Widest point of the hips, in head widths.', main: false },
+  { id: 'neckLength', label: tr("Neck length"), group: 'body', unit: 'heads', min: 0, max: 2.5, default: 0.3, step: 0.05, measure: 'Chin to shoulder line, in head heights.', main: false, stylizedTarget: 0.15 },
+  { id: 'eyeSize', label: tr("Eye size"), group: 'face', unit: 'face widths', min: 0.05, max: 0.6, default: 0.2, step: 0.01, measure: 'Width of one eye as a fraction of face width.', main: true, stylizedTarget: 0.3 },
+  { id: 'eyeSpacing', label: tr("Eye spacing"), group: 'face', unit: 'eye widths', min: 0.2, max: 4, default: 1, step: 0.05, measure: 'Gap between the inner corners of the eyes, in eye widths.', main: false },
+  { id: 'noseLength', label: tr("Nose length"), group: 'face', unit: 'head heights', min: 0.05, max: 0.8, default: 0.25, step: 0.01, measure: 'Brow line to base of the nose, as a fraction of head height.', main: false },
+  { id: 'jawChin', label: tr("Jaw and chin"), group: 'face', unit: 'ratio', min: 0.3, max: 1.4, default: 0.75, step: 0.01, measure: 'Jaw width at the mouth line divided by face width at the cheekbones. Lower is a narrower, more pointed chin.', main: false, stylizedTarget: 0.62 },
+  { id: 'facialElongation', label: tr("Facial elongation"), group: 'face', unit: 'ratio', min: 0.6, max: 3, default: 1.35, step: 0.01, measure: 'Face height (crown to chin) divided by face width. Higher is a longer face.', main: false, stylizedTarget: 1.2 },
+  { id: 'shapeLanguage', label: tr("Rounded to angular"), group: 'shape', unit: 'score', min: -100, max: 100, default: 0, step: 5, measure: 'A style score for the shapes of the body and face: -100 fully rounded, 0 neutral, 100 fully angular.', main: true },
 ]
 
 export const specFor = (id: ControlId): ControlSpec => controlSpecs.find((c) => c.id === id) as ControlSpec
@@ -68,14 +69,14 @@ export interface PresetSpec { id: PresetId; label: string; stylization: number; 
 
 /** Starting points, not rules. Each lists only what differs from Natural. */
 export const presets: PresetSpec[] = [
-  { id: 'natural', label: 'Natural', stylization: 0, values: {}, note: 'Typical adult human proportions, about 7.5 heads tall.' },
-  { id: 'elongated', label: 'Elongated', stylization: 20, values: { heightInHeads: 8.7, legLength: 4.3, neckLength: 0.4, armLength: 3.5, facialElongation: 1.5, shoulderWidth: 2.3, hipWidth: 1.8 }, note: 'Tall and slender, a fashion-illustration figure.' },
-  { id: 'compact', label: 'Compact', stylization: 25, values: { heightInHeads: 6.25, torsoLength: 2.6, legLength: 2.5, armLength: 2.6, neckLength: 0.15, shoulderWidth: 2.8, hipWidth: 2.2 }, note: 'Short and sturdy.' },
-  { id: 'large-headed', label: 'Large-headed', stylization: 60, values: { heightInHeads: 4.9, torsoLength: 1.9, legLength: 1.9, armLength: 2.2, neckLength: 0.1, eyeSize: 0.28, handSize: 0.9, footSize: 1.15 }, note: 'A big head on a small body, common in cartoons and chibi-like designs.' },
-  { id: 'long-limbed', label: 'Long-limbed', stylization: 30, values: { heightInHeads: 8.5, legLength: 4.1, armLength: 3.8, handSize: 0.9, footSize: 1.2, neckLength: 0.4 }, note: 'Normal head and torso with extended arms and legs.' },
-  { id: 'angular', label: 'Angular', stylization: 40, values: { shapeLanguage: 75, jawChin: 0.6, facialElongation: 1.5, shoulderWidth: 3, hipWidth: 1.7 }, note: 'Sharp planes, strong shoulders, a pointed chin.' },
-  { id: 'rounded', label: 'Rounded', stylization: 40, values: { shapeLanguage: -75, jawChin: 0.9, facialElongation: 1.15, shoulderWidth: 2.4, hipWidth: 2.4, eyeSize: 0.24 }, note: 'Soft curves, a round face, full hips.' },
-  { id: 'custom', label: 'Custom', stylization: 0, values: {}, note: 'Starts from Natural; set every control yourself.' },
+  { id: 'natural', label: tr("Natural"), stylization: 0, values: {}, note: tr("Typical adult human proportions, about 7.5 heads tall.") },
+  { id: 'elongated', label: tr("Elongated"), stylization: 20, values: { heightInHeads: 8.7, legLength: 4.3, neckLength: 0.4, armLength: 3.5, facialElongation: 1.5, shoulderWidth: 2.3, hipWidth: 1.8 }, note: tr("Tall and slender, a fashion-illustration figure.") },
+  { id: 'compact', label: tr("Compact"), stylization: 25, values: { heightInHeads: 6.25, torsoLength: 2.6, legLength: 2.5, armLength: 2.6, neckLength: 0.15, shoulderWidth: 2.8, hipWidth: 2.2 }, note: tr("Short and sturdy.") },
+  { id: 'large-headed', label: 'Large-headed', stylization: 60, values: { heightInHeads: 4.9, torsoLength: 1.9, legLength: 1.9, armLength: 2.2, neckLength: 0.1, eyeSize: 0.28, handSize: 0.9, footSize: 1.15 }, note: tr("A big head on a small body, common in cartoons and chibi-like designs.") },
+  { id: 'long-limbed', label: 'Long-limbed', stylization: 30, values: { heightInHeads: 8.5, legLength: 4.1, armLength: 3.8, handSize: 0.9, footSize: 1.2, neckLength: 0.4 }, note: tr("Normal head and torso with extended arms and legs.") },
+  { id: 'angular', label: tr("Angular"), stylization: 40, values: { shapeLanguage: 75, jawChin: 0.6, facialElongation: 1.5, shoulderWidth: 3, hipWidth: 1.7 }, note: tr("Sharp planes, strong shoulders, a pointed chin.") },
+  { id: 'rounded', label: tr("Rounded"), stylization: 40, values: { shapeLanguage: -75, jawChin: 0.9, facialElongation: 1.15, shoulderWidth: 2.4, hipWidth: 2.4, eyeSize: 0.24 }, note: tr("Soft curves, a round face, full hips.") },
+  { id: 'custom', label: tr("Custom"), stylization: 0, values: {}, note: tr("Starts from Natural; set every control yourself.") },
 ]
 
 export const presetFor = (id: PresetId): PresetSpec => presets.find((p) => p.id === id) as PresetSpec

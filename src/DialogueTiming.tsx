@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { api, type SoundPlan } from "./api";
 import { barStyle, scaleOf } from "./timingWords";
@@ -29,25 +30,25 @@ export function DialogueTiming({ dir, shots, onGo }: { dir: string; shots: Row[]
     if (run.current === mine) setPlaying(null);
   };
   const withVoices = shots.filter((s) => s.timing.segments.length);
-  if (!withVoices.length) return <p className="why">No shot has a voice or a line to place yet.</p>;
+  if (!withVoices.length) return <p className="why">{t("No shot has a voice or a line to place yet.")}</p>;
   const scale = scaleOf(withVoices.map((s) => ({ lead: s.timing.lead, seconds: s.seconds, tail: s.timing.tail, end: s.timing.end })));
   return (
-    <ul className="dt-list" aria-label="When each voice falls in each shot">
+    <ul className="dt-list" aria-label={t("When each voice falls in each shot")}>
       {withVoices.map((s) => {
         const names = [...new Set(s.timing.segments.map((x) => x.speaker))];
         return (
           <li key={s.shot} className={`dt-item ${s.timing.over > 0.05 ? "over" : ""}`}>
-            <div className="dt-head"><b>{s.shot}</b> <span className="dim">{s.title} · {s.seconds.toFixed(1)} s{s.timing.lead ? ` · starts ${s.timing.lead} s early` : ""}{s.timing.tail ? ` · runs ${s.timing.tail} s on` : ""}</span>
+            <div className="dt-head"><b>{s.shot}</b> <span className="dim">{s.title} · {s.seconds.toFixed(1)} s{s.timing.lead ? t(" · starts {lead} s early", { lead: s.timing.lead }) : ""}{s.timing.tail ? t(" · runs {tail} s on", { tail: s.timing.tail }) : ""}</span>
               <span style={{ flex: 1 }} />
-              {s.timing.segments.some((x) => x.file) && <button className="link" onClick={() => (playing === s.shot ? stop() : void play(s))}>{playing === s.shot ? "Stop" : "Play the voices"}</button>}
-              <button className="link" onClick={() => onGo(s.shot)}>Go to {s.shot}</button></div>
+              {s.timing.segments.some((x) => x.file) && <button className="link" onClick={() => (playing === s.shot ? stop() : void play(s))}>{playing === s.shot ? t("Stop") : t("Play the voices")}</button>}
+              <button className="link" onClick={() => onGo(s.shot)}>{t("Go to {shot}", { shot: s.shot })}</button></div>
             <div className="dt-strip" role="img" aria-label={`${s.shot}: ${s.timing.segments.map((x) => `${x.speaker} from ${x.start.toFixed(1)} to ${(x.start + x.seconds).toFixed(1)} s${x.estimated ? " (estimated)" : ""}`).join("; ")}${s.timing.over > 0.05 ? `. The voices run ${s.timing.over} s past the end.` : ""}`}>
               <span className="dt-pic" style={barStyle(scale, 0, s.seconds)} />
               {s.timing.tail > 0 && <span className="dt-tail" style={barStyle(scale, s.seconds, s.timing.tail)} />}
               {s.timing.segments.map((x, i) => (
                 <span key={i} className={`dt-seg ${x.estimated ? "est" : ""}`} style={{ ...barStyle(scale, x.start, x.seconds), ["--vc" as string]: SWATCH[names.indexOf(x.speaker) % SWATCH.length] }} title={`${x.speaker}: ${x.seconds.toFixed(1)} s${x.estimated ? ", estimated from the words" : ""}`}>{x.speaker}</span>))}
             </div>
-            {s.timing.over > 0.05 && <p className="why dt-warn">The voices run {s.timing.over.toFixed(1)} s past the end of the shot{s.timing.tail ? " and its tail" : ""}: they are cut there.</p>}
+            {s.timing.over > 0.05 && <p className="why dt-warn">{t("The voices run")}{" "}{s.timing.over.toFixed(1)}{" "}{t("s past the end of the shot")}{s.timing.tail ? t(" and its tail") : ""}{t(": they are cut there.")}</p>}
           </li>);
       })}
     </ul>

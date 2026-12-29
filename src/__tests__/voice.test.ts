@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { encodeWav, lineFor, nextUnvoiced, peaksOf, personAt, trimSilence } from "../voiceLogic";
 import type { VoiceShot } from "../api";
+import { plain } from "./unwrapped";
 
 describe("the waveform outline of a recording", () => {
   it("takes the loudest sample of each slice and scales the loudest slice to 1", () => {
@@ -15,8 +16,8 @@ describe("the waveform outline of a recording", () => {
     expect(peaksOf(new Float32Array(10), 96)).toHaveLength(96);
   });
   it("is drawn beside each recording's player, and the shell may read the user's own files to draw it", () => {
-    expect(readFileSync("src/VoiceoverPanel.tsx", "utf8")).toContain("<Waveform src=");
-    const csp = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).app.security.csp["connect-src"] as string;
+    expect(plain(readFileSync("src/VoiceoverPanel.tsx", "utf8"))).toContain("<Waveform src=");
+    const csp = JSON.parse(plain(readFileSync("src-tauri/tauri.conf.json", "utf8"))).app.security.csp["connect-src"] as string;
     expect(csp).toContain("asset:");
     expect(csp).not.toContain("*");
   });
@@ -73,19 +74,19 @@ describe("recording in the app", () => {
     expect(personAt(chips, { x: 50, y: 22 })).toBeNull();      // between the two: the whole shot, so the match table decides
   });
   it("is reachable from a card, the Voiceover rows and its missing-voices button; the shell saves only a WAV", () => {
-    expect(readFileSync("src/VoiceChip.tsx", "utf8")).toContain("data-voice-person");
-    expect(readFileSync("src/VoiceChip.tsx", "utf8")).toContain("<VoiceRecorder");
-    const panel = readFileSync("src/VoiceoverPanel.tsx", "utf8");
+    expect(plain(readFileSync("src/VoiceChip.tsx", "utf8"))).toContain("data-voice-person");
+    expect(plain(readFileSync("src/VoiceChip.tsx", "utf8"))).toContain("<VoiceRecorder");
+    const panel = plain(readFileSync("src/VoiceoverPanel.tsx", "utf8"));
     expect(panel).toContain("Record the missing voices");
     expect(panel).toContain("<VoiceRecorder");
-    const rust = readFileSync("src-tauri/src/lib.rs", "utf8");
+    const rust = plain(readFileSync("src-tauri/src/lib.rs", "utf8"));
     expect(rust).toMatch(/fn save_voice_take/);
     expect(rust).toContain("wav_ok(bytes)");
     expect(rust).toContain("MAX_TAKE_BYTES");
     expect(rust).toMatch(/invoke_handler[\s\S]*save_voice_take/);
   });
   it("tells you what to do when the microphone is blocked or missing", () => {
-    const src = readFileSync("src/VoiceRecorder.tsx", "utf8");
+    const src = plain(readFileSync("src/VoiceRecorder.tsx", "utf8"));
     expect(src).toContain("NotAllowedError");
     expect(src).toContain("Privacy & security");
     expect(src).toContain("NotFoundError");
@@ -103,7 +104,7 @@ describe("custom voices with ElevenLabs", () => {
     expect(priceWords({ characters: 1, credits: 1 })).toContain("1 character,");
   });
   it("asks for a yes before speaking, hears options only after asking, needs consent to clone, and is reachable from the Voiceover screen, cards and the shell", () => {
-    const src = readFileSync("src/CastVoices.tsx", "utf8");
+    const src = plain(readFileSync("src/CastVoices.tsx", "utf8"));
     expect(src.indexOf("await ask(")).toBeGreaterThan(-1);
     expect(src.indexOf("await ask(")).toBeLessThan(src.indexOf('castVoice("speak"'));          // the yes is asked before the first spoken line is sent
     expect(src).toContain("confirmed: true");
@@ -111,15 +112,15 @@ describe("custom voices with ElevenLabs", () => {
     expect(src).toContain('!consent && "tick the box that says the voice may be cloned"');       // no consent: the reason is shown
     expect(src).toContain("disabled={busy || missing.length > 0}");                                  // and the button stays off until nothing is missing
     expect(src).toContain("consent,");
-    expect(readFileSync("src/VoiceoverPanel.tsx", "utf8")).toContain("<CastVoices");
-    expect(readFileSync("src/VoiceChip.tsx", "utf8")).toContain("speakLine(");
-    const rust = readFileSync("src-tauri/src/lib.rs", "utf8");
+    expect(plain(readFileSync("src/VoiceoverPanel.tsx", "utf8"))).toContain("<CastVoices");
+    expect(plain(readFileSync("src/VoiceChip.tsx", "utf8"))).toContain("speakLine(");
+    const rust = plain(readFileSync("src-tauri/src/lib.rs", "utf8"));
     expect(rust).toMatch(/fn film_cast_voice/);
     expect(rust).toMatch(/invoke_handler[\s\S]*film_cast_voice/);
     expect(rust).toContain('("ELEVENLABS_KEY"');
   });
   it("shows a spoken line as spoken by ElevenLabs, so it is not mistaken for your own voice", () => {
-    expect(readFileSync("src/VoiceoverPanel.tsx", "utf8")).toContain("spoken by ElevenLabs");
+    expect(plain(readFileSync("src/VoiceoverPanel.tsx", "utf8"))).toContain("spoken by ElevenLabs");
   });
 });
 
@@ -143,19 +144,19 @@ describe("voices on the timeline and the line studio", () => {
     expect(offsetIn(sh[2], "ethan")).toBe(0);
   });
   it("puts a lane for each speaker under the shots (not in the compact timeline), and a clip is itself one person's drop target", () => {
-    const studio = readFileSync("src/Studio.tsx", "utf8");
+    const studio = plain(readFileSync("src/Studio.tsx", "utf8"));
     expect(studio).toContain("<VoiceLanes");
     expect(studio).toMatch(/const voiceN = !edit \|\| compact \|\| !voiceFilm \? 0/);          // the lanes belong to Edit, not to the calm Film strip
     expect(studio).toContain("height: Math.max(st.total, 0)");                                   // the timeline's inner height counts the voice and sound lanes (laneStack, proved in studiolayout.test.ts)
-    const lanes = readFileSync("src/VoiceLanes.tsx", "utf8");
+    const lanes = plain(readFileSync("src/VoiceLanes.tsx", "utf8"));
     expect(lanes).toContain("data-shot-id={s.id} data-voice-person={p.name}");
-    expect(readFileSync("src/voiceHooks.ts", "utf8")).toContain('card.matches("[data-voice-person]")');
+    expect(plain(readFileSync("src/voiceHooks.ts", "utf8"))).toContain('card.matches("[data-voice-person]")');
   });
   it("offers [tags] only for the models that read them, matching the engine's list, and never edits the shot's dialogue", () => {
-    const studio = readFileSync("src/LineStudio.tsx", "utf8");
+    const studio = plain(readFileSync("src/LineStudio.tsx", "utf8"));
     expect(studio).not.toMatch(/const TAGGED/);                                                        // one list only: the engine's
     expect(studio).toContain("?.tagged");
-    const engine = readFileSync("analysis/filmcrafter_engine/cast_voice.py", "utf8");
+    const engine = plain(readFileSync("analysis/filmcrafter_engine/cast_voice.py", "utf8"));
     const py = /TAGGED = \{([^}]+)\}/.exec(engine)![1].match(/"(\w+)"/g)!.map((x) => x.replace(/"/g, "")).sort();
     expect(py).toContain("eleven_v4");
     expect(studio).toContain("The film's written dialogue is not changed");
@@ -163,26 +164,26 @@ describe("voices on the timeline and the line studio", () => {
     expect(studio).toContain("switching between them is free");
   });
   it("can be opened from the timeline, a shot card and the Voiceover rows, and the shell lets takes through", () => {
-    for (const f of ["src/VoiceLanes.tsx", "src/VoiceChip.tsx", "src/VoiceoverPanel.tsx"]) expect(readFileSync(f, "utf8")).toContain("<LineStudio");
-    const rust = readFileSync("src-tauri/src/lib.rs", "utf8");
+    for (const f of ["src/VoiceLanes.tsx", "src/VoiceChip.tsx", "src/VoiceoverPanel.tsx"]) expect(plain(readFileSync(f, "utf8"))).toContain("<LineStudio");
+    const rust = plain(readFileSync("src-tauri/src/lib.rs", "utf8"));
     expect(rust).toMatch(/ACTIONS: \[&str; \d+\] = \["status", "library", "set", "clear", "design", "design_save", "clone", "estimate", "speak", "preview", "takes", "use_take", "sample", "ledger", "ledger_resolve", "set_limit"]/);
   });
 });
 
 describe("library voice samples play", () => {
   it("are fetched into the film first and played locally (the app's policy only plays local audio), never from a remote link", () => {
-    const src = readFileSync("src/CastVoices.tsx", "utf8");
+    const src = plain(readFileSync("src/CastVoices.tsx", "utf8"));
     expect(src).toContain("function SamplePlayer");
     expect(src).toContain('castVoice<{ file: string }>("sample"');
     expect(src).not.toMatch(/<audio[^>]*src=\{v\.preview_url\}/);
-    const csp = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).app.security.csp["media-src"] as string;
+    const csp = JSON.parse(plain(readFileSync("src-tauri/tauri.conf.json", "utf8"))).app.security.csp["media-src"] as string;
     expect(csp).not.toMatch(/https?:\/\/(?!asset\.localhost)/);       // no remote audio was let in to fix it
   });
 });
 
 describe("a calm Film strip, and the voices in the Video tab", () => {
   it("the Film strip is the default: no resize handle, no layer or voice lanes, cards at one fixed height; Edit keeps the full timeline", async () => {
-    const studio = readFileSync("src/Studio.tsx", "utf8");
+    const studio = plain(readFileSync("src/Studio.tsx", "utf8"));
     expect(studio).toContain('className="tl-mode"');
     expect(studio).toContain("{edit && <div className=\"tl-resize\"");
     expect(studio).toContain('const layersOn = edit && on.has("layers");');
@@ -208,14 +209,14 @@ describe("a calm Film strip, and the voices in the Video tab", () => {
     expect(readLayout("film-c", store).edit).toBeUndefined();            // damaged storage is ignored
   });
   it("puts the voices at the top of the Video tab, opens the only speaker straight away, and the Shot tab points to it", () => {
-    const studio = readFileSync("src/Studio.tsx", "utf8");
+    const studio = plain(readFileSync("src/Studio.tsx", "utf8"));
     expect(studio.indexOf("<ShotVoice")).toBeLessThan(studio.indexOf("<RenderPanel dir={project.dir}"));
     expect(studio).toContain("<VoicePointer");
-    const sv = readFileSync("src/ShotVoice.tsx", "utf8");
+    const sv = plain(readFileSync("src/ShotVoice.tsx", "utf8"));
     expect(sv).toContain("const only = people.length === 1");
     expect(sv).toContain("<LineEditor");
     expect(sv).toContain("data-shot-id={shotId} data-voice-person={p.name}");           // a name in the panel is a drop target too
-    expect(readFileSync("src/LineStudio.tsx", "utf8")).toContain("export function LineEditor");
+    expect(plain(readFileSync("src/LineStudio.tsx", "utf8"))).toContain("export function LineEditor");
   });
   it("says how the voices stand, in words", async () => {
     const { voiceSummary } = await import("../ShotVoice");
@@ -235,26 +236,26 @@ describe("Edit mode, tidied", () => {
     expect(css).toMatch(/\.lane-empty \{[^}]*height: 22px;[^}]*white-space: nowrap;/);
     expect(css).toMatch(/\.tr-handle:not\(\.set\) \{ opacity: 0\.38; \}/);
     expect(css).toContain('.vl-clip.gap.narrow::before { content: "+"');
-    expect(readFileSync("src/VoiceLanes.tsx", "utf8")).toContain('${w <= 56 ? "narrow" : ""}');
-    expect(readFileSync("src/LayerLanes.tsx", "utf8")).not.toContain("It shows as a bar you can drag. {addButton}");       // the long sentence is a tooltip now
+    expect(plain(readFileSync("src/VoiceLanes.tsx", "utf8"))).toContain('${w <= 56 ? "narrow" : ""}');
+    expect(plain(readFileSync("src/LayerLanes.tsx", "utf8"))).not.toContain("It shows as a bar you can drag. {addButton}");       // the long sentence is a tooltip now
   });
 });
 
 describe("the Voices band: nobody is out of reach", () => {
   it("is a header and a fixed-height area that scrolls on its own (the timeline's own vertical scrolling had been switched off by an older stylesheet), with Show all, a fade, and names pinned in view", () => {
-    const studio = readFileSync("src/Studio.tsx", "utf8");
+    const studio = plain(readFileSync("src/Studio.tsx", "utf8"));
     expect(studio).toContain("VOICE_ROWS_MAX");
     expect(studio).toMatch(/const voiceH = voiceN \? VHEAD_H \+ voiceRows \* VLANE_H \+ 10 : 0/);
     expect(studio).toMatch(/closest\?\.\("\.vl-scroll"\)/);
-    const lanes = readFileSync("src/VoiceLanes.tsx", "utf8");
+    const lanes = plain(readFileSync("src/VoiceLanes.tsx", "utf8"));
     expect(lanes).toContain("style={{ maxHeight: rows * VLANE_H }}");
-    expect(lanes).toContain("Show all ${people.length}");
+    expect(lanes).toContain("Show all {");
     expect(lanes).toContain("const pin = view[0] + 8");
     const css = readFileSync("src/film.css", "utf8");
     expect(css).toContain(".timeline .tl-scroll { overflow-y: auto; }");
     expect(css).toMatch(/\.vl-scroll \{[^}]*overflow-y: auto;/);
     expect(css).toContain(".vl-scroll.more { -webkit-mask-image");
-    expect(readFileSync("src/LayerLanes.tsx", "utf8")).not.toContain("{placed.length > 0 && addButton}");       // no pill on top of the layer bars
+    expect(plain(readFileSync("src/LayerLanes.tsx", "utf8"))).not.toContain("{placed.length > 0 && addButton}");       // no pill on top of the layer bars
   });
   it("remembers whether the band shows everyone, for each film, and ignores damaged storage", async () => {
     const { readLayout, writeLayout } = await import("../timelineView");

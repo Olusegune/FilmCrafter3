@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type RecommendStatus, type RegistryRefresh, type RegistryStatus } from "./api";
 
@@ -18,11 +19,11 @@ export function ModelsRow() {
   const refresh = async () => { setBusy(true); setErr(""); try { setRes(await api.registry<RegistryRefresh>("refresh")); load(); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); } };
   return (
     <div className="field upd">
-      <label style={{ display: "flex", justifyContent: "space-between" }}><span>AI models <span className="opt">which models each provider offers, kept apart from the app</span></span></label>
-      <div className="upd-row"><button className="btn" onClick={() => void refresh()} disabled={busy}>{busy ? "Reading the lists…" : "Refresh the model lists"}</button>
-        <span className="dim">{st ? `${st.models} models known` : ""}</span></div>
-      {st && <ul className="mr-list">{Object.entries(st.providers).map(([p, v]) => <li key={p}><b>{NAMES[p] ?? p}</b> <span className="dim">last read {when(v.refreshed)}{v.stale ? " · worth refreshing" : ""}</span>
-        {v.last_error && <span className="error-text"> could not be read last time: {v.last_error}</span>}</li>)}</ul>}
+      <label style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("AI models")}{" "}<span className="opt">{tr("which models each provider offers, kept apart from the app")}</span></span></label>
+      <div className="upd-row"><button className="btn" onClick={() => void refresh()} disabled={busy}>{busy ? tr("Reading the lists…") : tr("Refresh the model lists")}</button>
+        <span className="dim">{st ? tr("{models} models known", { models: st.models }) : ""}</span></div>
+      {st && <ul className="mr-list">{Object.entries(st.providers).map(([p, v]) => <li key={p}><b>{NAMES[p] ?? p}</b> <span className="dim">{tr("last read")}{" "}{when(v.refreshed)}{v.stale ? tr(" · worth refreshing") : ""}</span>
+        {v.last_error && <span className="error-text">{tr(" could not be read last time: {last_error}", { last_error: v.last_error })}</span>}</li>)}</ul>}
       {res && <p className="dim">{Object.entries(res.results).map(([p, r]) => `${NAMES[p] ?? p}: ${r.ok ? `${r.models} models` : `not changed (${r.error})`}`).join(" · ")}. {res.kept}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
     </div>
@@ -45,17 +46,17 @@ export function RecommendedRow() {
   const date = (s: string | null) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
   return (
     <div className="field upd">
-      <label style={{ display: "flex", justifyContent: "space-between" }}><span>Recommended models <span className="opt">which models Auto uses, updated without a new version</span></span></label>
+      <label style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Recommended models")}{" "}<span className="opt">{tr("which models Auto uses, updated without a new version")}</span></span></label>
       <div className="upd-row">
-        <button className="btn" onClick={() => void run("check")} disabled={busy || !st?.follow}>{busy ? "Checking…" : "Check now"}</button>
-        <label className="ov-check upd-auto" title="Reads one public file once a day. Nothing about you is sent. A film that already has pictures or videos asks before it changes model.">
-          <input type="checkbox" checked={!!st?.follow} disabled={busy || !st} onChange={(e) => void run(e.target.checked ? "follow" : "unfollow")} /> Follow the recommendations</label>
+        <button className="btn" onClick={() => void run("check")} disabled={busy || !st?.follow}>{busy ? tr("Checking…") : tr("Check now")}</button>
+        <label className="ov-check upd-auto" title={tr("Reads one public file once a day. Nothing about you is sent. A film that already has pictures or videos asks before it changes model.")}>
+          <input type="checkbox" checked={!!st?.follow} disabled={busy || !st} onChange={(e) => void run(e.target.checked ? "follow" : "unfollow")} />{" "}{tr("Follow the recommendations")}</label>
       </div>
       {st && <p className="dim">{st.source === "published" && st.follow
-        ? `Using recommendation list ${st.sequence}, published ${date(st.published)}.${st.notes ? ` ${st.notes}` : ""}`
-        : "Using the models built into this version."}{st.checked ? ` Last checked ${when(st.checked)}.` : ""}</p>}
-      {st?.error && st.follow && <p className="error-text">The last check changed nothing: {st.error}.</p>}
-      {st?.unpublished && st.follow && <p className="dim">No recommendations have been published yet, so Auto uses the models built into this version.</p>}
+        ? tr("Using recommendation list {sequence}, published {n}.{n2}", { sequence: st.sequence, n: date(st.published), n2: st.notes ? ` ${st.notes}` : "" })
+        : tr("Using the models built into this version.")}{st.checked ? tr(" Last checked {n}.", { n: when(st.checked) }) : ""}</p>}
+      {st?.error && st.follow && <p className="error-text">{tr("The last check changed nothing: {error}.", { error: st.error })}</p>}
+      {st?.unpublished && st.follow && <p className="dim">{tr("No recommendations have been published yet, so Auto uses the models built into this version.")}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
     </div>
   );

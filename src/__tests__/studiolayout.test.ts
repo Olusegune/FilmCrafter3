@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { plain } from "./unwrapped";
 import {
   ALL_LANES, DENSITIES, MAX_SAVED, WORKSPACES, activeWorkspace, cleanLanes, deleteLayout, densityOf, idlePreview, laneStack, neighbours, readLanes, readSaved, saveLayout,
   shotTrail, timelineMode, toggleLane, writeLanes, type IdleMedia,
@@ -118,7 +119,7 @@ describe("the picture while nothing plays", () => {
 });
 
 describe("the Studio uses them", () => {
-  const src = readFileSync("src/Studio.tsx", "utf8");
+  const src = plain(readFileSync("src/Studio.tsx", "utf8"));
   it("puts the workspace menu where Agent Studio was, and keeps Agent Studio in it and in the palette", () => {
     expect(src).toContain("<WorkspaceMenu active={activeWorkspace(layoutNow)}");
     expect(src).toContain('{ id: "agent-studio", label: "Agent Studio"');

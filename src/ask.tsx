@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { createRoot } from "react-dom/client";
 import { useEffect, useRef } from "react";
 import * as I from "./icons";
@@ -33,7 +34,7 @@ export function Dialog({ message, ok, danger, done }: { message: string; ok: str
           {rest.map((p, i) => <p key={i}>{p.split("\n").map((l, k) => <span key={k}>{l}<br /></span>)}</p>)}
         </div>
         <div className="ask-actions">
-          <button ref={cancelRef} className="btn ghost" onClick={() => done(false)}>Cancel</button>
+          <button ref={cancelRef} className="btn ghost" onClick={() => done(false)}>{t("Cancel")}</button>
           <button className={`btn ${danger ? "danger" : "primary"}`} onClick={() => done(true)}>{ok}</button>
         </div>
       </div>
@@ -46,7 +47,7 @@ export function defaults(message: string): { ok: string; danger: boolean } {
   const m = message.trim();
   const verb = [[/^Remove\b/i, "Remove"], [/^Clear\b/i, "Clear"], [/^Replace\b/i, "Replace"], [/^Use this file as the script/i, "Use it"], [/^Go back\b/i, "Go back"], [/^Split\b/i, "Split"]] as const;
   const hit = verb.find(([re]) => re.test(m));
-  return hit ? { ok: hit[1], danger: !/^(Go back|Use this)/i.test(m) } : { ok: "Continue", danger: false };
+  return hit ? { ok: hit[1], danger: !/^(Go back|Use this)/i.test(m) } : { ok: t("Continue"), danger: false };
 }
 
 export function ask(message: string, opts: { ok?: string; danger?: boolean } = {}): Promise<boolean> {

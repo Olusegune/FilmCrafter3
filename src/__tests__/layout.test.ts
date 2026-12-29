@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import studio from "../Studio.tsx?raw";
+import studioSrc from "../Studio.tsx?raw";
+import { plain } from "./unwrapped";
+const studio = plain(studioSrc);
 
 const unix = (s: string) => s.split("\r\n").join("\n");
 const sharedCss = unix(readFileSync("src/studio-shared.css", "utf8"));
@@ -58,7 +60,7 @@ describe("layout regressions", () => {
   });
 
   it("the AI agent is always visible in the main rail", () => {
-    expect(readFileSync("src/FilmRail.tsx", "utf8")).toContain('label: "AI Agent"');          // the one rail, shown on every screen of a film
+    expect(plain(readFileSync("src/FilmRail.tsx", "utf8"))).toContain('label: "AI Agent"');          // the one rail, shown on every screen of a film
     expect(studio).toContain('chooseWorkspace("agent")');
   });
 });

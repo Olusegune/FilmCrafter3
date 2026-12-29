@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, fmtTime, type BoardShot, type Estimate, type Job, type Section } from "./api";
@@ -88,18 +89,18 @@ export function Preview({ items, index, onIndex, onClose }: { items: PreviewItem
   }, [index, items.length, onClose, onIndex]);
   if (!it) return null;
   return (
-    <div className="sr-pv" role="dialog" aria-modal="true" aria-label={`Larger view of ${it.title}`} tabIndex={-1} ref={box} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <button className="sr-pv-nav" disabled={index === 0} onClick={() => onIndex(index - 1)} aria-label="Previous picture"><I.ArrowLeft size={20} /></button>
+    <div className="sr-pv" role="dialog" aria-modal="true" aria-label={tr("Larger view of {title}", { title: it.title })} tabIndex={-1} ref={box} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <button className="sr-pv-nav" disabled={index === 0} onClick={() => onIndex(index - 1)} aria-label={tr("Previous picture")}><I.ArrowLeft size={20} /></button>
       <figure className="sr-pv-fig">
-        {it.src ? <img src={it.src} alt={`${it.title}: ${it.sub}`} /> : <div className="sr-pv-none">No picture yet</div>}
+        {it.src ? <img src={it.src} alt={`${it.title}: ${it.sub}`} /> : <div className="sr-pv-none">{tr("No picture yet")}</div>}
         <figcaption><b className="num">{it.title}</b><span>{it.sub}</span>{it.detail && <p>{it.detail}</p>}</figcaption>
       </figure>
-      <button className="sr-pv-nav" disabled={index >= items.length - 1} onClick={() => onIndex(index + 1)} aria-label="Next picture"><I.ArrowRight size={20} /></button>
+      <button className="sr-pv-nav" disabled={index >= items.length - 1} onClick={() => onIndex(index + 1)} aria-label={tr("Next picture")}><I.ArrowRight size={20} /></button>
       <div className="sr-pv-bar">
-        <span className="dim">{index + 1} of {items.length} · ← → to move · Esc to close</span>
+        <span className="dim">{index + 1}{" "}{tr("of")}{" "}{items.length}{" "}{tr("· ← → to move · Esc to close")}</span>
         <div style={{ flex: 1 }} />
         {it.action && <button className={`btn sm ${it.on ? "" : "primary"}`} disabled={it.action.disabled} onClick={it.action.run}>{it.action.label}</button>}
-        <button className="btn ghost sm" onClick={onClose}>Close</button>
+        <button className="btn ghost sm" onClick={onClose}>{tr("Close")}</button>
       </div>
     </div>
   );
@@ -172,13 +173,13 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
 
   const queue = async (shotIds: string[], k: "image" | "video", n: number, fix: string[] = []) => {
     const rr = route?.[k];
-    if (!rr?.provider) { setErr(rr?.reason ?? "No renderer is set up for this. Settings → Keys, or ComfyUI."); return false; }
+    if (!rr?.provider) { setErr(rr?.reason ?? tr("No renderer is set up for this. Settings → Keys, or ComfyUI.")); return false; }
     setBusy(k); setErr("");
     try {
       const jobs = await api.queueRender(dir, shotIds, rr.provider, rr.model ?? null, n > 1 ? { _variants: n } : {}, fix, k);
       await api.ensureRenderer(dir);
       onQueued(jobs);
-      if (!jobs.length) setErr("Nothing was queued: those shots are locked, undescribed, or already rendering.");
+      if (!jobs.length) setErr(tr("Nothing was queued: those shots are locked, undescribed, or already rendering."));
       await refresh();
       return jobs.length > 0;
     } catch (e) { setErr(errorText(e)); return false; } finally { setBusy(""); }
@@ -196,33 +197,33 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
   const chosenN = ids.filter((id) => opts[id]?.chosen).length;
 
   return (
-    <Sheet label="Select and review" className="sr-sheet" onDismiss={onClose}>
+    <Sheet label={tr("Select and review")} className="sr-sheet" onDismiss={onClose}>
         <div className="vs-head">
-          <h2>Select &amp; review</h2>
-          <ol className="sr-steps" aria-label="Steps">
+          <h2>{tr("Select & review")}</h2>
+          <ol className="sr-steps" aria-label={tr("Steps")}>
             {(["select", "review", "video"] as Step[]).map((s, i) => (
               <li key={s}><button className={step === s ? "on" : ""} disabled={s !== "select" && !ids.length} onClick={() => setStep(s)}>
-                <span className="num">{i + 1}</span> {s === "select" ? "Select shots" : s === "review" ? "Keyframes" : "Video"}</button></li>))}
+                <span className="num">{i + 1}</span> {s === "select" ? tr("Select shots") : s === "review" ? tr("Keyframes") : tr("Video")}</button></li>))}
           </ol>
           <div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button>
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button>
         </div>
 
         {step === "select" && <>
-          <p className="sub">Pick only the shots you want to work on. Stills come first and cost a few cents; video is only made for the keyframes you approve.</p>
+          <p className="sub">{tr("Pick only the shots you want to work on. Stills come first and cost a few cents; video is only made for the keyframes you approve.")}</p>
           <div className="sr-tools">
             <div className="sr-sections">
               {groups.map((g, i) => <button key={i} className="chip" onClick={() => pickSection(g)}>{g.label}</button>)}
-              <button className="link" onClick={() => setSel(new Set(shots.filter(editable).map((x) => x.id)))}>All</button>
-              <button className="link" onClick={() => setSel(new Set(shots.filter((x) => editable(x) && !x.keyframe).map((x) => x.id)))} title="Select only the shots that have no picture yet">Without a picture ({shots.filter((x) => editable(x) && !x.keyframe).length})</button>
-              <button className="link" onClick={() => setSel(new Set())}>None</button>
+              <button className="link" onClick={() => setSel(new Set(shots.filter(editable).map((x) => x.id)))}>{tr("All")}</button>
+              <button className="link" onClick={() => setSel(new Set(shots.filter((x) => editable(x) && !x.keyframe).map((x) => x.id)))} title={tr("Select only the shots that have no picture yet")}>{tr("Without a picture (")}{shots.filter((x) => editable(x) && !x.keyframe).length})</button>
+              <button className="link" onClick={() => setSel(new Set())}>{tr("None")}</button>
               {groupByScene(shots).length > 1 && <>
                 <span className="sr-sep" aria-hidden="true" />
-                <button className="link" onClick={() => setFolded(new Set())}>Open all scenes</button>
-                <button className="link" onClick={() => setFolded(new Set(groupByScene(shots).map(([n]) => n)))}>Fold all</button>
+                <button className="link" onClick={() => setFolded(new Set())}>{tr("Open all scenes")}</button>
+                <button className="link" onClick={() => setFolded(new Set(groupByScene(shots).map(([n]) => n)))}>{tr("Fold all")}</button>
               </>}
             </div>
-            <div className="mode-toggle sr-size" role="group" aria-label="Picture size">
+            <div className="mode-toggle sr-size" role="group" aria-label={tr("Picture size")}>
               {SIZES.map(([k, label]) => <button key={k} className={size === k ? "on" : ""} aria-pressed={size === k} onClick={() => setSize(k)}>{label}</button>)}</div>
           </div>
           <div className="sr-scroll" data-size={size} style={{ ["--ar" as string]: aspectCss(aspect) }}>
@@ -232,11 +233,11 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
               const closed = folded.has(scene);
               const chosen = list.filter((x) => sel.has(x.id)).length;
               return (
-                <section key={scene} className={`sr-scene ${closed ? "folded" : ""}`} aria-label={`Scene ${scene}`}>
+                <section key={scene} className={`sr-scene ${closed ? "folded" : ""}`} aria-label={tr("Scene {scene}", { scene: scene })}>
                   <h3><button className="sr-fold" aria-expanded={!closed} aria-controls={`sr-scene-${scene}`} onClick={() => flip(scene)}>
-                      <I.Chevron size={13} /><span>Scene {scene}</span></button>{heading && <em>{heading}</em>}
-                    <span className="dim">{list.length} shot{list.length === 1 ? "" : "s"}{chosen > 0 && <> · <b className="sr-chosen">{chosen} selected</b></>}</span>
-                    {free.length > 0 && <button className="link" onClick={() => setSel((cur) => { const n = new Set(cur); free.forEach((x) => (all ? n.delete(x.id) : n.add(x.id))); return n; })}>{all ? "Clear scene" : "Select scene"}</button>}</h3>
+                      <I.Chevron size={13} /><span>{tr("Scene {scene}", { scene: scene })}</span></button>{heading && <em>{heading}</em>}
+                    <span className="dim">{list.length}{" "}{tr("shot")}{list.length === 1 ? "" : "s"}{chosen > 0 && <> · <b className="sr-chosen">{tr("{chosen} selected", { chosen: chosen })}</b></>}</span>
+                    {free.length > 0 && <button className="link" onClick={() => setSel((cur) => { const n = new Set(cur); free.forEach((x) => (all ? n.delete(x.id) : n.add(x.id))); return n; })}>{all ? tr("Clear scene") : tr("Select scene")}</button>}</h3>
                   {!closed && <div className="sr2" id={`sr-scene-${scene}`}>
                     {list.map((x) => {
                       const on = sel.has(x.id);
@@ -244,20 +245,20 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
                       const small = src ? thumbs[src] : null;
                       const open = () => setPv({ items: shots.map((y) => ({ key: y.id, src: y.keyframe ? media(dir, y.keyframe) : null, title: y.id, sub: `${fmtTime(y.start)}${y.framing ? ` · ${y.framing}` : ""}`,
                         detail: [y.heading, y.beat].filter(Boolean).join(" · "), on: sel.has(y.id),
-                        action: y.locked ? { label: "Locked", run: () => {}, disabled: true } : { label: sel.has(y.id) ? "Deselect this shot" : "Select this shot", run: () => toggle(y.id) } })), i: shots.findIndex((y) => y.id === x.id) });
+                        action: y.locked ? { label: tr("Locked"), run: () => {}, disabled: true } : { label: sel.has(y.id) ? tr("Deselect this shot") : tr("Select this shot"), run: () => toggle(y.id) } })), i: shots.findIndex((y) => y.id === x.id) });
                       return (
                         <div key={x.id} className={`sr2-cell ${on ? "on" : ""} ${x.locked ? "locked" : ""}`}>
                           <button className="sr2-pick" disabled={x.locked} aria-pressed={on}
-                                  title={x.locked ? "Locked: it cannot be changed here" : `${x.beat || x.id}\nClick to ${on ? "deselect" : "select"} · Z to enlarge`}
+                                  title={x.locked ? tr("Locked: it cannot be changed here") : tr("{n}\nClick to {n2} · Z to enlarge", { n: x.beat || x.id, n2: on ? tr("deselect") : tr("select") })}
                                   onClick={() => toggle(x.id)} onKeyDown={(e) => { if (e.key === "z" || e.key === "Z") { e.preventDefault(); open(); } }}>
                             <span className="sr2-img" style={{ backgroundImage: small ? `url("${media(dir, small)}")` : undefined }}>
-                              {!src && <span className="sr2-none">No picture yet</span>}</span>
+                              {!src && <span className="sr2-none">{tr("No picture yet")}</span>}</span>
                             <span className="sr2-check" aria-hidden="true">{on && <I.Check size={13} />}</span>
-                            {x.locked && <span className="sr2-lock"><I.Lock size={11} /> Locked</span>}
-                            {!x.locked && x.keyframe_check === "fail" && <span className="sr2-flag fail" title="The keyframe's hands or body look wrong">check</span>}
+                            {x.locked && <span className="sr2-lock"><I.Lock size={11} />{" "}{tr("Locked")}</span>}
+                            {!x.locked && x.keyframe_check === "fail" && <span className="sr2-flag fail" title={tr("The keyframe's hands or body look wrong")}>{tr("check")}</span>}
                             <span className="sr2-meta"><b className="num">{x.id}</b><span className="num dim">{fmtTime(x.start)}</span>{x.framing && <span className="sr2-fr">{x.framing}</span>}</span>
                           </button>
-                          <button className="sr2-zoom" onClick={open} aria-label={`Enlarge ${x.id}`} title="Enlarge (Z)"><I.Search size={14} /></button>
+                          <button className="sr2-zoom" onClick={open} aria-label={tr("Enlarge {id}", { id: x.id })} title={tr("Enlarge (Z)")}><I.Search size={14} /></button>
                         </div>);
                     })}
                   </div>}
@@ -265,32 +266,31 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
             })}
           </div>
           <div className="sheet-actions sr-foot2">
-            <span className="dim sr-hint">Click a picture to select it. The magnifier, or Z, enlarges it.</span>
+            <span className="dim sr-hint">{tr("Click a picture to select it. The magnifier, or Z, enlarges it.")}</span>
             <div style={{ flex: 1 }} />
-            <span className="dim" aria-live="polite">{ids.length} selected</span>
-            <button className="btn primary" disabled={!ids.length} onClick={() => setStep("review")}>Next: keyframes</button>
+            <span className="dim" aria-live="polite">{tr("{n} selected", { n: ids.length })}</span>
+            <button className="btn primary" disabled={!ids.length} onClick={() => setStep("review")}>{tr("Next: keyframes")}</button>
           </div>
         </>}
 
         {step === "review" && <>
-          <p className="sub">Click the still you want for each shot; it becomes the first frame of its video. Re-roll one shot with a note, or reject a still.
-            Every still is kept.</p>
+          <p className="sub">{tr("Click the still you want for each shot; it becomes the first frame of its video. Re-roll one shot with a note, or reject a still. Every still is kept.")}</p>
           <div className="sr-rows">
             {ids.map((id) => {
               const o = opts[id];
               return (
                 <div key={id} className="sr-row">
                   <div className="sr-row-head"><b className="num">{id}</b>
-                    {o?.chosen ? <span className="chip ready"><I.Check size={10} /> keyframe chosen</span> : <span className="chip planned">choose one</span>}
-                    {o?.active ? <span className="chip gen"><span className="spin sm" /> {o.active} rendering</span> : null}
-                    {o?.failed ? <span className="dim">{o.failed} failed</span> : null}
+                    {o?.chosen ? <span className="chip ready"><I.Check size={10} />{" "}{tr("keyframe chosen")}</span> : <span className="chip planned">{tr("choose one")}</span>}
+                    {o?.active ? <span className="chip gen"><span className="spin sm" /> {o.active}{" "}{tr("rendering")}</span> : null}
+                    {o?.failed ? <span className="dim">{tr("{failed} failed", { failed: o.failed })}</span> : null}
                     <div style={{ flex: 1 }} />
-                    <input className="sr-note" placeholder="Note for a re-roll, e.g. closer, warmer light" value={note[id] ?? ""}
-                           onChange={(e) => setNote((n) => ({ ...n, [id]: e.target.value }))} aria-label={`Note for ${id}`} />
-                    <button className="btn ghost sm" disabled={!!busy} onClick={() => queue([id], "image", 1, note[id]?.trim() ? [note[id].trim()] : [])}>Re-roll</button>
+                    <input className="sr-note" placeholder={tr("Note for a re-roll, e.g. closer, warmer light")} value={note[id] ?? ""}
+                           onChange={(e) => setNote((n) => ({ ...n, [id]: e.target.value }))} aria-label={tr("Note for {id}", { id: id })} />
+                    <button className="btn ghost sm" disabled={!!busy} onClick={() => queue([id], "image", 1, note[id]?.trim() ? [note[id].trim()] : [])}>{tr("Re-roll")}</button>
                   </div>
                   <details className="sr-endframe">
-                    <summary>Start &amp; end frames</summary>
+                    <summary>{tr("Start & end frames")}</summary>
                     <FramesPanel dir={dir} shot={id} compact onQueued={onQueued} />
                   </details>
                   <div className="sr-options">
@@ -298,67 +298,64 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
                       <div key={p.job} className={`sr-opt ${o.chosen === p.image ? "on" : ""} ${p.rejected ? "off" : ""}`}>
                         <button className="sr-opt-img" style={{ backgroundImage: thumbs[p.image] ? `url("${media(dir, thumbs[p.image]!)}")` : undefined }}
                                 onClick={() => act(() => api.library(dir, "choose_keyframe", { shot: id, job: p.job }))}
-                                aria-label={`Use this still for ${id}`} title={p.model} />
-                        <button className="sr-x" title={p.rejected ? "Restore" : "Reject"} aria-label={p.rejected ? "Restore" : "Reject"}
+                                aria-label={tr("Use this still for {id}", { id: id })} title={p.model} />
+                        <button className="sr-x" title={p.rejected ? tr("Restore") : tr("Reject")} aria-label={p.rejected ? tr("Restore") : tr("Reject")}
                                 onClick={() => act(() => api.library(dir, "reject_keyframe", { job: p.job, on: !p.rejected }))}>{p.rejected ? "↺" : "×"}</button>
                         {o.chosen === p.image && <span className="sr-badge"><I.Check size={11} /></span>}
-                        <button className="sr-zoomo" aria-label={`Enlarge this still for ${id}`} title="Enlarge"
-                                onClick={() => setPv({ items: (o?.options ?? []).map((q) => ({ key: q.job, src: media(dir, q.image), title: id, sub: q.model, detail: o.chosen === q.image ? "The keyframe chosen for this shot" : undefined,
-                                  on: o.chosen === q.image, action: { label: o.chosen === q.image ? "Chosen" : "Use this still", disabled: o.chosen === q.image, run: () => { void act(() => api.library(dir, "choose_keyframe", { shot: id, job: q.job })); setPv(null); } } })),
+                        <button className="sr-zoomo" aria-label={tr("Enlarge this still for {id}", { id: id })} title={tr("Enlarge")}
+                                onClick={() => setPv({ items: (o?.options ?? []).map((q) => ({ key: q.job, src: media(dir, q.image), title: id, sub: q.model, detail: o.chosen === q.image ? tr("The keyframe chosen for this shot") : undefined,
+                                  on: o.chosen === q.image, action: { label: o.chosen === q.image ? tr("Chosen") : tr("Use this still"), disabled: o.chosen === q.image, run: () => { void act(() => api.library(dir, "choose_keyframe", { shot: id, job: q.job })); setPv(null); } } })),
                                   i: (o?.options ?? []).findIndex((q) => q.job === p.job) })}><I.Search size={12} /></button>
                       </div>))}
-                    {!o?.options.length && !o?.active && <span className="dim">No stills yet.</span>}
+                    {!o?.options.length && !o?.active && <span className="dim">{tr("No stills yet.")}</span>}
                   </div>
                 </div>);
             })}
           </div>
           <div className="sheet-actions sr-foot">
-            {ids.length > 1 && <button className="btn ghost sm" disabled={!!busy} title="Each selected shot ends exactly on the next shot's start frame: they play as one continuous move"
+            {ids.length > 1 && <button className="btn ghost sm" disabled={!!busy} title={tr("Each selected shot ends exactly on the next shot's start frame: they play as one continuous move")}
               onClick={async () => { setErr(""); try { const r = await api.frames<{ chained: string[]; skipped: { shot: string; reason: string }[] }>(dir, "chain", { shots: ids });
-                setErr(r.skipped.length ? `Flowing ${r.chained.length} shots together. Not changed: ${r.skipped.map((s) => `${s.shot} (${s.reason})`).join("; ")}` : ""); await refresh(); }
-                catch (e) { setErr(errorText(e)); } }}>Flow selected shots together</button>}
-            <label className="dim">Options per shot <select value={variants} onChange={(e) => setVariants(Number(e.target.value))}>
+                setErr(r.skipped.length ? tr("Flowing {n} shots together. Not changed: {n2}", { n: r.chained.length, n2: r.skipped.map((s) => `${s.shot} (${s.reason})`).join("; ") }) : ""); await refresh(); }
+                catch (e) { setErr(errorText(e)); } }}>{tr("Flow selected shots together")}</button>}
+            <label className="dim">{tr("Options per shot")}{" "}<select value={variants} onChange={(e) => setVariants(Number(e.target.value))}>
               {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
             <span className="dim">{r?.label ?? r?.model ?? "…"} · {money(est, r?.provider)}</span>
             <div style={{ flex: 1 }} />
             <button className="btn" disabled={!!busy || !needKf.length || !r?.provider}
-                    onClick={async () => await ask(`Make ${needKf.length * variants} stills (${variants} per shot) on ${r?.label ?? r?.model}.
-
-Cost: ${money(est, r?.provider)}. Start?`) && queue(needKf, "image", variants)}>
-              {busy === "image" ? "Queuing…" : `Make stills for ${needKf.length} shot${needKf.length === 1 ? "" : "s"}`}</button>
-            <button className="btn primary" disabled={!chosenN} onClick={() => setStep("video")}>Next: video ({chosenN})</button>
+                    onClick={async () => await ask(tr("Make {n} stills ({variants} per shot) on {n2}.\n\nCost: {n3}. Start?", { n: needKf.length * variants, variants: variants, n2: r?.label ?? r?.model, n3: money(est, r?.provider) })) && queue(needKf, "image", variants)}>
+              {busy === "image" ? tr("Queuing…") : tr("Make stills for {n} shot{n2}", { n: needKf.length, n2: needKf.length === 1 ? "" : "s" })}</button>
+            <button className="btn primary" disabled={!chosenN} onClick={() => setStep("video")}>{tr("Next: video ({chosenN})", { chosenN: chosenN })}</button>
           </div>
         </>}
 
         {step === "video" && <>
-          <p className="sub">Video is made only for the {chosenN} shot{chosenN === 1 ? "" : "s"} with a chosen keyframe. Takes you already have are kept;
-            compare them in each shot's viewer and choose the one that goes in the video.</p>
+          <p className="sub">{tr("Video is made only for the")}{" "}{chosenN}{" "}{tr("shot")}{chosenN === 1 ? "" : "s"}{" "}{tr("with a chosen keyframe. Takes you already have are kept; compare them in each shot's viewer and choose the one that goes in the video.")}</p>
           <div className="sr-scroll" data-size={size} style={{ ["--ar" as string]: aspectCss(aspect) }}>
             <div className="sr2">
               {ids.filter((id) => opts[id]?.chosen).map((id) => (
                 <div key={id} className="sr2-cell on static">
                   <span className="sr2-img" style={{ backgroundImage: `url("${media(dir, opts[id].chosen!)}")` }} />
-                  <span className="sr2-meta"><b className="num">{id}</b><span className="dim">keyframe chosen</span></span>
-                  <button className="sr2-zoom" aria-label={`Enlarge ${id}`} title="Enlarge"
-                          onClick={() => { const list = ids.filter((q) => opts[q]?.chosen); setPv({ items: list.map((q) => ({ key: q, src: media(dir, opts[q].chosen!), title: q, sub: "the keyframe its video starts from" })), i: list.indexOf(id) }); }}><I.Search size={14} /></button>
+                  <span className="sr2-meta"><b className="num">{id}</b><span className="dim">{tr("keyframe chosen")}</span></span>
+                  <button className="sr2-zoom" aria-label={tr("Enlarge {id}", { id: id })} title={tr("Enlarge")}
+                          onClick={() => { const list = ids.filter((q) => opts[q]?.chosen); setPv({ items: list.map((q) => ({ key: q, src: media(dir, opts[q].chosen!), title: q, sub: tr("the keyframe its video starts from") })), i: list.indexOf(id) }); }}><I.Search size={14} /></button>
                 </div>))}
             </div>
           </div>
-          {ids.length > chosenN && <p className="dim">{ids.length - chosenN} selected shot(s) have no keyframe yet and are left out.</p>}
+          {ids.length > chosenN && <p className="dim">{ids.length - chosenN}{" "}{tr("selected shot(s) have no keyframe yet and are left out.")}</p>}
           <div className="sheet-actions">
             <span className="dim">{r?.label ?? r?.model ?? "…"} · {money(est, r?.provider)}</span>
             <div style={{ flex: 1 }} />
-            <button className="btn ghost" onClick={() => setStep("review")}>Back</button>
+            <button className="btn ghost" onClick={() => setStep("review")}>{tr("Back")}</button>
             <button className="btn primary" disabled={!!busy || !chosenN || !r?.provider}
                     onClick={async () => await ask(`Render ${chosenN} video${chosenN === 1 ? "" : "s"} on ${r?.label ?? r?.model}.${endNote(est)}
 
 Cost: ${money(est, r?.provider)}${r?.provider === "comfyui" ? " (runs on your computer)" : ""}. Start?`)
                       && queue(target, "video", 1).then((ok) => ok && onClose())}>
-              {busy === "video" ? "Queuing…" : `Render ${chosenN} video${chosenN === 1 ? "" : "s"}`}</button>
+              {busy === "video" ? tr("Queuing…") : tr("Render {chosenN} video{n}", { chosenN: chosenN, n: chosenN === 1 ? "" : "s" })}</button>
           </div>
         </>}
         {pv && <Preview items={pv.items} index={pv.i} onIndex={(i) => setPv((c) => c && { ...c, i })} onClose={() => setPv(null)} />}
-        {!route?.[kind]?.provider && route && <p className="error-text">{route[kind].reason ?? "No renderer is set up."}</p>}
+        {!route?.[kind]?.provider && route && <p className="error-text">{route[kind].reason ?? tr("No renderer is set up.")}</p>}
         {err && <div className="error-text" role="alert">{err}</div>}
     </Sheet>
   );

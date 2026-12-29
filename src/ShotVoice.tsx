@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useState } from "react";
 import { LineEditor } from "./LineStudio";
 import { useCast, useVoiceStatus } from "./voiceHooks";
@@ -25,8 +26,8 @@ export function ShotVoice({ dir, shotId }: { dir: string; shotId: string }) {
   const shown = open ?? only;
 
   return (
-    <section className="sv" aria-label="Voices in this shot">
-      <div className="sv-head"><h4><I.Mic size={13} /> Voices in this shot</h4><span className="dim">{voiceSummary(people)}</span></div>
+    <section className="sv" aria-label={t("Voices in this shot")}>
+      <div className="sv-head"><h4><I.Mic size={13} />{" "}{t("Voices in this shot")}</h4><span className="dim">{voiceSummary(people)}</span></div>
       {people.map((p) => {
         const voice = cast?.people[p.key];
         const isOpen = shown === p.name;
@@ -36,14 +37,14 @@ export function ShotVoice({ dir, shotId }: { dir: string; shotId: string }) {
             <button className="sv-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen && !only ? "" : p.name)}>
               <span className={`sv-dot ${rec ? "on" : ""}`} aria-hidden="true" />
               <span className="sv-who"><b>{p.name}</b>
-                <span className="sv-sub">{rec ? `${rec.seconds.toFixed(1)}s · ${rec.source === "elevenlabs" ? "spoken" : "your voice"}` : "no voice yet"}</span></span>
-              <span className="sv-voice">{voice ? voice.voice_name || "voice chosen" : cast?.key ? "choose a voice" : ""}</span>
+                <span className="sv-sub">{rec ? `${rec.seconds.toFixed(1)}s · ${rec.source === "elevenlabs" ? "spoken" : "your voice"}` : t("no voice yet")}</span></span>
+              <span className="sv-voice">{voice ? voice.voice_name || t("voice chosen") : cast?.key ? t("choose a voice") : ""}</span>
               <I.Chevron size={14} />
             </button>
             {isOpen && <div className="sv-body"><LineEditor dir={dir} shotId={shotId} who={p.name} /></div>}
           </div>);
       })}
-      <p className="dim sv-tip">Drop an audio file on a name to give it to that person. {cast?.key ? "" : "Add your ElevenLabs key in Settings to have lines spoken."}</p>
+      <p className="dim sv-tip">{t("Drop an audio file on a name to give it to that person.")}{" "}{cast?.key ? "" : t("Add your ElevenLabs key in Settings to have lines spoken.")}</p>
     </section>);
 }
 
@@ -53,6 +54,6 @@ export function VoicePointer({ dir, shotId }: { dir: string; shotId: string }) {
   const people = byShot[shotId]?.people ?? [];
   if (!people.length) return null;
   return (
-    <div className="insp-section sv-pointer"><h4>Voices</h4>
-      <p className="prose">{voiceSummary(people)}. <button className="link" onClick={() => window.dispatchEvent(new CustomEvent("pf-open-tab", { detail: "video" }))}>Open them in the Video tab</button></p></div>);
+    <div className="insp-section sv-pointer"><h4>{t("Voices")}</h4>
+      <p className="prose">{voiceSummary(people)}. <button className="link" onClick={() => window.dispatchEvent(new CustomEvent("pf-open-tab", { detail: "video" }))}>{t("Open them in the Video tab")}</button></p></div>);
 }

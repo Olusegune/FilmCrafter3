@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText } from "./api";
@@ -32,50 +33,50 @@ export function PerformanceSheet({ dir, scenes, characters, onClose, onChanged }
   const label = (id: string) => perf?.profiles.find((x) => x.id === id)?.label ?? id;
   const TABS: ["scenes" | "people" | "style", string][] = [["scenes", "Scenes"], ["people", "People"], ["style", "Style & arcs"]];
   return (
-    <Sheet label="Acting and Performance Director" className="perf-sheet" onDismiss={onClose}>
-        <div className="vs-head"><h2>Acting <span className="dim pd-sub">Performance Director</span></h2><div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-        <div className="pd-tabs" role="tablist" aria-label="Acting">
+    <Sheet label={tr("Acting and Performance Director")} className="perf-sheet" onDismiss={onClose}>
+        <div className="vs-head"><h2>{tr("Acting")}{" "}<span className="dim pd-sub">{tr("Performance Director")}</span></h2><div style={{ flex: 1 }} />
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
+        <div className="pd-tabs" role="tablist" aria-label={tr("Acting")}>
           {TABS.map(([id, text]) => <button key={id} type="button" role="tab" id={`pd-tab-${id}`} aria-selected={tab === id} aria-controls={`pd-panel-${id}`} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{text}</button>)}
         </div>
         {tab === "scenes" && <div role="tabpanel" id="pd-panel-scenes" aria-labelledby="pd-tab-scenes"><SceneNotes dir={dir} onChanged={onChanged} /></div>}
         {tab === "people" && <div role="tabpanel" id="pd-panel-people" aria-labelledby="pd-tab-people"><PeopleProfiles dir={dir} onChanged={onChanged} /></div>}
         {tab === "style" && <div role="tabpanel" id="pd-panel-style" aria-labelledby="pd-tab-style">
-        <p className="sub">How big the performances are, with the small living motion between actions: blinks, breathing, weight shifts. It goes into every new keyframe and video prompt. Free to change.</p>
+        <p className="sub">{tr("How big the performances are, with the small living motion between actions: blinks, breathing, weight shifts. It goes into every new keyframe and video prompt. Free to change.")}</p>
         {err && <div className="error-text">{err}</div>}
-        {!perf ? <div className="dim">Loading…</div> : <>
-          <h3 className="perf-h">For the whole video</h3>
+        {!perf ? <div className="dim">{tr("Loading…")}</div> : <>
+          <h3 className="perf-h">{tr("For the whole video")}</h3>
           <div className="perf-cards" role="radiogroup">{perf.profiles.map((p) => (
             <button key={p.id} role="radio" aria-checked={perf.set && perf.default === p.id}
                     className={`perf-card ${perf.set && perf.default === p.id ? "on" : ""}`} onClick={() => set({ default: p.id })}>
               <span className="perf-meter" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= (BIG[p.id] ?? 2) ? "on" : ""} />)}</span>
               <b>{p.label}</b><span>{p.blurb}</span></button>))}</div>
-          {!perf.set && <p className="dim">Not chosen yet: prompts carry each shot's own acting direction, but no blinks, breathing or weight shifts, until you pick one.</p>}
+          {!perf.set && <p className="dim">{tr("Not chosen yet: prompts carry each shot's own acting direction, but no blinks, breathing or weight shifts, until you pick one.")}</p>}
           <details className="perf-more" open={Object.keys(perf.characters).some((k) => perf.characters[k] !== "inherit") || Object.keys(perf.scenes).some((k) => perf.scenes[k] !== "inherit")}>
-            <summary>Different for one character or scene{overrides(perf) ? <span className="dim"> ({overrides(perf)} set)</span> : null}</summary>
+            <summary>{tr("Different for one character or scene")}{overrides(perf) ? <span className="dim"> ({overrides(perf)}{" "}{tr("set)")}</span> : null}</summary>
           <div className="perf-grid">
             <div>
-              <h3 className="perf-h">By character</h3>
-              {characters.length === 0 ? <p className="dim">No characters in the plan.</p> : characters.map((n) => (
+              <h3 className="perf-h">{tr("By character")}</h3>
+              {characters.length === 0 ? <p className="dim">{tr("No characters in the plan.")}</p> : characters.map((n) => (
                 <div key={n} className="perf-row"><span>{n}</span>
                   <select value={perf.characters[n] ?? "inherit"} onChange={(e) => set({ characters: { [n]: e.target.value } })}>
-                    <option value="inherit">Same as the video ({label(perf.default)})</option>
+                    <option value="inherit">{tr("Same as the video (")}{label(perf.default)})</option>
                     {perf.profiles.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></div>))}
             </div>
             <div>
-              <h3 className="perf-h">By scene</h3>
+              <h3 className="perf-h">{tr("By scene")}</h3>
               {scenes.map((s) => (
                 <div key={s.number} className="perf-row"><span className="perf-scene"><span className="num">{s.number}</span> {s.heading}</span>
                   <select value={perf.scenes[String(s.number)] ?? "inherit"} onChange={(e) => set({ scenes: { [s.number]: e.target.value } })}>
-                    <option value="inherit">Inherit</option>
+                    <option value="inherit">{tr("Inherit")}</option>
                     {perf.profiles.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></div>))}
             </div>
           </div>
-          <p className="dim">A shot's own choice (in its panel) wins, then the scene, then the character, then the whole video.</p></details>
-          <details className="perf-more"><summary>Emotional arc <span className="dim">how each character's feeling travels through the film</span></summary>
+          <p className="dim">{tr("A shot's own choice (in its panel) wins, then the scene, then the character, then the whole video.")}</p></details>
+          <details className="perf-more"><summary>{tr("Emotional arc")}{" "}<span className="dim">{tr("how each character's feeling travels through the film")}</span></summary>
             <ArcSection dir={dir} onChanged={() => { onChanged(); setArcTick((t) => t + 1); }} />
             <ArcFlags key={arcTick} dir={dir} /></details>
-          <details className="perf-more"><summary>Signature gestures <span className="dim">the small habits that make a character themselves</span></summary>
+          <details className="perf-more"><summary>{tr("Signature gestures")}{" "}<span className="dim">{tr("the small habits that make a character themselves")}</span></summary>
             <GesturesSection dir={dir} onChanged={onChanged} /></details>
         </>}
         </div>}
@@ -100,11 +101,11 @@ export function ShotPerformance({ dir, shotId, onChanged }: { dir: string; shotI
 export function ShotPerformanceView({ perf, shotId, onProfile, onUseNatural }: { perf: PerfData; shotId: string; onProfile: (v: string) => void; onUseNatural?: () => void }) {
   return (
     <section className="panel">
-      <PanelHead icon={<I.Mask size={18} />} title="Acting" tag="Free" tone="free" hint="How the performers play this shot." />
-      {!perf.set && <p className="dim perf-none" role="note">No acting style is chosen for this project yet, so prompts carry no blinks, breathing or weight shifts. Choose one under Acting on the left.
-        {onUseNatural && <> <button className="btn small" onClick={onUseNatural}>Use Natural for this project</button></>}</p>}
-      <select className="perf-shot" value={perf.shots[shotId] ?? "inherit"} aria-label="Acting style for this shot" onChange={(e) => onProfile(e.target.value)}>
-        <option value="inherit">Inherit (scene, character or video)</option>
+      <PanelHead icon={<I.Mask size={18} />} title={tr("Acting")} tag="Free" tone="free" hint={tr("How the performers play this shot.")} />
+      {!perf.set && <p className="dim perf-none" role="note">{tr("No acting style is chosen for this project yet, so prompts carry no blinks, breathing or weight shifts. Choose one under Acting on the left.")}
+        {onUseNatural && <> <button className="btn small" onClick={onUseNatural}>{tr("Use Natural for this project")}</button></>}</p>}
+      <select className="perf-shot" value={perf.shots[shotId] ?? "inherit"} aria-label={tr("Acting style for this shot")} onChange={(e) => onProfile(e.target.value)}>
+        <option value="inherit">{tr("Inherit (scene, character or video)")}</option>
         {perf.profiles.map((p) => <option key={p.id} value={p.id}>{p.label}: {p.blurb.split(".")[0]}</option>)}
       </select>
     </section>

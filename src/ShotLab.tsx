@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { keyText } from "./platform";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
@@ -20,7 +21,7 @@ import { VoiceoverPanel } from "./VoiceoverPanel";
 import * as I from "./icons";
 
 type Tab = "story" | "acting" | "camera" | "blocking" | "light" | "voice" | "continuity";
-const TABS: { id: Tab; label: string }[] = [{ id: "story", label: "Story" }, { id: "acting", label: "Acting" }, { id: "camera", label: "Camera" }, { id: "blocking", label: "Blocking" }, { id: "light", label: "Light" }, { id: "voice", label: "Voice" }, { id: "continuity", label: "Continuity" }];
+const TABS: { id: Tab; label: string }[] = [{ id: "story", label: tr("Story") }, { id: "acting", label: tr("Acting") }, { id: "camera", label: tr("Camera") }, { id: "blocking", label: tr("Blocking") }, { id: "light", label: tr("Light") }, { id: "voice", label: tr("Voice") }, { id: "continuity", label: tr("Continuity") }];
 const DOF_LABEL: Record<string, string> = { "very shallow": "Very shallow (about f/1.4): only the eyes are sharp", shallow: "Shallow (about f/2.8): the subject sharp, the background soft", medium: "Medium (about f/5.6)", deep: "Deep (about f/11): everything sharp" };
 const BEAT: [keyof ShotBeat, string][] = [["character", "Who"], ["what", "What we see"], ["want", "Wants"], ["need", "Needs"], ["fear", "Fears"], ["hiding", "Hiding"], ["subtext", "Subtext"], ["start", "Starts feeling"], ["turn", "Turns to"], ["end", "Ends feeling"]];
 const EMPTY_BEAT: ShotBeat = { character: "", what: "", want: "", need: "", fear: "", hiding: "", subtext: "", start: "", turn: "", end: "" };
@@ -116,114 +117,114 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
   const locked = !!c?.locks.storyboard;
   const suggest = async () => { if (sel) { try { setSug(await api.shots<ShotSuggestion>("suggest", dir, { id: sel })); } catch (e) { setErr(errorText(e)); } } };
   const apply = async () => { if (sug) { await save({ camera: sug.camera, lighting: { description: sug.lighting.description, why: sug.lighting.why } }); setSug(null); } };
-  const del = async () => { if (sel && await ask(`Take shot ${sel} out?\n\nIt is moved aside, not deleted.`, { ok: "Take out" })) await act("del", () => api.shots("delete", dir, { id: sel })); };
+  const del = async () => { if (sel && await ask(tr("Take shot {sel} out?\n\nIt is moved aside, not deleted.", { sel: sel }), { ok: tr("Take out") })) await act("del", () => api.shots("delete", dir, { id: sel })); };
   const setBeats = (beats: ShotBeat[]) => save({ performance: { beats } });
 
-  if (!v) return <div className="sl"><div className="film-load dim">{err || "Opening the shots…"}</div></div>;
+  if (!v) return <div className="sl"><div className="film-load dim">{err || tr("Opening the shots…")}</div></div>;
   const scenes = [...new Set(v.shots.map((s) => s.scene))];
   const charNames = (bible?.characters ?? []).map((x) => x.name);
 
   return (
     <div className="sl">
-      <aside className="sl-list" aria-label="Shots">
-        <button className="btn ghost sm sl-ck" onClick={() => setAdvisor(true)} title="What each AI part may do, the picture-model lock, which takes could be sharper, and what was requested. Free: nothing is made or bought">AI and advice…</button>
-        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setPacing(true)} title="The rhythm of the cuts, and where it works against the story">Pacing…</button>
-        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setSoundPlan(true)} title="How each shot's voice will be made, and why. Free: nothing is made or bought">Sound plan…</button>
-        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setAction(true)} title="Plan action, Anime or 2D Cartoon sequences">Action scene…</button>
+      <aside className="sl-list" aria-label={tr("Shots")}>
+        <button className="btn ghost sm sl-ck" onClick={() => setAdvisor(true)} title={tr("What each AI part may do, the picture-model lock, which takes could be sharper, and what was requested. Free: nothing is made or bought")}>{tr("AI and advice…")}</button>
+        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setPacing(true)} title={tr("The rhythm of the cuts, and where it works against the story")}>{tr("Pacing…")}</button>
+        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setSoundPlan(true)} title={tr("How each shot's voice will be made, and why. Free: nothing is made or bought")}>{tr("Sound plan…")}</button>
+        <button className="btn ghost sm sl-ck" disabled={!v.shots.length} onClick={() => setAction(true)} title={tr("Plan action, Anime or 2D Cartoon sequences")}>{tr("Action scene…")}</button>
         <button className="btn ghost sm sl-ck" onClick={() => setCmd({ text: "", busy: false, result: null })} title={keyText("Say what you want changed in this shot (Ctrl+K)")}>{keyText("Director Command  Ctrl+K")}</button>
-        <button className={`btn ghost sm sl-ck ${review ? "on" : ""}`} onClick={() => { setReview((x) => !x); setVoices(false); }} title="Where something may have changed between shots">Continuity check</button>
-        <button className={`btn ghost sm sl-ck ${voices ? "on" : ""}`} aria-pressed={voices} onClick={() => { setVoices((x) => !x); setReview(false); }} title="Attach your own recorded voices to the people in the shots">Voiceover</button>
-        <div className="sl-listhead"><h2>Shots <span className="dim">{v.shots.length}{v.seconds ? ` · ${clock(v.seconds)}` : ""}</span></h2>
+        <button className={`btn ghost sm sl-ck ${review ? "on" : ""}`} onClick={() => { setReview((x) => !x); setVoices(false); }} title={tr("Where something may have changed between shots")}>{tr("Continuity check")}</button>
+        <button className={`btn ghost sm sl-ck ${voices ? "on" : ""}`} aria-pressed={voices} onClick={() => { setVoices((x) => !x); setReview(false); }} title={tr("Attach your own recorded voices to the people in the shots")}>{tr("Voiceover")}</button>
+        <div className="sl-listhead"><h2>{tr("Shots")}{" "}<span className="dim">{v.shots.length}{v.seconds ? ` · ${clock(v.seconds)}` : ""}</span></h2>
           <button className="btn ghost sm" onClick={() => act("break", () => api.shots("breakdown", dir), (r) => r.made?.[0] ?? sel)} disabled={!!busy}
-                  title="Draft shots for any scene that has none. Shots you have edited are never changed.">{v.shots.length ? "Break down new scenes" : "Break down the story"}</button></div>
-        {v.shots.length === 0 && <EmptyArt id="fc-shots" className="sl-empty"><p className="dim">No shots yet. <b>Break down the story</b> drafts the shots for every scene, like a director's first pass. You change anything you like.</p></EmptyArt>}
+                  title={tr("Draft shots for any scene that has none. Shots you have edited are never changed.")}>{v.shots.length ? tr("Break down new scenes") : tr("Break down the story")}</button></div>
+        {v.shots.length === 0 && <EmptyArt id="fc-shots" className="sl-empty"><p className="dim">{tr("No shots yet.")}{" "}<b>{tr("Break down the story")}</b>{" "}{tr("drafts the shots for every scene, like a director's first pass. You change anything you like.")}</p></EmptyArt>}
         {scenes.map((n) => (
-          <section key={n} className="sl-scene"><h3>Scene {n} <span className="dim">{clock(v.scenes.find((x) => x.number === n)?.seconds ?? 0)}</span></h3>
+          <section key={n} className="sl-scene"><h3>{tr("Scene")}{" "}{n} <span className="dim">{clock(v.scenes.find((x) => x.number === n)?.seconds ?? 0)}</span></h3>
             <ol>{v.shots.filter((s) => s.scene === n).map((s) => (
               <li key={s.id}><button className={sel === s.id ? "on" : ""} onClick={() => setSel(s.id)}>
                 <span className="id num">{s.id.split("-")[1]}</span>
-                <span className="t">{s.title || s.story_purpose || "Shot"}</span>
+                <span className="t">{s.title || s.story_purpose || tr("Shot")}</span>
                 <span className="fr">{s.camera.framing || "—"}</span>
-                <span className="dim d">{clock(s.duration)}</span>{s.locks.storyboard && <span className="lk" title="Storyboard locked">locked</span>}</button></li>))}</ol>
-            <button className="link" onClick={() => act("add", () => api.shots("add", dir, { scene: n }), (r) => r.id ?? sel)}>+ Add a shot</button></section>))}
+                <span className="dim d">{clock(s.duration)}</span>{s.locks.storyboard && <span className="lk" title={tr("Storyboard locked")}>{tr("locked")}</span>}</button></li>))}</ol>
+            <button className="link" onClick={() => act("add", () => api.shots("add", dir, { scene: n }), (r) => r.id ?? sel)}>{tr("+ Add a shot")}</button></section>))}
       </aside>
 
       {soundPlan && <SoundPlan dir={dir} onClose={() => setSoundPlan(false)} onGo={(id) => { setSel(id); setSoundPlan(false); }} />}
       {advisor && <AdvisorSheet dir={dir} onClose={() => setAdvisor(false)} onGo={(id) => { setSel(id); setAdvisor(false); }} />}
       {pacing && <PacingSheet dir={dir} onClose={() => setPacing(false)} onGo={(id) => { setSel(id); setPacing(false); }} />}
       {action && <ActionChoreo dir={dir} shots={v} characters={charNames} onClose={() => setAction(false)} onAdded={() => { void act("reload", () => api.shots("get", dir)); }} />}
-      {cmd && <Sheet label="Director Command" className="dc" onDismiss={() => setCmd(null)} onSubmit={(e) => { e.preventDefault(); void runCmd(); }}>
-          <label className="field"><span>Director Command <span className="dim">for {sel ?? "no shot"}</span></span>
-            <input className="text-input" autoFocus value={cmd.text} onChange={(e) => setCmd({ ...cmd, text: e.target.value, result: null })} placeholder="e.g. make this shot more claustrophobic" /></label>
+      {cmd && <Sheet label={tr("Director Command")} className="dc" onDismiss={() => setCmd(null)} onSubmit={(e) => { e.preventDefault(); void runCmd(); }}>
+          <label className="field"><span>{tr("Director Command")}{" "}<span className="dim">{tr("for")}{" "}{sel ?? tr("no shot")}</span></span>
+            <input className="text-input" autoFocus value={cmd.text} onChange={(e) => setCmd({ ...cmd, text: e.target.value, result: null })} placeholder={tr("e.g. make this shot more claustrophobic")} /></label>
           {cmd.result && <div className="dc-result">
             {cmd.result.understood ? <><ul>{cmd.result.summary.map((l, i) => <li key={i}>{l}</li>)}</ul>
-              <div className="film-actions"><button type="button" className="btn primary" onClick={applyCmd}>Apply</button><button type="button" className="btn ghost" onClick={() => setCmd({ ...cmd, result: null })}>Change my words</button></div></>
-              : <><p>I didn't understand that.</p><p className="dim">{cmd.result.help}</p></>}</div>}
-          {!cmd.result && <div className="film-actions"><button className="btn primary" disabled={cmd.busy || !cmd.text.trim() || !sel}>Show me the change</button><span className="dim">Nothing changes until you press Apply.</span></div>}
+              <div className="film-actions"><button type="button" className="btn primary" onClick={applyCmd}>{tr("Apply")}</button><button type="button" className="btn ghost" onClick={() => setCmd({ ...cmd, result: null })}>{tr("Change my words")}</button></div></>
+              : <><p>{tr("I didn't understand that.")}</p><p className="dim">{cmd.result.help}</p></>}</div>}
+          {!cmd.result && <div className="film-actions"><button className="btn primary" disabled={cmd.busy || !cmd.text.trim() || !sel}>{tr("Show me the change")}</button><span className="dim">{tr("Nothing changes until you press Apply.")}</span></div>}
         </Sheet>}
       {helpShot && c && <ShotSuggestionSheet shot={c.id} proposal={helpShot} current={c} onClose={() => setHelpShot(null)} onUse={async (patch) => { setHelpShot(null); if (Object.keys(patch).length) await save(patch); }} />}
       {voices ? <main className="sl-main"><VoiceoverPanel dir={dir} /></main>
         : review ? <main className="sl-main"><FilmContinuity dir={dir} onGo={(id) => { setSel(id); setReview(false); }} onChanged={() => { void load(sel); if (sel) api.shots("shot", dir, { id: sel }).then((r) => setC(r.shot ?? null)).catch(() => {}); }} /></main>
         : c ? <main className="sl-main">
-        <div className="sl-head"><h2>{c.id} <input className="sl-title" aria-label="Shot title" value={draft.title ?? c.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} onBlur={() => commit("title")} placeholder="Name this shot" /></h2>
+        <div className="sl-head"><h2>{c.id} <input className="sl-title" aria-label={tr("Shot title")} value={draft.title ?? c.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} onBlur={() => commit("title")} placeholder={tr("Name this shot")} /></h2>
           <div className="sl-tools">
-            <button className="link" onClick={() => act("up", () => api.shots("move", dir, { id: c.id, delta: -1 }), () => c.id)}>Move up</button>
-            <button className="link" onClick={() => act("down", () => api.shots("move", dir, { id: c.id, delta: 1 }), () => c.id)}>Move down</button>
-            <button className="link" onClick={() => act("dup", () => api.shots("duplicate", dir, { id: c.id }), (r) => r.id ?? sel)}>Duplicate</button>
-            <button className="link" onClick={() => act("split", () => api.shots("split", dir, { id: c.id }), () => c.id)}>Split</button>
-            <button className="link" onClick={() => act("merge", () => api.shots("merge", dir, { id: c.id }), () => c.id)}>Join with next</button>
-            <button className="link" onClick={del}>Take out</button></div></div>
+            <button className="link" onClick={() => act("up", () => api.shots("move", dir, { id: c.id, delta: -1 }), () => c.id)}>{tr("Move up")}</button>
+            <button className="link" onClick={() => act("down", () => api.shots("move", dir, { id: c.id, delta: 1 }), () => c.id)}>{tr("Move down")}</button>
+            <button className="link" onClick={() => act("dup", () => api.shots("duplicate", dir, { id: c.id }), (r) => r.id ?? sel)}>{tr("Duplicate")}</button>
+            <button className="link" onClick={() => act("split", () => api.shots("split", dir, { id: c.id }), () => c.id)}>{tr("Split")}</button>
+            <button className="link" onClick={() => act("merge", () => api.shots("merge", dir, { id: c.id }), () => c.id)}>{tr("Join with next")}</button>
+            <button className="link" onClick={del}>{tr("Take out")}</button></div></div>
         <div className="cw-tabs sl-tabs" role="tablist">{TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>{t.label}</button>)}</div>
         {err && <p className="error-text" role="alert">{err}</p>}
-        {locked && <p className="cw-note">This shot's storyboard is locked, so its framing, people and place are fixed. Unlock it to change them.</p>}
+        {locked && <p className="cw-note">{tr("This shot's storyboard is locked, so its framing, people and place are fixed. Unlock it to change them.")}</p>}
 
         <div className="sl-fields">
           {tab === "story" && <>
             {text("story_purpose", "What this shot is for", 2, "The one thing it must do for the story")}
             {text("action", "What happens", 3)}
-            <div className="field"><span>Dialogue</span>
+            <div className="field"><span>{tr("Dialogue")}</span>
               <ul className="sl-dlg">{c.dialogue.map((d, i) => (
                 <li key={i}><b>{d.speaker}</b>{d.paren && <i> ({d.paren})</i>} {d.line}
-                  <button className="link" onClick={() => save({ dialogue: c.dialogue.filter((_, k) => k !== i) })}>remove</button></li>))}</ul>
-              {c.dialogue.length === 0 && <p className="dim">No dialogue in this shot.</p>}</div>
-            <div className="field"><span>In the shot</span>
-              <div className="chips">{c.characters.map((p) => <span key={p.name} className="chip">{p.name}{p.character_id ? "" : " (not in the Bible)"}
-                <button className="link" onClick={() => save({ characters: c.characters.filter((x) => x.name !== p.name) })} aria-label={`Remove ${p.name}`}>×</button></span>)}
+                  <button className="link" onClick={() => save({ dialogue: c.dialogue.filter((_, k) => k !== i) })}>{tr("remove")}</button></li>))}</ul>
+              {c.dialogue.length === 0 && <p className="dim">{tr("No dialogue in this shot.")}</p>}</div>
+            <div className="field"><span>{tr("In the shot")}</span>
+              <div className="chips">{c.characters.map((p) => <span key={p.name} className="chip">{p.name}{p.character_id ? "" : tr(" (not in the Bible)")}
+                <button className="link" onClick={() => save({ characters: c.characters.filter((x) => x.name !== p.name) })} aria-label={tr("Remove {name}", { name: p.name })}>×</button></span>)}
                 {charNames.filter((n) => !c.characters.some((x) => x.name.toLowerCase() === n.toLowerCase())).length > 0 &&
-                  <select className="text-input sl-add" value="" aria-label="Add a character" onChange={(e) => { const n = e.target.value; if (!n) return; const b = bible?.characters.find((x) => x.name === n);
+                  <select className="text-input sl-add" value="" aria-label={tr("Add a character")} onChange={(e) => { const n = e.target.value; if (!n) return; const b = bible?.characters.find((x) => x.name === n);
                     void save({ characters: [...c.characters, { name: n, character_id: b?.id ?? null, state_id: b?.states[0]?.id ?? null, wardrobe_id: null }] }); }}>
-                    <option value="">+ Add someone…</option>{charNames.filter((n) => !c.characters.some((x) => x.name.toLowerCase() === n.toLowerCase())).map((n) => <option key={n} value={n}>{n}</option>)}</select>}</div></div>
+                    <option value="">{tr("+ Add someone…")}</option>{charNames.filter((n) => !c.characters.some((x) => x.name.toLowerCase() === n.toLowerCase())).map((n) => <option key={n} value={n}>{n}</option>)}</select>}</div></div>
             <div className="sl-two">
               {text("environment.name", "Where")}
               {text("generation.duration", "Length (seconds)")}</div>
           </>}
 
-          {(tab === "acting" || tab === "camera") && <div className="sl-help"><span className="dim">Optional: a writing helper can suggest the acting, camera and light for this shot from your story.</span>
-            <button className="btn ghost sm" onClick={helpMe} disabled={helping}><I.Sparkle size={13} /> {helping ? "Writing…" : "Help me write this shot"}</button></div>}
-          {tab === "acting" && princ && princ.video.length > 0 && <div className="sl-princ"><span className="dim">{princ.screen_craft ? "Screen craft in this shot" : "Animation principles in this shot"}</span>
+          {(tab === "acting" || tab === "camera") && <div className="sl-help"><span className="dim">{tr("Optional: a writing helper can suggest the acting, camera and light for this shot from your story.")}</span>
+            <button className="btn ghost sm" onClick={helpMe} disabled={helping}><I.Sparkle size={13} /> {helping ? tr("Writing…") : tr("Help me write this shot")}</button></div>}
+          {tab === "acting" && princ && princ.video.length > 0 && <div className="sl-princ"><span className="dim">{princ.screen_craft ? tr("Screen craft in this shot") : tr("Animation principles in this shot")}</span>
             {princ.video.map((p) => <span key={p.id} className="sl-pchip" title={p.plain}>{p.name}</span>)}
-            <span className="dim">chosen from what happens here and the film's look; change them in Cast &amp; World, Rules &amp; style</span></div>}
+            <span className="dim">{tr("chosen from what happens here and the film's look; change them in Cast & World, Rules & style")}</span></div>}
           {tab === "acting" && <>
             {text("performance.emotional_intention", "What the audience should feel", 2, "e.g. Held-back dread")}
-            <div className="field"><span>Acting beats <span className="dim">what each person wants, needs, fears and hides, and how it shows</span></span>
+            <div className="field"><span>{tr("Acting beats")}{" "}<span className="dim">{tr("what each person wants, needs, fears and hides, and how it shows")}</span></span>
               {c.performance.beats.map((b, i) => (
-                <fieldset key={i} className="sl-beat"><legend>Beat {i + 1}</legend>
+                <fieldset key={i} className="sl-beat"><legend>{tr("Beat")}{" "}{i + 1}</legend>
                   <div className="cw-grid2">{BEAT.map(([k, n]) => <label key={k} className="field"><span>{n}</span>
                     <input className="text-input" defaultValue={b[k]} onBlur={(e) => { if (e.target.value !== b[k]) void setBeats(c.performance.beats.map((x, j) => j === i ? { ...x, [k]: e.target.value } : x)); }} /></label>)}</div>
-                  <button className="link" onClick={() => setBeats(c.performance.beats.filter((_, j) => j !== i))}>Remove this beat</button></fieldset>))}
-              <button className="btn ghost sm" onClick={() => setBeats([...c.performance.beats, { ...EMPTY_BEAT, character: c.characters[0]?.name ?? "" }])}>+ Add a beat</button></div>
+                  <button className="link" onClick={() => setBeats(c.performance.beats.filter((_, j) => j !== i))}>{tr("Remove this beat")}</button></fieldset>))}
+              <button className="btn ghost sm" onClick={() => setBeats([...c.performance.beats, { ...EMPTY_BEAT, character: c.characters[0]?.name ?? "" }])}>{tr("+ Add a beat")}</button></div>
             {text("performance.micro_animation", "Small living motion", 2, "Breath, a blink, a swallow before she speaks. Only what comes from the feeling.")}
           </>}
 
           {tab === "camera" && <>
             {c && <ProductionModePicker value={c.production} locked={locked} onChange={(p) => void save({ production: p })} />}
-            <div className="sl-sug"><button className="btn ghost sm" onClick={suggest}>Suggest from the feeling</button>
-              {sug && <div className="sl-sugcard"><p><b>Suggested</b> <span className="dim">from {sug.from}</span></p>
-                <p className="dim">{sug.camera.framing}, {sug.camera.angle}, {sug.camera.movement}, {sug.camera.lens}, {sug.camera.focus} focus.</p><p>{sug.camera.why}</p>
-                <p className="dim">Light: {sug.lighting.description}</p><p>{sug.lighting.why}</p>
-                <div className="film-actions"><button className="btn primary sm" onClick={apply}>Use this</button><button className="btn ghost sm" onClick={() => setSug(null)}>No thanks</button></div></div>}</div>
-            {c && <label className="field sl-dof"><span>Depth of field <span className="dim">how much is in focus, like the aperture</span></span>
-              <select className="text-input" value={c.camera.dof ?? ""} onChange={(e) => void save({ camera: { dof: e.target.value } })} aria-label="Depth of field"><option value="">Automatic (soft behind people, left alone in wide shots)</option>{(v.enums.dof ?? []).map((k) => <option key={k} value={k}>{DOF_LABEL[k] ?? k}</option>)}</select></label>}
+            <div className="sl-sug"><button className="btn ghost sm" onClick={suggest}>{tr("Suggest from the feeling")}</button>
+              {sug && <div className="sl-sugcard"><p><b>{tr("Suggested")}</b> <span className="dim">{tr("from {from}", { from: sug.from })}</span></p>
+                <p className="dim">{tr("{framing}, {angle}, {movement}, {lens}, {focus} focus.", { framing: sug.camera.framing, angle: sug.camera.angle, movement: sug.camera.movement, lens: sug.camera.lens, focus: sug.camera.focus })}</p><p>{sug.camera.why}</p>
+                <p className="dim">{tr("Light: {description}", { description: sug.lighting.description })}</p><p>{sug.lighting.why}</p>
+                <div className="film-actions"><button className="btn primary sm" onClick={apply}>{tr("Use this")}</button><button className="btn ghost sm" onClick={() => setSug(null)}>{tr("No thanks")}</button></div></div>}</div>
+            {c && <label className="field sl-dof"><span>{tr("Depth of field")}{" "}<span className="dim">{tr("how much is in focus, like the aperture")}</span></span>
+              <select className="text-input" value={c.camera.dof ?? ""} onChange={(e) => void save({ camera: { dof: e.target.value } })} aria-label={tr("Depth of field")}><option value="">{tr("Automatic (soft behind people, left alone in wide shots)")}</option>{(v.enums.dof ?? []).map((k) => <option key={k} value={k}>{DOF_LABEL[k] ?? k}</option>)}</select></label>}
             {c && <CompositionGuide dir={dir} shot={c.id} version={`${c.camera?.framing}|${c.camera?.angle}|${JSON.stringify(c.plan ?? null)}|${c.blocking}`} />}
             <div className="cw-grid2">{pick("camera.framing", "Framing", v.enums.framing)}{pick("camera.angle", "Angle", v.enums.angle)}{pick("camera.lens", "Lens", v.enums.lens)}{pick("camera.movement", "Movement", v.enums.movement)}{pick("camera.focus", "Focus", v.enums.focus)}</div>
             {text("camera.position", "Where the camera is", 2, "e.g. Behind Sarah's left shoulder, at the sink")}
@@ -236,8 +237,8 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
             {text("lighting.description", "The light", 3, "Where it comes from, how hard or soft, what colour")}
             {text("lighting.time", "Time of day")}
             {text("lighting.why", "Why", 2, "What the audience should feel")}
-            <div className="sl-sug"><button className="btn ghost sm" onClick={suggest}>Suggest from the feeling</button>
-              {sug && <p className="dim">See the suggestion on the Camera tab.</p>}</div>
+            <div className="sl-sug"><button className="btn ghost sm" onClick={suggest}>{tr("Suggest from the feeling")}</button>
+              {sug && <p className="dim">{tr("See the suggestion on the Camera tab.")}</p>}</div>
           </>}
 
           {tab === "continuity" && <>
@@ -248,7 +249,7 @@ export function ShotLab({ dir, initial }: { dir: string; initial?: string | null
             {text("sound", "Sound", 2, "Dialogue, ambience, effects, music")}
           </>}
         </div>
-      </main> : <main className="sl-main"><p className="dim cw-empty">{v.shots.length ? "Choose a shot." : ""}</p></main>}
+      </main> : <main className="sl-main"><p className="dim cw-empty">{v.shots.length ? tr("Choose a shot.") : ""}</p></main>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, type Job, type Shot } from "./api";
 import { ACTIVE as ACTIVE_STATES } from "./queueMath";
@@ -40,17 +41,16 @@ export function ExtendCard({ dir, shot, jobs, onQueued }: { dir: string; shot: S
   };
   return (
     <div className="extend-card">
-      <div className="ex-head"><b>{info.can_extend ? "Extend this take" : "About this shot"}</b></div>
+      <div className="ex-head"><b>{info.can_extend ? t("Extend this take") : t("About this shot")}</b></div>
       {info.can_extend && <p className="dim">{extendSentence(info)}</p>}
       {info.advice.map((a) => <p key={a} className="ex-advice"><I.Alert size={13} /> {a}</p>)}
       {info.can_extend && !confirm && <button className="btn small" disabled={busy} onClick={() => setConfirm(true)}>
-        {busy ? "Rendering…" : `Extend by ${secs(info.suggest_seconds ?? 0)}…`}</button>}
-      {confirm && <div className="sup-confirm" role="alertdialog" aria-label="Confirm extending">
-        <span>Render <b>{secs(info.suggest_seconds ?? 0)}</b> more on <b>{info.model?.split("/").slice(-2).join("/")}</b>
-          {info.estimate_usd != null ? <>, about <b>${info.estimate_usd.toFixed(2)}</b></> : ", price shown by the provider afterwards"}.
-          Your current take stays in the video until you swap the longer one in (Review → New versions, or Takes → Use this one).</span>
-        <button className="btn primary small" onClick={go}>Extend</button>
-        <button className="btn ghost small" onClick={() => setConfirm(false)}>Cancel</button></div>}
+        {busy ? t("Rendering…") : t("Extend by {n}…", { n: secs(info.suggest_seconds ?? 0) })}</button>}
+      {confirm && <div className="sup-confirm" role="alertdialog" aria-label={t("Confirm extending")}>
+        <span>{t("Render")}{" "}<b>{secs(info.suggest_seconds ?? 0)}</b>{" "}{t("more on")}{" "}<b>{info.model?.split("/").slice(-2).join("/")}</b>
+          {info.estimate_usd != null ? <>{t(", about")}{" "}<b>${info.estimate_usd.toFixed(2)}</b></> : t(", price shown by the provider afterwards")}{t(". Your current take stays in the video until you swap the longer one in (Review → New versions, or Takes → Use this one).")}</span>
+        <button className="btn primary small" onClick={go}>{t("Extend")}</button>
+        <button className="btn ghost small" onClick={() => setConfirm(false)}>{t("Cancel")}</button></div>}
       {err && <div className="error-text" role="alert">{err}</div>}
     </div>
   );

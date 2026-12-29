@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { type Overlay } from "./api";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
@@ -15,12 +16,12 @@ export function LayerStrip({ layer, duration, time, onSeek }: { layer: Overlay; 
   };
   return (
     <div className="layer-strip" role="group" aria-label={`Timeline of ${layer.name || layer.text || "the selected layer"}`}>
-      <span className="ls-name">{layer.name || layer.text || "Layer"}</span>
-      <div className="ls-track" onClick={at} title="Click to move the playhead">
+      <span className="ls-name">{layer.name || layer.text || tr("Layer")}</span>
+      <div className="ls-track" onClick={at} title={tr("Click to move the playhead")}>
         <i className="ls-span" style={{ left: pct(layer.start), width: `calc(${pct(layer.end)} - ${pct(layer.start)})` }} />
         {(layer.keys ?? []).map((k, i) => (
-          <button key={i} className="ls-key" style={{ left: pct(layer.start! + k.t) }} title={`Keyframe at ${clock(layer.start! + k.t)}`}
-                  onClick={(e) => { e.stopPropagation(); onSeek(Math.min(duration, layer.start! + k.t)); }} aria-label={`Keyframe ${i + 1} at ${clock(layer.start! + k.t)}`} />))}
+          <button key={i} className="ls-key" style={{ left: pct(layer.start! + k.t) }} title={tr("Keyframe at {n}", { n: clock(layer.start! + k.t) })}
+                  onClick={(e) => { e.stopPropagation(); onSeek(Math.min(duration, layer.start! + k.t)); }} aria-label={tr("Keyframe {n} at {n2}", { n: i + 1, n2: clock(layer.start! + k.t) })} />))}
         <i className="ls-now" style={{ left: pct(time) }} />
       </div>
       <span className="ls-time num dim">{clock(layer.start)} – {clock(layer.end)}</span>

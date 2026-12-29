@@ -1,21 +1,22 @@
+import { t as tr } from "./i18n";
 /** How a shot enters from the one before it. The same list, labels and default lengths as analysis/filmcrafter_engine/transitions.py (a test keeps them in step). */
 export type TransitionInfo = { id: string; label: string; group: "Basic" | "Wipe" | "Move"; secs: number };
 export const TRANSITION_LIST: TransitionInfo[] = [
-  { id: "cut", label: "Cut", group: "Basic", secs: 0 },
+  { id: "cut", label: tr("Cut"), group: "Basic", secs: 0 },
   { id: "dissolve", label: "Cross-dissolve", group: "Basic", secs: 0.5 },
-  { id: "black", label: "Dip to black", group: "Basic", secs: 0.3 },
-  { id: "white", label: "Flash of white", group: "Basic", secs: 0.3 },
-  { id: "wipe_right", label: "Wipe to the right", group: "Wipe", secs: 0.5 },
-  { id: "wipe_left", label: "Wipe to the left", group: "Wipe", secs: 0.5 },
-  { id: "wipe_down", label: "Wipe down", group: "Wipe", secs: 0.5 },
-  { id: "wipe_up", label: "Wipe up", group: "Wipe", secs: 0.5 },
-  { id: "slide_left", label: "Slide off to the left", group: "Move", secs: 0.45 },
-  { id: "slide_right", label: "Slide off to the right", group: "Move", secs: 0.45 },
-  { id: "slide_up", label: "Slide off upward", group: "Move", secs: 0.45 },
-  { id: "slide_down", label: "Slide off downward", group: "Move", secs: 0.45 },
-  { id: "whip_left", label: "Whip to the left", group: "Move", secs: 0.25 },
-  { id: "whip_right", label: "Whip to the right", group: "Move", secs: 0.25 },
-  { id: "zoom_through", label: "Zoom through", group: "Move", secs: 0.6 },
+  { id: "black", label: tr("Dip to black"), group: "Basic", secs: 0.3 },
+  { id: "white", label: tr("Flash of white"), group: "Basic", secs: 0.3 },
+  { id: "wipe_right", label: tr("Wipe to the right"), group: "Wipe", secs: 0.5 },
+  { id: "wipe_left", label: tr("Wipe to the left"), group: "Wipe", secs: 0.5 },
+  { id: "wipe_down", label: tr("Wipe down"), group: "Wipe", secs: 0.5 },
+  { id: "wipe_up", label: tr("Wipe up"), group: "Wipe", secs: 0.5 },
+  { id: "slide_left", label: tr("Slide off to the left"), group: "Move", secs: 0.45 },
+  { id: "slide_right", label: tr("Slide off to the right"), group: "Move", secs: 0.45 },
+  { id: "slide_up", label: tr("Slide off upward"), group: "Move", secs: 0.45 },
+  { id: "slide_down", label: tr("Slide off downward"), group: "Move", secs: 0.45 },
+  { id: "whip_left", label: tr("Whip to the left"), group: "Move", secs: 0.25 },
+  { id: "whip_right", label: tr("Whip to the right"), group: "Move", secs: 0.25 },
+  { id: "zoom_through", label: tr("Zoom through"), group: "Move", secs: 0.6 },
 ];
 export const MIN_TRANSITION_S = 0.1;
 export const MAX_TRANSITION_S = 2.0;

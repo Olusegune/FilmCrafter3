@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { onMac } from "./platform";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -79,7 +80,7 @@ export function VoiceRecorder({ dir, shotId, speaker, onClose, onTake }: { dir: 
         const url = URL.createObjectURL(new Blob([encodeWav(cut, audio.sampleRate) as BlobPart], { type: "audio/wav" }));
         setTake({ samples: cut, rate: audio.sampleRate, url, seconds: cut.length / audio.sampleRate, peaks: peaksOf(cut, 96) });
         setMode("review");
-      } catch (e) { if (live.current) { setErr(`That take could not be read: ${errorText(e)}`); setMode("idle"); } }
+      } catch (e) { if (live.current) { setErr(tr("That take could not be read: {n}", { n: errorText(e) })); setMode("idle"); } }
     };
     stop.current = () => { if (rec.state !== "inactive") rec.stop(); };
     rec.start();
@@ -92,7 +93,7 @@ export function VoiceRecorder({ dir, shotId, speaker, onClose, onTake }: { dir: 
   const goNext = useCallback((after: string) => {
     const n = nextUnvoiced(shots, after);
     setTake(null); setMode("idle"); setSecs(0);
-    if (n) { setCur(n.id); setWho(""); setSaid(`Saved. Next: ${n.id}.`); } else setSaid("Saved. Every voice is recorded.");
+    if (n) { setCur(n.id); setWho(""); setSaid(tr("Saved. Next: {id}.", { id: n.id })); } else setSaid(tr("Saved. Every voice is recorded."));
   }, [shots]);
 
   const keep = useCallback(async () => {
@@ -102,11 +103,11 @@ export function VoiceRecorder({ dir, shotId, speaker, onClose, onTake }: { dir: 
       const path = await api.saveVoiceTake(encodeWav(take.samples, take.rate));
       if (onTake) { onTake(path); onClose(); return; }          // a performance to be re-voiced: nothing is attached to the shot here
       const r = await api.voice<{ attached: unknown[]; failed: { file: string; why: string }[] }>("import", dir, { items: [{ file: path, shot: cur, speaker: person.name }] });
-      if (!r.attached.length) { setErr(r.failed[0]?.why ?? "That take could not be attached."); setMode("review"); return; }
+      if (!r.attached.length) { setErr(r.failed[0]?.why ?? tr("That take could not be attached.")); setMode("review"); return; }
       notifyVoice(); reload();
       // someone else in this shot still has no voice: stay on the shot and move to them; otherwise the next shot that needs one
       const rest = people.find((p) => p.name !== person.name && !p.recording);
-      if (rest) { setWho(rest.name); setTake(null); setMode("idle"); setSecs(0); setSaid(`Saved. Now ${rest.name}.`); } else goNext(cur);
+      if (rest) { setWho(rest.name); setTake(null); setMode("idle"); setSecs(0); setSaid(tr("Saved. Now {name}.", { name: rest.name })); } else goNext(cur);
     } catch (e) { setErr(errorText(e)); setMode("review"); }
   }, [take, person, dir, cur, people, goNext, reload, onTake, onClose]);
 
@@ -128,38 +129,38 @@ export function VoiceRecorder({ dir, shotId, speaker, onClose, onTake }: { dir: 
   const done = !!st && left === 0;
 
   return (
-    <Sheet label="Record a voice" className="vr" onDismiss={() => { if (mode !== "recording") onClose(); }}>
-        <div className="vs-head"><h2>Record <span className="num">{cur}</span></h2>
-          <span className="dim vr-prog">{st ? `${total - left} of ${total} voices recorded` : ""}</span>
-          <div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+    <Sheet label={tr("Record a voice")} className="vr" onDismiss={() => { if (mode !== "recording") onClose(); }}>
+        <div className="vs-head"><h2>{tr("Record")}{" "}<span className="num">{cur}</span></h2>
+          <span className="dim vr-prog">{st ? tr("{n} of {total} voices recorded", { n: total - left, total: total }) : ""}</span>
+          <div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
 
-        {!shot && <p className="dim">{st ? "Nobody speaks in this shot." : "Getting the film's voices…"}</p>}
-        {shot && people.length === 0 && <p className="dim">Nobody speaks in {cur}. {nextUnvoiced(shots, cur) ? "Skip to the next line." : ""}</p>}
+        {!shot && <p className="dim">{st ? tr("Nobody speaks in this shot.") : tr("Getting the film's voices…")}</p>}
+        {shot && people.length === 0 && <p className="dim">{tr("Nobody speaks in")}{" "}{cur}. {nextUnvoiced(shots, cur) ? tr("Skip to the next line.") : ""}</p>}
         {shot && people.length > 0 && <>
-          <div className="vr-who" role="tablist" aria-label="Who is speaking">
+          <div className="vr-who" role="tablist" aria-label={tr("Who is speaking")}>
             {people.map((p) => <button key={p.key} role="tab" aria-selected={p.name === person?.name} className={p.name === person?.name ? "on" : ""} disabled={mode === "recording" || mode === "saving"}
               onClick={() => { setWho(p.name); setTake(null); setMode("idle"); }}>{p.name}{p.recording ? " ✓" : ""}</button>)}
           </div>
-          <blockquote className="vr-line">{line ? line : <span className="dim">No line is written for {person?.name} in this shot. Say what you like.</span>}</blockquote>
+          <blockquote className="vr-line">{line ? line : <span className="dim">{tr("No line is written for {name} in this shot. Say what you like.", { name: person?.name })}</span>}</blockquote>
           <div className="vr-meter" aria-hidden="true"><div ref={level} /></div>
-          <div className="vr-time num">{mode === "recording" ? `${secs.toFixed(1)} s` : take ? `${take.seconds.toFixed(1)} s` : "0.0 s"} <span className="dim">of a {shot.seconds} s shot{(mode === "recording" ? secs : take?.seconds ?? 0) > shot.seconds ? " (the shot will be lengthened to hold it)" : ""}</span></div>
+          <div className="vr-time num">{mode === "recording" ? `${secs.toFixed(1)} s` : take ? `${take.seconds.toFixed(1)} s` : "0.0 s"} <span className="dim">{tr("of a")}{" "}{shot.seconds}{" "}{tr("s shot")}{(mode === "recording" ? secs : take?.seconds ?? 0) > shot.seconds ? tr(" (the shot will be lengthened to hold it)") : ""}</span></div>
 
-          {mode === "review" && take && <div className="vr-take"><div className="vo-wave has"><WaveBars peaks={take.peaks} /></div><audio controls src={take.url} aria-label="Your take" /></div>}
+          {mode === "review" && take && <div className="vr-take"><div className="vo-wave has"><WaveBars peaks={take.peaks} /></div><audio controls src={take.url} aria-label={tr("Your take")} /></div>}
 
           <div className="vr-actions">
-            {mode === "idle" && <button className="btn primary vr-rec" onClick={() => void start()}><I.Mic size={16} /> Record <kbd>Space</kbd></button>}
-            {mode === "recording" && <button className="btn primary vr-rec on" onClick={finish}><span className="vr-dot" /> Stop <kbd>Space</kbd></button>}
+            {mode === "idle" && <button className="btn primary vr-rec" onClick={() => void start()}><I.Mic size={16} />{" "}{tr("Record")}{" "}<kbd>Space</kbd></button>}
+            {mode === "recording" && <button className="btn primary vr-rec on" onClick={finish}><span className="vr-dot" />{" "}{tr("Stop")}{" "}<kbd>Space</kbd></button>}
             {(mode === "review" || mode === "saving") && <>
-              <button className="btn primary" disabled={mode === "saving"} onClick={() => void keep()}>{mode === "saving" ? "Saving…" : <>Keep this take <kbd>Enter</kbd></>}</button>
-              <button className="btn" disabled={mode === "saving"} onClick={retake}>Retake <kbd>R</kbd></button>
+              <button className="btn primary" disabled={mode === "saving"} onClick={() => void keep()}>{mode === "saving" ? tr("Saving…") : <>{tr("Keep this take")}{" "}<kbd>Enter</kbd></>}</button>
+              <button className="btn" disabled={mode === "saving"} onClick={retake}>{tr("Retake")}{" "}<kbd>R</kbd></button>
             </>}
-            {mode !== "recording" && mode !== "saving" && nextUnvoiced(shots, cur) && !done && <button className="btn ghost" onClick={() => goNext(cur)}>Skip to the next line</button>}
+            {mode !== "recording" && mode !== "saving" && nextUnvoiced(shots, cur) && !done && <button className="btn ghost" onClick={() => goNext(cur)}>{tr("Skip to the next line")}</button>}
           </div>
         </>}
         {said && <p className="vr-said" role="status">{said}</p>}
-        {done && <p className="vr-said" role="status">Every voice in the film is recorded.</p>}
+        {done && <p className="vr-said" role="status">{tr("Every voice in the film is recorded.")}</p>}
         {err && <p className="error-text" role="alert">{err}</p>}
-        <p className="dim vr-hint">Your take is trimmed of silence before it is attached. A voice you replace is kept in the film's voice/_removed folder.</p>
+        <p className="dim vr-hint">{tr("Your take is trimmed of silence before it is attached. A voice you replace is kept in the film's voice/_removed folder.")}</p>
     </Sheet>
   );
 }

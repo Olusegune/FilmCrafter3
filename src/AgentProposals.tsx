@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type AgentToolProposal, type AgentProposalList } from "./api";
 import { filmDirOfRender, isRenderDir } from "./filmPaths";
@@ -28,22 +29,22 @@ export function AgentProposals({ dir, onChanged }: { dir: string; onChanged?: ()
 
   if (!list || (!list.pending.length && !list.decided.length)) return null;
   return (
-    <section className="agent-proposals" aria-label="Agent proposals">
-      <h2>Agent proposals <span>{list.pending.length} waiting</span></h2>
+    <section className="agent-proposals" aria-label={t("Agent proposals")}>
+      <h2>{t("Agent proposals")}{" "}<span>{t("{n} waiting", { n: list.pending.length })}</span></h2>
       <p className="dim">{list.note}</p>
       {err && <p className="error-text" role="alert">{err}</p>}
       {list.pending.map((p) => (
         <article key={p.id} className="agent-proposal">
-          <b>{p.summary}</b> <span className="dim">from {p.actor}</span>
-          <p>Why: {p.why}</p>
+          <b>{p.summary}</b> <span className="dim">{t("from {actor}", { actor: p.actor })}</span>
+          <p>{t("Why: {why}", { why: p.why })}</p>
           <ul>{p.changes.map((c, i) => <li key={i}>{c.field}: {c.from === "" ? "" : <><span className="dim">{show(c.from)}</span> → </>}{show(c.to)}</li>)}</ul>
           <div className="rp-actions">
-            <button type="button" className="btn small primary" disabled={!!busy} onClick={() => void decide(p, true)}>Approve</button>
-            <button type="button" className="btn small ghost" disabled={!!busy} onClick={() => void decide(p, false)}>Reject</button>
+            <button type="button" className="btn small primary" disabled={!!busy} onClick={() => void decide(p, true)}>{t("Approve")}</button>
+            <button type="button" className="btn small ghost" disabled={!!busy} onClick={() => void decide(p, false)}>{t("Reject")}</button>
           </div>
         </article>))}
       {list.decided.length > 0 && (
-        <details><summary>Already decided ({list.decided.length})</summary>
+        <details><summary>{t("Already decided ({n})", { n: list.decided.length })}</summary>
           {list.decided.map((p) => <p key={p.id} className="dim">{STATUS[p.status]}: {p.summary}{p.message ? `. ${p.message}` : ""}</p>)}</details>)}
     </section>
   );

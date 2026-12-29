@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Version } from "./api";
 import { atEnd, clampTime, compareFacts, fmtClock, needsResync, RATES, stepTime } from "./compareMath";
@@ -73,8 +74,8 @@ export function TakeCompare({ left, right, src, busy, locked, onUse, onSwap }: {
   const facts = left && right ? compareFacts(left, right, lenA, lenB) : [];
   const caption = (v: Version | null) => v && (
     <figcaption><b>v{v.n}</b> · <span className="num">{v.model.split("/").slice(-2).join("/")}</span>
-      {v.approved ? <span className="chip ready"><I.Check size={10} /> In the video</span>
-        : v.state === "ready" && <button className="btn primary sm" disabled={busy || locked} onClick={() => onUse(v)}>Use this one</button>}
+      {v.approved ? <span className="chip ready"><I.Check size={10} />{" "}{tr("In the video")}</span>
+        : v.state === "ready" && <button className="btn primary sm" disabled={busy || locked} onClick={() => onUse(v)}>{tr("Use this one")}</button>}
       </figcaption>);
 
   return (
@@ -83,26 +84,26 @@ export function TakeCompare({ left, right, src, busy, locked, onUse, onSwap }: {
         {([[left, "a", srcA, aRef, setLenA], [right, "b", srcB, bRef, setLenB]] as const).map(([v, which, s, ref, setLen]) => (
           <figure key={which} className="vs-cmp">
             {v && s ? <video key={v.id} ref={ref} src={s} muted loop={false} playsInline preload="auto" onLoadedMetadata={(e) => setLen((e.target as HTMLVideoElement).duration)} onTimeUpdate={() => { if (playing) syncRef.current(); }} onEnded={() => { if (playing) syncRef.current(); }} />
-              : <div className="ph big">{v ? "No video to show" : which === "b" ? "Click a version on the right" : "Pick a version"}</div>}
+              : <div className="ph big">{v ? tr("No video to show") : which === "b" ? tr("Click a version on the right") : tr("Pick a version")}</div>}
             {caption(v)}
           </figure>))}
       </div>
       {left && right && <>
-        <div className="tc-bar" role="group" aria-label="Playback for both takes">
-          <button className="btn small" onClick={playing ? pause : play} aria-label={playing ? "Pause both" : "Play both"}>{playing ? "Pause" : "Play"}</button>
-          <button className="btn ghost small" onClick={() => step(-1)} aria-label="Back one frame" title="Back one frame">◂ Frame</button>
-          <button className="btn ghost small" onClick={() => step(1)} aria-label="Forward one frame" title="Forward one frame">Frame ▸</button>
-          <input type="range" className="tc-scrub" min={0} max={dur || 1} step={0.01} value={Math.min(t, dur || 1)} aria-label="Position in both takes"
+        <div className="tc-bar" role="group" aria-label={tr("Playback for both takes")}>
+          <button className="btn small" onClick={playing ? pause : play} aria-label={playing ? tr("Pause both") : tr("Play both")}>{playing ? tr("Pause") : tr("Play")}</button>
+          <button className="btn ghost small" onClick={() => step(-1)} aria-label={tr("Back one frame")} title={tr("Back one frame")}>{tr("◂ Frame")}</button>
+          <button className="btn ghost small" onClick={() => step(1)} aria-label={tr("Forward one frame")} title={tr("Forward one frame")}>{tr("Frame ▸")}</button>
+          <input type="range" className="tc-scrub" min={0} max={dur || 1} step={0.01} value={Math.min(t, dur || 1)} aria-label={tr("Position in both takes")}
                  onChange={(e) => { pause(); seek(Number(e.target.value)); }} />
           <span className="num tc-time">{fmtClock(t)} / {fmtClock(dur)}</span>
-          <label className="tc-rate">Speed <select value={rate} onChange={(e) => setRate(Number(e.target.value))} aria-label="Speed">{RATES.map((r) => <option key={r} value={r}>{r}×</option>)}</select></label>
-          <label className="tc-loop"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> Loop</label>
-          <span className="tc-sound" role="group" aria-label="Sound">Sound
-            {(["off", "a", "b"] as Side[]).map((k) => <button key={k} className={sound === k ? "on" : ""} aria-pressed={sound === k} onClick={() => setSound(k)} title={k === "off" ? "Silent" : `Hear the ${k === "a" ? "left" : "right"} take's own sound`}>{k === "off" ? "Off" : k === "a" ? "Left" : "Right"}</button>)}</span>
-          <button className="btn ghost small" onClick={onSwap} title="Swap the two takes">⇄ Swap</button>
+          <label className="tc-rate">{tr("Speed")}{" "}<select value={rate} onChange={(e) => setRate(Number(e.target.value))} aria-label={tr("Speed")}>{RATES.map((r) => <option key={r} value={r}>{r}×</option>)}</select></label>
+          <label className="tc-loop"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />{" "}{tr("Loop")}</label>
+          <span className="tc-sound" role="group" aria-label={tr("Sound")}>{tr("Sound")}
+            {(["off", "a", "b"] as Side[]).map((k) => <button key={k} className={sound === k ? "on" : ""} aria-pressed={sound === k} onClick={() => setSound(k)} title={k === "off" ? tr("Silent") : tr("Hear the {n} take's own sound", { n: k === "a" ? tr("left") : tr("right") })}>{k === "off" ? tr("Off") : k === "a" ? tr("Left") : tr("Right")}</button>)}</span>
+          <button className="btn ghost small" onClick={onSwap} title={tr("Swap the two takes")}>{tr("⇄ Swap")}</button>
         </div>
         <table className="tc-facts"><tbody>
-          <tr><th scope="row" /><th scope="col">Left · v{left.n}</th><th scope="col">Right · v{right.n}</th></tr>
+          <tr><th scope="row" /><th scope="col">{tr("Left · v{n}", { n: left.n })}</th><th scope="col">{tr("Right · v{n}", { n: right.n })}</th></tr>
           {facts.map((f) => <tr key={f.label} className={f.differs ? "differs" : ""}><th scope="row">{f.label}</th><td>{f.a}</td><td>{f.b}{f.note ? <span className="dim"> · {f.note}</span> : null}</td></tr>)}
         </tbody></table>
       </>}

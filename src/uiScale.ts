@@ -1,9 +1,10 @@
+import { t } from "./i18n";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { currentMonitor } from "@tauri-apps/api/window";
 
 /** Interface size: the whole app scales like browser zoom, so large and 4K screens (TVs) read at a normal size. */
 export const UI_SCALES: { id: string; label: string }[] = [
-  { id: "1", label: "100% (recommended)" }, { id: "auto", label: "Automatic (only very large screens)" }, { id: "0.9", label: "90%" }, { id: "1.25", label: "125%" },
+  { id: "1", label: t("100% (recommended)") }, { id: "auto", label: t("Automatic (only very large screens)") }, { id: "0.9", label: "90%" }, { id: "1.25", label: "125%" },
   { id: "1.5", label: "150%" }, { id: "1.75", label: "175%" }, { id: "2", label: "200%" }, { id: "2.5", label: "250%" },
 ];
 

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, type FilmLookMode, type FilmLookOptions } from "./api";
 
@@ -23,21 +24,21 @@ export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookC
   const current = looks.find((l) => l.name === value.look) ?? (value.mode === "live" ? undefined : looks[0]);          // live action can be left undecided
   return (
     <fieldset className="fl" disabled={disabled}>
-      <legend>What kind of film is it?</legend>
-      <div className="fl-modes" role="radiogroup" aria-label="What kind of film is it?">
+      <legend>{t("What kind of film is it?")}</legend>
+      <div className="fl-modes" role="radiogroup" aria-label={t("What kind of film is it?")}>
         {opts.modes.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={value.mode === m.id} className={`fl-mode ${value.mode === m.id ? "on" : ""}`}
             onClick={() => onChange({ mode: m.id, look: m.id === "live" ? null : (m.id === value.mode ? value.look : opts.looks[m.id][0]?.name ?? null) })}>
-            <b>{m.name}</b><span>{BLURB[m.id]}</span></button>))}
+            <b>{t(m.name)}</b><span>{t(BLURB[m.id])}</span></button>))}
       </div>
       {looks.length > 0 && <div className="fl-look">
-        {!current && <img src="/looks/live-action.webp" width={171} height={96} alt="Live action sample picture" />}
-        {current && (current.id ? <img src={`/looks/${current.id}.webp`} width={171} height={96} alt={`${current.name} sample picture`} />
-          : <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={`${current.name} sample drawing`} />)}
+        {!current && <img src="/looks/live-action.webp" width={171} height={96} alt={t("Live action sample picture")} />}
+        {current && (current.id ? <img src={`/looks/${current.id}.webp`} width={171} height={96} alt={t("{name} sample picture", { name: current.name })} />
+          : <img src={`/animation/${value.mode}/${current.n}.webp`} width={96} height={96} alt={t("{name} sample drawing", { name: current.name })} />)}
         <div>
-          <label className="field"><span>Look</span>
+          <label className="field"><span>{t("Look")}</span>
             <select className="text-input" value={current?.name ?? ""} onChange={(e) => onChange({ mode: value.mode, look: e.target.value || null })}>
-              {value.mode === "live" && <option value="">Decide later</option>}
+              {value.mode === "live" && <option value="">{t("Decide later")}</option>}
               {looks.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</select></label>
           {current && <p className="dim">{current.words}.</p>}
         </div>

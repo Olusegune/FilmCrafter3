@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type VoiceUsage } from "./api";
 import { notifyVoice, VOICE_EVENT } from "./voiceHooks";
@@ -18,22 +19,22 @@ export function VoiceUsagePanel({ dir }: { dir: string }) {
   const line = usageWords(u.by_unit);
   const cap = u.limits?.elevenlabs_credits;
   return (
-    <div className="vu" aria-label="Voice usage">
+    <div className="vu" aria-label={t("Voice usage")}>
       {line && <p className="vu-line">{line}.</p>}
       {u.unresolved.length > 0 && <div className="vu-unsure" role="alert">
-        <b>Not sure whether {u.unresolved.length === 1 ? "this was" : "these were"} charged</b>
-        <span className="dim"> FilmCrafter has not sent {u.unresolved.length === 1 ? "it" : "them"} again. Look at your ElevenLabs usage history, then say which it was.</span>
+        <b>{t("Not sure whether")}{" "}{u.unresolved.length === 1 ? t("this was") : t("these were")}{" "}{t("charged")}</b>
+        <span className="dim">{" "}{t("FilmCrafter has not sent")}{" "}{u.unresolved.length === 1 ? t("it") : t("them")}{" "}{t("again. Look at your ElevenLabs usage history, then say which it was.")}</span>
         {u.unresolved.map((e) => (
           <div key={e.id} className="vu-row"><span>{attemptWords(e)}</span>
-            <button className="link" onClick={() => void act(() => api.castVoice("ledger_resolve", dir, { id: e.id, outcome: "not_charged" }))}>It was not charged</button>
-            <button className="link" onClick={() => void act(() => api.castVoice("ledger_resolve", dir, { id: e.id, outcome: "charged" }))}>It was charged</button></div>))}
+            <button className="link" onClick={() => void act(() => api.castVoice("ledger_resolve", dir, { id: e.id, outcome: "not_charged" }))}>{t("It was not charged")}</button>
+            <button className="link" onClick={() => void act(() => api.castVoice("ledger_resolve", dir, { id: e.id, outcome: "charged" }))}>{t("It was charged")}</button></div>))}
       </div>}
-      <details className="vu-more"><summary>Usage details and limit</summary>
-        <div className="vu-limit"><label>Stop before this film uses more than <input type="number" min={1} inputMode="numeric" value={limit} placeholder={cap ? String(cap) : "no limit"} onChange={(e) => setLimit(e.target.value)} aria-label="Credit limit" /> ElevenLabs credits</label>
-          <button className="btn sm" disabled={!limit} onClick={() => void act(async () => { await api.castVoice("set_limit", dir, { unit: "elevenlabs_credits", value: Number(limit) }); setLimit(""); })}>Set</button>
-          {cap ? <button className="link" onClick={() => void act(() => api.castVoice("set_limit", dir, { unit: "elevenlabs_credits", value: null }))}>Clear (now {cap.toLocaleString()})</button> : null}</div>
+      <details className="vu-more"><summary>{t("Usage details and limit")}</summary>
+        <div className="vu-limit"><label>{t("Stop before this film uses more than")}{" "}<input type="number" min={1} inputMode="numeric" value={limit} placeholder={cap ? String(cap) : t("no limit")} onChange={(e) => setLimit(e.target.value)} aria-label={t("Credit limit")} />{" "}{t("ElevenLabs credits")}</label>
+          <button className="btn sm" disabled={!limit} onClick={() => void act(async () => { await api.castVoice("set_limit", dir, { unit: "elevenlabs_credits", value: Number(limit) }); setLimit(""); })}>{t("Set")}</button>
+          {cap ? <button className="link" onClick={() => void act(() => api.castVoice("set_limit", dir, { unit: "elevenlabs_credits", value: null }))}>{t("Clear (now {n})", { n: cap.toLocaleString() })}</button> : null}</div>
         <ul className="vu-list">{u.recent.slice(0, 10).map((e) => <li key={e.id}><span className={`vu-st ${e.status}`}>{STATUS_WORDS[e.status]}</span> {attemptWords(e)}{e.resolved ? ` (you said: ${e.resolved.outcome === "charged" ? "charged" : "not charged"})` : ""}</li>)}</ul>
-        <p className="dim vu-note">Amounts marked estimated come from FilmCrafter's own count of characters; ElevenLabs does not always report what it charged. Your ElevenLabs usage page is the final word.</p>
+        <p className="dim vu-note">{t("Amounts marked estimated come from FilmCrafter's own count of characters; ElevenLabs does not always report what it charged. Your ElevenLabs usage page is the final word.")}</p>
       </details>
       {err && <p className="error-text" role="alert">{err}</p>}
     </div>);

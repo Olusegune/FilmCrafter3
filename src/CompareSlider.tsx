@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useId, useState } from "react";
 
 /** Pure: the clip that shows the left `pos` percent of the top picture (the "after") and leaves the rest to the picture under it. */
@@ -19,7 +20,7 @@ export function CompareSlider({ before, after, beforeLabel = "Before", afterLabe
       <span className="cmp-tag cmp-l">{afterLabel}</span><span className="cmp-tag cmp-r">{beforeLabel}</span>
       <span className="cmp-bar" aria-hidden="true" style={{ left: `${pos}%` }}><span className="cmp-grip" /></span>
       <input id={id} className="cmp-range" type="range" min={0} max={100} step={1} value={pos}
-             aria-label={`Compare ${afterLabel} and ${beforeLabel}: move to reveal more of one or the other`}
+             aria-label={t("Compare {afterLabel} and {beforeLabel}: move to reveal more of one or the other", { afterLabel: afterLabel, beforeLabel: beforeLabel })}
              aria-valuetext={`${pos} percent ${afterLabel}, ${100 - pos} percent ${beforeLabel}`}
              onChange={(e) => setPos(Number(e.target.value))} />
     </div>

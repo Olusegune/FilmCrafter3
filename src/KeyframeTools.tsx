@@ -1,3 +1,4 @@
+import { count, t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText } from "./api";
@@ -78,13 +79,13 @@ export function KeyframeTools({ dir, onClose, onChanged }: { dir: string; onClos
 
   const runCheck = (again: boolean) => run("check", async () => {
     if (!check) return;
-    if (!(await ask(`Look at the hands and bodies in ${plural(again ? check.shots.length + check.already.length : check.shots.length, "keyframe")}.\n\nCost: ${dollars(again ? (check.shots.length + check.already.length) * 0.02 : check.usd_est)} (a few cents a picture, with your AI brain's vision model). Nothing is changed.\n\nStart?`))) return;
+    if (!(await ask(tr("Look at the hands and bodies in {n}.\n\nCost: {n2} (a few cents a picture, with your AI brain's vision model). Nothing is changed.\n\nStart?", { n: count(again ? check.shots.length + check.already.length : check.shots.length, "keyframe"), n2: dollars(again ? (check.shots.length + check.already.length) * 0.02 : check.usd_est) })))) return;
     setSummary(await api.keyframeSet<CheckSummary>(dir, "check_run", { again }));
     onChanged?.(); await loadPlans(target);
   });
   const runRemake = () => run("remake", async () => {
     if (!remake?.shots.length) return;
-    if (!(await ask(`Make new keyframes for ${plural(remake.shots.length, "shot")} that failed (${remake.shots.join(", ")}), on the model that made them, with the correction.\n\nCost: ${dollars(remake.usd_est)}. The old keyframes stay until you choose to use the new ones.\n\nStart?`))) return;
+    if (!(await ask(tr("Make new keyframes for {n} that failed ({n2}), on the model that made them, with the correction.\n\nCost: {n3}. The old keyframes stay until you choose to use the new ones.\n\nStart?", { n: count(remake.shots.length, "shot"), n2: remake.shots.join(", "), n3: dollars(remake.usd_est) })))) return;
     const r = await api.keyframeSet<{ queued: number }>(dir, "remake_run", {});
     setNote(`Making ${plural(r.queued, "new keyframe")}.`); await loadSwap();
   });
@@ -103,56 +104,56 @@ export function KeyframeTools({ dir, onClose, onChanged }: { dir: string; onClos
 
   const flagged = check?.flagged ?? [];
   return (
-    <Sheet label="Keyframe tools" className="kt-sheet" onDismiss={onClose}>
-        <div className="rv-head"><div><h2>Keyframe tools</h2><p className="sub">Check hands before any video is made, and keep one look across the cast.</p></div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
+    <Sheet label={tr("Keyframe tools")} className="kt-sheet" onDismiss={onClose}>
+        <div className="rv-head"><div><h2>{tr("Keyframe tools")}</h2><p className="sub">{tr("Check hands before any video is made, and keep one look across the cast.")}</p></div>
+          <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
 
         {swapSentence(swap) && <div className="kt-swap" role="status">
           <span>{swapSentence(swap)}</span>
-          {swap!.ready > 0 && <button className="btn primary small" disabled={!!busy} onClick={apply}>Use {plural(swap!.ready, "new keyframe")}</button>}
+          {swap!.ready > 0 && <button className="btn primary small" disabled={!!busy} onClick={apply}>{tr("Use")}{" "}{plural(swap!.ready, "new keyframe")}</button>}
         </div>}
 
         <section className="kt-sec">
-          <h3>Check the hands</h3>
-          <p className="kt-lead">Looks closely at every approved keyframe with people in it. It only looks; nothing changes.</p>
-          {!check && <span className="dim"><span className="spin sm" /> Reading the keyframes…</span>}
+          <h3>{tr("Check the hands")}</h3>
+          <p className="kt-lead">{tr("Looks closely at every approved keyframe with people in it. It only looks; nothing changes.")}</p>
+          {!check && <span className="dim"><span className="spin sm" />{" "}{tr("Reading the keyframes…")}</span>}
           {check && !check.can_check && <p className="warn-text" role="alert">{check.unavailable}</p>}
-          {check && check.can_check && <p className="kt-fact">{check.shots.length ? <><b>{plural(check.shots.length, "keyframe")}</b> to check · {dollars(check.usd_est)}</> : <b>Every keyframe with people in it has been checked.</b>}
-            {check.already.length > 0 && <span className="dim"> · {check.already.length} already done</span>}</p>}
+          {check && check.can_check && <p className="kt-fact">{check.shots.length ? <><b>{plural(check.shots.length, "keyframe")}</b>{" "}{tr("to check ·")}{" "}{dollars(check.usd_est)}</> : <b>{tr("Every keyframe with people in it has been checked.")}</b>}
+            {check.already.length > 0 && <span className="dim">{tr(" · {n} already done", { n: check.already.length })}</span>}</p>}
           <div className="kt-actions">
-            <button className="btn primary" disabled={!!busy || !check?.can_check || !check?.shots.length} onClick={() => runCheck(false)}>{busy === "check" ? "Looking…" : `Check ${check?.shots.length ?? 0} keyframe${check?.shots.length === 1 ? "" : "s"}`}</button>
-            {check && check.can_check && check.already.length > 0 && <button className="btn ghost small" disabled={!!busy} onClick={() => runCheck(true)}>Check them all again</button>}
+            <button className="btn primary" disabled={!!busy || !check?.can_check || !check?.shots.length} onClick={() => runCheck(false)}>{busy === "check" ? tr("Looking…") : tr("Check {n} keyframe{n2}", { n: check?.shots.length ?? 0, n2: check?.shots.length === 1 ? "" : "s" })}</button>
+            {check && check.can_check && check.already.length > 0 && <button className="btn ghost small" disabled={!!busy} onClick={() => runCheck(true)}>{tr("Check them all again")}</button>}
           </div>
-          {busy === "check" && <p className="dim" role="status"><span className="spin sm" /> Looking at the pictures. This takes a few seconds for each one.</p>}
+          {busy === "check" && <p className="dim" role="status"><span className="spin sm" />{" "}{tr("Looking at the pictures. This takes a few seconds for each one.")}</p>}
           {summary && <p className="kt-lead" role="status">{checkSentence(summary)}</p>}
           {flagged.length > 0 && <div className="kt-flagged">
-            <h4>Worth a look <span className="rv-count">{flagged.length}</span></h4>
+            <h4>{tr("Worth a look")}{" "}<span className="rv-count">{flagged.length}</span></h4>
             <ul>{flagged.map((f) => (
               <li key={f.shot} className={f.state}>
                 <i aria-hidden="true" />
-                <span><b className="num">{f.shot}</b> {f.detail || (f.state === "fail" ? "Hands or limbs look wrong." : "Worth a look.")}</span>
-                <button className="btn small" disabled={!!busy || f.locked} title={f.locked ? "This shot is locked" : "Redraw only the hand, and leave the rest of the picture alone"} onClick={() => setFixing(f)}>Fix the hand…</button>
+                <span><b className="num">{f.shot}</b> {f.detail || (f.state === "fail" ? tr("Hands or limbs look wrong.") : tr("Worth a look."))}</span>
+                <button className="btn small" disabled={!!busy || f.locked} title={f.locked ? tr("This shot is locked") : tr("Redraw only the hand, and leave the rest of the picture alone")} onClick={() => setFixing(f)}>{tr("Fix the hand…")}</button>
               </li>))}</ul>
-            {remake && remake.shots.length > 0 && <div className="kt-actions"><button className="btn ghost small" disabled={!!busy} onClick={runRemake}>Or redo the whole picture for the {remake.shots.length} that failed ({dollars(remake.usd_est)})</button></div>}
+            {remake && remake.shots.length > 0 && <div className="kt-actions"><button className="btn ghost small" disabled={!!busy} onClick={runRemake}>{tr("Or redo the whole picture for the")}{" "}{remake.shots.length}{" "}{tr("that failed (")}{dollars(remake.usd_est)})</button></div>}
           </div>}
         </section>
 
         <section className="kt-sec">
-          <h3>Keep one picture model</h3>
-          <p className="kt-lead">Mixing picture models can change how a character looks from shot to shot.</p>
+          <h3>{tr("Keep one picture model")}</h3>
+          <p className="kt-lead">{tr("Mixing picture models can change how a character looks from shot to shot.")}</p>
           {remodelErr && <p className="dim">{remodelErr}</p>}
           {remodel && <>
-            <p className="kt-fact">Made by <b>{remodel.used.map((u) => `${u.model.split("/").slice(-1)[0]} ×${u.count}`).join(", ") || "nothing yet"}</b></p>
-            {remodel.used.length > 1 && <label className="kt-pick">Bring everything to <select value={target} onChange={(e) => { setTarget(e.target.value); loadPlans(e.target.value); }} aria-label="Picture model to bring everything to">
+            <p className="kt-fact">{tr("Made by")}{" "}<b>{remodel.used.map((u) => `${u.model.split("/").slice(-1)[0]} ×${u.count}`).join(", ") || tr("nothing yet")}</b></p>
+            {remodel.used.length > 1 && <label className="kt-pick">{tr("Bring everything to")}{" "}<select value={target} onChange={(e) => { setTarget(e.target.value); loadPlans(e.target.value); }} aria-label={tr("Picture model to bring everything to")}>
               {remodel.used.map((u) => <option key={u.provider + u.model} value={`${u.provider}|${u.model}`}>{u.model.split("/").slice(-1)[0]} ({u.provider})</option>)}</select></label>}
             <p className="kt-fact">{remodelLine(remodel)}</p>
-            {remodel.skipped.length > 0 && <p className="dim">Left alone: {remodel.skipped.map((s) => `${s.shot} (${s.reason})`).join("; ")}</p>}
-            <div className="kt-actions"><button className="btn" disabled={!!busy || !remodel.shots.length} onClick={runRemodel}>{busy === "remodel" ? "Starting…" : `Redo ${remodel.shots.length} on ${remodel.target.label}`}</button></div></>}
+            {remodel.skipped.length > 0 && <p className="dim">{tr("Left alone:")}{" "}{remodel.skipped.map((s) => `${s.shot} (${s.reason})`).join("; ")}</p>}
+            <div className="kt-actions"><button className="btn" disabled={!!busy || !remodel.shots.length} onClick={runRemodel}>{busy === "remodel" ? tr("Starting…") : tr("Redo {n} on {label}", { n: remodel.shots.length, label: remodel.target.label })}</button></div></>}
         </section>
 
         {note && <p className="status-ok" role="status">{note}</p>}
         {err && <p className="error-text" role="alert">{err}</p>}
-        {fixing && <HandFix dir={dir} shot={fixing.shot} image={fixing.image} onClose={() => setFixing(null)} onQueued={() => { loadSwap(); setNote(`Fixing the hand in ${fixing.shot}. The new versions appear here when they are ready.`); }} />}
+        {fixing && <HandFix dir={dir} shot={fixing.shot} image={fixing.image} onClose={() => setFixing(null)} onQueued={() => { loadSwap(); setNote(tr("Fixing the hand in {shot}. The new versions appear here when they are ready.", { shot: fixing.shot })); }} />}
     </Sheet>
   );
 }

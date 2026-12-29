@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type FilmAdvice, type FilmProgress, type FilmScene, type FilmStatus, type StoryKind } from "./api";
@@ -27,7 +28,7 @@ import { LADDER, ladderAt, minutes, neighbours, openAdvice, sceneLine, stageBadg
 export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { dir: string; onHome: () => void; onSettings: () => void; onStudio?: (renderDir: string, sheet?: StudioSheet) => void; initialStage?: string }) {
   const [f, setF] = useState<FilmStatus | null>(null);
   const [err, setErr] = useState("");
-  useEffect(() => { if (err) notify({ title: "That did not work", text: err, tone: "error" }); }, [err]);     // kept in the notification centre too
+  useEffect(() => { if (err) notify({ title: t("That did not work"), text: err, tone: "error" }); }, [err]);     // kept in the notification centre too
   const [busy, setBusy] = useState("");
   const [writing, setWriting] = useState(false);
   const [scene, setScene] = useState<number | null>(null);
@@ -76,7 +77,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
     window.addEventListener("pf-menu", on);
     return () => window.removeEventListener("pf-menu", on);
   }, []);
-  if (!f) return <div className="film"><div className="film-load dim">{err || "Opening the film…"}</div></div>;
+  if (!f) return <div className="film"><div className="film-load dim">{err || t("Opening the film…")}</div></div>;
   const st = f.story;
   const goStage = (id: string) => {
     setStage(stageOf(id) as "story" | "cast" | "shots" | "make");
@@ -98,7 +99,7 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
   const mark = (a: FilmAdvice, state: "noted" | "dismissed" | "open") => run("rec", () => api.film<FilmStatus>("rec_set", dir, { version: f.version, id: a.id, state }));
 
   const lock = async () => {
-    if (!await ask(`Lock version ${f.version} as the story?\n\nThe rest of the film will be made from this exact version. It will never be changed: if the story changes later you write a new version and lock that one.`, { ok: "Lock the story" })) return;
+    if (!await ask(t("Lock version {version} as the story?\n\nThe rest of the film will be made from this exact version. It will never be changed: if the story changes later you write a new version and lock that one.", { version: f.version }), { ok: t("Lock the story") })) return;
     await run("lock", () => api.film<FilmStatus>("lock", dir, { version: f.version }));
   };
 
@@ -109,26 +110,26 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
     <FilmRail steps={railSteps({ pro: studio, progress, active: activeId, go: goStage })} onHome={onHome} onSettings={onSettings} hasShots={hasShots} onTool={(id) => { if (onStudio) void toStudio(id); }} bell={<NoticeCentre />} />
     <div className="film">
       <header className="film-top">
-        <button className="btn ghost sm" onClick={onHome}>‹ Home</button>
+        <button className="btn ghost sm" onClick={onHome}>{t("‹ Home")}</button>
         <h1 className="film-title" title={f.title}>{f.title}</h1>
         {f.film_look?.look && <span className="film-look-chip" title={f.film_look.words}>{f.film_look.name} · {f.film_look.look}</span>}
-        <ol className="film-stages" aria-label="The stages of making a film">
+        <ol className="film-stages" aria-label={t("The stages of making a film")}>
           {STAGES.filter((s) => studio || s.id !== "shots").map((s) => { const badge = stageBadge(s.id, progress), done = stageDone(s.id, progress); return (
-            <li key={s.id} className={`${s.id === activeId ? "on" : s.ready ? "ready" : ""} ${done ? "done" : ""}`} title={s.ready ? undefined : "Coming in a later update"} aria-current={s.id === activeId ? "step" : undefined}>
+            <li key={s.id} className={`${s.id === activeId ? "on" : s.ready ? "ready" : ""} ${done ? "done" : ""}`} title={s.ready ? undefined : t("Coming in a later update")} aria-current={s.id === activeId ? "step" : undefined}>
               {s.ready ? <button onClick={() => goStage(s.id)}>{s.label}{badge && <small>{badge}</small>}</button> : s.label}</li>); })}
         </ol>
-        {onStudio && <div className="mode-toggle film-view" role="group" aria-label="How to see the film" title="The same film two ways. Cards: the story-first workspace. Timeline: the full editing studio with layers, lighting, colour match, supervisor and more.">
-          <button className="on" aria-pressed="true">Cards</button>
+        {onStudio && <div className="mode-toggle film-view" role="group" aria-label={t("How to see the film")} title={t("The same film two ways. Cards: the story-first workspace. Timeline: the full editing studio with layers, lighting, colour match, supervisor and more.")}>
+          <button className="on" aria-pressed="true">{t("Cards")}</button>
           <button aria-pressed="false" disabled={f.kind !== "screenplay" || !!busy}
-            onClick={async () => { try { await api.shots("get", dir).then(async (v) => { if (!v.shots.length) await api.shots("breakdown", dir); }); const r = await api.make<{ render_dir: string }>("sync", dir); onStudio(r.render_dir); } catch (e) { setErr(errorText(e)); } }}>Timeline</button></div>}
-        <div className="mode-toggle film-mode" role="group" aria-label="Mode" title="Simple hides the detailed workspaces. It is the same film either way.">
+            onClick={async () => { try { await api.shots("get", dir).then(async (v) => { if (!v.shots.length) await api.shots("breakdown", dir); }); const r = await api.make<{ render_dir: string }>("sync", dir); onStudio(r.render_dir); } catch (e) { setErr(errorText(e)); } }}>{t("Timeline")}</button></div>}
+        <div className="mode-toggle film-mode" role="group" aria-label={t("Mode")} title={t("Simple hides the detailed workspaces. It is the same film either way.")}>
           {(["simple", "studio"] as const).map((m) => <button key={m} className={f.mode === m ? "on" : ""} aria-pressed={f.mode === m}
-            onClick={() => { if (f.mode !== m) { if (m === "simple" && stage === "shots") setStage("story"); void run("mode", () => api.film<FilmStatus>("set_mode", dir, { mode: m })); } }}>{m === "simple" ? "Simple" : "Pro"}</button>)}</div>
-        <button className="btn ghost sm ff-open" onClick={() => setMaterials(true)} title="Bring a storyboard, character, pose and expression sheets, a shot list or notes" aria-label="Materials: bring a storyboard, sheets, a shot list or notes">Materials</button>
-        <button className="btn ghost sm ff-open" onClick={() => setCosts(true)} title="What this film has cost so far" aria-label="Costs: what this film has cost so far">Costs</button>
-        <button className="btn ghost sm ff-open" onClick={() => setGuide(true)} title="The order a film is made in, and what each step costs">
-          <I.Rocket size={13} /> Guide{progress && (() => { const st = buildSteps({ progress, voices: null, sound: null, pro: f.mode === "studio", exported: false }); const n = nextStep(st); return n ? <small className="ff-badge">{doneCount(st)}/{requiredCount(st)}</small> : null; })()}</button>
-        <button className="icon-btn" onClick={onSettings} title="Settings" aria-label="Settings"><I.Gear /></button>
+            onClick={() => { if (f.mode !== m) { if (m === "simple" && stage === "shots") setStage("story"); void run("mode", () => api.film<FilmStatus>("set_mode", dir, { mode: m })); } }}>{m === "simple" ? t("Simple") : t("Pro")}</button>)}</div>
+        <button className="btn ghost sm ff-open" onClick={() => setMaterials(true)} title={t("Bring a storyboard, character, pose and expression sheets, a shot list or notes")} aria-label={t("Materials: bring a storyboard, sheets, a shot list or notes")}>{t("Materials")}</button>
+        <button className="btn ghost sm ff-open" onClick={() => setCosts(true)} title={t("What this film has cost so far")} aria-label={t("Costs: what this film has cost so far")}>{t("Costs")}</button>
+        <button className="btn ghost sm ff-open" onClick={() => setGuide(true)} title={t("The order a film is made in, and what each step costs")}>
+          <I.Rocket size={13} />{" "}{t("Guide")}{progress && (() => { const st = buildSteps({ progress, voices: null, sound: null, pro: f.mode === "studio", exported: false }); const n = nextStep(st); return n ? <small className="ff-badge">{doneCount(st)}/{requiredCount(st)}</small> : null; })()}</button>
+        <button className="icon-btn" onClick={onSettings} title={t("Settings")} aria-label={t("Settings")}><I.Gear /></button>
       </header>
       <NextStep dir={dir} onPolish={onStudio ? () => void toStudio("polish") : undefined} refresh={`${stage}-${makeTab}-${progress?.make.keyframe}-${progress?.make.video}-${progress?.shots.count}-${f.story.current}`} onGo={(it) => {
         setGoVoice(it.go === "voice"); setGoSound(false); setGoPlaces(false); setGoShot(it.shot);
@@ -137,15 +138,15 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
       }} />
 
       {stage === "cast" ? <CastWorld key={`${dir}-${goSound}-${goPlaces}`} dir={dir} initialTab={goSound ? "sound" : goPlaces ? "environment" : undefined} makePictures={goPictures} onPicturesAsked={() => setGoPictures(false)} /> : stage === "shots" ? <ShotLab key={`${dir}-${goShot}`} dir={dir} initial={goShot} /> : stage === "make" ? <MakeFilm key={dir} dir={dir} tab={makeTab} onTab={setMakeTab} autoBreakdown={!studio} onProgress={loadProgress} openVoice={goVoice} onVoiceAsked={() => setGoVoice(false)} onOpenPlaces={() => { setGoPlaces(true); setGoSound(false); goStage("cast"); }} /> : <div className="film-body">
-        <nav className="film-scenes" aria-label="Scenes">
-          <h2>Scenes <span className="dim">{f.found.scenes.filter((s) => !s.implied).length || ""}</span></h2>
-          {f.found.scenes.length === 0 && <p className="dim">{isScreenplay ? "No scenes found yet." : "Scenes appear once the story is a screenplay or an outline."}</p>}
+        <nav className="film-scenes" aria-label={t("Scenes")}>
+          <h2>{t("Scenes")}{" "}<span className="dim">{f.found.scenes.filter((s) => !s.implied).length || ""}</span></h2>
+          {f.found.scenes.length === 0 && <p className="dim">{isScreenplay ? t("No scenes found yet.") : t("Scenes appear once the story is a screenplay or an outline.")}</p>}
           <ol>
             {f.found.scenes.map((s) => (
               <li key={s.number}>
                 <button className={scene === s.number ? "on" : ""} onClick={() => goTo(s)} disabled={s.implied && f.found.scenes.length === 1}>
                   <span className="n num">{s.number}</span>
-                  <span className="h" title={s.heading || "Scene"}>{s.heading || "Scene"}</span>
+                  <span className="h" title={s.heading || t("Scene")}>{s.heading || t("Scene")}</span>
                   {s.seconds > 0 && <span className="dim t">{Math.round(s.seconds)}s</span>}
                 </button>
               </li>))}
@@ -154,17 +155,17 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
 
         <main className="film-main">
           <div className="film-readhead">
-            <label className="film-version"><span className="dim">Version</span>
-              <select className="text-input" value={f.version} onChange={(e) => void load(Number(e.target.value))} aria-label="Which version of the story to read">
+            <label className="film-version"><span className="dim">{t("Version")}</span>
+              <select className="text-input" value={f.version} onChange={(e) => void load(Number(e.target.value))} aria-label={t("Which version of the story to read")}>
                 {f.versions.map((v) => <option key={v.version} value={v.version}>{`${v.version}${v.locked ? " · locked" : ""} · ${v.note || "—"}`}</option>)}</select></label>
-            {f.version !== st.current && <button className="link" onClick={() => run("cur", () => api.film<FilmStatus>("set_current", dir, { version: f.version }))}>Make this the current version</button>}
+            {f.version !== st.current && <button className="link" onClick={() => run("cur", () => api.film<FilmStatus>("set_current", dir, { version: f.version }))}>{t("Make this the current version")}</button>}
             <div style={{ flex: 1 }} />
-            <span className="dim">{f.found.words.toLocaleString()} words{f.found.seconds > 0 ? ` · ${minutes(f.found.seconds)}` : ""}</span>
+            <span className="dim">{f.found.words.toLocaleString()}{" "}{t("words")}{f.found.seconds > 0 ? ` · ${minutes(f.found.seconds)}` : ""}</span>
           </div>
-          {f.looks_broken && f.original && <p className="cw-note film-broken" role="status">This text was read one word to a line, so it can't be broken into scenes properly. Reading <b>{f.original}</b> again usually fixes it.
-            <button className="btn sm" disabled={!!busy} onClick={() => run("reread", () => api.film<FilmStatus>("reread", dir, {}))}>Read the file again</button>
-            <span className="dim"> The version you have stays as it is; this makes a new one.</span></p>}
-          <div className={`film-script ${isScreenplay ? "sp" : "prose"}`} ref={reader} tabIndex={0} aria-label="The story, as written">
+          {f.looks_broken && f.original && <p className="cw-note film-broken" role="status">{t("This text was read one word to a line, so it can't be broken into scenes properly. Reading")}{" "}<b>{f.original}</b>{" "}{t("again usually fixes it.")}
+            <button className="btn sm" disabled={!!busy} onClick={() => run("reread", () => api.film<FilmStatus>("reread", dir, {}))}>{t("Read the file again")}</button>
+            <span className="dim">{" "}{t("The version you have stays as it is; this makes a new one.")}</span></p>}
+          <div className={`film-script ${isScreenplay ? "sp" : "prose"}`} ref={reader} tabIndex={0} aria-label={t("The story, as written")}>
             {lines.map((l, i) => {
               const h = headingAt.get(i);
               return <div key={i} data-line={i} className={`ln ${h ? "heading" : ""} ${h && h.number === scene ? "cur" : ""}`}>{l || " "}</div>;
@@ -172,14 +173,14 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
           </div>
         </main>
 
-        <aside className="film-side" aria-label="The story">
+        <aside className="film-side" aria-label={t("The story")}>
           <section className={`film-state ${st.locked !== null ? "locked" : ""}`}>
-            <h2>{st.locked !== null ? <><I.Check size={15} /> Story locked</> : "The story"}</h2>
+            <h2>{st.locked !== null ? <><I.Check size={15} />{" "}{t("Story locked")}</> : t("The story")}</h2>
             <p className="film-state-text">{storyState({ kind: f.kind, locked: st.locked, as_is: st.as_is, current: st.current })}</p>
             {isScreenplay ? <div className="film-actions">
               {st.as_is !== f.version && st.locked === null && <button className="btn" disabled={!!busy} onClick={() => run("asis", () => api.film<FilmStatus>("as_is", dir, { version: f.version }))}
-                title="Set every suggestion aside. The script stays exactly as it is.">Use story as it is</button>}
-              {!f.locked_here && <button className="btn primary" disabled={!!busy} onClick={lock}>Lock this version</button>}
+                title={t("Set every suggestion aside. The script stays exactly as it is.")}>{t("Use story as it is")}</button>}
+              {!f.locked_here && <button className="btn primary" disabled={!!busy} onClick={lock}>{t("Lock this version")}</button>}
             </div> : <Ladder kind={f.kind} onWrite={() => { setSuggested(null); setWriting(true); }} helping={helping}
               onHelp={async () => { setErr(""); setHelping(true); try { const p = await askForHelp(dir, "story", null, "the next step of your story"); if (p && typeof p.text === "string") { setSuggested({ text: p.text, kind: p.kind as StoryKind }); setWriting(true); } } catch (e) { setErr(errorText(e)); } finally { setHelping(false); } }} />}
           </section>
@@ -187,53 +188,53 @@ export function FilmView({ dir, onHome, onSettings, onStudio, initialStage }: { 
           <FilmLookSection f={f} busy={!!busy} onApply={(choice) => run("look", () => api.film<FilmStatus>("set_film_look", dir, { mode: choice.mode, look: choice.look }))} />
 
           <section className="film-frame">
-            <h2>Frame shape</h2>
+            <h2>{t("Frame shape")}</h2>
             <FrameShapes value={f.aspect_ratio} disabled={!!busy} onChange={(v) => run("aspect", () => api.film<FilmStatus>("set_aspect", dir, { aspect_ratio: v }))} />
-            <p className="dim">Pictures and video are asked for in this shape from now on. What is already made stays as it was.</p>
+            <p className="dim">{t("Pictures and video are asked for in this shape from now on. What is already made stays as it was.")}</p>
           </section>
 
           {advice.length > 0 && <section className="film-advice">
-            <h2>What I noticed <span className="dim">{advice.length}</span></h2>
-            <p className="dim">Suggestions only. Nothing changes your story.</p>
+            <h2>{t("What I noticed")}{" "}<span className="dim">{advice.length}</span></h2>
+            <p className="dim">{t("Suggestions only. Nothing changes your story.")}</p>
             <ul>
               {shownAdvice.map((a) => (
                 <li key={a.id}>
                   <span className="topic">{a.topic}</span>
                   <p>{a.text}</p>
                   <div className="row">
-                    <button className="link" onClick={() => mark(a, "noted")}>I'll deal with it</button>
-                    <button className="link" onClick={() => mark(a, "dismissed")}>Dismiss</button>
-                    {a.scene && <button className="link" onClick={() => { const s = f.found.scenes.find((x) => x.number === a.scene); if (s) goTo(s); }}>Go to scene {a.scene}</button>}
+                    <button className="link" onClick={() => mark(a, "noted")}>{t("I'll deal with it")}</button>
+                    <button className="link" onClick={() => mark(a, "dismissed")}>{t("Dismiss")}</button>
+                    {a.scene && <button className="link" onClick={() => { const s = f.found.scenes.find((x) => x.number === a.scene); if (s) goTo(s); }}>{t("Go to scene {scene}", { scene: a.scene })}</button>}
                   </div>
                 </li>))}
             </ul>
-            {advice.length > 3 && <button className="link" onClick={() => setShowAll((v) => !v)}>{showAll ? "Show fewer" : `Show all ${advice.length}`}</button>}
+            {advice.length > 3 && <button className="link" onClick={() => setShowAll((v) => !v)}>{showAll ? t("Show fewer") : t("Show all {n}", { n: advice.length })}</button>}
           </section>}
-          {setAside.length > 0 && <details className="film-aside"><summary>{setAside.length} set aside</summary>
-            <ul>{setAside.map((a) => <li key={a.id}><span className="dim">{a.status === "noted" ? "To deal with" : "Dismissed"}:</span> {a.text} <button className="link" onClick={() => mark(a, "open")}>Bring back</button></li>)}</ul></details>}
+          {setAside.length > 0 && <details className="film-aside"><summary>{t("{n} set aside", { n: setAside.length })}</summary>
+            <ul>{setAside.map((a) => <li key={a.id}><span className="dim">{a.status === "noted" ? t("To deal with") : t("Dismissed")}:</span> {a.text} <button className="link" onClick={() => mark(a, "open")}>{t("Bring back")}</button></li>)}</ul></details>}
 
           {(f.found.characters.length > 0 || f.found.locations.length > 0) && <section className="film-cast">
-            {f.found.characters.length > 0 && <><h2>Characters <span className="dim">{f.found.characters.length}</span></h2>
-              <div className="chips">{f.found.characters.map((c) => <span key={c.name} className="chip" title={`In ${c.scene_count} scene${c.scene_count === 1 ? "" : "s"}`}>{c.name}<i>{c.scene_count}</i></span>)}</div></>}
-            {f.found.locations.length > 0 && <><h2>Places <span className="dim">{f.found.locations.length}</span></h2>
-              <div className="chips">{f.found.locations.map((c) => <span key={c.name} className="chip" title={`In ${c.scenes.length} scene${c.scenes.length === 1 ? "" : "s"}`}>{c.name}<i>{c.scenes.length}</i></span>)}</div></>}
+            {f.found.characters.length > 0 && <><h2>{t("Characters")}{" "}<span className="dim">{f.found.characters.length}</span></h2>
+              <div className="chips">{f.found.characters.map((c) => <span key={c.name} className="chip" title={t("In {scene_count} scene{n}", { scene_count: c.scene_count, n: c.scene_count === 1 ? "" : "s" })}>{c.name}<i>{c.scene_count}</i></span>)}</div></>}
+            {f.found.locations.length > 0 && <><h2>{t("Places")}{" "}<span className="dim">{f.found.locations.length}</span></h2>
+              <div className="chips">{f.found.locations.map((c) => <span key={c.name} className="chip" title={t("In {n} scene{n2}", { n: c.scenes.length, n2: c.scenes.length === 1 ? "" : "s" })}>{c.name}<i>{c.scenes.length}</i></span>)}</div></>}
           </section>}
 
           <section className="film-versions">
-            <h2>Versions <span className="dim">{f.versions.length}</span></h2>
+            <h2>{t("Versions")}{" "}<span className="dim">{f.versions.length}</span></h2>
             <ul>
               {[...f.versions].reverse().map((v) => (
                 <li key={v.version} className={v.version === f.version ? "on" : ""}>
-                  <button className="link" onClick={() => void load(v.version)}>Version {v.version}</button>
-                  {v.locked && <span className="badge">locked</span>}{v.version === st.current && <span className="badge dim">current</span>}
-                  <span className="dim">{v.note || v.origin} · {v.words.toLocaleString()} words</span>
+                  <button className="link" onClick={() => void load(v.version)}>{t("Version {version}", { version: v.version })}</button>
+                  {v.locked && <span className="badge">{t("locked")}</span>}{v.version === st.current && <span className="badge dim">{t("current")}</span>}
+                  <span className="dim">{v.note || v.origin} · {v.words.toLocaleString()}{" "}{t("words")}</span>
                 </li>))}
             </ul>
-            <button className="btn ghost sm" onClick={() => setWriting(true)}>Write a new version…</button>
+            <button className="btn ghost sm" onClick={() => setWriting(true)}>{t("Write a new version…")}</button>
           </section>
 
-          <section className="film-next"><h3>Next</h3>
-            <p className="dim">Next: Cast &amp; World, Shots, then the storyboard and making the film (above). Lock the story when it is final.</p></section>
+          <section className="film-next"><h3>{t("Next")}</h3>
+            <p className="dim">{t("Next: Cast & World, Shots, then the storyboard and making the film (above). Lock the story when it is final.")}</p></section>
           {err && <p className="error-text" role="alert">{err}</p>}
         </aside>
       </div>}
@@ -264,10 +265,10 @@ function Ladder({ kind, onWrite, onHelp, helping }: { kind: StoryKind; onWrite: 
   const at = ladderAt(kind === "idea" ? "logline" : kind);
   return (
     <div className="film-ladder">
-      <ol aria-label="From a spark to a screenplay">{LADDER.map((r, i) => <li key={r} className={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>{r}</li>)}</ol>
-      <p className="dim">Write or paste the next step as a new version. When the screenplay is written, lock it.</p>
-      <div className="film-actions"><button className="btn" onClick={onWrite}>Add the next step…</button>
-        <button className="btn ghost" onClick={onHelp} disabled={helping} title="Optional: the writing helper drafts the next step from your story. You read it and edit it before it is saved as a new version."><I.Sparkle size={13} /> {helping ? "Writing…" : "Write it for me"}</button></div>
+      <ol aria-label={t("From a spark to a screenplay")}>{LADDER.map((r, i) => <li key={r} className={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>{r}</li>)}</ol>
+      <p className="dim">{t("Write or paste the next step as a new version. When the screenplay is written, lock it.")}</p>
+      <div className="film-actions"><button className="btn" onClick={onWrite}>{t("Add the next step…")}</button>
+        <button className="btn ghost" onClick={onHelp} disabled={helping} title={t("Optional: the writing helper drafts the next step from your story. You read it and edit it before it is saved as a new version.")}><I.Sparkle size={13} /> {helping ? t("Writing…") : t("Write it for me")}</button></div>
     </div>
   );
 }
@@ -284,18 +285,18 @@ function NewVersion({ dir, from, initial, onClose, onSaved }: { dir: string; fro
     try { onSaved(await api.film<FilmStatus>("add_version", dir, { text, note: note.trim(), kind })); } catch (e) { setErr(errorText(e)); setBusy(false); }
   };
   return (
-    <Sheet label="New version" className="nf-sheet" onDismiss={busy ? undefined : onClose}>
-        <div className="vs-head"><h2>New version</h2><div style={{ flex: 1 }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><I.Close size={18} /></button></div>
-        <p className="sub">The version you started from stays exactly as it is. This becomes version {from.versions.length + 1}.</p>
-        <div className="nf-kind-row"><span className="dim">This is</span>
-          <select className="text-input" value={kind} onChange={(e) => setKind(e.target.value as StoryKind)} aria-label="What kind of story this is">
+    <Sheet label={t("New version")} className="nf-sheet" onDismiss={busy ? undefined : onClose}>
+        <div className="vs-head"><h2>{t("New version")}</h2><div style={{ flex: 1 }} />
+          <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
+        <p className="sub">{t("The version you started from stays exactly as it is. This becomes version")}{" "}{from.versions.length + 1}.</p>
+        <div className="nf-kind-row"><span className="dim">{t("This is")}</span>
+          <select className="text-input" value={kind} onChange={(e) => setKind(e.target.value as StoryKind)} aria-label={t("What kind of story this is")}>
             {STORY_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label.toLowerCase()}</option>)}</select></div>
-        <label className="field"><span>What changed (optional)</span><input className="text-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Sharper ending" maxLength={300} /></label>
-        <label className="field"><span>The story</span><textarea className="text-input nf-text" rows={14} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} /></label>
+        <label className="field"><span>{t("What changed (optional)")}</span><input className="text-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("e.g. Sharper ending")} maxLength={300} /></label>
+        <label className="field"><span>{t("The story")}</span><textarea className="text-input nf-text" rows={14} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} /></label>
         {err && <p className="error-text" role="alert">{err}</p>}
-        <div className="sheet-actions"><button className="btn ghost" onClick={onClose} disabled={busy}>Cancel</button>
-          <button className="btn primary" onClick={save} disabled={busy || !text.trim() || text === from.text && kind === from.kind}>{busy ? "Saving…" : "Save as a new version"}</button></div>
+        <div className="sheet-actions"><button className="btn ghost" onClick={onClose} disabled={busy}>{t("Cancel")}</button>
+          <button className="btn primary" onClick={save} disabled={busy || !text.trim() || text === from.text && kind === from.kind}>{busy ? t("Saving…") : t("Save as a new version")}</button></div>
     </Sheet>
   );
 }
@@ -308,14 +309,14 @@ export function FilmLookSection({ f, busy, onApply }: { f: FilmStatus; busy: boo
   const same = draft.mode === now.mode && draft.look === now.look && (f.film_look?.applied ?? true);
   return (
     <section className="film-frame film-look">
-      <h2>Kind of film</h2>
+      <h2>{t("Kind of film")}</h2>
       <FilmLookPicker value={draft} onChange={setDraft} disabled={busy} />
       <div className="sheet-actions">
-        <button className="btn sm" disabled={busy || same} onClick={() => onApply(draft)}>{draft.mode === "live" && !draft.look ? "Go back to the ordinary looks" : `Use ${draft.look} for the whole film`}</button>
+        <button className="btn sm" disabled={busy || same} onClick={() => onApply(draft)}>{draft.mode === "live" && !draft.look ? t("Go back to the ordinary looks") : t("Use {look} for the whole film", { look: draft.look })}</button>
       </div>
-      <p className="dim">The look is written into Rules & style, so Cast, World, shots and new pictures start from it. What is already made stays as it was.</p>
+      <p className="dim">{t("The look is written into Rules & style, so Cast, World, shots and new pictures start from it. What is already made stays as it was.")}</p>
       {f.film_look_note && <p className="cw-note" role="status">{f.film_look_note}</p>}
-      {f.film_look?.look && !f.film_look.applied && <p className="cw-note" role="status">The look could not be written into Rules & style yet. Shorten the style notes there, then press the button again.</p>}
+      {f.film_look?.look && !f.film_look.applied && <p className="cw-note" role="status">{t("The look could not be written into Rules & style yet. Shorten the style notes there, then press the button again.")}</p>}
     </section>
   );
 }

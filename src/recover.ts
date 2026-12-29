@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { api } from "./api";
 import { ask } from "./ask";
 
@@ -10,7 +11,7 @@ export async function offerRecovery(path: string): Promise<boolean> {
   const yes = await ask(
     `Put this film back from its backup?\n\nThis film's main file is missing, perhaps from a copy that stopped part way. Its backup from ${when} can put back ${n} missing file${n === 1 ? "" : "s"}.\n\n`
     + "Nothing that is in the folder now is overwritten, and no picture, video or sound is touched. Changes made after that backup may not be included. Anything that was waiting to be sent is not sent.",
-    { ok: "Put it back" });
+    { ok: t("Put it back") });
   if (!yes) return false;
   await api.recoverFilm(path, true);
   return true;

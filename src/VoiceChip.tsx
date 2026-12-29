@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type VoicePerson } from "./api";
@@ -55,19 +56,19 @@ export function VoiceChip({ dir, shotId, compact }: { dir: string; shotId: strin
         <div key={p.key} data-voice-person={p.name} className={`vchip-row ${p.recording ? "has" : ""}`}>
           <I.Mic size={13} />
           <span className="vchip-name">{p.name}</span>
-          <button className="link vchip-dir" disabled={busy} onClick={() => setDirect(p.name)} title={`Direct ${p.name}'s line: hear it, record it, have it spoken with feeling, compare takes`}>Direct…</button>
+          <button className="link vchip-dir" disabled={busy} onClick={() => setDirect(p.name)} title={t("Direct {name}'s line: hear it, record it, have it spoken with feeling, compare takes", { name: p.name })}>{t("Direct…")}</button>
           {p.recording
             ? <>
-                <button className="vchip-play" onClick={() => play(p)} aria-label={`${now === p.key ? "Stop" : "Play"} ${p.name}'s recording in ${shotId}, ${p.recording.seconds.toFixed(1)}s`} title={p.recording.name}>
+                <button className="vchip-play" onClick={() => play(p)} aria-label={t("{n} {name}'s recording in {shotId}, {n2}s", { n: now === p.key ? t("Stop") : t("Play"), name: p.name, shotId: shotId, n2: p.recording.seconds.toFixed(1) })} title={p.recording.name}>
                   {now === p.key ? <I.Pause size={12} /> : <I.Play size={12} />}<span className="num">{p.recording.seconds.toFixed(1)}s</span></button>
-                <button className="link" disabled={busy} onClick={() => pick(p.name)}>Replace</button>
-                <button className="link" disabled={busy} onClick={() => setRec(p.name)} title={`Record ${p.name}'s voice for this shot again`}>Re-record</button>
-                {!compact && <button className="link" disabled={busy} onClick={() => remove(p.name)}>Remove</button>}
+                <button className="link" disabled={busy} onClick={() => pick(p.name)}>{t("Replace")}</button>
+                <button className="link" disabled={busy} onClick={() => setRec(p.name)} title={t("Record {name}'s voice for this shot again", { name: p.name })}>{t("Re-record")}</button>
+                {!compact && <button className="link" disabled={busy} onClick={() => remove(p.name)}>{t("Remove")}</button>}
               </>
             : <>
-                <button className="vchip-add" disabled={busy} onClick={() => pick(p.name)} title={`Choose ${p.name}'s recording for this shot (or drop the file on ${p.name}'s name)`}>Add voice…</button>
-                <button className="vchip-rec" disabled={busy} onClick={() => setRec(p.name)} title={`Record ${p.name}'s voice now`}><I.Mic size={11} /> Record</button>
-                {cast?.people[p.key] && p.lines.length > 0 && <button className="vchip-rec" disabled={busy} onClick={() => { setErr(""); setBusy(true); speakLine(dir, shotId, p.name).catch((e) => setErr(errorText(e))).finally(() => setBusy(false)); }} title={"Have the written line spoken in " + p.name + "'s ElevenLabs voice (the price is shown first)"}><I.Sparkle size={11} /> Speak it</button>}
+                <button className="vchip-add" disabled={busy} onClick={() => pick(p.name)} title={t("Choose {name}'s recording for this shot (or drop the file on {name2}'s name)", { name: p.name, name2: p.name })}>{t("Add voice…")}</button>
+                <button className="vchip-rec" disabled={busy} onClick={() => setRec(p.name)} title={t("Record {name}'s voice now", { name: p.name })}><I.Mic size={11} />{" "}{t("Record")}</button>
+                {cast?.people[p.key] && p.lines.length > 0 && <button className="vchip-rec" disabled={busy} onClick={() => { setErr(""); setBusy(true); speakLine(dir, shotId, p.name).catch((e) => setErr(errorText(e))).finally(() => setBusy(false)); }} title={"Have the written line spoken in " + p.name + "'s ElevenLabs voice (the price is shown first)"}><I.Sparkle size={11} />{" "}{t("Speak it")}</button>}
               </>}
         </div>))}
       {err && <p className="error-text vchip-err" role="alert">{err}</p>}

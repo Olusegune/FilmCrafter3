@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 /**
  * The Studio's arrangement, kept apart from the screen so it can be tested: workspaces (which panels are open), the timeline's lanes and density, the "where am I" line, and the picture
  * the player shows while nothing plays. Adapted from Pulseframe 1.123 ("Calm Studio") to a film's lanes. Nothing here changes the film: it only decides what is on screen.
@@ -13,10 +14,10 @@ export type Layout = { inspector: boolean; timeline: TimelineMode; agent?: boole
 export type WorkspaceId = "studio" | "cinema" | "editing" | "agent";
 
 export const WORKSPACES: Record<WorkspaceId, { label: string; note: string; layout: Layout }> = {
-  studio: { label: "Studio", note: "Balanced: the player, the shot panel and the film strip", layout: { inspector: true, timeline: "strip" } },
-  cinema: { label: "Cinema", note: "The film first: the side panel and the timeline put away", layout: { inspector: false, timeline: "hidden" } },
-  editing: { label: "Editing", note: "The full timeline, with the side panel away", layout: { inspector: false, timeline: "edit" } },
-  agent: { label: "Agent Studio", note: "Guided production with milestone approvals", layout: { inspector: true, timeline: "strip", agent: true } },
+  studio: { label: tr("Studio"), note: tr("Balanced: the player, the shot panel and the film strip"), layout: { inspector: true, timeline: "strip" } },
+  cinema: { label: tr("Cinema"), note: tr("The film first: the side panel and the timeline put away"), layout: { inspector: false, timeline: "hidden" } },
+  editing: { label: tr("Editing"), note: tr("The full timeline, with the side panel away"), layout: { inspector: false, timeline: "edit" } },
+  agent: { label: tr("Agent Studio"), note: tr("Guided production with milestone approvals"), layout: { inspector: true, timeline: "strip", agent: true } },
 };
 export const WORKSPACE_IDS = Object.keys(WORKSPACES) as WorkspaceId[];
 

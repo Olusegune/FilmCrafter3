@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText } from "./api";
 
@@ -43,11 +44,11 @@ export function ModelChoice({ dir, kind, onChanged }: { dir: string; kind: "imag
   const rows = list?.[kind] ?? [];
   const none = !pins[kind];
   return (
-    <div className="mc" role="radiogroup" aria-label={kind === "image" ? "Picture model" : "Video model"}>
+    <div className="mc" role="radiogroup" aria-label={kind === "image" ? tr("Picture model") : tr("Video model")}>
       <button role="radio" aria-checked={none} className={`mc-row mc-auto ${none ? "on" : ""}`} disabled={busy} onClick={() => pin(null)}>
-        <b>Let FilmCrafter choose</b><span className="dim">Follows the cost setting above. The best choice if you are not sure.</span>
+        <b>{tr("Let FilmCrafter choose")}</b><span className="dim">{tr("Follows the cost setting above. The best choice if you are not sure.")}</span>
       </button>
-      {list && rows.length === 0 && <p className="dim">Add a fal.ai, Kie.ai or OpenAI key in Settings to see the models you can use.</p>}
+      {list && rows.length === 0 && <p className="dim">{tr("Add a fal.ai, Kie.ai or OpenAI key in Settings to see the models you can use.")}</p>}
       {rows.map((r) => {
         const on = isPinned(pins, kind, r);
         return (
@@ -55,8 +56,8 @@ export function ModelChoice({ dir, kind, onChanged }: { dir: string; kind: "imag
             <span className="mc-top"><b>{r.label}</b> <span className="dim">· {r.provider}</span><span className="mc-price num">{priceText(kind, r.price_usd)}</span></span>
             <span className="mc-tags">{modelTags(r, kind).map((t) => <span key={t} className={`mp-tag ${t === "proven here" ? "ok" : ""}`}>{t}</span>)}</span>
             {r.strength && <span className="mc-line">{r.strength}</span>}
-            {r.consider && <span className="mc-line dim">Consider it: {r.consider}</span>}
-            {r.watch && <span className="mc-line dim">Keep in mind: {r.watch}</span>}
+            {r.consider && <span className="mc-line dim">{tr("Consider it: {consider}", { consider: r.consider })}</span>}
+            {r.watch && <span className="mc-line dim">{tr("Keep in mind: {watch}", { watch: r.watch })}</span>}
           </button>);
       })}
       {kind === "image" && list?.advice && <p className="mc-advice">{list.advice}</p>}

@@ -20,7 +20,7 @@ describe("the words of the Sound & Music tab", () => {
     expect(audioFacts({ seconds: 3600, approval: "pending" })).toBe("60:00");
   });
   it("offers the style and profile fields the engine keeps, and no others", () => {
-    const py = readFileSync("analysis/filmcrafter_engine/bible.py", "utf8");
+    const py = plain(readFileSync("analysis/filmcrafter_engine/bible.py", "utf8"));
     const list = (name: string) => [...(new RegExp(`${name} = \\(([^)]*)\\)`).exec(py)![1].matchAll(/"(\w+)"/g))].map((m) => m[1]);
     expect(PROFILE_FIELDS.map((f) => f[0])).toEqual(list("VOICE_PROFILE_FIELDS"));
     const ss = /SOUND_STYLE_FIELDS = \{"sound": \(([^)]*)\),\s*"music": \(([^)]*)\)\}/.exec(py)!;
@@ -30,8 +30,8 @@ describe("the words of the Sound & Music tab", () => {
 });
 
 describe("the tab is wired in and promises only what it does (wiring guard)", () => {
-  const cast = readFileSync("src/CastWorld.tsx", "utf8");
-  const sm = readFileSync("src/SoundMusic.tsx", "utf8");
+  const cast = plain(readFileSync("src/CastWorld.tsx", "utf8"));
+  const sm = plain(readFileSync("src/SoundMusic.tsx", "utf8"));
   it("is a fifth tab of Cast & World after Props, with no count and no second database", () => {
     expect(cast).toMatch(/\{ id: "prop", label: "Props" \}, \{ id: "sound", label: "Sound & Music" \}/);
     expect(cast).toContain("<SoundMusic dir={dir} b={b} run={run} />");
@@ -52,10 +52,10 @@ describe("the tab is wired in and promises only what it does (wiring guard)", ()
     expect(sm).toContain("Bring it back");
   });
   it("the shell allows exactly the audio actions the engine has", () => {
-    const rust = readFileSync("src-tauri/src/lib.rs", "utf8");
+    const rust = plain(readFileSync("src-tauri/src/lib.rs", "utf8"));
     expect(rust).toMatch(/ACTIONS: \[&str; 6\] = \["list", "import", "update", "approve", "remove", "restore"\]/);
     expect(rust).toContain('"update_sound_style", "set_voice_profile"');
-    expect(readFileSync("src/api.ts", "utf8")).toContain('invoke<T>("film_audio"');
+    expect(plain(readFileSync("src/api.ts", "utf8"))).toContain('invoke<T>("film_audio"');
   });
 });
 
@@ -77,7 +77,7 @@ describe("Stage B words and wiring", () => {
     expect(suggestedCap(100)).toBe(120);
     for (const c of [1, 7, 29, 333, 1234]) expect(suggestedCap(c)).toBeGreaterThanOrEqual(c);
   });
-  const rd = (f: string) => readFileSync(f, "utf8");
+  const rd = (f: string) => plain(readFileSync(f, "utf8"));
   it("the scene sheet asks with the price and the cap before it sends, and needs a cap that covers the price", () => {
     const v = rd("src/VoiceScene.tsx");
     expect(v.indexOf("await ask(confirmWords(")).toBeLessThan(v.indexOf('"scene_voice"'));
@@ -111,7 +111,7 @@ describe("Stage B words and wiring", () => {
 });
 
 describe("Stage C wiring (scene sound)", () => {
-  const rd = (f: string) => readFileSync(f, "utf8");
+  const rd = (f: string) => plain(readFileSync(f, "utf8"));
   it("is a fifth area of Sound & Music, and says it only plans", () => {
     const m = rd("src/SoundMusic.tsx");
     expect(m).toContain('label: "Scene sound"');
@@ -142,7 +142,7 @@ describe("Stage C wiring (scene sound)", () => {
 });
 
 describe("Stage D wiring (making sound and music)", () => {
-  const rd = (f: string) => readFileSync(f, "utf8");
+  const rd = (f: string) => plain(readFileSync(f, "utf8"));
   it("is opened from the libraries, shows the price and the rights first, and asks before it sends", () => {
     const m = rd("src/MakeSound.tsx");
     expect(rd("src/SoundMusic.tsx")).toContain("Make with AI…");
@@ -176,8 +176,9 @@ describe("Stage D wiring (making sound and music)", () => {
 });
 
 import { cueLaneKinds, cueSeconds } from "../CueLanes";
+import { plain } from "./unwrapped";
 describe("Stage E (lanes and mixing)", () => {
-  const rd = (f: string) => readFileSync(f, "utf8");
+  const rd = (f: string) => plain(readFileSync(f, "utf8"));
   const cue = (o: object) => ({ id: "q-1", kind: "sfx", asset_id: "a", asset_name: "x", asset_file: "f", asset_seconds: 3, scene: 1, shot: "S01-01", start: 1, duration: null, gain_db: 0, fade_in: 0, fade_out: 0,
     loop: false, ducking: "auto", approval: "approved", note: "", source: "manual", fresh: [], needs_sound: false, created: 0, updated: 0, ...o }) as never;
   it("a cue is heard for what was set, else its whole sound, else (a loop) until its shot ends", () => {
@@ -217,7 +218,7 @@ describe("Stage E (lanes and mixing)", () => {
 });
 
 describe("Stage F wiring (what may be out of date)", () => {
-  const rd = (f: string) => readFileSync(f, "utf8");
+  const rd = (f: string) => plain(readFileSync(f, "utf8"));
   it("the panel says nothing was changed, offers the options with their price first, and shows nothing when all is current", () => {
     const p = rd("src/OutdatedPanel.tsx");
     expect(p).toContain("nothing was changed");
@@ -238,7 +239,7 @@ describe("Stage F wiring (what may be out of date)", () => {
 });
 
 describe("Stage G wiring (model registry, updates)", () => {
-  const rd = (f: string) => readFileSync(f, "utf8");
+  const rd = (f: string) => plain(readFileSync(f, "utf8"));
   it("Settings shows when each provider's model list was read and refreshes only on request, saying that nothing is changed when a list cannot be read", () => {
     const m = rd("src/ModelsRow.tsx");
     expect(rd("src/Settings.tsx")).toContain("<ModelsRow />");
@@ -267,6 +268,6 @@ describe("shared class names stay unique (a regression that broke every small bu
       const css = readFileSync(`src/${f}.css`, "utf8");
       expect(css, f).not.toMatch(/(^|\n)\.sm\s*[{,]/);
     }
-    expect(readFileSync("src/SoundMusic.tsx", "utf8")).toContain('<div className="snd">');
+    expect(plain(readFileSync("src/SoundMusic.tsx", "utf8"))).toContain('<div className="snd">');
   });
 });

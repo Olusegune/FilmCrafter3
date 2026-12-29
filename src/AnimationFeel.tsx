@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useState } from "react";
 import { api, errorText, type ActionPlan, type ActionTypes, type AnimationFeel, type FeelOptions } from "./api";
 
@@ -19,22 +20,22 @@ export function AnimationFeel({ dir, plan, busy, change, working, report }: Prop
     working("boards"); report("");
     try { change(await api.filmChoreography("update", dir, { ...base, ...patch })); } catch (e) { report(errorText(e)); } finally { working(""); }
   };
-  const pick = (name: string) => setDraft(name === "Custom" ? { ...draft, personality: "Custom" } : { personality: name, ...opts.personalities[name] });
-  return <details aria-label="How it moves">
-    <summary>How it moves{plan.feel ? ` · ${plan.feel.personality}` : ""}</summary>
+  const pick = (name: string) => setDraft(name === tr("Custom") ? { ...draft, personality: "Custom" } : { personality: name, ...opts.personalities[name] });
+  return <details aria-label={tr("How it moves")}>
+    <summary>{tr("How it moves")}{plan.feel ? ` · ${plan.feel.personality}` : ""}</summary>
     <fieldset disabled={busy || applied} className="ac-grid">
-      <label className="field">Animation Personality<select className="text-input" value={draft.personality} onChange={(e) => pick(e.target.value)}>
-        <option value="Custom">Custom</option>{Object.keys(opts.personalities).map((n) => <option key={n}>{n}</option>)}</select></label>
-      <label className="field">Cadence<select className="text-input" value={draft.cadence} onChange={(e) => setDraft({ ...draft, personality: "Custom", cadence: Number(e.target.value) as 1 | 2 | 3 })}>
+      <label className="field">{tr("Animation Personality")}<select className="text-input" value={draft.personality} onChange={(e) => pick(e.target.value)}>
+        <option value="Custom">{tr("Custom")}</option>{Object.keys(opts.personalities).map((n) => <option key={n}>{n}</option>)}</select></label>
+      <label className="field">{tr("Cadence")}<select className="text-input" value={draft.cadence} onChange={(e) => setDraft({ ...draft, personality: "Custom", cadence: Number(e.target.value) as 1 | 2 | 3 })}>
         {Object.entries(opts.cadences).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       {opts.controls.map((c) => <label className="field" key={c.id}>{c.name}
         <select className="text-input" value={draft[c.id as keyof AnimationFeel] as number} onChange={(e) => setDraft({ ...draft, personality: "Custom", [c.id]: Number(e.target.value) })}>
           {opts.levels.map((l, i) => <option key={l} value={i}>{l}</option>)}</select></label>)}
     </fieldset>
-    <p className="why">Cadence sets how often a new drawing appears and changes the board and the timeline. Comic pauses hold the reaction and reveal beats by {opts.pause_frames} frames a step. The other settings change the wording the pictures are asked with.</p>
+    <p className="why">{tr("Cadence sets how often a new drawing appears and changes the board and the timeline. Comic pauses hold the reaction and reveal beats by {pause_frames} frames a step. The other settings change the wording the pictures are asked with.", { pause_frames: opts.pause_frames })}</p>
     {!applied && <div className="cv-actions">
-      <button className="btn primary" disabled={busy || !changed} onClick={() => void send({ feel: draft })}>Use this feel</button>
-      <button className="btn" disabled={busy} onClick={() => void send({ pacing: "suggested" })}>Suggest slow, hold and speed-up for each beat</button>
+      <button className="btn primary" disabled={busy || !changed} onClick={() => void send({ feel: draft })}>{tr("Use this feel")}</button>
+      <button className="btn" disabled={busy} onClick={() => void send({ pacing: "suggested" })}>{tr("Suggest slow, hold and speed-up for each beat")}</button>
     </div>}
   </details>;
 }
@@ -43,6 +44,6 @@ export function AnimationFeel({ dir, plan, busy, change, working, report }: Prop
 export function BeatMoves({ opts, value, disabled, set }: { opts: FeelOptions | null; value: { stance?: string; pace?: string; walk?: string }; disabled: boolean; set: (k: "stance" | "pace" | "walk", v: string) => void }) {
   if (!opts?.stances) return null;
   const one = (k: "stance" | "pace" | "walk", label: string, list: string[]) => <label>{label}
-    <select className="text-input" disabled={disabled} value={value[k] ?? ""} onChange={(e) => set(k, e.target.value)}><option value="">Not set</option>{list.map((v) => <option key={v}>{v}</option>)}</select></label>;
+    <select className="text-input" disabled={disabled} value={value[k] ?? ""} onChange={(e) => set(k, e.target.value)}><option value="">{tr("Not set")}</option>{list.map((v) => <option key={v}>{v}</option>)}</select></label>;
   return <>{one("stance", "Stance", opts.stances)}{one("pace", "Pace", opts.paces)}{one("walk", "Walk cycle", opts.walks)}</>;
 }
