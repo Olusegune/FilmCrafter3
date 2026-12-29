@@ -1,4 +1,5 @@
 import { t } from "./i18n";
+import { LanguagePicker } from "./LanguagePicker";
 import { useEffect, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -89,6 +90,7 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
         <div className="wordmark"><Mark size={24} />{" "}{t("FilmCrafter")}</div>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <UpdatePill />
+          <LanguagePicker />
           <button className="btn ghost" onClick={onHelp} title={t("The user guide (F1)")}>{t("Documentation")}</button>
           <button className="icon-btn" onClick={onSettings} title={t("Settings")} aria-label={t("Settings")}><Gear /></button>
         </div>

@@ -20,7 +20,7 @@ export function AnimationFeel({ dir, plan, busy, change, working, report }: Prop
     working("boards"); report("");
     try { change(await api.filmChoreography("update", dir, { ...base, ...patch })); } catch (e) { report(errorText(e)); } finally { working(""); }
   };
-  const pick = (name: string) => setDraft(name === tr("Custom") ? { ...draft, personality: "Custom" } : { personality: name, ...opts.personalities[name] });
+  const pick = (name: string) => setDraft(name === "Custom" ? { ...draft, personality: "Custom" } : { personality: name, ...opts.personalities[name] });
   return <details aria-label={tr("How it moves")}>
     <summary>{tr("How it moves")}{plan.feel ? ` · ${plan.feel.personality}` : ""}</summary>
     <fieldset disabled={busy || applied} className="ac-grid">

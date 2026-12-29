@@ -4,6 +4,10 @@ Story-first AI filmmaking for Windows (macOS to be proven). Craft stories into c
 
 FilmCrafter is a sibling of PULSEFRAME (music-first AI directing). It started from PULSEFRAME 1.36.0 and is developed independently; see `docs/architecture/` for the baseline, the plan, the reuse map, the port ledger and the honest status of every goal.
 
+## Language
+
+The screens are available in English, Korean (한국어) and Simplified Chinese (简体中文): press the globe at the top of the start screen, or use Settings → Language. Some screens are still in English, and the translations have not been reviewed by a native speaker.
+
 ## What it does
 
 Screenplay or idea -> Production Bible, Cast and World -> shots with Shot Contracts -> pictures -> video -> continuity check -> soundtrack -> export or hand-off to an editor.

@@ -84,6 +84,8 @@ input, textarea { font: inherit; color: var(--frost); user-select: text; }
 /* ---------- home ---------- */
 .home { height: 100%; display: flex; flex-direction: column; padding: 28px 40px; overflow-y: auto; }
 .home-top { display: flex; align-items: center; justify-content: space-between; }
+.lang-pick { display: inline-flex; align-items: center; gap: 6px; }
+.lang-pick select { font: inherit; font-size: 13px; color: inherit; background: var(--graphite); border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 8px; }
 .wordmark { display: flex; align-items: center; gap: 10px; font: 600 15px var(--font-display); letter-spacing: 0.28em; }
 .home-hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 0; }
 .home-hero h1 { margin: 0; font: 600 38px/1.1 var(--font-display); letter-spacing: 0.14em; text-align: center; }

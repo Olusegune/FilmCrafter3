@@ -249,12 +249,12 @@ function AssetEditor({ dir, a, b, names, cats, onSave, onApprove, onRemove }: { 
   return (
     <div className="cw-edit">
       <div className="cw-title"><input className="cw-name" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} aria-label={t("Name")} />
-        <span className={`sm-badge ${a.approval}`}>{a.approval === t("approved") ? t("Approved") : a.approval === "rejected" ? t("Rejected") : t("Not decided")}</span></div>
+        <span className={`sm-badge ${a.approval}`}>{a.approval === "approved" ? t("Approved") : a.approval === "rejected" ? t("Rejected") : t("Not decided")}</span></div>
       <audio className="sm-player" controls preload="none" src={api.mediaUrl(`${dir}/${a.file}`)} aria-label={t("Hear {name}", { name: a.name })} />
       <p className="dim sm-facts">{audioFacts(a)} · {a.source === "imported" ? t("imported from {original_name}", { original_name: a.original_name }) : t("made with FilmCrafter")}{" "}{t("· id")}{" "}{a.id}</p>
       {!a.exists && a.exists !== undefined && <p className="error-text">{t("The file is missing from the film's audio folder.")}</p>}
       <div className="sm-row">
-        <button className="btn" disabled={a.approval === t("approved")} onClick={() => void onApprove("approved")}>{t("Approve")}</button>
+        <button className="btn" disabled={a.approval === "approved"} onClick={() => void onApprove("approved")}>{t("Approve")}</button>
         <button className="btn ghost" disabled={a.approval === "rejected"} onClick={() => void onApprove("rejected")}>{t("Reject")}</button>
         {a.approval !== "pending" && <button className="link" onClick={() => void onApprove("pending")}>{t("Undecided")}</button>}
         <div style={{ flex: 1 }} /><button className="link" onClick={onRemove}>{t("Take out of the library")}</button>

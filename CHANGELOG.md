@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.69.0: the language button, and the version on the loading screen
+
+- **Language button** (the globe) at the top of the start screen: English, Korean (한국어) or Simplified Chinese (简体中文). Settings → Language still works.
+- **The loading screen shows the version** being opened.
+- Fixed: in Korean or Chinese, trimming the start of a clip on the cut, deleting a marker with the Delete key, and some approval, credit and status labels did not work.
+
 ## 0.68.0: Korean and Simplified Chinese
 
 - **Korean and Simplified Chinese.** Settings has a Language choice, and the app's screens are translated. Preset and look names and descriptions, messages from the engine, the menu bar, some confirmation messages and the guide are still in English. The translations have not yet been reviewed by a native speaker.

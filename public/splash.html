@@ -41,6 +41,7 @@
   @media (prefers-reduced-motion: reduce) { .bar { animation: none; transform: scaleX(0); } }
   .x, .guide { position: absolute; z-index: 5; border: 1px solid rgba(244,247,250,.35); background: rgba(5,7,10,.62); color: #f4f7fa; border-radius: 6px; cursor: pointer; font: 600 12.5px/1 "Segoe UI Variable Text", "SF Pro Text", "Segoe UI", -apple-system, sans-serif; }
   .x { top: 12px; right: 12px; width: 34px; height: 34px; font-size: 16px; }
+  .ver { position: absolute; z-index: 5; left: 14px; bottom: 8px; padding: 3px 9px; border-radius: 6px; background: rgba(5,7,10,.62); color: #f4f7fa; font: 600 12px/1.4 "Segoe UI Variable Text", "SF Pro Text", "Segoe UI", -apple-system, sans-serif; }
   .guide { right: 14px; bottom: 40px; height: 34px; padding: 0 16px; }
   .x:hover, .guide:hover { background: rgba(232,180,92,.22); border-color: #e8b45c; }
   .x:focus-visible, .guide:focus-visible { outline: 2px solid #64b7ff; outline-offset: 2px; }
@@ -54,6 +55,7 @@
 <button class="x" id="x" type="button" aria-label="Close this and open the app" title="Close (Esc)">&#x2715;</button>
 <button class="guide" id="guide" type="button" title="Open the guide: how FilmCrafter works, with pictures">Open the guide</button>
 <div class="bar" aria-hidden="true"></div>
+<div class="ver">Version 0.69.0</div>
 <script>
   // Frequent launches get the short version; reduced motion gets the finished frame.
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, quick = false;
