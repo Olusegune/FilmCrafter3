@@ -121,7 +121,8 @@ def run(d: str) -> dict:
     shots._film(d)
     idx = shots._index(d)
     cons = [c for c in (_read(shots._cpath(d, s)) for s in idx["order"]) if isinstance(c, dict)]
-    found = check_all(cons, B.load(d))
+    from . import scenemap
+    found = check_all(scenemap.resolve(d, cons), B.load(d))
     path = os.path.join(d, "continuity", "findings.json")
     decided = (_read(path, {}) or {}).get("decided", {})
     for f in found:

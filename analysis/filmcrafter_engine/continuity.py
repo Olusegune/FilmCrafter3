@@ -134,8 +134,11 @@ def direction(d: str, shot: dict) -> str:
         return ""
     block = s.get("blocking") or {}
     here = [n for n in shot.get("performers") or [] if n in block]
+    planned = shot.get("floor_plan")                  # the shot's floor plan says who is screen-left, so these sides would only argue with it
     parts = []
-    if here:
+    if planned and len(here) == 1 and any(b["side"] in ("left", "right") for n, b in block.items() if n not in here):
+        parts.append(NOBODY_ELSE)
+    if here and not planned:
         pos = [f"{n} screen-{block[n]['side']}" + (f" facing {block[n]['facing']}" if block[n]["facing"] in ("left", "right") else
                                                    " facing camera" if block[n]["facing"] == "camera" else " facing away")
                for n in here if block[n]["side"] != "center"]

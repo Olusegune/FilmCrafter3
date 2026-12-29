@@ -1,6 +1,6 @@
 [package]
 name = "filmcrafter"
-version = "0.66.5"
+version = "0.67.0"
 description = "FilmCrafter: direct music into motion"
 authors = ["FilmCrafter"]
 license-file = "../LICENSE.txt"

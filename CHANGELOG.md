@@ -4,6 +4,12 @@
 
 - **Korean and Simplified Chinese, first part.** Settings has a Language choice. Home, New film, the left rail, presets and the top of Settings are translated; the other screens, messages from the engine and the guide are still in English.
 
+## 0.67.0: one map for each scene
+
+- **Scene map.** Breaking down a script now drafts one top-down layout per scene, with a camera for each shot on one side of the line. Move someone once and every shot follows; a move made "from this shot on" carries to the shots after it.
+- **Fixed: false "crossed the line" warnings** when the same two people were listed in the other order, and missed ones when the two talking were not the first two listed.
+- **Fixed: a shot's floor plan and the automatic continuity rules could put a person on opposite sides** in the same prompt. The floor plan now wins.
+
 ## 0.66.5: a sample picture for Live action
 
 - **Live action shows a sample picture** while its look is left on Decide later.

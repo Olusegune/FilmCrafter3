@@ -145,7 +145,9 @@ def for_shot(d: str, shot_id: str) -> dict:
     """The guide for one shot of a film, from its contract and its blocking plan, plus whether the film asks for it in the prompts."""
     from . import blocking, make
     from . import shots as S
+    from . import scenemap
     c = S._contract(d, shot_id)
+    c = next((x for x in scenemap.resolve(d, make._contracts(d)) if x["id"] == shot_id), c)
     cam = c.get("camera") or {}
     text = " ".join([str(c.get("blocking") or ""), blocking.describe(c.get("plan")), str(c.get("continuity") or "")])
     g = guide(", ".join(x for x in (str(cam.get("framing") or ""), str(cam.get("angle") or "")) if x), [x["name"] for x in c.get("characters") or []], text, cam.get("angle") or "")

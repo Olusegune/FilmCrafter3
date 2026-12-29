@@ -200,6 +200,8 @@ def _plan(d: str, bible: dict, cons: list[dict]) -> dict:
         when = " ".join(str(c["lighting"].get("time") or "").split())
         if when and when.lower() not in HEADING_NOT_A_TIME:
             shot["scene_time"] = when
+        if _plan_words(c):
+            shot["floor_plan"] = True                      # the floor plan says who is where: the Continuity Director's automatic sides stay out (continuity.direction)
         described = []
         for x in c.get("props") or []:
             p = next((p for p in bible["props"] if p["id"] == x.get("prop_id")), None) or next((p for p in bible["props"] if _goes_by(p, aliases, x.get("name", ""))), None)
@@ -230,7 +232,8 @@ def sync(d: str) -> dict:
     rd = render_dir(d)
     os.makedirs(rd, exist_ok=True)
     bible = B.load(d)
-    plan = _plan(d, bible, cons)
+    from . import scenemap
+    plan = _plan(d, bible, scenemap.resolve(d, cons))
     total = plan["scenes"][-1]["end"] if plan["scenes"] else 0
     pj = _read(os.path.join(rd, "project.json"), {}) or {}
     old_look = pj.get("look") if isinstance(pj.get("look"), dict) else {}
@@ -581,6 +584,12 @@ def lock(d: str, shot: str, stage: str, on: bool = True) -> dict:
         s = next(x for x in have if x["id"] == c["id"])
         if not s[stage]["chosen"]:
             raise SystemExit("Choose one first, then lock it.")
+    if stage == "storyboard" and on:                  # keep the plan as it is now, so a later change to the scene map doesn't move a locked shot
+        from . import scenemap, shots
+        cons = _contracts(d)
+        now = next((x for x in scenemap.resolve(d, cons) if x["id"] == c["id"]), None)
+        if now and now.get("plan"):
+            c["plan"] = {k: v for k, v in now["plan"].items() if k != "line"}
     c["locks"][stage] = bool(on)
     if stage == "storyboard" and on:
         c["status"] = "storyboard locked"

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, errorText, type BlockingPlanData, type BlockingView } from "./api";
+import { api, errorText, type BlockingPlanData, type BlockingView, type SceneMapData } from "./api";
 import { ask } from "./ask";
 import { ROOM, along, bearing, clampRoom, coneEdges, initials, lineThrough, norm360, round1, toRoom, type Pt } from "./blockingMath";
 
@@ -16,14 +16,29 @@ export function BlockingPlan({ dir, shot, locked, plan, onSaved }: { dir: string
   const [drag, setDrag] = useState<Drag>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [hereOnly, setHereOnly] = useState(false);
   const svg = useRef<SVGSVGElement | null>(null);
 
   const load = (mode: "get" | "suggest" | "carry" = "get") => api.shots<BlockingView>("blocking", dir, { id: shot, mode }).then((r) => { setView(r); return r; });
-  useEffect(() => { setDraft(plan); setErr(""); load().catch((e) => setErr(errorText(e))); }, [shot, plan && JSON.stringify(plan)]);      // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setDraft(plan); setErr(""); load().then((r) => { if (r?.map) setDraft(r.plan); }).catch((e) => setErr(errorText(e))); }, [shot, plan && JSON.stringify(plan)]);      // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async (next: BlockingPlanData | null) => {
     setErr("");
-    try { await onSaved({ plan: next }); await load(); } catch (e) { setErr(errorText(e)); }
+    try { await onSaved({ plan: next }); const r = await load(); if (r?.map) setDraft(r.plan); } catch (e) { setErr(errorText(e)); }
+  };
+  /** The scene map is shared by every shot of the scene: map_draft makes one, map_save changes it, map_clear gives each shot its own plan back. */
+  const changeMap = async (mode: "map_draft" | "map_save" | "map_clear", next?: SceneMapData) => {
+    if (locked) return;
+    setErr("");
+    try { const r = await api.shots<BlockingView>("blocking", dir, { id: shot, mode, ...(next ? { map: next } : {}) }); setView(r); setDraft(r.plan); } catch (e) { setErr(errorText(e)); }
+  };
+  const map = view?.map ?? null;
+  const shown = draft?.people ?? (map ? view?.stands ?? [] : []);
+  /** A person was put somewhere new: on the scene's map, or (from this shot on) as this shot's movement. */
+  const commitPerson = (p: BlockingPlanData["people"][number]) => {
+    if (!map) { if (draft) void save(draft); return; }
+    if (draft?.camera && (hereOnly || view?.moved?.[p.name])) void save({ ...draft, moves: [...(draft.moves ?? []).filter((m) => m.name !== p.name), p] });
+    else void changeMap("map_save", { ...map, people: map.people.map((m) => (m.name === p.name ? p : m)) });
   };
   const suggest = async (mode: "suggest" | "carry") => {
     if (locked) return;
@@ -34,15 +49,15 @@ export function BlockingPlan({ dir, shot, locked, plan, onSaved }: { dir: string
 
   const point = (e: React.PointerEvent): Pt => toRoom(e.clientX, e.clientY, svg.current!.getBoundingClientRect());
   const start = (kind: NonNullable<Drag>["kind"], i: number) => (e: React.PointerEvent) => {
-    if (locked || !draft) return;
+    if (locked || !(draft || map)) return;
     e.preventDefault();
     try { (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } catch { /* a pointer that cannot be captured still drags while it moves over the plan */ }
     setDrag({ kind, i });
   };
   const move = (e: React.PointerEvent) => {
-    if (!drag || !draft) return;
+    if (!drag || !(draft || map)) return;
     const p = point(e);
-    const d: BlockingPlanData = JSON.parse(JSON.stringify(draft));
+    const d: BlockingPlanData = JSON.parse(JSON.stringify(draft ?? { people: shown, props: map!.props, camera: null }));
     if (drag.kind === "person") Object.assign(d.people[drag.i], clampRoom(p));
     else if (drag.kind === "prop") Object.assign(d.props[drag.i], clampRoom(p));
     else if (drag.kind === "face") d.people[drag.i].facing = round1(bearing(d.people[drag.i], p));
@@ -50,13 +65,27 @@ export function BlockingPlan({ dir, shot, locked, plan, onSaved }: { dir: string
     else if (drag.kind === "aim" && d.camera) d.camera.aim = round1(bearing(d.camera, p));
     setDraft(d);
   };
-  const end = () => { if (drag && draft) void save(draft); setDrag(null); };
+  const end = () => {
+    if (drag && draft) {
+      if (drag.kind === "person" || drag.kind === "face") commitPerson(draft.people[drag.i]);
+      else if (drag.kind === "prop" && map) void changeMap("map_save", { ...map, props: draft.props });
+      else void save(draft);
+    }
+    setDrag(null);
+  };
   const setFov = (fov: number) => { if (!draft?.camera || locked) return; const d = { ...draft, camera: { ...draft.camera, fov } }; setDraft(d); void save(d); };
-  const turn = (i: number, by: number) => { if (!draft || locked) return; const d: BlockingPlanData = JSON.parse(JSON.stringify(draft)); d.people[i].facing = norm360(d.people[i].facing + by); setDraft(d); void save(d); };
+  const turn = (i: number, by: number) => {
+    if (locked || !shown[i]) return;
+    const p = { ...shown[i], facing: norm360(shown[i].facing + by) };
+    if (map) commitPerson(p);
+    else if (draft) { const d = { ...draft, people: draft.people.map((q, j) => (j === i ? p : q)) }; setDraft(d); void save(d); }
+  };
 
-  const people = draft?.people ?? [];
+  const people = shown;
+  const absent = map ? map.people.filter((p) => !people.some((q) => q.name === p.name)) : [];
   const cam = draft?.camera ?? null;
-  const line = people.length >= 2 ? lineThrough(people[0], people[1]) : null;
+  const ends = map ? map.line.map((n) => people.find((p) => p.name === n) ?? absent.find((p) => p.name === n)).filter((p) => !!p) : people.slice(0, 2);
+  const line = ends.length === 2 ? lineThrough(ends[0]!, ends[1]!) : null;
   const cone = cam ? coneEdges(cam, cam.aim, cam.fov, 46) : null;
   const here = view?.crossings.find((x) => x.shot === shot);
   const ghosts = (view?.scene_shots ?? []).filter((s) => s.id !== shot && s.plan?.camera);
@@ -65,10 +94,25 @@ export function BlockingPlan({ dir, shot, locked, plan, onSaved }: { dir: string
     <div className="bp">
       <div className="bp-bar">
         <button className="btn sm" disabled={locked || busy} onClick={() => suggest("suggest")}>Suggest a layout</button>
-        {view?.has_previous && <button className="btn ghost sm" disabled={locked || busy} onClick={() => suggest("carry")}>Same floor as the shot before</button>}
+        {view?.has_previous && !map && <button className="btn ghost sm" disabled={locked || busy} onClick={() => suggest("carry")}>Same floor as the shot before</button>}
         {draft && <button className="btn ghost sm" disabled={locked || busy} onClick={async () => { if (await ask("Clear this shot's blocking plan?", { ok: "Clear" })) { setDraft(null); await save(null); } }}>Clear</button>}
+        {view && !map && <button className="btn ghost sm" disabled={locked || busy} onClick={() => changeMap("map_draft")}>Make a scene map</button>}
         <span className="dim">{locked ? "This shot's storyboard is locked, so its blocking is fixed. Unlock it to change the plan." : "A top-down view, as if from the ceiling. Drag people, the camera and the arrows."}</span>
       </div>
+      {map && <div className="bp-bar bp-scene">
+        <b>Scene map</b>
+        <label className="field"><span>Moving people changes</span>
+          <select className="text-input" value={hereOnly ? "here" : "scene"} disabled={locked || !draft?.camera} onChange={(e) => setHereOnly(e.target.value === "here")}>
+            <option value="scene">The whole scene</option>
+            <option value="here">From this shot on</option>
+          </select></label>
+        {map.line.length === 2 && [0, 1].map((k) => <label key={k} className="field"><span>{k ? "and" : "Line of action between"}</span>
+          <select className="text-input" value={map.line[k]} disabled={locked} onChange={(e) => changeMap("map_save", { ...map, line: k ? [map.line[0], e.target.value] : [e.target.value, map.line[1]] })}>
+            {map.people.filter((p) => p.name !== map.line[1 - k]).map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+          </select></label>)}
+        {!!draft?.moves?.length && <button className="btn ghost sm" disabled={locked} onClick={() => save({ ...draft, moves: [] })}>Undo this shot's moves</button>}
+        <button className="btn ghost sm" disabled={locked} onClick={async () => { if (await ask("Remove this scene's map? Each shot keeps the layout it shows now, as its own plan.", { ok: "Remove" })) await changeMap("map_clear"); }}>Remove the map</button>
+      </div>}
       {err && <p className="error-text" role="alert">{err}</p>}
       <svg ref={svg} className={`bp-room ${locked ? "locked" : ""}`} viewBox={`0 0 ${ROOM.w} ${ROOM.h}`} role="img" aria-label="Top-down blocking plan of this shot"
            onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
@@ -80,6 +124,7 @@ export function BlockingPlan({ dir, shot, locked, plan, onSaved }: { dir: string
         {ghosts.map((g) => <g key={g.id} className="bp-ghost"><circle cx={g.plan!.camera!.x} cy={g.plan!.camera!.y} r="1.8" /><text x={g.plan!.camera!.x + 2.6} y={g.plan!.camera!.y + 1}>{g.id.replace(/^S0*/, "")}</text></g>)}
         {cone && cam && <polygon points={`${cam.x},${cam.y} ${cone[0].x},${cone[0].y} ${cone[1].x},${cone[1].y}`} className="bp-cone" />}
         {(draft?.props ?? []).map((p, i) => <g key={p.name + i} onPointerDown={start("prop", i)} className="bp-prop"><rect x={p.x - 2} y={p.y - 2} width="4" height="4" rx="0.6" /><text x={p.x} y={p.y + 5.6} textAnchor="middle">{p.name}</text></g>)}
+        {absent.map((p) => <g key={"off" + p.name} className="bp-ghost"><circle cx={p.x} cy={p.y} r="3.6" /><text x={p.x} y={p.y - 5.2} textAnchor="middle">{p.name} (not in this shot)</text></g>)}
         {people.map((p, i) => {
           const tip = along(p, p.facing, 8.5);
           const c = COLOURS[i % COLOURS.length];
@@ -101,7 +146,7 @@ export function BlockingPlan({ dir, shot, locked, plan, onSaved }: { dir: string
               <g transform={`translate(${cam.x} ${cam.y}) rotate(${cam.aim})`} onPointerDown={start("cam", 0)} className="bp-camicon"><rect x="-3.4" y="-2.4" width="5" height="4.8" rx="0.8" /><path d="M1.6 -1.6 L4.6 -3 L4.6 3 L1.6 1.6 Z" /></g>
             </g>);
         })()}
-        {!draft && <g><rect x="22" y="26" width="56" height="18" rx="1" className="bp-empty" /><text x="50" y="35.5" textAnchor="middle" className="bp-emptytext">No plan yet. Press “Suggest a layout”.</text></g>}
+        {!draft && !map && <g><rect x="22" y="26" width="56" height="18" rx="1" className="bp-empty" /><text x="50" y="35.5" textAnchor="middle" className="bp-emptytext">No plan yet. Press “Suggest a layout”.</text></g>}
       </svg>
       <div className="bp-side">
         {cam && <label className="field"><span>Lens width of view: {Math.round(cam.fov)}°</span>
