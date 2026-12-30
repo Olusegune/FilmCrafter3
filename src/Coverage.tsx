@@ -4,7 +4,7 @@ import { Sheet } from "./Sheet";
 import { api, errorText, type CoverageProposal, type CoverageState } from "./api";
 import * as I from "./icons";
 
-const KIND: Record<CoverageProposal["kind"], string> = { establishing: "Opening wide", closeup: "Close-up", reaction: "Reaction", insert: "Detail", cutin: "Cut-in" };
+const KIND: Record<CoverageProposal["kind"], string> = { establishing: t("Opening wide"), closeup: "Close-up", reaction: "Reaction", insert: t("Detail"), cutin: "Cut-in" };
 
 /**
  * What each scene is missing, as suggestions with their reasons. Free: nothing is generated or sent. Accepting adds ONE planned shot (no picture yet, not in the cut until placed);

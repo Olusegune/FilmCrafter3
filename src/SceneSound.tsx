@@ -11,7 +11,7 @@ import { OutdatedPanel } from "./OutdatedPanel";
 import { ask } from "./ask";
 import { aiAskWords, audioFacts } from "./soundWords";
 
-const KIND_WORDS: Record<string, string> = { dialogue: "Dialogue", sfx: "Sound effect", ambience: "Ambience", music: "Music" };
+const KIND_WORDS: Record<string, string> = { dialogue: "Dialogue", sfx: tr("Sound effect"), ambience: "Ambience", music: "Music" };
 const FRESH_SHORT: Record<string, string> = { asset_removed: "sound taken out", asset_changed: "sound replaced", asset_missing: "file missing", shot_gone: "shot gone", timing_changed: "shot length changed", after_shot: "starts after the shot" };
 
 /**
@@ -107,10 +107,10 @@ export function SceneSound({ dir }: { dir: string }) {
               onChange={(e) => void act("mix", () => api.audioMix("set_settings", dir, { mute_lanes: e.target.checked ? [...mix.mute_lanes, k] : mix.mute_lanes.filter((x) => x !== k) }))} /> {k === "foley" ? tr("Foley") : k === "sfx" ? tr("Effects") : k === "ambience" ? tr("Ambience") : tr("Music")}</label>)}</div></div>
         </div>}
         <div className="sm-row"><span className="dim">{tr("Hear this scene:")}</span>
-          {([[null, "Everything"], ["dialogue", "Voices only"], ["foley", "Foley only"], ["sfx", "Effects only"], ["ambience", "Ambience only"], ["music", "Music only"]] as [string | null, string][]).map(([k, label]) =>
+          {([[null, tr("Everything")], ["dialogue", tr("Voices only")], ["foley", tr("Foley only")], ["sfx", tr("Effects only")], ["ambience", tr("Ambience only")], ["music", tr("Music only")]] as [string | null, string][]).map(([k, label]) =>
             <button key={label} className="btn sm ghost" disabled={!!busy} onClick={() => void go("hear", async () => setHeard(await api.audioMix<MixPreview>("preview", dir, { scene, solo: k })))}>{label}</button>)}</div>
         <div className="sm-row"><span className="dim">{tr("Hear the whole film:")}</span>
-          {([[null, "Everything"], ["dialogue", "Voices only"], ["foley", "Foley only"], ["sfx", "Effects only"], ["ambience", "Ambience only"], ["music", "Music only"]] as [string | null, string][]).map(([k, label]) =>
+          {([[null, tr("Everything")], ["dialogue", tr("Voices only")], ["foley", tr("Foley only")], ["sfx", tr("Effects only")], ["ambience", tr("Ambience only")], ["music", tr("Music only")]] as [string | null, string][]).map(([k, label]) =>
             <button key={label} className="btn sm ghost" disabled={!!busy} title={tr("Every scene's voices and approved sound, laid end to end, as the exported film will sound (without the picture and without the loudness target)")}
               onClick={() => void go("hear", async () => setHeard(await api.audioMix<MixPreview>("preview", dir, { scene: "all", solo: k })))}>{label}</button>)}</div>
         {heard && <div className="ss-heard"><audio controls autoPlay src={`${api.mediaUrl(`${dir}/${heard.file}`)}?v=${Date.now()}`} aria-label={heard.whole ? tr("The whole film's mix") : tr("The scene's mix")} />

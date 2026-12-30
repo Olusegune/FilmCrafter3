@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type ScCompare, type ScFinding, type ScReport } from "./api";
 
-const SEV: Record<ScFinding["severity"], string> = { warning: "Likely problem", advice: "Worth a look", note: tr("For your information") };
+const SEV: Record<ScFinding["severity"], string> = { warning: tr("Likely problem"), advice: "Worth a look", note: tr("For your information") };
 
 /**
  * The continuity inspector for one set: what is where in every shot, and what a viewer might see go wrong from one shot to the next. Everything here is worked out from the set's own data (positions, events,

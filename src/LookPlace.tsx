@@ -12,11 +12,11 @@ export function LookPlace({ lookLabel, shadingLabel, onLook, onShading, onLooks,
 }) {
   const go = (f: () => void) => () => { onClose(); f(); };
   const rows: { title: string; text: string; act: string; run?: () => void; icon: ReactNode }[] = [
-    { title: t("The film's look"), text: lookLabel ? t("Now: {lookLabel}. The style every new picture and video follows.", { lookLabel: lookLabel }) : t("The style every new picture and video follows."), act: "Change the look", run: onLook, icon: <I.Sparkle /> },
-    { title: t("Rendering & Shading"), text: t("Now: {n}. How light and surfaces look, beside the art style and separate from it. Results vary by model.", { n: shadingLabel || t("Off") }), act: "Choose rendering", run: onShading, icon: <I.Light /> },
-    { title: t("Looks and directions"), text: t("Ready-made looks, camera moves and directions you can apply to shots."), act: "Open Looks", run: onLooks, icon: <I.Mountain /> },
-    { title: t("Reference library"), text: t("Pictures of the people, places and things, which keep them the same from shot to shot."), act: "Open the library", run: onLibrary, icon: <I.Assets /> },
-    { title: t("Director style"), text: t("Optional camera, lens, light, pace and performance traits from a filmmaker you choose."), act: "Choose a style", run: onDirectorStyle, icon: <I.Camera /> },
+    { title: t("The film's look"), text: lookLabel ? t("Now: {lookLabel}. The style every new picture and video follows.", { lookLabel: lookLabel }) : t("The style every new picture and video follows."), act: t("Change the look"), run: onLook, icon: <I.Sparkle /> },
+    { title: t("Rendering & Shading"), text: t("Now: {n}. How light and surfaces look, beside the art style and separate from it. Results vary by model.", { n: shadingLabel || t("Off") }), act: t("Choose rendering"), run: onShading, icon: <I.Light /> },
+    { title: t("Looks and directions"), text: t("Ready-made looks, camera moves and directions you can apply to shots."), act: t("Open Looks"), run: onLooks, icon: <I.Mountain /> },
+    { title: t("Reference library"), text: t("Pictures of the people, places and things, which keep them the same from shot to shot."), act: t("Open the library"), run: onLibrary, icon: <I.Assets /> },
+    { title: t("Director style"), text: t("Optional camera, lens, light, pace and performance traits from a filmmaker you choose."), act: t("Choose a style"), run: onDirectorStyle, icon: <I.Camera /> },
   ];
   return (
     <Sheet label={t("Look")} className="look-place" onDismiss={onClose}>

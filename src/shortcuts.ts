@@ -49,10 +49,10 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "timeline", spec: "Mod+j", keys: keyText("Ctrl+J"), label: tr("Show or hide the timeline"), group: "Panels" },
   { id: "timeline_compact", spec: "Mod+Shift+j", keys: keyText("Ctrl+Shift+J"), label: tr("Compact or full-height timeline"), group: "Panels" },
   { id: "palette", spec: "Mod+Shift+p", keys: keyText("Ctrl+Shift+P"), label: tr("Command palette: find any action or shot"), group: "Panels" },
-  { id: "keys", spec: "?", keys: "?", label: keyText("This list (also Ctrl+/)"), group: "Panels" },
+  { id: "keys", spec: "?", keys: "?", label: keyText(tr("This list (also Ctrl+/)")), group: "Panels" },
   { id: "undo", spec: "Mod+z", keys: keyText("Ctrl+Z"), label: tr("Undo the last change to the layers (while the Layers panel is open), otherwise to the cut, a grade or a saved look"), group: "Panels" },
   { id: "redo", spec: "Mod+Shift+z", keys: keyText("Ctrl+Shift+Z"), label: tr("Redo it"), group: "Panels" },
-  { id: "redo_y", spec: "Mod+y", keys: keyText("Ctrl+Y"), label: keyText("Redo it (same as Ctrl+Shift+Z)"), group: "Panels" },
+  { id: "redo_y", spec: "Mod+y", keys: keyText("Ctrl+Y"), label: keyText(tr("Redo it (same as Ctrl+Shift+Z)")), group: "Panels" },
 
   { id: "cut_split", spec: "s", keys: "S", label: tr("Cut the clip at the playhead (Edit mode)"), group: "Cut" },
   { id: "cut_delete", spec: "Delete", keys: "Delete", label: tr("Take the chosen clip out and leave a gap"), group: "Cut" },

@@ -1,4 +1,5 @@
 import type { LedgerEntry, VoiceUsage } from "./api";
+import { t } from "./i18n";
 
 /** Said to the person whenever a cost cannot be known beforehand: never a made-up number. */
 export const COST_UNKNOWN = "ElevenLabs does not publish how many characters this uses, so the amount is unknown. It is taken from your plan. By continuing you accept an amount you cannot see beforehand.";
@@ -7,7 +8,7 @@ export type Charge = { action: string; provider: string; cost: string; slot?: st
 
 /** The words of the confirmation asked before anything that can use the provider's plan: what will happen, with whom, what it costs (or that it is unknown), and whether a voice slot is taken. */
 export const confirmWords = (c: Charge): string =>
-  [c.action, "", `Provider: ${c.provider}`, `Cost: ${c.cost}`, c.slot ? `Voice slot: ${c.slot}` : "Voice slot: none is taken", ...(c.note ? ["", c.note] : [])].join("\n");
+  [c.action, "", t("Provider: {provider}", { provider: c.provider }), t("Cost: {cost}", { cost: c.cost }), c.slot ? t("Voice slot: {slot}", { slot: c.slot }) : t("Voice slot: none is taken"), ...(c.note ? ["", c.note] : [])].join("\n");
 
 const n = (x: number) => Math.round(x).toLocaleString();
 const ops = (x: number) => `${x.toLocaleString()} operation${x === 1 ? "" : "s"}`;
@@ -35,7 +36,7 @@ export const usageWords = (by: VoiceUsage["by_unit"] | undefined): string => {
   return parts.join(". ");
 };
 
-const ACTION: Record<string, string> = { speak: "Speak a line", preview: "Hear a sample", design: "Design voices", design_save: "Keep a designed voice", clone: "Clone a voice", sfx: "Make a sound effect", music: "Make music" };
+const ACTION: Record<string, string> = { speak: t("Speak a line"), preview: t("Hear a sample"), design: t("Design voices"), design_save: t("Keep a designed voice"), clone: t("Clone a voice"), sfx: "Make a sound effect", music: "Make music" };
 
 /** An operation in words, for the list of ones whose outcome is unknown. */
 export const attemptWords = (e: Pick<LedgerEntry, "action" | "person" | "shot" | "at">): string => {

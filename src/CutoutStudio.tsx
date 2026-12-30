@@ -5,7 +5,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { Sheet } from "./Sheet";
 import { api, errorText, type KeyParams, type KeyReport, type PlateReport, type VpCaps, type VpClipExport, type VpComposition, type VpCutout, type VpExport, type VpKey, type VpLayer, type VpPlatePrompt, type VpSource, type VpState } from "./api";
 
-const KINDS: Record<string, string> = { plate: "Subject on a screen", background: "Background", foreground: "Foreground" };
+const KINDS: Record<string, string> = { plate: t("Subject on a screen"), background: "Background", foreground: t("Foreground") };
 const CHECKER = "repeating-conic-gradient(#3a3f47 0% 25%, #2a2e35 0% 50%) 50% / 16px 16px";
 export const LAYER_DEFAULT: Omit<VpLayer, "cutout"> = { x: 0.5, y: 1, scale: 1, rotation: 0, flip: false, anchor: "feet", opacity: 1, match: 0, start: 0, loop: false, keys: [], shadow: { strength: 0.4, blur: 8, squash: 0.25, spread: 1 } };
 
@@ -27,7 +27,7 @@ const Num = ({ label, value, min, max, step, onChange }: { label: string; value:
   <label className="field"><span>{label}: {value}</span><input type="range" min={min} max={max} step={step} value={value} aria-label={label} onChange={(e) => onChange(Number(e.target.value))} /></label>);
 
 const PIC = { name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"] };
-const VID = { name: "Videos", extensions: ["mp4", "mov", "webm", "mkv", "avi", "m4v"] };
+const VID = { name: t("Videos"), extensions: ["mp4", "mov", "webm", "mkv", "avi", "m4v"] };
 
 /**
  * Virtual production: cut a subject (a picture or a clip) out of a green or blue screen and put it on another picture or clip, with cutouts that move. Free and local; nothing is generated or sent. The keyer
@@ -137,7 +137,7 @@ export function CutoutStudio({ dir, onClose }: { dir: string; onClose: () => voi
           <b>{c.name}</b> <span className="dim">{c.kind === "clip" ? t("Clip · {frames} frames at {fps} per second", { frames: c.frames, fps: c.fps }) : `${c.width} × ${c.height}`} · {Math.round(c.report.subject * 100)}{t("% subject")}</span>
           {c.kind === "clip" ? <>
             <button className="btn sm ghost" disabled={!!busy} aria-label={t("Export {name} as a PNG sequence", { name: c.name })} onClick={() => void go("export", async () => { const r = await api.vpVideo<VpClipExport>("export_clip", dir, { id: c.id, format: "png" }); setSaid(t("Saved {frames} PNG frames with transparency in {path}.", { frames: r.frames, path: r.path })); void Promise.resolve(revealItemInDir(r.path)).catch(() => {}); })}>{t("PNG sequence")}</button>
-            {(["prores4444", "webm"] as const).map((f) => <button key={f} className="btn sm ghost" disabled={!!busy || (caps ? !caps[f] : false)} title={caps && !caps[f] ? t("This computer's video tool cannot make it.") : undefined} aria-label={`Export ${c.name} as ${f === "webm" ? "WebM" : "ProRes 4444"}`}
+            {(["prores4444", "webm"] as const).map((f) => <button key={f} className="btn sm ghost" disabled={!!busy || (caps ? !caps[f] : false)} title={caps && !caps[f] ? t("This computer's video tool cannot make it.") : undefined} aria-label={t("Export {name} as {format}", { name: c.name, format: f === "webm" ? "WebM" : "ProRes 4444" })}
               onClick={() => void go("export", async () => { const r = await api.vpVideo<VpClipExport>("export_clip", dir, { id: c.id, format: f }); setSaid(r.has_alpha ? t("Saved with transparency (read back and checked): {path}", { path: r.path }) : t("Saved, but NO transparency was found in the file. Use the PNG sequence. {path}", { path: r.path })); void Promise.resolve(revealItemInDir(r.path)).catch(() => {}); })}>{f === "webm" ? t("WebM (alpha)") : t("ProRes 4444")}</button>)}</> :
             <button className="btn sm ghost" disabled={!!busy} aria-label={t("Export {name}", { name: c.name })} onClick={() => void go("export", async () => { const r = await api.vp<VpExport>("export", dir, { id: c.id }); setSaid(r.has_alpha ? t("Saved as a PNG with transparency in {folder}.", { folder: r.folder }) : t("Saved, but the PNG has no transparent pixels: check the key.")); void Promise.resolve(revealItemInDir(r.folder)).catch(() => {}); })}>{t("Export PNG")}</button>}
           <button className="btn sm ghost" disabled={!!busy} aria-label={t("Remove {name}", { name: c.name })} onClick={() => void go("remove", async () => setSt(await api.vp("cutout_remove", dir, { id: c.id })))}>{t("Remove")}</button></li>)}</ul>}

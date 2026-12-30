@@ -15,7 +15,7 @@ export function LayerStrip({ layer, duration, time, onSeek }: { layer: Overlay; 
     onSeek(Math.max(0, Math.min(duration, ((e.clientX - r.left) / r.width) * duration)));
   };
   return (
-    <div className="layer-strip" role="group" aria-label={`Timeline of ${layer.name || layer.text || "the selected layer"}`}>
+    <div className="layer-strip" role="group" aria-label={tr("Timeline of {name}", { name: layer.name || layer.text || tr("the selected layer") })}>
       <span className="ls-name">{layer.name || layer.text || tr("Layer")}</span>
       <div className="ls-track" onClick={at} title={tr("Click to move the playhead")}>
         <i className="ls-span" style={{ left: pct(layer.start), width: `calc(${pct(layer.end)} - ${pct(layer.start)})` }} />

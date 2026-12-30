@@ -1,8 +1,9 @@
+import { t as tx } from "./i18n";
 import type { SoundRoute } from "./api";
 
 /** The plain name of how a shot's voice is made, and what the person can do about it. */
 export const routeWords = (r: SoundRoute): string => ({
-  none: "No voice", voice_over: "Voice-over", needs_voice: "Needs a voice", audio_in: "Model follows the recording", post_sync: "Laid over at export", native: "Model speaks",
+  none: tx("No voice"), voice_over: "Voice-over", needs_voice: tx("Needs a voice"), audio_in: tx("Model follows the recording"), post_sync: tx("Laid over at export"), native: tx("Model speaks"),
 } as Record<SoundRoute, string>)[r] ?? r;
 
 /** Faults first: a shot that cannot be made yet, then the ones to look at, then the settled ones. */

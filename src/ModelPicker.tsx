@@ -45,7 +45,7 @@ export function ModelPicker({ catalog, value, onChange, onBlur, label, id, onRef
     const on = c.model === value;
     return (
       <button key={c.model} type="button" className={`mp2-card ${on ? "on" : ""}`} aria-pressed={on} title={`${c.title} (${c.model})${marks(c) ? " · " + marks(c) : ""}`} onClick={() => onChange(c.model)}>
-        <span className="mp2-name">{shortName(c)}{c.fresh && <span className="mp-new" aria-label="new">{" "}{tr("NEW")}</span>}</span>
+        <span className="mp2-name">{shortName(c)}{c.fresh && <span className="mp-new" aria-label={tr("new")}>{" "}{tr("NEW")}</span>}</span>
         <span className="mp2-sub">{split(c)[0]}{c.sees === false ? tr(" · text only") : ""}{c.text ? tr(" · clean text") : ""}{c.max_size ? tr(" · up to {max_size}", { max_size: c.max_size }) : ""}</span>
         {on && <span className="mp2-check" aria-hidden="true">✓</span>}
       </button>);

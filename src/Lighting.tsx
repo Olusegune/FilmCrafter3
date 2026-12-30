@@ -68,7 +68,7 @@ export function LightingSheet({ dir, onClose, onChanged, onSelect }: { dir: stri
     try {
       if (what === "apply") {
         const r = await api.lighting<{ changed: string[]; skipped: string[] }>(dir, "apply", { shots: ticked.size ? [...ticked] : undefined, overwrite });
-        setDone(`Planned light written to ${r.changed.length} shot${r.changed.length === 1 ? "" : "s"}${r.skipped.length ? `; ${r.skipped.length} you chose yourself were left alone` : ""}. Render a shot again to see its new light.`);
+        setDone(tr("Planned light written to {shots}{skipped}. Render a shot again to see its new light.", { shots: tr(r.changed.length === 1 ? "{n} shot" : "{n} shots", { n: r.changed.length }), skipped: r.skipped.length ? tr("; {n} you chose yourself were left alone", { n: r.skipped.length }) : "" }));
         setCanUndo(r.changed.length > 0); setTicked(new Set());
       } else {
         const r = await api.lighting<{ restored: string[]; more: boolean }>(dir, "undo");

@@ -33,7 +33,7 @@ export function VoiceUsagePanel({ dir }: { dir: string }) {
         <div className="vu-limit"><label>{t("Stop before this film uses more than")}{" "}<input type="number" min={1} inputMode="numeric" value={limit} placeholder={cap ? String(cap) : t("no limit")} onChange={(e) => setLimit(e.target.value)} aria-label={t("Credit limit")} />{" "}{t("ElevenLabs credits")}</label>
           <button className="btn sm" disabled={!limit} onClick={() => void act(async () => { await api.castVoice("set_limit", dir, { unit: "elevenlabs_credits", value: Number(limit) }); setLimit(""); })}>{t("Set")}</button>
           {cap ? <button className="link" onClick={() => void act(() => api.castVoice("set_limit", dir, { unit: "elevenlabs_credits", value: null }))}>{t("Clear (now {n})", { n: cap.toLocaleString() })}</button> : null}</div>
-        <ul className="vu-list">{u.recent.slice(0, 10).map((e) => <li key={e.id}><span className={`vu-st ${e.status}`}>{STATUS_WORDS[e.status]}</span> {attemptWords(e)}{e.resolved ? ` (you said: ${e.resolved.outcome === "charged" ? "charged" : "not charged"})` : ""}</li>)}</ul>
+        <ul className="vu-list">{u.recent.slice(0, 10).map((e) => <li key={e.id}><span className={`vu-st ${e.status}`}>{STATUS_WORDS[e.status]}</span> {attemptWords(e)}{e.resolved ? t(e.resolved.outcome === "charged" ? " (you said: charged)" : " (you said: not charged)") : ""}</li>)}</ul>
         <p className="dim vu-note">{t("Amounts marked estimated come from FilmCrafter's own count of characters; ElevenLabs does not always report what it charged. Your ElevenLabs usage page is the final word.")}</p>
       </details>
       {err && <p className="error-text" role="alert">{err}</p>}

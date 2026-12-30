@@ -20,18 +20,18 @@ const EXAMPLES = [
   "A nervous teenage boy whose voice cracks when he is excited.",
 ];
 
-const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n: number, w: string) => tr(`{n} ${n === 1 ? w : `${w}s`}`, { n: n.toLocaleString() });
 
 /** What speaking some lines would use of the ElevenLabs plan, in words (characters and credits, never dollars: ElevenLabs bills the person's own plan). */
 export const priceWords = (e: Pick<CastEstimate, "characters" | "credits">) =>
-  e.characters === 0 ? "Already spoken in this voice, so it costs nothing." : `${plural(e.characters, "character")}, about ${plural(e.credits, "credit")} of your ElevenLabs plan (billed by ElevenLabs, not in dollars here).`;
+  e.characters === 0 ? tr("Already spoken in this voice, so it costs nothing.") : tr("{characters}, about {credits} of your ElevenLabs plan (billed by ElevenLabs, not in dollars here).", { characters: plural(e.characters, "character"), credits: plural(e.credits, "credit") });
 
 /** Speak one written line in the person's voice for a shot: the price is shown and a yes is asked for first; a line already spoken in that voice is free and needs no yes. Returns false if the person said no. */
 export async function speakLine(dir: string, shot: string, who: string): Promise<boolean> {
   const est = await api.castVoice<CastEstimate>("estimate", dir, { items: [{ shot, speaker: who }] });
   const row = est.rows[0];
   if (!row.ok) throw new Error(row.why);
-  if (!row.cached && !(await ask(confirmWords({ action: `Speak ${row.shot} as ${row.speaker}?\n\n“${row.text}”`, provider: "ElevenLabs", cost: priceWords(est) }), { ok: tr("Speak it") }))) return false;
+  if (!row.cached && !(await ask(confirmWords({ action: tr("Speak {shot} as {speaker}?\n\n“{text}”", { shot: row.shot, speaker: row.speaker, text: row.text }), provider: "ElevenLabs", cost: priceWords(est) }), { ok: tr("Speak it") }))) return false;
   await api.castVoice("speak", dir, { shot, speaker: who, confirmed: true });
   notifyVoice();
   return true;
@@ -68,7 +68,7 @@ export function CastVoices({ dir, shots }: { dir: string; shots: VoiceShot[] }) 
 
   const hear = (name: string) => run("hear", async () => {
     const words = `Hello, I'm ${name}. This is how I sound.`;
-    if (!(await ask(confirmWords({ action: `Hear ${name}'s voice say a short sentence?\n\n“${words}”`, provider: "ElevenLabs", cost: `${plural(words.length, "character")} of your plan (a sentence you have heard before is free).` }), { ok: tr("Hear it") }))) return;
+    if (!(await ask(confirmWords({ action: tr("Hear {name}'s voice say a short sentence?\n\n“{words}”", { name, words }), provider: "ElevenLabs", cost: tr("{characters} of your plan (a sentence you have heard before is free).", { characters: plural(words.length, "character") }) }), { ok: tr("Hear it") }))) return;
     const r = await api.castVoice<{ file: string }>("preview", dir, { person: name, text: words, confirmed: true });
     setHeard(r.file);
     new Audio(api.mediaUrl(`${dir}/${r.file}`)).play().catch(() => {});
@@ -78,7 +78,7 @@ export function CastVoices({ dir, shots }: { dir: string; shots: VoiceShot[] }) 
     const est = await api.castVoice<CastEstimate>("estimate", dir, { items: todo });
     const good = est.rows.filter((r) => r.ok);
     if (!good.length) throw new Error("Nothing can be spoken yet: " + (est.rows.find((r) => !r.ok) as { why: string } | undefined)?.why);
-    if (!(await ask(confirmWords({ action: `Speak ${plural(good.length, "line")} that have no recording yet, each in its person's voice?`, provider: "ElevenLabs", cost: priceWords(est),
+    if (!(await ask(confirmWords({ action: tr("Speak {lines} with no recording yet, each in its person's voice?", { lines: plural(good.length, "line") }), provider: "ElevenLabs", cost: priceWords(est),
                                   note: tr("Your own recordings replace these any time (the spoken ones are kept in the film's voice/_removed folder).") }), { ok: tr("Speak them") }))) return;
     for (const r of good) { await api.castVoice("speak", dir, { shot: r.shot, speaker: r.speaker, confirmed: true }); notifyVoice(); }
   });
@@ -177,19 +177,19 @@ export function VoiceMaker({ dir, person, cast, plan, onClose, onDone, replaceAp
   }, [onClose]);
 
   const use = (v: ElevenVoice) => go(async () => { await api.castVoice("set", dir, { person, voice: { voice_id: v.voice_id, voice_name: v.name, model }, ...(replaceApproved ? { replace_approved: true } : {}) }); onDone(); });
-  const slotWords = plan?.slots ? `one of your ${plan.slots} (you use ${plan.slots_used} now)` : "one voice slot of your ElevenLabs plan";
+  const slotWords = plan?.slots ? tr("one of your {total} (you use {used} now)", { total: plan.slots, used: plan.slots_used }) : tr("one voice slot of your ElevenLabs plan");
   const hearOptions = () => go(async () => {
-    if (!(await ask(confirmWords({ action: `Hear a few voices for ${person}?`, provider: "ElevenLabs", cost: COST_UNKNOWN, slot: "none (nothing is kept as a voice until you choose one)" }), { ok: tr("I accept, hear options") }))) return;
+    if (!(await ask(confirmWords({ action: tr("Hear a few voices for {person}?", { person }), provider: "ElevenLabs", cost: tr(COST_UNKNOWN), slot: tr("none (nothing is kept as a voice until you choose one)") }), { ok: tr("I accept, hear options") }))) return;
     setPreviews((await api.castVoice<{ previews: CastPreview[] }>("design", dir, { description: desc, confirmed: true, unknown_cost_accepted: true })).previews);
   });
   const keep = (p: CastPreview) => go(async () => {
-    if (!(await ask(confirmWords({ action: `Keep “${name}” as ${person}'s voice?`, provider: "ElevenLabs", cost: "no characters are used; the voice is saved in your ElevenLabs library", slot: slotWords }), { ok: tr("Keep this voice") }))) return;
+    if (!(await ask(confirmWords({ action: tr("Keep “{name}” as {person}'s voice?", { name, person }), provider: "ElevenLabs", cost: tr("no characters are used; the voice is saved in your ElevenLabs library"), slot: slotWords }), { ok: tr("Keep this voice") }))) return;
     await api.castVoice("design_save", dir, { person, generated_voice_id: p.id, name, description: desc, model, confirmed: true, ...(replaceApproved ? { replace_approved: true } : {}) });
     onDone();
   });
-  const pickFiles = async () => { const r = await open({ multiple: true, filters: [{ name: "Recordings of the voice", extensions: AUDIO }] }); if (r) setFiles(Array.isArray(r) ? r : [r]); };
+  const pickFiles = async () => { const r = await open({ multiple: true, filters: [{ name: tr("Recordings of the voice"), extensions: AUDIO }] }); if (r) setFiles(Array.isArray(r) ? r : [r]); };
   const makeClone = () => go(async () => {
-    if (!(await ask(confirmWords({ action: `Create a voice called “${name}” from ${files.length} recording${files.length === 1 ? "" : "s"}, for ${person}?`, provider: "ElevenLabs", cost: "the recordings are sent to ElevenLabs to make the voice; the amount of plan used is not published",
+    if (!(await ask(confirmWords({ action: tr("Create a voice called “{name}” from {recordings}, for {person}?", { name, recordings: plural(files.length, "recording"), person }), provider: "ElevenLabs", cost: tr("the recordings are sent to ElevenLabs to make the voice; the amount of plan used is not published"),
                                   slot: slotWords, note: tr("You confirmed this is your own voice, or that the speaker has agreed.") }), { ok: tr("Create the voice") }))) return;
     await api.castVoice("clone", dir, { person, name, files, consent, confirmed: true, remove_noise: noise, model, ...(replaceApproved ? { replace_approved: true } : {}) });
     onDone();
@@ -199,7 +199,7 @@ export function VoiceMaker({ dir, person, cast, plan, onClose, onDone, replaceAp
     <Sheet label={tr("A voice for {person}", { person: person })} className="cv-sheet" onDismiss={onClose}>
         <div className="vs-head"><h2>{tr("A voice for {person}", { person: person })}</h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
         <div className="vr-who" role="tablist" aria-label={tr("Where the voice comes from")}>
-          {([["library", "From your library"], ["design", "Design one"], ["clone", "Clone my own"]] as [Tab, string][]).map(([t, l]) =>
+          {([["library", tr("From your library")], ["design", tr("Design one")], ["clone", tr("Clone my own")]] as [Tab, string][]).map(([t, l]) =>
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{l}</button>)}
           <span style={{ flex: 1 }} />
           <label className="cv-model"><span>{tr("Model")}</span> <select value={model} onChange={(e) => setModel(e.target.value)} aria-describedby="cv-model-hint">{cast.models.map((m) => <option key={m.id} value={m.id} title={m.label}>{modelName(m.label)}</option>)}</select></label>
@@ -223,7 +223,7 @@ export function VoiceMaker({ dir, person, cast, plan, onClose, onDone, replaceAp
         {tab === "design" && <div className="cv-pane">
           <p className="dim">{tr("Describe the voice: age, sound, accent, mood. ElevenLabs makes a few to listen to; you keep the one you like.")}</p>
           <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={tr("A warm, tired woman in her sixties with a gentle northern accent…")} aria-label={tr("Describe the voice")} />
-          <div className="cv-ex">{EXAMPLES.map((x, i) => <button key={x} className="link" title={x} onClick={() => setDesc(x)}>{EXAMPLE_NAMES[i]}</button>)}</div>
+          <div className="cv-ex">{EXAMPLES.map((x, i) => <button key={x} className="link" title={x} onClick={() => setDesc(x)}>{tr(EXAMPLE_NAMES[i])}</button>)}</div>
           <div className="cv-actions"><button className={`btn ${previews.length ? "" : "primary"}`} disabled={busy || desc.trim().length < 20} onClick={() => void hearOptions()}>{busy ? tr("Working…") : previews.length ? tr("Hear different options…") : tr("Hear a few options…")}</button>
             <span className="why">{desc.trim().length < 20 ? tr("Describe the voice in a sentence or two to continue ({n} of 20 characters).", { n: desc.trim().length }) : tr("Uses some of your ElevenLabs plan; you are asked first.")}</span></div>
           {previews.length > 0 && <section className="dlg-sec" aria-label={tr("The options")}>

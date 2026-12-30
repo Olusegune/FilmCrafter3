@@ -40,7 +40,7 @@ export function verdictOf(j: Job): Verdict {
   return r.status === "needs_attention" ? "major" : "minor";
 }
 
-export const VERDICT_WORDS: Record<Verdict, string> = { good: "Looks good", minor: "Minor issues", major: "Still needs attention", checking: "Being checked", unchecked: "Not checked visually" };
+export const VERDICT_WORDS: Record<Verdict, string> = { good: t("Looks good"), minor: t("Minor issues"), major: t("Still needs attention"), checking: t("Being checked"), unchecked: t("Not checked visually") };
 
 export type Upgrade<S> = { shot: S; cur: Job; next: Job; verdict: Verdict };
 

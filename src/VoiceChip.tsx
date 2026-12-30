@@ -68,7 +68,7 @@ export function VoiceChip({ dir, shotId, compact }: { dir: string; shotId: strin
             : <>
                 <button className="vchip-add" disabled={busy} onClick={() => pick(p.name)} title={t("Choose {name}'s recording for this shot (or drop the file on {name2}'s name)", { name: p.name, name2: p.name })}>{t("Add voice…")}</button>
                 <button className="vchip-rec" disabled={busy} onClick={() => setRec(p.name)} title={t("Record {name}'s voice now", { name: p.name })}><I.Mic size={11} />{" "}{t("Record")}</button>
-                {cast?.people[p.key] && p.lines.length > 0 && <button className="vchip-rec" disabled={busy} onClick={() => { setErr(""); setBusy(true); speakLine(dir, shotId, p.name).catch((e) => setErr(errorText(e))).finally(() => setBusy(false)); }} title={"Have the written line spoken in " + p.name + "'s ElevenLabs voice (the price is shown first)"}><I.Sparkle size={11} />{" "}{t("Speak it")}</button>}
+                {cast?.people[p.key] && p.lines.length > 0 && <button className="vchip-rec" disabled={busy} onClick={() => { setErr(""); setBusy(true); speakLine(dir, shotId, p.name).catch((e) => setErr(errorText(e))).finally(() => setBusy(false)); }} title={t("Have the written line spoken in {name}’s ElevenLabs voice (the price is shown first)", { name: p.name })}><I.Sparkle size={11} />{" "}{t("Speak it")}</button>}
               </>}
         </div>))}
       {err && <p className="error-text vchip-err" role="alert">{err}</p>}

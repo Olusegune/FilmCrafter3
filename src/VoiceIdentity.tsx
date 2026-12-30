@@ -7,14 +7,14 @@ import { SamplePlayer } from "./CastVoices";
 /** The rest of a character's voice identity (the first eight fields are in "What their voice should be like"). */
 export const IDENTITY_FIELDS: [keyof VoiceProfile, string, string][] = [
   ["language", "Language", "English, with some Yoruba."],
-  ["pitch_range", "Pitch range", "Low, rarely above middle."],
-  ["vocal_weight", "Vocal weight", "Light, almost thin."],
-  ["texture", "Texture", "Slightly rough at the edges."],
-  ["breathiness", "Breathiness", "Breathy when nervous."],
-  ["rhythm", "Speaking rhythm", "Short bursts, then a long pause."],
-  ["articulation", "Articulation", "Clipped, precise."],
-  ["mannerisms", "Vocal habits", "Clears her throat before bad news."],
-  ["pronunciation", "Pronunciation notes", "Chloe = KLOH-ee"],
+  ["pitch_range", t("Pitch range"), "Low, rarely above middle."],
+  ["vocal_weight", t("Vocal weight"), "Light, almost thin."],
+  ["texture", t("Texture"), t("Slightly rough at the edges.")],
+  ["breathiness", t("Breathiness"), t("Breathy when nervous.")],
+  ["rhythm", t("Speaking rhythm"), t("Short bursts, then a long pause.")],
+  ["articulation", t("Articulation"), "Clipped, precise."],
+  ["mannerisms", t("Vocal habits"), t("Clears her throat before bad news.")],
+  ["pronunciation", t("Pronunciation notes"), "Chloe = KLOH-ee"],
 ];
 
 /** What the lock status means to the person, in a sentence. */

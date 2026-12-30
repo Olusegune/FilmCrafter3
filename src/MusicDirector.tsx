@@ -2,7 +2,7 @@ import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type AudioAsset, type Motif, type MusicPlan, type MusicPrompt, type MusicSpot, type MusicSuggestion } from "./api";
 
-export const DECISION_WORDS: Record<MusicSpot["decision"], string> = { score: "Music (score)", source: "Music in the world (a radio, a band)", silence: "Silence, on purpose" };
+export const DECISION_WORDS: Record<MusicSpot["decision"], string> = { score: t("Music (score)"), source: t("Music in the world (a radio, a band)"), silence: "Silence, on purpose" };
 export const ENERGY_WORDS = ["nothing", "barely there", "quiet", "steady", "driving", "full"];
 
 /** The state of the whole film's music plan in one sentence. */
@@ -107,7 +107,7 @@ export function MusicDirector({ dir, scene, shots, assets, onChanged }: { dir: s
       <h4>{t("Who approved which music")}{" "}<span className="dim">{t("a record of your decisions, not a licence check")}</span></h4>
       {plan.report.records.length === 0 ? <p className="dim">{t("No music is in the plan yet.")}</p> :
         <ul className="ss-cues">{plan.report.records.map((r) => <li key={r.id} className="sm-row"><b>{r.name}</b>
-          <span className="dim">{r.status === "none" ? t("no decision recorded") : `${r.status} by ${r.by}${r.scenes.length ? ` for scene${r.scenes.length === 1 ? "" : "s"} ${r.scenes.join(", ")}` : ""}`}</span>
+          <span className="dim">{r.status === "none" ? t("no decision recorded") : `${t("{status} by {by}", { status: r.status, by: r.by })}${r.scenes.length ? t(r.scenes.length === 1 ? " for scene {list}" : " for scenes {list}", { list: r.scenes.join(", ") }) : ""}`}</span>
           {r.problems.map((p) => <span key={p} className="ss-warn">{p}</span>)}
           <button className="btn sm ghost" onClick={() => setRec({ id: r.id, by: "", scenes: String(scene), ref: plan.records[r.id]?.licence_ref ?? "" })}>{t("Record a decision…")}</button></li>)}</ul>}
       {rec && <div className="sm-row" aria-label={t("Record a decision")}>

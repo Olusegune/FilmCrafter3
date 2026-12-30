@@ -7,7 +7,7 @@ import { api, errorText, type ShotCard, type ShotPackageCheck, type ShotPackageI
 import * as I from "./icons";
 
 const fps = (r: number[]) => `${+(r[0] / (r[1] || 1)).toFixed(3)} fps`;
-const STATUS = { imported: "Waiting for your decision", accepted: "Accepted", rejected: "Rejected", superseded: "Replaced by a later accepted revision" } as const;
+const STATUS = { imported: t("Waiting for your decision"), accepted: t("Accepted"), rejected: "Rejected", superseded: t("Replaced by a later accepted revision") } as const;
 
 /**
  * Rough animation from Blender (or any rough video), as a `.shotbridge` package, attached to one shot as numbered revisions.
@@ -28,7 +28,7 @@ export function ShotPackage({ dir, initialShot, onClose }: { dir: string; initia
 
   const choose = async () => {
     setErr("");
-    const f = await open({ multiple: false, filters: [{ name: "Shot packages", extensions: ["shotbridge", "zip"] }] });
+    const f = await open({ multiple: false, filters: [{ name: t("Shot packages"), extensions: ["shotbridge", "zip"] }] });
     if (typeof f !== "string") return;
     setBusy("check");
     try { setPicked({ path: f, info: await api.shotPackage<ShotPackageCheck>(dir, "check", { path: f }) }); }

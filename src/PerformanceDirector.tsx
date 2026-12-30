@@ -48,7 +48,7 @@ export function FieldRow({ id, label, hint, field, onSave, onReset, onKeep, busy
     <div className={`pd-field ${mine ? "mine" : "draft"}`}>
       <div className="pd-field-head">
         <label htmlFor={`pd-${id.replace(/[^A-Za-z0-9_-]+/g, "_")}`}>{label}</label>
-        <span className={`pd-badge ${mine ? "mine" : ""}`} title={mine ? tr("Written or kept by you: this can reach the prompts") : field.value ? `A draft${field.from ? ` from ${field.from}` : ""}: it is not used until you keep it` : tr("Nothing written yet")}>
+        <span className={`pd-badge ${mine ? "mine" : ""}`} title={mine ? tr("Written or kept by you: this can reach the prompts") : field.value ? field.from ? tr("A draft from {from}: it is not used until you keep it", { from: field.from }) : tr("A draft: it is not used until you keep it") : tr("Nothing written yet")}>
           {mine ? tr("Yours") : field.value ? tr("Draft") : tr("Empty")}</span>
       </div>
       <textarea id={`pd-${id.replace(/[^A-Za-z0-9_-]+/g, "_")}`} rows={2} className="text-input" value={text} maxLength={400} placeholder={hint} aria-label={label} onChange={(e) => setText(e.target.value)} />
@@ -214,7 +214,7 @@ export function NudgeRow({ dir, shotId, onChanged }: { dir: string; shotId: stri
   );
 }
 
-const FLAG_NAME: Record<string, string> = { abrupt: "A sudden change", flat: "Stays the same", nonstop: "Full strength for long", unrested: "Drops with no step" };
+const FLAG_NAME: Record<string, string> = { abrupt: "A sudden change", flat: tr("Stays the same"), nonstop: tr("Full strength for long"), unrested: tr("Drops with no step") };
 
 /** Where each person's feeling goes from scene to scene, and the few places worth a look. Each can be dismissed; nothing is changed by looking. */
 export function ArcFlags({ dir }: { dir: string }) {

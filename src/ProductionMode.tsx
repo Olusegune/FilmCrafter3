@@ -9,10 +9,10 @@ export const MODE_WORDS: Record<ProductionMode["mode"], { label: string; blurb: 
   transparent: { label: t("Transparent"), blurb: t("The picture models here do not make transparency themselves, so this asks for a flat screen too and the Cutout studio turns it into a transparent cutout.") },
 };
 
-const FRAMING: [string, string][] = [["full", "Full body"], ["half", "Waist up"], ["close", "Head and shoulders"], ["prop", "An object alone"]];
-const LIGHT: [string, string][] = [["front", "Soft, from the front"], ["left", "From the left"], ["right", "From the right"], ["back", "Rim light from behind"], ["top", "Soft, from above"]];
-const ANGLE: [string, string][] = [["eye", "Eye level"], ["low", "Low angle"], ["high", "High angle"]];
-const MOVE: [string, string][] = [["still", "Stands still"], ["walk", "Walks on the spot"], ["turn", "Turns slowly"], ["gesture", "Gestures"]];
+const FRAMING: [string, string][] = [["full", "Full body"], ["half", t("Waist up")], ["close", t("Head and shoulders")], ["prop", t("An object alone")]];
+const LIGHT: [string, string][] = [["front", "Soft, from the front"], ["left", "From the left"], ["right", "From the right"], ["back", t("Rim light from behind")], ["top", "Soft, from above"]];
+const ANGLE: [string, string][] = [["eye", t("Eye level")], ["low", t("Low angle")], ["high", "High angle"]];
+const MOVE: [string, string][] = [["still", t("Stands still")], ["walk", t("Walks on the spot")], ["turn", t("Turns slowly")], ["gesture", t("Gestures")]];
 
 /** One line saying what the shot's mode means for the picture that will be asked for. */
 export const modeSentence = (p: ProductionMode): string => (p.mode === "full" ? MODE_WORDS.full.blurb : `${MODE_WORDS[p.mode].label}: ${p.screen} screen, ${(FRAMING.find(([k]) => k === p.framing) ?? FRAMING[0])[1].toLowerCase()}, ${(LIGHT.find(([k]) => k === p.light) ?? LIGHT[0])[1].toLowerCase()}. The place is not drawn.`);

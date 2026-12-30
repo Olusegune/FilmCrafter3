@@ -6,7 +6,7 @@ import * as I from "./icons";
 import { ask } from "./ask";
 
 type Backup = { name: string; at: number; reason: string; files: string[] };
-const REASON: Record<string, string> = { auto: "Automatic", saved: "Saved", "before restore": "Before a restore" };
+const REASON: Record<string, string> = { auto: "Automatic", saved: "Saved", "before restore": t("Before a restore") };
 
 /** Go back to an earlier state of the project. Only the decisions are restored (plan, choices, approvals, library);
  *  media is never deleted, and the current state is snapshotted first so a restore can be undone. */
@@ -32,7 +32,7 @@ export function BackupsSheet({ dir, filmDir = null, onClose, onRestored }: { dir
     try { await api.filmBackup(filmDir, "restore", b.name); onRestored(); } catch (e) { setErr(errorText(e)); setBusy(""); }
   };
   const restore = async (b: Backup) => {
-    if (!await ask(t("Go back to {n}? The project as it is now is backed up first, so you can undo this.", { n: new Date(b.at * 1000).toLocaleString() }))) return;
+    if (!await ask(t("Go back to {n}? The project as it is now is backed up first, so you can undo this.", { n: new Date(b.at * 1000).toLocaleString() }), { ok: t("Go back") })) return;
     setBusy(b.name); setErr("");
     try { if (dir) await api.backups(dir, "restore", b.name); onRestored(); } catch (e) { setErr(errorText(e)); setBusy(""); }
   };
@@ -53,7 +53,7 @@ export function BackupsSheet({ dir, filmDir = null, onClose, onRestored }: { dir
           <ul className="bk-list">
             {records?.map((b) => (
               <li key={b.name}>
-                <span><b>{b.damaged ? t("Damaged backup") : new Date(b.at * 1000).toLocaleString()}</b> <span className="dim">· {b.damaged ? t("can't be used") : `${b.reason.startsWith("point:") ? `★ ${b.reason.slice(6)}` : REASON[b.reason] ?? (b.reason === "open" ? "When opened" : b.reason)} · ${b.files} files`}</span></span>
+                <span><b>{b.damaged ? t("Damaged backup") : new Date(b.at * 1000).toLocaleString()}</b> <span className="dim">· {b.damaged ? t("can't be used") : `${b.reason.startsWith("point:") ? `★ ${b.reason.slice(6)}` : REASON[b.reason] ?? (b.reason === "open" ? t("When opened") : b.reason)} · ${t("{n} files", { n: b.files })}`}</span></span>
                 <button className="btn ghost sm" disabled={!!busy || b.damaged} onClick={() => restoreRecords(b)}>{busy === b.name ? t("Restoring…") : t("Restore")}</button>
               </li>))}
           </ul>

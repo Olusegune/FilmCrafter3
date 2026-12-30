@@ -20,8 +20,8 @@ export function PresetCard({ p, onPick }: { p: HomePreset; onPick: (p: HomePrese
     <li className="hm-pcard">
       <button type="button" className="hm-pbtn" onClick={() => onPick(p)}>
         <PresetThumb p={p} />
-        <span className="hm-pname">{p.name}</span>
-        <span className="hm-pdesc">{p.description}</span>
+        <span className="hm-pname">{t(p.name)}</span>
+        <span className="hm-pdesc">{t(p.description)}</span>
       </button>
     </li>
   );
@@ -43,12 +43,12 @@ export function PresetDetailsSheet({ p, onStart, onClose }: { p: HomePreset; onS
   const sets = Object.entries(p.settings);
   return (
     <Sheet label={p.name} className="hm-details" onDismiss={onClose}>
-      <div className="vs-head"><h2>{p.name} <span className="dim pd-sub">{t(TYPE_LABEL[p.type] ?? p.type)}</span></h2><div style={{ flex: 1 }} />
+      <div className="vs-head"><h2>{t(p.name)} <span className="dim pd-sub">{t(TYPE_LABEL[p.type] ?? p.type)}</span></h2><div style={{ flex: 1 }} />
         <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
       <div className="hm-dbody">
         <PresetThumb p={p} />
         <div>
-          <p className="hm-dlead">{p.description}</p>
+          <p className="hm-dlead">{t(p.description)}</p>
           {p.use && <p className="dim">{p.use}</p>}
           {sets.length > 0 && <><h3 className="perf-h">{t("It sets")}</h3>
             <ul className="hm-dlist">{sets.map(([k, v]) => <li key={k}><b>{k === "duration_hint_s" ? t("Length") : k === "aspect" ? t("Frame shape") : k.charAt(0).toUpperCase() + k.slice(1)}</b> {k === "aspect" ? String(v) : say(k, v)}</li>)}</ul></>}

@@ -4,7 +4,7 @@ import { api, errorText, type AgentToolProposal, type AgentProposalList } from "
 import { filmDirOfRender, isRenderDir } from "./filmPaths";
 
 const show = (v: unknown) => (v === "" || v == null ? "(empty)" : String(v));
-const STATUS: Record<AgentToolProposal["status"], string> = { pending: "Waiting", applied: "Approved", rejected: "Rejected", stale: "Out of date, not applied", failed: "Could not be applied" };
+const STATUS: Record<AgentToolProposal["status"], string> = { pending: "Waiting", applied: "Approved", rejected: "Rejected", stale: t("Out of date, not applied"), failed: t("Could not be applied") };
 
 /**
  * What an AI agent has suggested for this film. It can only look and suggest: nothing changes until you approve here, and no tool it has can spend money, sign anything or approve itself.

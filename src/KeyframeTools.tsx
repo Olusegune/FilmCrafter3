@@ -14,7 +14,7 @@ export type RemodelPlan = { target: { provider: string; model: string; label: st
   used: { provider: string; model: string; count: number }[]; usd_est: number };
 export type SwapStatus = { making: number; ready: number; failed: number; shots_ready: string[]; reasons: Record<string, { making: number; ready: number; failed: number }> };
 
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many = one + "s") => tr(`{n} ${n === 1 ? one : many}`, { n });
 /** Pure: a price in dollars for the screen. */
 export const dollars = (n: number): string => (n <= 0 ? "free" : n < 0.1 ? `about $${n.toFixed(3)}` : `about $${n.toFixed(2)}`);
 
@@ -87,18 +87,18 @@ export function KeyframeTools({ dir, onClose, onChanged }: { dir: string; onClos
     if (!remake?.shots.length) return;
     if (!(await ask(tr("Make new keyframes for {n} that failed ({n2}), on the model that made them, with the correction.\n\nCost: {n3}. The old keyframes stay until you choose to use the new ones.\n\nStart?", { n: count(remake.shots.length, "shot"), n2: remake.shots.join(", "), n3: dollars(remake.usd_est) })))) return;
     const r = await api.keyframeSet<{ queued: number }>(dir, "remake_run", {});
-    setNote(`Making ${plural(r.queued, "new keyframe")}.`); await loadSwap();
+    setNote(tr("Making {what}.", { what: plural(r.queued, "new keyframe") })); await loadSwap();
   });
   const runRemodel = () => run("remodel", async () => {
     if (!remodel?.shots.length) return;
     if (!(await ask(`Make ${plural(remodel.shots.length, "new keyframe")} on ${remodel.target.label} (${remodel.shots.join(", ")}).\n\nCost: ${dollars(remodel.usd_est)}. ${remodel.target.label} is also chosen for the rest of this project, so new keyframes match. The old keyframes stay until you choose to use the new ones, and videos already made from them are not changed.\n\nStart?`))) return;
     const r = await api.keyframeSet<{ queued: number }>(dir, "remodel_run", { provider: remodel.target.provider, model: remodel.target.model });
-    setNote(`Making ${plural(r.queued, "new keyframe")} on ${remodel.target.label}.`); await loadSwap(); onChanged?.();
+    setNote(tr("Making {what} on {model}.", { what: plural(r.queued, "new keyframe"), model: remodel.target.label })); await loadSwap(); onChanged?.();
   });
   const apply = () => run("apply", async () => {
     if (!swap?.ready) return;
     const r = await api.keyframeSet<{ applied: string[]; skipped: { shot: string; reason: string }[] }>(dir, "swap_apply", {});
-    setNote(`Now using the new keyframe for ${plural(r.applied.length, "shot")}${r.skipped.length ? `. Not changed: ${r.skipped.map((s) => `${s.shot} (${s.reason})`).join("; ")}` : ""}. Undo with Ctrl+Shift+U. Videos made from the old keyframes are unchanged: render them again if you want them to match.`);
+    setNote(tr("Now using the new keyframe for {shots}{skipped}. Undo with Ctrl+Shift+U. Videos made from the old keyframes are unchanged: render them again if you want them to match.", { shots: plural(r.applied.length, "shot"), skipped: r.skipped.length ? tr(". Not changed: {list}", { list: r.skipped.map((s) => `${s.shot} (${s.reason})`).join("; ") }) : "" }));
     onChanged?.(); await loadSwap(); await loadPlans(target);
   });
 

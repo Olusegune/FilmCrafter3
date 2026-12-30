@@ -10,7 +10,7 @@ import * as I from "./icons";
 import { FIRST_VIEW, MISSING_VIEWS, namedThings, PICTURE_VIEWS, viewById, type PictureKind } from "./pictureViews";
 
 const PROVIDERS = [["kie", "Kie.ai"], ["fal", "fal.ai"], ["google", "Google"], ["openai", "OpenAI"], ["byteplus", "BytePlus"]] as const;
-const STATE: Record<string, string> = { queued: "Waiting", submitting: "Sending…", submitted: "Making…", ready: "Ready", failed: "Failed", uncertain: "Check provider" };
+const STATE: Record<string, string> = { queued: "Waiting", submitting: "Sending…", submitted: "Making…", ready: "Ready", failed: "Failed", uncertain: tr("Check provider") };
 const ACTIVE = ["queued", "submitting", "submitted"];
 
 type Made = CharPictures["pictures"][number];
@@ -25,7 +25,7 @@ export function shapeTags(ch: BibleCharacter): string[] {
   const profile = (ch.shape.profile ?? {}) as { traits?: unknown; notes?: unknown };
   const tags = readTraits(profile.traits).flatMap((t) => { const p = presetById(t.id); return p ? [t.level === 2 ? p.label : `${p.label} · ${levelLabel[t.level].toLowerCase()}`] : []; });
   if (typeof profile.notes === "string" && profile.notes.trim()) tags.push("Your own direction");
-  return tags.length ? tags : ["Custom proportions"];
+  return tags.length ? tags : [tr("Custom proportions")];
 }
 
 /** Which provider and model to use, and what each provider offers. */
@@ -103,7 +103,7 @@ function PictureCard({ dir, who, p, onOpen, onUse, onDiscard }: { dir: string; w
       {p.output ? <button type="button" className="cp-open" onClick={onOpen} title={tr("See it large")}><img src={api.mediaUrl(`${dir}/${p.output}`)} alt={`${who}, ${viewName(p)}`} loading="lazy" /></button>
         : <div className="rg-wait">{ACTIVE.includes(p.state) ? <span className="spin" /> : <I.Alert size={16} />}</div>}
       <div className="rg-meta"><b>{viewName(p)}</b>
-        <span className="dim">{p.used ? tr("Added to the pictures") : STATE[p.state] ?? p.state}{p.cost ? ` · ${p.cost}${p.cost_unit === "credits" ? " credits" : ""}` : ""}</span>
+        <span className="dim">{p.used ? tr("Added to the pictures") : STATE[p.state] ?? p.state}{p.cost ? ` · ${p.cost}${p.cost_unit === "credits" ? tr(" credits") : ""}` : ""}</span>
         {p.old_shape && <span className="dim">{tr("Made with an earlier shape")}</span>}
         {p.error && <span className="error-text">{p.error}</span>}</div>
       <div className="rg-actions">
@@ -123,12 +123,12 @@ const ViewSeg = ({ kind, ids, on, toggle }: { kind: PictureKind; ids: string[]; 
 export type PictureEntry = { id: string; name: string; media: BibleMedia[]; shape?: BibleCharacter["shape"]; wardrobe?: BibleCharacter["wardrobe"] };
 
 const WORDS: Record<PictureKind, { sub: string; keep: string; note: string; none: string }> = {
-  character: { sub: tr("Made from their details, the outfit they wear, the film's look and their body and face shape."), keep: "Keep who they are from their current picture (face, hair, colours, outfit)", note: tr("Warmer smile, hair tied back…"),
-    none: "Make and use a character sheet first: poses, expressions and other views are then made from it, so they are the same person." },
-  environment: { sub: tr("Made from what the place is, its layout and the film's look."), keep: "Keep it the same place as its current picture (architecture, materials, colours)", note: tr("Warmer light, more plants…"),
-    none: "Make and use the wide view first: the other angles are then made from it, so they show the same place." },
-  prop: { sub: tr("Made from what the object looks like and the film's look."), keep: "Keep it the same object as its current picture", note: tr("More worn, brass instead of steel…"),
-    none: "Make and use the main view first: the other views are then made from it, so they show the same object." },
+  character: { sub: tr("Made from their details, the outfit they wear, the film's look and their body and face shape."), keep: tr("Keep who they are from their current picture (face, hair, colours, outfit)"), note: tr("Warmer smile, hair tied back…"),
+    none: tr("Make and use a character sheet first: poses, expressions and other views are then made from it, so they are the same person.") },
+  environment: { sub: tr("Made from what the place is, its layout and the film's look."), keep: tr("Keep it the same place as its current picture (architecture, materials, colours)"), note: tr("Warmer light, more plants…"),
+    none: tr("Make and use the wide view first: the other angles are then made from it, so they show the same place.") },
+  prop: { sub: tr("Made from what the object looks like and the film's look."), keep: tr("Keep it the same object as its current picture"), note: tr("More worn, brass instead of steel…"),
+    none: tr("Make and use the main view first: the other views are then made from it, so they show the same object.") },
 };
 
 /**
@@ -223,7 +223,7 @@ export function PictureSheet({ dir, kind, entry, rev, onClose, onUsed }: { dir: 
         {priceErr && <p className="error-text" role="alert">{priceErr}</p>}
         {err && <p className="error-text" role="alert">{err}</p>}
         <div className="sheet-actions">
-          <span className="dim">{unsaid ? tr("Say {n} to see the price.", { n: (unsaid.ask ?? "what").toLowerCase() }) : est ? `${price(est)}${count > 1 ? ` for ${count} pictures` : ""}` : priceErr ? "" : tr("Working out the price…")}</span>
+          <span className="dim">{unsaid ? tr("Say {n} to see the price.", { n: (unsaid.ask ?? "what").toLowerCase() }) : est ? `${price(est)}${count > 1 ? tr(" for {count} pictures", { count }) : ""}` : priceErr ? "" : tr("Working out the price…")}</span>
           <div style={{ flex: 1 }} />
           <button className="btn primary" disabled={!est || !!unsaid || busy || working || m.noKey || typing} onClick={() => void make()}>{busy ? tr("Sending…") : working ? tr("Making…") : count > 1 ? tr("Make {count} pictures…", { count: count }) : tr("Make the picture…")}</button>
         </div>

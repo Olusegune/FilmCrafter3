@@ -1,3 +1,4 @@
+import { t as tx } from "./i18n";
 import type { AudioAsset } from "./api";
 
 /** The same key the engine uses for a person (voiceover.key_of): 'Friend #1' -> 'friend-1'. */
@@ -14,32 +15,32 @@ export function audioFacts(a: Pick<AudioAsset, "seconds" | "approval">): string 
 }
 
 export const SOUND_FIELDS: [string, string, string][] = [
-  ["philosophy", "The idea of the sound", "Quiet and close, like being in the room. Or big and stylised."],
-  ["realism", "Real or stylised", "Everyday sounds as they are, or exaggerated for the story."],
-  ["ambience", "Ambience", "How much of the world is always heard: a busy street, or nearly silence."],
-  ["dialogue", "Dialogue first", "How clear the voices must stay above everything else."],
-  ["silence", "When to be silent", "Moments where no sound at all is stronger."],
+  ["philosophy", tx("The idea of the sound"), tx("Quiet and close, like being in the room. Or big and stylised.")],
+  ["realism", tx("Real or stylised"), tx("Everyday sounds as they are, or exaggerated for the story.")],
+  ["ambience", "Ambience", tx("How much of the world is always heard: a busy street, or nearly silence.")],
+  ["dialogue", tx("Dialogue first"), tx("How clear the voices must stay above everything else.")],
+  ["silence", tx("When to be silent"), tx("Moments where no sound at all is stronger.")],
 ];
 export const MUSIC_FIELDS: [string, string, string][] = [
   ["genre", "Genre", "Chamber, folk, electronic, orchestral…"],
-  ["instrumentation", "Instruments", "Solo piano, strings, a music box…"],
+  ["instrumentation", tx("Instruments"), tx("Solo piano, strings, a music box…")],
   ["mood", "Mood", "Tender, uneasy, hopeful."],
-  ["tempo", "Tempo", "Slow and unhurried, or driving."],
-  ["influences", "Influences", "Describe the qualities you want, not a piece to copy."],
-  ["palette", "Emotional palette", "The feelings the music moves between."],
-  ["motifs", "Recurring motifs", "A theme that returns, and who it belongs to."],
-  ["intensity", "Intensity", "How loud and present the music is, scene by scene."],
-  ["silence", "Where music should stay out", "Grief, quiet kitchens, the last shot."],
+  ["tempo", tx("Tempo"), tx("Slow and unhurried, or driving.")],
+  ["influences", tx("Influences"), tx("Describe the qualities you want, not a piece to copy.")],
+  ["palette", tx("Emotional palette"), tx("The feelings the music moves between.")],
+  ["motifs", tx("Recurring motifs"), "A theme that returns, and who it belongs to."],
+  ["intensity", "Intensity", tx("How loud and present the music is, scene by scene.")],
+  ["silence", tx("Where music should stay out"), "Grief, quiet kitchens, the last shot."],
 ];
 export const PROFILE_FIELDS: [string, string, string][] = [
-  ["description", "In a sentence", "Warm, a little tired, kind."],
-  ["age_range", "Age and range", "Thirties, low and steady."],
-  ["accent", "Accent and language", "Northern English."],
-  ["timbre", "Texture of the voice", "Breathy, bright, gravelly."],
-  ["pace", "Speaking pace", "Slow, with pauses."],
-  ["emotional_range", "Emotional range", "Mostly restrained; breaks once."],
-  ["delivery", "Usual delivery", "Quiet, understated."],
-  ["notes", "Notes for a performance", "Never shouts; laughs when nervous."],
+  ["description", tx("In a sentence"), "Warm, a little tired, kind."],
+  ["age_range", tx("Age and range"), "Thirties, low and steady."],
+  ["accent", tx("Accent and language"), tx("Northern English.")],
+  ["timbre", tx("Texture of the voice"), "Breathy, bright, gravelly."],
+  ["pace", tx("Speaking pace"), "Slow, with pauses."],
+  ["emotional_range", tx("Emotional range"), "Mostly restrained; breaks once."],
+  ["delivery", tx("Usual delivery"), "Quiet, understated."],
+  ["notes", tx("Notes for a performance"), "Never shouts; laughs when nervous."],
 ];
 
 /** What a suggestion from the writing AI will cost, in words (free on a local model). */

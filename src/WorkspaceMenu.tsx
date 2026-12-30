@@ -19,7 +19,7 @@ export function WorkspaceMenu({ active, current, onApply }: { active: WorkspaceI
     window.addEventListener("pointerdown", away); window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc); };
   }, [open]);
-  const label = active ? WORKSPACES[active].label : "Custom";
+  const label = active ? WORKSPACES[active].label : t("Custom");
   const full = saved.length >= MAX_SAVED;
   const save = () => { if (!name.trim()) return; setSaved(saveLayout(name, current)); setName(""); };
   const apply = (l: Layout) => { onApply(l); setOpen(false); };

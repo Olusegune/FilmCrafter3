@@ -25,9 +25,9 @@ type Entry = BibleCharacter | BibleEnvironment | BibleProp;
 type Tab = "bible" | Kind | "sound";
 
 const TABS: { id: Tab; label: string }[] = [{ id: "bible", label: tr("Rules & style") }, { id: "character", label: tr("Characters") }, { id: "environment", label: tr("Places") }, { id: "prop", label: tr("Props") }, { id: "sound", label: tr("Sound & Music") }];
-const RULES: [string, string, string][] = [["world", "The world", "What is always true here: the place, the era, how things work."], ["tone", "Tone", "How it should feel to watch."],
-  ["rules", "Rules the film keeps", "Anything that must never change (a character never takes off her ring)."], ["avoid", "Avoid", "What should never appear."]];
-const PHILOSOPHY: [string, string][] = [["visual", "Visual"], ["cinematography", "Cinematography"], ["lighting", "Lighting"], ["acting", "Acting"], ["colour", "Colour"], ["continuity", "Continuity"]];
+const RULES: [string, string, string][] = [["world", tr("The world"), tr("What is always true here: the place, the era, how things work.")], ["tone", "Tone", tr("How it should feel to watch.")],
+  ["rules", tr("Rules the film keeps"), tr("Anything that must never change (a character never takes off her ring).")], ["avoid", "Avoid", tr("What should never appear.")]];
+const PHILOSOPHY: [string, string][] = [["visual", "Visual"], ["cinematography", tr("Cinematography")], ["lighting", "Lighting"], ["acting", "Acting"], ["colour", "Colour"], ["continuity", "Continuity"]];
 const CHAR_FIELDS: [string, string, boolean][] = [["role", tr("Role in the story"), false], ["age", tr("Age"), false], ["physical", tr("Physical traits"), true], ["relationships", tr("Relationships"), true], ["arc", tr("Emotional arc"), true], ["voice", tr("Voice"), false], ["notes", tr("Notes"), true]];
 const SPATIAL: [string, string][] = [["entrances", tr("Entrances")], ["exits", tr("Exits")], ["doors", tr("Doors")], ["windows", tr("Windows")], ["landmarks", tr("Landmarks")], ["furniture", tr("Furniture")],
   ["blocking", tr("Where actors can stand")], ["camera_zones", tr("Where the camera can go")], ["lighting", tr("Lighting")], ["day_night", tr("Day or night")]];
@@ -338,7 +338,7 @@ function Editor({ openMaker, onMakerOpened, dir, rev, kind, item, media, run, on
         {making && <PictureSheet dir={dir} kind={kind} entry={item} rev={rev} onClose={() => setMaking(false)} onUsed={() => void run(() => api.bible("get", dir))} />}
         {viewing !== null && <PictureViewer at={viewing} onClose={() => setViewing(null)} pictures={item.media.map((m) => ({ src: api.mediaUrl(`${dir}/${m.path}`), title: `${item.name} · ${m.label}`, note: m.kind === "master" ? tr("Master sheet") : m.kind }))} />}
         {bad.length > 0 && <div className="error-text" role="alert">{bad.length === 1 ? tr("A picture wasn't added.") : tr("{n} pictures weren't added.", { n: bad.length })}<ul>{bad.map((x) => <li key={x}>{x}</li>)}</ul></div>}
-        {item.media.length === 0 && <p className="dim">{kind === "character" ? tr("Bring your own artwork or reference sheets (front, three-quarter, side, back, expressions; the first one is the master), or create a picture from their details and shape.") : `Create a picture from ${kind === "environment" ? "the place's" : "the prop's"} description, or bring your own, so every shot can match it.`}</p>}
+        {item.media.length === 0 && <p className="dim">{kind === "character" ? tr("Bring your own artwork or reference sheets (front, three-quarter, side, back, expressions; the first one is the master), or create a picture from their details and shape.") : tr(kind === "environment" ? "Create a picture from the place’s description, or bring your own, so every shot can match it." : "Create a picture from the prop’s description, or bring your own, so every shot can match it.")}</p>}
       </section>
 
       {kind === "environment" && <PlaceSet dir={dir} place={item.id} name={item.name} pictures={item.media.length} onOpenSet={onOpenSet} onPlan={onPlan} onCheck={onCheck} onReconstruct={onReconstruct} refresh={tick} />}

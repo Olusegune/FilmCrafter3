@@ -36,8 +36,7 @@ export function ScriptSheet({ project, onClose, onDone }: { project: LoadedProje
   const ready = tab === "paste" ? text.trim().length > 20 : !!file;
   const adopt = async () => {
     if (!project.song_map) { setError(t("FilmCrafter needs to listen to the song first.")); return; }
-    if (plan && !await ask(`Replace the current plan (${shots} shots${takes ? `, ${takes} rendered takes` : ""}) with this script?\n\n` +
-      "The current plan, its takes and keyframes are archived in the project folder, not deleted.")) return;
+    if (plan && !await ask(t("Replace the current plan ({shots} shots{takes}) with this script?\n\nThe current plan, its takes and keyframes are archived in the project folder, not deleted.", { shots, takes: takes ? t(", {n} rendered takes", { n: takes }) : "" }), { ok: t("Replace"), danger: true })) return;
     setBusy(true); setError(""); setNoScenes(false);
     try {
       await api.adoptScript(project.dir, tab === "paste" ? { text } : { path: file! });

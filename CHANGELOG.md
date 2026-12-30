@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.70.0: the guide, and much more of the app, in Korean and Chinese
+
+- **The in-app guide** follows the chosen language: Korean and Simplified Chinese as well as English. Its pictures still show the English screens.
+- **Now translated:** look and preset names and descriptions, confirmation messages, lists and menus (shortcuts, command palette, transitions, camera, colour, sound and status words) and many status messages.
+- Fixed: in Korean or Chinese, "Remove…?" and similar questions showed a plain Continue button instead of a red Remove.
+- Still in English: messages from the engine, the menu bar at the top of the window, sample prompts and words that are sent to the models. The translations have not been reviewed by a native speaker.
+
 ## 0.69.0: the language button, and the version on the loading screen
 
 - **Language button** (the globe) at the top of the start screen: English, Korean (한국어) or Simplified Chinese (简体中文). Settings → Language still works.

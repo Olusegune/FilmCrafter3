@@ -10,8 +10,8 @@ export const gapLabel = (words: string[], g: number): string => {
 };
 
 const PAUSES = [300, 600, 1000, 1500, 2500];
-const BODY: [keyof PerformPlan["physical"], string][] = [["effort", "Effort"], ["breathlessness", "Breathlessness"], ["fatigue", "Tiredness"], ["pain", "Pain"]];
-const GROUPS: Record<string, string> = { breathing: "Breathing", laughter: "Laughter", effort: "Effort and pain", emotion: "Emotional sounds", other: "Other" };
+const BODY: [keyof PerformPlan["physical"], string][] = [["effort", tr("Effort")], ["breathlessness", tr("Breathlessness")], ["fatigue", tr("Tiredness")], ["pain", tr("Pain")]];
+const GROUPS: Record<string, string> = { breathing: tr("Breathing"), laughter: tr("Laughter"), effort: tr("Effort and pain"), emotion: tr("Emotional sounds"), other: tr("Other") };
 
 /** The tag list a plan used, with the ones nobody has checked marked. */
 export const tagWords = (tags: string[], unverified: string[]): string => tags.map((t) => (unverified.includes(t) ? `${t} (not checked)` : t)).join(", ");

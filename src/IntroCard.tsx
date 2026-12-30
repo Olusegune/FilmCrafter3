@@ -117,7 +117,7 @@ export function IntroCardSheet({ dir, onClose, onChanged }: { dir: string; onClo
               </div>
               <FontPicker dir={dir} value={font} onChange={setFont} />
               <fieldset className="ic-back"><legend>{tr("Behind the title")}</legend>
-                {([["none", "Black"], ["colour", "Colour"], ["picture", "My picture"]] as [Back, string][]).map(([k, n]) =>
+                {([["none", tr("Black")], ["colour", "Colour"], ["picture", "My picture"]] as [Back, string][]).map(([k, n]) =>
                   <label key={k} className="ic-opt"><input type="radio" name="icback" checked={back === k} onChange={() => setBack(k)} /> {n}</label>)}
                 {back === "colour" && <div className="ic-row"><label className="field"><span>{tr("Top")}</span><input type="color" value={c1} onChange={(e) => setC1(e.target.value)} /></label>
                   <label className="field"><span>{tr("Bottom")}</span><input type="color" value={c2} onChange={(e) => setC2(e.target.value)} /></label></div>}

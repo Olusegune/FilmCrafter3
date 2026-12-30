@@ -47,7 +47,7 @@ export function arrangePalette(query: string, commands: Command[], shots: ShotRe
   const names = [...GROUPS, ...new Set(rest.map(groupOf).filter((g) => !(GROUPS as readonly string[]).includes(g)))];
   for (const g of names) {
     const inG = rest.filter((c) => groupOf(c) === g);
-    if (inG.length) rows.push({ kind: "head", label: g }, ...inG.map((c) => ({ kind: "cmd" as const, c })));
+    if (inG.length) rows.push({ kind: "head", label: t(g) }, ...inG.map((c) => ({ kind: "cmd" as const, c })));
   }
   return rows;
 }

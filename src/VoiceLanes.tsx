@@ -78,8 +78,8 @@ export function VoiceLanes({ dir, st, shots, pps, top, view, rows, open, onToggl
                 return (
                   <button key={s.id} data-shot-id={s.id} data-voice-person={p.name} onClick={(e) => { e.stopPropagation(); setStudio({ shot: s.id, who: p.name }); }}
                           className={`vl-clip ${person.recording ? "rec" : "gap"} ${gen ? "gen" : ""} ${w <= 56 ? "narrow" : ""}`} style={{ left, width: w }}
-                          title={person.recording ? `${p.name} in ${s.id}: ${person.recording.seconds.toFixed(1)}s${gen ? ", spoken by ElevenLabs" : ", your recording"}. Click to direct it, or drop another file here.` : tr("{name} in {id} has no voice yet: “{n}”. Click, or drop a file here.", { name: p.name, id: s.id, n: person.lines.join(" ") })}
-                          aria-label={`${w > 56 ? (person.recording ? (gen ? "spoken. " : "") : `${person.lines.join(" ") || "no line"}. `) : ""}${p.name}, ${s.id}: ${person.recording ? "recorded" : "no voice yet"}`}>
+                          title={person.recording ? tr("{name} in {id}: {seconds}s, {source}. Click to direct it, or drop another file here.", { name: p.name, id: s.id, seconds: person.recording.seconds.toFixed(1), source: gen ? tr("spoken by ElevenLabs") : tr("your recording") }) : tr("{name} in {id} has no voice yet: “{n}”. Click, or drop a file here.", { name: p.name, id: s.id, n: person.lines.join(" ") })}
+                          aria-label={`${w > 56 ? (person.recording ? (gen ? tr("spoken. ") : "") : `${person.lines.join(" ") || tr("no line")}. `) : ""}${p.name}, ${s.id}: ${person.recording ? tr("recorded") : tr("no voice yet")}`}>
                     {person.recording ? <Waveform src={api.mediaUrl(`${dir}/${person.recording.file}`)} /> : null}
                     {w > 56 && <span className="vl-text">{person.recording ? (gen ? tr("spoken") : "") : person.lines.join(" ") || tr("no line")}</span>}
                   </button>);

@@ -7,11 +7,14 @@ import { api, errorText, type PresetApplied, type PresetCatalog, type PresetChan
 import * as I from "./icons";
 import "./presets.css";
 
-const KEY_NAME: Record<string, string> = { look: "Visual style", acting: "Acting", grade: "Colour grade", editing: "Editing style", delivery: "Delivery", aspect: "Frame shape", duration_hint_s: "Length to aim for" };
-const STATUS: Record<PresetChange["status"], string> = { new: "New", same: "Already so", yours: "Yours, kept", replace: "Replace mine", unavailable: "Not available" };
-const FILTERS: [string, string][] = [["all", "All"], ["favorites", "Favorites"], ["mine", "Mine"], ["production", "Production"], ["visual", "Visual"], ["performance", "Acting"], ["editing", "Editing"], ["color", "Colour"], ["delivery", "Delivery"]];
+const KEY_NAME: Record<string, string> = { look: "Visual style", acting: "Acting", grade: tr("Colour grade"), editing: "Editing style", delivery: "Delivery", aspect: "Frame shape", duration_hint_s: "Length to aim for" };
+const STATUS: Record<PresetChange["status"], string> = { new: tr("New"), same: tr("Already so"), yours: "Yours, kept", replace: "Replace mine", unavailable: tr("Not available") };
+const FILTERS: [string, string][] = [["all", "All"], ["favorites", tr("Favorites")], ["mine", "Mine"], ["production", "Production"], ["visual", "Visual"], ["performance", "Acting"], ["editing", "Editing"], ["color", "Colour"], ["delivery", "Delivery"]];
 
 /** A setting as a short phrase a person can read. */
+/** Built-in presets are shown in the chosen language; what someone named or wrote themselves is shown as written. */
+const said = (p: { mine?: boolean }, text: string) => (p.mine ? text : tr(text));
+
 export function say(key: string, v: unknown): string {
   if (v === null || v === undefined || v === "") return "nothing chosen";
   if (key === "grade") { const g = v as Record<string, unknown>; const bits = Object.entries(g).filter(([, x]) => typeof x === "number").map(([k, x]) => `${k} ${(x as number) > 0 ? "+" : ""}${x}`); return bits.length ? bits.join(", ") : "no grade"; }
@@ -68,7 +71,7 @@ export function PresetsSheet({ dir, onClose, onChanged }: { dir: string; onClose
     if (filter === "mine" && !p.mine) return false;
     if (!["all", "favorites", "mine"].includes(filter) && p.type !== filter) return false;
     const t = q.trim().toLowerCase();
-    return !t || `${p.name} ${p.description} ${p.use} ${p.group}`.toLowerCase().includes(t);
+    return !t || `${p.name} ${p.description} ${p.use} ${p.group} ${said(p, p.name)} ${said(p, p.description)}`.toLowerCase().includes(t);
   });
   const toggle = (id: string) => { setPlan(null); setMsg(""); setStack((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id])); };
   const move = (i: number, by: number) => { setPlan(null); setStack((s) => { const n = [...s]; const j = i + by; if (j < 0 || j >= n.length) return s; [n[i], n[j]] = [n[j], n[i]]; return n; }); };
@@ -77,15 +80,15 @@ export function PresetsSheet({ dir, onClose, onChanged }: { dir: string; onClose
   const apply = async () => {
     const r = await call(() => api.presets<PresetApplied>(dir, "apply", { stack, replace }));
     if (!r) return;
-    setMsg(`Applied: ${r.changed.map((k) => KEY_NAME[k] ?? k).join(", ") || "nothing new"}.${r.kept.length ? ` Kept yours: ${r.kept.map((k) => KEY_NAME[k] ?? k).join(", ")}.` : ""} Undo puts it back.`);
+    setMsg(tr("Applied: {changes}.{kept} Undo puts it back.", { changes: r.changed.map((k) => KEY_NAME[k] ?? k).join(", ") || tr("nothing new"), kept: r.kept.length ? tr(" Kept yours: {list}.", { list: r.kept.map((k) => KEY_NAME[k] ?? k).join(", ") }) : "" }));
     setPlan(null); setReplace([]); await refresh(); onChanged?.();
   };
-  const undo = async () => { const r = await call(() => api.presets<{ restored: string[]; kept_as_changed_since: string[] }>(dir, "undo")); if (!r) return; setMsg(`Put back: ${r.restored.map((k) => KEY_NAME[k] ?? k).join(", ") || "nothing"}.${r.kept_as_changed_since.length ? ` Left as you changed it since: ${r.kept_as_changed_since.map((k) => KEY_NAME[k] ?? k).join(", ")}.` : ""}`); setPlan(null); await refresh(); onChanged?.(); };
+  const undo = async () => { const r = await call(() => api.presets<{ restored: string[]; kept_as_changed_since: string[] }>(dir, "undo")); if (!r) return; setMsg(tr("Put back: {list}.{changed}", { list: r.restored.map((k) => KEY_NAME[k] ?? k).join(", ") || tr("nothing"), changed: r.kept_as_changed_since.length ? tr(" Left as you changed it since: {list}.", { list: r.kept_as_changed_since.map((k) => KEY_NAME[k] ?? k).join(", ") }) : "" })); setPlan(null); await refresh(); onChanged?.(); };
   const keep = async () => { if (!name.trim()) return; const r = await call(() => api.presets<{ saved: string; catalog: PresetCatalog }>(dir, "save_mine", { name, ...(stack.length ? { stack } : {}) })); if (r) { setCat(r.catalog); setName(""); setMsg(tr("Kept as \"{n}\".", { n: byIdName(r.catalog, r.saved) })); } };
   const byIdName = (c: PresetCatalog, id: string) => c.presets.find((p) => p.id === id)?.name ?? id;
   const star = async (p: PresetRow) => { const c = await call(() => api.presets(dir, "favorite", { id: p.id, on: !p.favorite })); if (c) setCat(c); };
-  const exportOne = async (p: PresetRow) => { const f = await save({ defaultPath: `${p.id}.json`, filters: [{ name: "Preset", extensions: ["json"] }] }); if (typeof f === "string") { const r = await call(() => api.presets<{ path: string }>(dir, "export", { id: p.id, path: f })); if (r) setMsg(tr("Saved {name} as a file.", { name: p.name })); } };
-  const importOne = async () => { const f = await open({ multiple: false, filters: [{ name: "Preset", extensions: ["json"] }] }); if (typeof f === "string") { const r = await call(() => api.presets<{ imported: string; name: string; catalog: PresetCatalog }>(dir, "import_file", { path: f })); if (r) { setCat(r.catalog); setMsg(tr("Added \"{name}\" to your presets.", { name: r.name })); } } };
+  const exportOne = async (p: PresetRow) => { const f = await save({ defaultPath: `${p.id}.json`, filters: [{ name: tr("Preset"), extensions: ["json"] }] }); if (typeof f === "string") { const r = await call(() => api.presets<{ path: string }>(dir, "export", { id: p.id, path: f })); if (r) setMsg(tr("Saved {name} as a file.", { name: p.name })); } };
+  const importOne = async () => { const f = await open({ multiple: false, filters: [{ name: tr("Preset"), extensions: ["json"] }] }); if (typeof f === "string") { const r = await call(() => api.presets<{ imported: string; name: string; catalog: PresetCatalog }>(dir, "import_file", { path: f })); if (r) { setCat(r.catalog); setMsg(tr("Added \"{name}\" to your presets.", { name: r.name })); } } };
   const remove = async (p: PresetRow) => { const c = await call(() => api.presets(dir, "delete_mine", { id: p.id })); if (c) { setCat(c); setStack((s) => s.filter((x) => x !== p.id)); } };
   const doable = plan?.changes.some((c) => c.status === "new" || c.status === "replace");
 
@@ -117,9 +120,9 @@ export function PresetsSheet({ dir, onClose, onChanged }: { dir: string; onClose
                   <li key={p.id} className={`ps-card ${p.in_stack || stack.includes(p.id) ? "on" : ""}`} aria-label={p.name}>
                     {p.thumbnail ? <img src={`/${p.thumbnail}`} alt="" loading="lazy" /> : <div className="ps-noimg" aria-hidden="true">{p.type}</div>}
                     <div className="ps-body">
-                      <div className="ps-title"><b>{p.name}</b><button type="button" className="ps-star" aria-pressed={p.favorite} aria-label={tr("{n} {name} as a favorite", { n: p.favorite ? tr("Unmark") : tr("Mark"), name: p.name })} onClick={() => void star(p)}>{p.favorite ? "★" : "☆"}</button></div>
-                      <p className="dim ps-kind">{p.group}{p.recent ? tr(" · used recently") : ""}</p>
-                      <p className="ps-desc">{p.description}</p>
+                      <div className="ps-title"><b>{said(p, p.name)}</b><button type="button" className="ps-star" aria-pressed={p.favorite} aria-label={tr("{n} {name} as a favorite", { n: p.favorite ? tr("Unmark") : tr("Mark"), name: p.name })} onClick={() => void star(p)}>{p.favorite ? "★" : "☆"}</button></div>
+                      <p className="dim ps-kind">{tr(p.group)}{p.recent ? tr(" · used recently") : ""}</p>
+                      <p className="ps-desc">{said(p, p.description)}</p>
                       {p.includes.length > 0 && <p className="dim ps-inc">{tr("Stacks:")}{" "}{p.includes.map((i) => byId.get(i)?.name ?? i).join(", ")}</p>}
                       <div className="ps-actions">
                         <button type="button" className={`btn small ${stack.includes(p.id) ? "primary" : ""}`} aria-pressed={stack.includes(p.id)} onClick={() => toggle(p.id)}>{stack.includes(p.id) ? tr("In your stack") : tr("Add to stack")}</button>
@@ -192,12 +195,12 @@ function SeriesTab({ dir, presets, episodes }: { dir: string; presets: PresetRow
   useEffect(() => { void call("get"); }, [call]);
   const plan = st?.plan ?? null;
   const setEp = (n: number, data: Record<string, unknown>) => call("set_episode", { n, ...data });
-  const exportDoc = async () => { const f = await save({ defaultPath: "series-plan.md", filters: [{ name: "Document", extensions: ["md"] }] }); if (typeof f === "string" && (await call("export_markdown", { path: f }))) setMsg(tr("Saved the plan as a document.")); };
+  const exportDoc = async () => { const f = await save({ defaultPath: "series-plan.md", filters: [{ name: tr("Document"), extensions: ["md"] }] }); if (typeof f === "string" && (await call("export_markdown", { path: f }))) setMsg(tr("Saved the plan as a document.")); };
   const makeFilms = async () => {
     const n = plan?.episodes.length ?? 0;
     if (!n || !(await ask(tr("Make {n} film{n2}, one for each episode?\n\nEach starts as an outline made from this plan, in the same folder as this film, with this season's presets ready in Presets. It is free: nothing is generated and nothing is charged. Episodes that already have a film are left as they are.", { n: n, n2: n === 1 ? "" : "s" })))) return;
     const r = await call("make_films") as SeasonFilms | undefined;
-    if (r) setMsg(r.made.length ? `Made ${r.made.length} film${r.made.length === 1 ? "" : "s"}${r.kept.length ? ` (${r.kept.length} already had one)` : ""}. They are on Home, ready to open: each episode is an ordinary film, so its pictures and video are made, with the price shown first, as for any film.` : tr("Every episode already has a film, so nothing new was made."));
+    if (r) setMsg(r.made.length ? tr(r.made.length === 1 ? "Made {n} film{kept}. They are on Home, ready to open: each episode is an ordinary film, so its pictures and video are made, with the price shown first, as for any film." : "Made {n} films{kept}. They are on Home, ready to open: each episode is an ordinary film, so its pictures and video are made, with the price shown first, as for any film.", { n: r.made.length, kept: r.kept.length ? tr(" ({n} already had one)", { n: r.kept.length }) : "" }) : tr("Every episode already has a film, so nothing new was made."));
   };
   if (!st) return err ? <p className="error-text" role="alert">{err}</p> : <p className="dim">{tr("Loading…")}</p>;
   return (

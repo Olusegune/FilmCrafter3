@@ -6,8 +6,8 @@ export const FILTERS = [{ name: "Recordings", extensions: AUDIO }];
 
 /** What a row of the match table will do, in words. */
 export const MATCH_WORDS: Record<VoiceMatch["status"], string> = {
-  ok: t("Ready"), replace: "Replaces the recording now there", ambiguous: "Who is this?", no_shot: "Which shot?", no_speaker: "Who is speaking?",
-  not_in_shot: "Not in this shot", duplicate: "Already in this batch", bad_file: "Can't use this file",
+  ok: t("Ready"), replace: t("Replaces the recording now there"), ambiguous: t("Who is this?"), no_shot: t("Which shot?"), no_speaker: t("Who is speaking?"),
+  not_in_shot: t("Not in this shot"), duplicate: t("Already in this batch"), bad_file: "Can't use this file",
 };
 /** A row the person can confirm as it stands. */
 export const usable = (r: VoiceMatch) => (r.status === "ok" || r.status === "replace") && !!r.shot && !!r.speaker;

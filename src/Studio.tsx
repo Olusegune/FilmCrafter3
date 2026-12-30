@@ -376,7 +376,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const [batchesOpen, setBatchesOpen] = useState(false);
   // The soundtrack's own fix, offered where it went wrong: choose the file again. It is copied into the film exactly as Make > Sound does, and plays at once.
   const chooseSoundtrack = async () => {
-    const f = await openDialog({ multiple: false, filters: [{ name: "Audio", extensions: ["wav", "mp3", "m4a", "flac", "aac", "ogg"] }] });
+    const f = await openDialog({ multiple: false, filters: [{ name: tr("Audio"), extensions: ["wav", "mp3", "m4a", "flac", "aac", "ogg"] }] });
     if (typeof f !== "string") return;
     try {
       await api.make("soundtrack", filmDirOfRender(project.dir), { file: f });
@@ -439,7 +439,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     a.preload = "auto";
     audio.current = a;
     a.onended = () => setPlaying(false);
-    a.onerror = () => setSongError((isFilm ? "The soundtrack can't be played. It may have been moved or deleted from the film's folder." : "The song file can't be played. It may have been moved or deleted from the project folder."));
+    a.onerror = () => setSongError(tr(isFilm ? "The soundtrack can't be played. It may have been moved or deleted from the film's folder." : "The song file can't be played. It may have been moved or deleted from the project folder."));
     a.oncanplay = () => setSongError("");
     return () => { a.pause(); audio.current = null; };
   }, [songPath, songTry]);
@@ -478,7 +478,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     if (a.paused) {
       a.play().then(() => setPlaying(true)).catch((e) => {
         setPlaying(false);
-        setSongError(a.error ? (isFilm ? "The soundtrack can't be played. It may have been moved or deleted from the film's folder." : "The song file can't be played. It may have been moved or deleted from the project folder.") : `Couldn't start playback: ${e?.message ?? e}`);
+        setSongError(a.error ? tr(isFilm ? "The soundtrack can't be played. It may have been moved or deleted from the film's folder." : "The song file can't be played. It may have been moved or deleted from the project folder.") : `Couldn't start playback: ${e?.message ?? e}`);
       });
     } else { a.pause(); setPlaying(false); }
   }, []);
@@ -621,7 +621,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
     action: n.kind === "review" ? { label: tr("Open Review"), run: () => openTool("review") } : { label: tr("Open the shot"), run: () => openShot(n.shot) } }));
   const rail = <FilmRail hasShots={!!plan} onHome={onHome} onSettings={onSettings} onTool={openTool} alwaysMore={director || (layersOpen && workspace !== "agent")} activeTool={workspace === "agent" ? "agent" : lookPlaceOpen ? "look" : layersOpen ? "layers" : null}
                          badges={{ review: shots.filter((s) => needsAttention(takes.get(s.id))).length }} bell={<NoticeCentre needs={needs} />}
-                         steps={railSteps({ pro: director, progress: railProgress, active: "make", disabled: plan ? undefined : { export: "Needs a shot plan first: press Direct My Video." },
+                         steps={railSteps({ pro: director, progress: railProgress, active: "make", disabled: plan ? undefined : { export: tr("Needs a shot plan first: press Direct My Video.") },
                                             go: (id) => { if (id === "export") setExporting(true); else if (id === "make") { if (workspace === "agent") chooseWorkspace("manual"); } else if (onFilm) onFilm(id); } })} />;
   if (workspace === "agent") return <AgentStudio project={{ ...project, jobs }} onHome={onHome} onSettings={onSettings} rail={rail} onManual={() => chooseWorkspace("manual")} />;
 
@@ -700,7 +700,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                                    disabled={toRender.length === 0}>{tr("Render")}{" "}{toRender.length === shots.length ? tr("all") : toRender.length}{" "}{tr("shots")}</button>}
             </>}
           <button className="icon-btn" onClick={() => setFocusMode(true)} title={tr("Full screen: just the video (F)")} aria-label={tr("Full screen")}>⛶</button>
-          <button className="icon-btn" onClick={() => setTimelineOpen((v) => !v)} title={timelineOpen ? keyText("Hide the timeline (Ctrl+J)") : keyText("Show the timeline (Ctrl+J)")} aria-label={timelineOpen ? tr("Hide the timeline") : tr("Show the timeline")} aria-pressed={timelineOpen}><I.PanelBottom /></button>
+          <button className="icon-btn" onClick={() => setTimelineOpen((v) => !v)} title={timelineOpen ? keyText(tr("Hide the timeline (Ctrl+J)")) : keyText(tr("Show the timeline (Ctrl+J)"))} aria-label={timelineOpen ? tr("Hide the timeline") : tr("Show the timeline")} aria-pressed={timelineOpen}><I.PanelBottom /></button>
           <button className="icon-btn" onClick={() => setInspector((v) => !v)} title={tr("Inspector")} aria-label={tr("Toggle inspector")}><I.Panel /></button>
         </header>
         {isFilm && plan && !focus && <NextStep dir={filmDirOfRender(project.dir)} stage={`Studio${stageBadge("make", railProgress) ? ` · ${stageBadge("make", railProgress)}` : ""}`}
@@ -943,7 +943,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
         ].filter(Boolean)) as Command[]} />}
       {keysHelp && <Sheet label={tr("Keyboard shortcuts")} className="keys-help" onDismiss={() => setKeysHelp(false)}>
         <h2>{tr("Keyboard shortcuts")}</h2>
-        <div className="kh-cols">{GROUPS.map((g) => <section key={g}><h3>{g}</h3>
+        <div className="kh-cols">{GROUPS.map((g) => <section key={g}><h3>{tr(g)}</h3>
           <dl>{SHORTCUTS.filter((x) => x.group === g).map((x) => <div key={x.id}><dt><kbd>{x.keys}</kbd></dt><dd>{x.label}</dd></div>)}</dl></section>)}</div>
         <div className="sheet-actions"><button className="btn" onClick={() => setKeysHelp(false)}>{tr("Close")}</button></div></Sheet>}
       {toastMsg && <div className="toast glass mini" role="status">{toastMsg}</div>}
@@ -1360,7 +1360,7 @@ function Timeline({ edit, onEdit, compact, onCompact, lanes, onLanes, map, time,
   };
   const addPicture = async () => {
     setAddMenu(false);
-    const f = await openDialog({ filters: [{ name: "Picture or text sign", extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
+    const f = await openDialog({ filters: [{ name: tr("Picture or text sign"), extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
     if (typeof f === "string") await addLayer({ image: f, y: 0.5, width: 0.3, anim: "zoom_in" });
   };
   const [winH, setWinH] = useState(window.innerHeight);
@@ -1452,7 +1452,7 @@ function Timeline({ edit, onEdit, compact, onCompact, lanes, onLanes, map, time,
           <button className="icon-btn" onClick={() => zoom(1.5)} aria-label={tr("Zoom in")} title={tr("Zoom in (Ctrl + scroll)")}>+</button>
         </div>
         <div className="menu-wrap tl-density" ref={densityRef}>
-          <button className="btn ghost small" onClick={toggleDensityMenu} aria-expanded={densityMenu} aria-haspopup="menu" aria-label={tr("Timeline lanes: {n}", { n: densityLabel(density) })} title={keyText("Which lanes the timeline shows (Compact: Ctrl+Shift+J)")}>{densityLabel(density)} ▾</button>
+          <button className="btn ghost small" onClick={toggleDensityMenu} aria-expanded={densityMenu} aria-haspopup="menu" aria-label={tr("Timeline lanes: {n}", { n: densityLabel(density) })} title={keyText(tr("Which lanes the timeline shows (Compact: Ctrl+Shift+J)"))}>{densityLabel(density)} ▾</button>
           {densityMenu && <div className="menu glass tl-density-menu" role="menu" aria-label={tr("Timeline density")} style={densityAt}>
             {(Object.keys(DENSITIES) as Exclude<Density, "custom">[]).map((d) => <button key={d} role="menuitemradio" aria-checked={density === d} onClick={() => { if (d === "compact" && density !== "compact") onCompact(); else onLanes([...DENSITIES[d]]); setDensityMenu(false); }}>
               <b>{density === d ? "✓ " : ""}{densityLabel(d)}</b><span>{DENSITY_NOTE[d]}</span></button>)}

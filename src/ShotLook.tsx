@@ -35,7 +35,7 @@ export function ShotLook({ dir, shotId, own, filmLook, sceneLook, onChanged }: {
       {mine && <label className="sl-keep">
         <input type="checkbox" checked={!!own.keep_cast?.[shotId]} onChange={(e) => { setErr(""); saveKeepCast(dir, shotId, e.target.checked).then(onChanged).catch((x) => setErr(errorText(x))); }} />
         <span>{t("Keep the characters as they look in the film")}{" "}<span className="dim">{t("(only the world changes)")}</span></span></label>}
-      <p className="dim">{mine ? (own.keep_cast?.[shotId] ? "Only the world is made in this look; the characters keep their own look." : "The whole picture is made in this look, the characters too: they keep who they are (face, hair, build, outfit) but are drawn the way everything else is.") + " Make a new keyframe to see it: the price is shown first, and pictures already made are left as they are."
+      <p className="dim">{mine ? t(own.keep_cast?.[shotId] ? "Only the world is made in this look; the characters keep their own look." : "The whole picture is made in this look, the characters too: they keep who they are (face, hair, build, outfit) but are drawn the way everything else is.") + " " + t("Make a new keyframe to see it: the price is shown first, and pictures already made are left as they are.")
         : t("Pictures and takes already made are never re-rendered when a look changes.")}</p>
       {err && <div className="error-text" role="alert">{err}</div>}
     </details>

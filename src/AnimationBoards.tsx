@@ -38,7 +38,7 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
     change(p); setDraft(p.beats[selected]); mark((p.beats[selected].drawingStarts??[]).join(", ")); setReview(undefined); setMovie("");
   }
   async function pick() {
-    const files = await open({ multiple: true, filters: [{ name: "Drawings", extensions: ["png", "jpg", "jpeg", "webp"] }] });
+    const files = await open({ multiple: true, filters: [{ name: tr("Drawings"), extensions: ["png", "jpg", "jpeg", "webp"] }] });
     if (!files?.length) return;
     if (files.length > 48) throw Error("Select at most 48 drawings for each beat.");
     const ordered = [...files].sort((a,b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -87,17 +87,17 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
           <label>{tr("Motion cue")}<select className="text-input" value={draft.timing??""} onChange={e=>setDraft({...draft,timing:e.target.value})}>
             <option value="">{tr("Default")}</option>
             {(plan.animation==="anime"?["Anticipation","Counterattack","Dodge","Smear into impact","Freeze on contact","Follow-through","Recovery"]:
-              ["Anticipation","Squash and stretch","Overshoot","Delayed gravity","Double take","Elastic walk cycle","Follow-through","Slow settle"]).map(v=><option key={v}>{v}</option>)}
+              ["Anticipation","Squash and stretch","Overshoot","Delayed gravity","Double take","Elastic walk cycle","Follow-through","Slow settle"]).map(v=><option key={v} value={v}>{tr(v)}</option>)}
           </select></label>
           <label>{tr("Camera")}<select className="text-input" value={draft.movement} onChange={e=>setDraft({...draft,movement:e.target.value})}>
-            {["locked off","tracking","push in","pull out","pan","tilt","dolly","orbit","crane","handheld","rack focus","subject tracking"].map(v=><option key={v}>{v}</option>)}
+            {["locked off","tracking","push in","pull out","pan","tilt","dolly","orbit","crane","handheld","rack focus","subject tracking"].map(v=><option key={v} value={v}>{tr(v)}</option>)}
           </select></label>
           <label>{tr("Framing")}<select className="text-input" value={draft.framing} onChange={e=>setDraft({...draft,framing:e.target.value})}>
-            {["establishing","wide","medium","close-up","extreme close-up","over the shoulder","point of view","insert"].map(v=><option key={v}>{v}</option>)}
+            {["establishing","wide","medium","close-up","extreme close-up","over the shoulder","point of view","insert"].map(v=><option key={v} value={v}>{tr(v)}</option>)}
           </select></label>
           <BeatMoves opts={feelOpts} disabled={applied} value={draft} set={(k, v) => setDraft({ ...draft, [k]: v })}/>
           <label>{tr("Board effect")}<select className="text-input" value={draft.effect??"None"} onChange={e=>setDraft({...draft,effect:e.target.value})}>
-            {["None","Shock ring","Speed lines","Surprise rays","Energy blast","Debris"].map(v=><option key={v}>{v}</option>)}
+            {["None","Shock ring","Speed lines","Surprise rays","Energy blast","Debris"].map(v=><option key={v} value={v}>{tr(v)}</option>)}
           </select></label>
           <label>{tr("Intensity ·")}{" "}{draft.energy??60}<input type="range" min={0} max={100} value={draft.energy??60} onChange={e=>setDraft({...draft,energy:Number(e.target.value)})}/></label>
         </fieldset>
@@ -155,7 +155,7 @@ export function AnimationBoards({ dir, plan, busy, change, working, report }: Pr
       </div>}
       <div className="cv-actions">{tr("Duplicate timing")}
         {["Original","Cinematic","Kinetic","Comedy"].map(cut => <button key={cut} className="btn sm" disabled={dirty}
-          onClick={() => void run(async () => show(await api.filmChoreography("generate",dir,{sourcePlan:plan.id,revision:plan.revision,cut})))}>{cut}</button>)}
+          onClick={() => void run(async () => show(await api.filmChoreography("generate",dir,{sourcePlan:plan.id,revision:plan.revision,cut})))}>{tr(cut)}</button>)}
       </div>
       {!applied && <button className="btn primary" disabled={dirty} onClick={() => void run(async () => {
         const r=await api.filmChoreography<{plan:ActionPlan}>("apply",dir,{...base,after:plan.after});

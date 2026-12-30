@@ -43,7 +43,7 @@ export function LookPicker({ value, director, onCancel, onSave, shot }: {
     const m = new Map<string, Style[]>();
     for (const s of styles) {
       if (s.family === "genre") continue;                 // genre feels are layered on a look in Rules & style; they are not looks of their own
-      if (q && !`${s.name} ${s.description} ${s.group}`.toLowerCase().includes(q.toLowerCase())) continue;
+      if (q && !`${s.name} ${s.description} ${s.group} ${t(s.name)} ${t(s.description)} ${t(s.group)}`.toLowerCase().includes(q.toLowerCase())) continue;
       m.set(s.group, [...(m.get(s.group) ?? []), s]);
     }
     return [...m.entries()];
@@ -73,8 +73,8 @@ export function LookPicker({ value, director, onCancel, onSave, shot }: {
                 {list.map((s) => (
                   <button key={s.id} role="radio" aria-checked={sel === s.id} className={`look-card ${sel === s.id ? "on" : ""}`} onClick={() => pick(s.id)}>
                     <LookThumb id={s.id} />
-                    <span className="ln"><Badge icon={lookGlyph(s.id, s.name)} size={18} />{s.name}</span>
-                    <span className="ld">{s.description}</span>
+                    <span className="ln"><Badge icon={lookGlyph(s.id, s.name)} size={18} />{t(s.name)}</span>
+                    <span className="ld">{t(s.description)}</span>
                     {s.fit && <span className="lf">{s.fit}</span>}
                     {sel === s.id && <span className="look-on" aria-hidden="true"><I.Check size={12} /></span>}
                   </button>
@@ -102,7 +102,7 @@ export function LookPicker({ value, director, onCancel, onSave, shot }: {
         <div className="sheet-actions">
           <button className="btn ghost" onClick={onCancel}>{t("Cancel")}</button>
           {shot?.own && <button className="btn ghost" onClick={shot.onClear}>{shot.sameAs}</button>}
-          <button className="btn primary" onClick={save} disabled={!sel}>{t("Use")}{" "}{chosen?.name ?? t("this look")}</button>
+          <button className="btn primary" onClick={save} disabled={!sel}>{t("Use")}{" "}{chosen ? t(chosen.name) : t("this look")}</button>
         </div>
     </Sheet>
   );

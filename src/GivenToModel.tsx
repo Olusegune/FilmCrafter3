@@ -4,7 +4,7 @@ import { useSheetsShown } from "./sheetsPref";
 import { api, type ModelInput } from "./api";
 import "./acting.css";
 
-const ROLE_NAME: Record<string, string> = { first_frame: "First frame", reference: "Reference", end_frame: "End frame", audio: "Your recording" };
+const ROLE_NAME: Record<string, string> = { first_frame: t("First frame"), reference: "Reference", end_frame: "End frame", audio: "Your recording" };
 
 /**
  * What the video model is given for this shot, as pictures in the order it gets them: the first frame, each reference picture, the end frame, and your recording of the voice.
@@ -23,7 +23,7 @@ export function GivenToModel({ dir, inputs }: { dir: string; inputs: ModelInput[
         {inputs.map((i, k) => (
           <li key={k} className={`mi-item ${i.sent ? "" : "off"} role-${i.role}`}>
             {i.path
-              ? <button className="mi-thumb" onClick={() => setBig(big === i.path ? null : i.path)} aria-label={`${i.label}${i.sent ? "" : " (not used by this model)"}: show larger`} aria-pressed={big === i.path}>
+              ? <button className="mi-thumb" onClick={() => setBig(big === i.path ? null : i.path)} aria-label={t("{label}: show larger", { label: `${i.label}${i.sent ? "" : t(" (not used by this model)")}` })} aria-pressed={big === i.path}>
                   <img src={api.mediaUrl(`${dir}/${i.path}`)} alt="" draggable={false} /></button>
               : <span className="mi-thumb mi-audio" aria-hidden>♪</span>}
             <span className="mi-role">{ROLE_NAME[i.role] ?? i.role}</span>

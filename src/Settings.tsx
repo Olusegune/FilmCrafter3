@@ -232,7 +232,7 @@ function ProviderOverview({ keys }: { keys: KeyStatus }) {
   );
 }
 
-const DIAG_LABEL = { verified: "Working", unverified: "Signed in, no finished render yet", blocked: "Out of credit", unavailable: "Not available" };
+const DIAG_LABEL = { verified: "Working", unverified: tr("Signed in, no finished render yet"), blocked: tr("Out of credit"), unavailable: tr("Not available") };
 const ago = (t: number) => { if (!t) return ""; const s = Date.now() / 1000 - (t > 1e12 ? t / 1000 : t);
   return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
 
@@ -305,7 +305,7 @@ function BrainPanel({ openaiKey, anthropicKey, openrouterKey, googleKey }: { ope
   };
   const save = async (next: Brain = b) => {
     setErr("");
-    try { setB(await api.aiBrain<Brain>("set", next)); window.dispatchEvent(new Event("pf-keys-changed")); setMsg(next.provider === "openai" ? tr("Using OpenAI.") : "Saved."); }
+    try { setB(await api.aiBrain<Brain>("set", next)); window.dispatchEvent(new Event("pf-keys-changed")); setMsg(next.provider === "openai" ? tr("Using OpenAI.") : tr("Saved.")); }
     catch (e) { setErr(errorText(e)); }
   };
   const test = async () => {
@@ -340,7 +340,7 @@ function BrainPanel({ openaiKey, anthropicKey, openrouterKey, googleKey }: { ope
         {(models.length > 0 || b.model) && <div className="brain-models">
           <label className="wiz-label" htmlFor="brain-model">{tr("Model for planning and direction")}</label>
           <select id="brain-model" className="text-input" value={b.model} onChange={(e) => setB({ ...b, model: e.target.value })}>
-            {[...new Set([b.model, ...models])].filter(Boolean).filter((m) => m === b.model || !filter || m.toLowerCase().includes(filter.toLowerCase())).map((m) => <option key={m} value={m}>{routed ? `${m}  ·  ${priceLabel(prices[m])}${structured.length && !structured.includes(m) ? "  ·  may not return clean JSON" : ""}` : m}</option>)}
+            {[...new Set([b.model, ...models])].filter(Boolean).filter((m) => m === b.model || !filter || m.toLowerCase().includes(filter.toLowerCase())).map((m) => <option key={m} value={m}>{routed ? `${m}  ·  ${priceLabel(prices[m])}${structured.length && !structured.includes(m) ? tr("  ·  may not return clean JSON") : ""}` : m}</option>)}
           </select>
           {routed && prices[b.model] && <p className="dim" style={{ fontSize: 12, margin: "4px 0 0" }}>{priceLabel(prices[b.model])}{tr(". A whole project plan is roughly 20,000 tokens in and 10,000 out: about")}{" "}{planCost(prices[b.model])}.</p>}
           <label className="wiz-label" htmlFor="brain-vision" style={{ marginTop: 8 }}>{tr("Model for reviewing takes (must see images)")}</label>

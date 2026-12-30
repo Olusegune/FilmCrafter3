@@ -42,11 +42,11 @@ export function DialogueTiming({ dir, shots, onGo }: { dir: string; shots: Row[]
               <span style={{ flex: 1 }} />
               {s.timing.segments.some((x) => x.file) && <button className="link" onClick={() => (playing === s.shot ? stop() : void play(s))}>{playing === s.shot ? t("Stop") : t("Play the voices")}</button>}
               <button className="link" onClick={() => onGo(s.shot)}>{t("Go to {shot}", { shot: s.shot })}</button></div>
-            <div className="dt-strip" role="img" aria-label={`${s.shot}: ${s.timing.segments.map((x) => `${x.speaker} from ${x.start.toFixed(1)} to ${(x.start + x.seconds).toFixed(1)} s${x.estimated ? " (estimated)" : ""}`).join("; ")}${s.timing.over > 0.05 ? `. The voices run ${s.timing.over} s past the end.` : ""}`}>
+            <div className="dt-strip" role="img" aria-label={`${s.shot}: ${s.timing.segments.map((x) => `${t("{speaker} from {from} to {to} s", { speaker: x.speaker, from: x.start.toFixed(1), to: (x.start + x.seconds).toFixed(1) })}${x.estimated ? t(" (estimated)") : ""}`).join("; ")}${s.timing.over > 0.05 ? t(". The voices run {over} s past the end.", { over: s.timing.over }) : ""}`}>
               <span className="dt-pic" style={barStyle(scale, 0, s.seconds)} />
               {s.timing.tail > 0 && <span className="dt-tail" style={barStyle(scale, s.seconds, s.timing.tail)} />}
               {s.timing.segments.map((x, i) => (
-                <span key={i} className={`dt-seg ${x.estimated ? "est" : ""}`} style={{ ...barStyle(scale, x.start, x.seconds), ["--vc" as string]: SWATCH[names.indexOf(x.speaker) % SWATCH.length] }} title={`${x.speaker}: ${x.seconds.toFixed(1)} s${x.estimated ? ", estimated from the words" : ""}`}>{x.speaker}</span>))}
+                <span key={i} className={`dt-seg ${x.estimated ? "est" : ""}`} style={{ ...barStyle(scale, x.start, x.seconds), ["--vc" as string]: SWATCH[names.indexOf(x.speaker) % SWATCH.length] }} title={`${x.speaker}: ${x.seconds.toFixed(1)} s${x.estimated ? t(", estimated from the words") : ""}`}>{x.speaker}</span>))}
             </div>
             {s.timing.over > 0.05 && <p className="why dt-warn">{t("The voices run")}{" "}{s.timing.over.toFixed(1)}{" "}{t("s past the end of the shot")}{s.timing.tail ? t(" and its tail") : ""}{t(": they are cut there.")}</p>}
           </li>);

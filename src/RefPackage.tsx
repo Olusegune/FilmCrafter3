@@ -7,8 +7,8 @@ import { PictureViewer } from "./PictureViewer";
 import { ask } from "./ask";
 import * as I from "./icons";
 
-const SHOWS: [string, string][] = [["face", "The face clearly"], ["full_body", "The whole body, head to feet"], ["side", "The side (profile)"], ["back", "The back"]];
-const STATUS: Record<RefPackageRow["status"], string> = { not_started: "Not made", generating: "Making…", ready_to_add: "Finished", review: "Waiting for your decision", approved: "Approved", failed: "Failed" };
+const SHOWS: [string, string][] = [["face", tr("The face clearly")], ["full_body", tr("The whole body, head to feet")], ["side", tr("The side (profile)")], ["back", tr("The back")]];
+const STATUS: Record<RefPackageRow["status"], string> = { not_started: tr("Not made"), generating: "Making…", ready_to_add: tr("Finished"), review: tr("Waiting for your decision"), approved: "Approved", failed: "Failed" };
 const price = (e: RefPackageEstimate) => e.usd != null ? `about $${e.usd.toFixed(2)}${e.kie_credits_est ? ` (${e.kie_credits_est} Kie credits)` : ""}` : "a price this model doesn't publish";
 
 /**
