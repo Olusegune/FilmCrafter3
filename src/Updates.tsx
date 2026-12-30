@@ -1,5 +1,6 @@
 import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
+import { Sheet } from "./Sheet";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { api, errorText, type UpdateInfo } from "./api";
 import * as I from "./icons";
@@ -8,7 +9,7 @@ const AUTO = "pf-auto-update", LAST = "pf-update-last", FOUND = "pf-update-found
 const DAY = 24 * 3600 * 1000;
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* optional */ } };
-export const autoChecks = () => get(AUTO) === "1";
+export const autoChecks = () => get(AUTO) !== "0";      // on unless switched off
 /** Mirrors `ENABLED` in updates.py. */
 export const UPDATES_ENABLED = true;
 
@@ -28,7 +29,27 @@ export function updateText(u: UpdateInfo): { tone: "ok" | "new" | "warn"; text: 
   return { tone: "warn", text: tr("The update list isn't available to this app right now. Open the releases page to look for a newer version yourself.") };
 }
 
-/** Settings: the version, a button to check, and a switch for one automatic check a day (off by default: a check tells GitHub this computer asked). */
+/** Asks before installing: the app closes and reopens. A copy that cannot install by itself, or a failed install, still has the download page. */
+function InstallSheet({ u, onClose }: { u: UpdateInfo; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const install = async () => { setBusy(true); setErr(""); try { if (u.latest) await api.prepareUpdate(u.latest).catch(() => {}); await api.installUpdate(); } catch (e) { setErr(errorText(e)); setBusy(false); } };
+  return (
+    <Sheet onDismiss={busy ? undefined : onClose} label={tr("Install FilmCrafter {latest}", { latest: u.latest })}>
+      <h2>{tr("Install FilmCrafter {latest}?", { latest: u.latest })}</h2>
+      <p className="sub">{tr("FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.")}</p>
+      {u.notes && <p className="dim">{u.notes}</p>}
+      {err && <p className="error-text" role="alert">{err}</p>}
+      <div className="sheet-actions">
+        <button className="btn ghost" onClick={onClose} disabled={busy}>{tr("Not now")}</button>
+        <button className="btn ghost" onClick={() => openUrl(u.url).catch(() => {})} disabled={busy}>{tr("Open the download page")}</button>
+        <button className="btn primary" onClick={install} disabled={busy}>{busy ? tr("Installing…") : tr("Install and restart")}</button>
+      </div>
+    </Sheet>
+  );
+}
+
+/** Settings: the version, a button to check, and a switch for one automatic check a day (on unless switched off: a check tells GitHub this computer asked). Nothing installs without a press. */
 export function UpdateRow() {
   if (!UPDATES_ENABLED) return (
     <div className="field upd">
@@ -43,6 +64,7 @@ function UpdateRowLive() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [auto, setAuto] = useState(autoChecks());
+  const [asking, setAsking] = useState(false);
   const run = useCallback(async () => {
     setBusy(true); setErr("");
     try { const u = await api.checkUpdate(); setInfo(u); put(LAST, String(Date.now())); put(FOUND, u.status === "update" ? JSON.stringify(u) : null); }
@@ -54,12 +76,14 @@ function UpdateRowLive() {
       <label style={{ display: "flex", justifyContent: "space-between" }}><span>{tr("Updates")}{" "}<span className="opt">{tr("FilmCrafter checks the public release list on GitHub")}</span></span></label>
       <div className="upd-row">
         <button className="btn" onClick={run} disabled={busy}><I.Refresh size={14} /> {busy ? tr("Checking…") : tr("Check for updates")}</button>
+        {info?.status === "update" && info.self_install && <button className="btn primary" onClick={() => setAsking(true)}>{tr("Install {latest}", { latest: info.latest })}</button>}
         {info && info.status !== "offline" && info.status !== "disabled" && <button className="btn ghost" onClick={() => void goToUpdate(info)}>{info.status === "update" ? tr("Open the download page") : tr("Open the releases page")}</button>}
         <label className="ov-check upd-auto" title={tr("Asks once a day. GitHub can see that this computer asked; nothing else is sent.")}><input type="checkbox" checked={auto}
                onChange={(e) => { setAuto(e.target.checked); put(AUTO, e.target.checked ? "1" : "0"); }} />{" "}{tr("Check once a day")}</label>
       </div>
       {t && <p className={`upd-msg ${t.tone}`}>{t.text}{info?.status === "update" && info.notes ? <span className="dim"> {info.notes}</span> : null}</p>}
       {err && <p className="error-text">{err}</p>}
+      {asking && info && <InstallSheet u={info} onClose={() => setAsking(false)} />}
     </div>
   );
 }
@@ -71,6 +95,7 @@ export function UpdatePill() {
 }
 
 function UpdatePillLive() {
+  const [asking, setAsking] = useState(false);
   const [u, setU] = useState<UpdateInfo | null>(() => { try { const v = JSON.parse(get(FOUND) || "null"); return v && v.status === "update" ? v : null; } catch { return null; } });
   useEffect(() => {
     if (!autoChecks()) return;
@@ -79,5 +104,8 @@ function UpdatePillLive() {
     api.checkUpdate().then((r) => { put(LAST, String(Date.now())); put(FOUND, r.status === "update" ? JSON.stringify(r) : null); setU(r.status === "update" ? r : null); }).catch(() => {});
   }, []);
   if (!u) return null;
-  return <button className="upd-pill" onClick={() => void goToUpdate(u)} title={u.notes || tr("Open the download page")}><I.Rocket size={13} />{" "}{tr("Update")}{" "}{u.latest}{" "}{tr("available")}</button>;
+  return (<>
+    <button className="upd-pill" onClick={() => (u.self_install ? setAsking(true) : void goToUpdate(u))} title={u.notes || (u.self_install ? tr("Install it") : tr("Open the download page"))}><I.Rocket size={13} />{" "}{tr("Update")}{" "}{u.latest}{" "}{tr("available")}</button>
+    {asking && <InstallSheet u={u} onClose={() => setAsking(false)} />}
+  </>);
 }

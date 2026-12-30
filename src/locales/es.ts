@@ -6543,5 +6543,12 @@ const words: Record<string, string> = {
   "Nothing to clean up. {n} files are in use.": "No hay nada que limpiar. {n} archivos están en uso.",
   "{n} picture is not in this view ({names}).": "{n} imagen no está en esta vista ({names}).",
   "{n} pictures are not in this view ({names}).": "{n} imágenes no están en esta vista ({names}).",
+  "Install FilmCrafter {latest}": "Instalar FilmCrafter {latest}",
+  "Install {latest}": "Instalar {latest}",
+  "Install and restart": "Instalar y reiniciar",
+  "Install FilmCrafter {latest}?": "¿Instalar FilmCrafter {latest}?",
+  "FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.": "FilmCrafter lo descarga, se cierra, instala y vuelve a abrirse. Tus proyectos y claves quedan como están.",
+  "Install it": "Instalar",
+  "Installing…": "Instalando…",
 };
 export default words;

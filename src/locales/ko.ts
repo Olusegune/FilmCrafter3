@@ -6543,5 +6543,12 @@ const words: Record<string, string> = {
   "Nothing to clean up. {n} files are in use.": "정리할 것이 없습니다. 파일 {n}개가 사용 중입니다.",
   "{n} picture is not in this view ({names}).": "그림 {n}개는 이 보기에 없습니다({names}).",
   "{n} pictures are not in this view ({names}).": "그림 {n}개는 이 보기에 없습니다({names}).",
+  "Install FilmCrafter {latest}": "FilmCrafter {latest} 설치",
+  "Install {latest}": "{latest} 설치",
+  "Install and restart": "설치하고 다시 시작",
+  "Install FilmCrafter {latest}?": "FilmCrafter {latest}을(를) 설치할까요?",
+  "FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.": "FilmCrafter이 내려받고, 닫고, 설치한 뒤 다시 엽니다. 프로젝트와 키는 그대로입니다.",
+  "Install it": "설치",
+  "Installing…": "설치 중…",
 };
 export default words;

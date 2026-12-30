@@ -21,7 +21,7 @@ Honest status against the goals in `PHASE0_PLAN.md` (written 2026-10-09, rewritt
 | Windows build | **Built and verified:** installers build (`FilmCrafter_0.9.0_x64-setup.exe` and `.msi`, unsigned). |
 | macOS build | **Not proven.** No Mac was available. The shell has a macOS Python download path and the keychain crate has `apple-native`; the manual CI has a macOS compile job. |
 | Windows signing | Not done: no certificate (the installer says "left unsigned"; Windows will warn). |
-| Auto-update | Not done (a version check remains; there is no signed updater). |
+| Auto-update | Built in 0.72.0: signed updates, installed only after a click. Not yet tried against a real published release. |
 | CI | Manual-only (as inherited). A job for the film engine tests on Windows and macOS was added; it is not verified on GitHub. |
 | ADRs | Written. Kept: Tauri 2, React/TypeScript/Vite, Python engine as a per-call process. A persistent engine service, a data-only model registry and bundled FFmpeg per platform are planned, not built. |
 

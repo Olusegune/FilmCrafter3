@@ -1012,3 +1012,7 @@ Both are in *Action scene…*, on the beat you have open. Neither renders, sends
 ### Stylized 3D films
 
 On the **New film** screen (or in **Story** for an existing film), choose *Stylized 3D* and one of its twelve looks. The look is written into *Rules & style*, so Cast, World, shots and pictures start from it, the same as for Anime and 2D Cartoon. It does not add Action scene boards: those are for drawn animation, so *Action scene…* keeps offering Anime and 2D Cartoon. *Live action or other* is the choice for everything else. Changing the film's look never changes pictures you already made.
+
+## Updates
+
+FilmCrafter asks GitHub once a day whether a newer version exists (switch this off in **Settings → Updates**; the check only tells GitHub that this computer asked). Nothing installs by itself. When a newer version exists, press **Install**: FilmCrafter saves a snapshot of your recent films, downloads the new version, closes, installs it and opens again. Your films and keys stay as they are. A download that was not signed with FilmCrafter's update key is refused. It will not start while renders are running. Copies older than 0.72.0 need installing by hand once.

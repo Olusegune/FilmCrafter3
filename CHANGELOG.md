@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.72.0: updates from inside the app
+
+- A new **Updates** section in the guide, in all five languages.
+- **FilmCrafter can install a newer version itself.** It checks once a day (switch it off in Settings), takes a snapshot of your recent films first, and installs only after you press **Install and restart**. Copies older than this one need installing by hand once.
+
 ## 0.71.0: Spanish and Japanese
 
 - **Spanish (Español) and Japanese (日本語)** for the screens and the in-app guide: press the globe on the start screen. The guide's pictures still show the English screens.

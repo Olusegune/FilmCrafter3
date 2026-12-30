@@ -1013,3 +1013,7 @@ Ambos están en *Escena de acción…*, en el momento que tengas abierto. Ningun
 ### Películas en 3D estilizado
 
 En la pantalla **Nueva película** (o en **Historia** para una película existente), elige *3D estilizado* y uno de sus doce estilos. El estilo se escribe en *Reglas y estilo*, así que el Reparto, el Mundo, los planos y las imágenes parten de él, igual que en Anime y Dibujos animados 2D. No añade tableros de Escena de acción: son para animación dibujada, así que *Escena de acción…* sigue ofreciendo Anime y Dibujos animados 2D. *Acción real u otro* es la opción para todo lo demás. Cambiar el estilo de la película nunca cambia las imágenes ya creadas.
+
+## Actualizaciones
+
+FilmCrafter pregunta a GitHub una vez al día si hay una versión más nueva (puedes desactivarlo en **Ajustes → Actualizaciones**; GitHub solo sabe que este equipo preguntó). Nada se instala solo. Cuando haya una versión nueva, pulsa **Instalar**: FilmCrafter guarda una copia del estado de tus películas recientes, descarga la versión, se cierra, la instala y vuelve a abrirse. Tus películas y claves no cambian. Se rechaza cualquier descarga que no esté firmada con la clave de actualización de FilmCrafter. No empieza mientras haya renders en curso. Las copias anteriores a la 0.72.0 hay que instalarlas a mano una vez.
