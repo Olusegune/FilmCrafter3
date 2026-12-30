@@ -292,8 +292,8 @@ def test_the_screen_offers_the_same_kinds_of_picture_as_the_engine():
     for kind, views in C.VIEWS.items():
         block = table[table.index(f"  {kind}: ["):]
         block = block[:block.index("\n  ],")]
-        shown = dict(re.findall(r'\{ id: "(\w+)", label: "([^"]+)"', block))
+        shown = dict(re.findall(r'\{ id: "(\w+)", label: (?:tr\()?"([^"]+)"', block))
         assert shown == {k: v["label"] for k, v in views.items()}, kind
-        needs = set(re.findall(r'\{ id: "(\w+)", label: "[^"]+", what: "list"', block))
+        needs = set(re.findall(r'\{ id: "(\w+)", label: (?:tr\()?"[^"]+"\)?, what: "list"', block))
         assert needs == {k for k, v in views.items() if v["what"] == "list"}, kind
 

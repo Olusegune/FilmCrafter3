@@ -59,6 +59,6 @@ def test_the_engine_the_shell_and_the_screens_offer_the_same_shapes():
     shell = re.search(r"const ASPECTS: \[&str; \d+\] = \[(.*?)\];", rs, re.S).group(1)
     assert set(re.findall(r'"([^"]+)"', shell)) == set(story.ASPECTS)
     ts = open(os.path.join(ROOT, "src", "frame.ts"), encoding="utf-8").read()
-    shown = set(re.findall(r'\["(\d+(?:\.\d+)?:\d+(?:\.\d+)?)", "', ts.split("export const QUALITY")[0]))
+    shown = set(re.findall(r'\["(\d+(?:\.\d+)?:\d+(?:\.\d+)?)", (?:tx\()?"', ts.split("export const QUALITY")[0]))
     assert shown and shown <= set(story.ASPECTS)
     assert {"16:9", "21:9", "9:16", "1:1"} <= shown                       # the ones people ask for are offered
