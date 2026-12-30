@@ -6550,5 +6550,9 @@ const words: Record<string, string> = {
   "FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.": "FilmCrafter がダウンロードし、終了してインストール後に再起動します。プロジェクトとキーはそのままです。",
   "Install it": "インストール",
   "Installing…": "インストール中…",
+  "Light mode": "ライトモード",
+  "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "ノートPCや古いコンピューター向けの軽い画面です。「自動」は、メモリやプロセッサーのコアが少ないコンピューターでオンになります。",
+  "Light mode is on.": "ライトモードはオンです。",
+  "Light mode is off.": "ライトモードはオフです。",
 };
 export default words;

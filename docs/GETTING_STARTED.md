@@ -1016,3 +1016,7 @@ On the **New film** screen (or in **Story** for an existing film), choose *Styli
 ## Updates
 
 FilmCrafter asks GitHub once a day whether a newer version exists (switch this off in **Settings → Updates**; the check only tells GitHub that this computer asked). Nothing installs by itself. When a newer version exists, press **Install**: FilmCrafter saves a snapshot of your recent films, downloads the new version, closes, installs it and opens again. Your films and keys stay as they are. A download that was not signed with FilmCrafter's update key is refused. It will not start while renders are running. Copies older than 0.72.0 need installing by hand once.
+
+## Light mode
+
+In **Settings → Light mode**, FilmCrafter can drop blur and movement so it runs more smoothly on laptops and older computers. **Automatic** (the default) turns it on when the computer has less than 12 GB of memory or four or fewer processor threads. Progress spinners keep moving. It changes only how the screens look, not your video.

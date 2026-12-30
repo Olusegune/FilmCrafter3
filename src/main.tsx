@@ -3,7 +3,9 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { applyScale } from "./uiScale";
+import { applyLightMode, detectMachine } from "./lightmode";
 import "./focus.css";
+import "./light.css";
 import "./polish.css";             // the rhythm of every sheet: space, quiet status, one loud action
 import "./film.css";               // the story-first Home, New film and the story workspace
 import "./corners.css";
@@ -15,6 +17,9 @@ import { language } from "./i18n";
 applyContrast();
 watchProblems();
 document.documentElement.lang = language();          // lets Windows pick the right letters for Korean and Chinese
+
+applyLightMode();
+void detectMachine();
 
 async function boot() {
   if (import.meta.env.DEV && new URLSearchParams(location.search).has("mock")) {
