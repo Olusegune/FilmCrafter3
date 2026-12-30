@@ -8,12 +8,12 @@ import "./color.css";
 
 type Num = keyof Pick<Grade, "exposure" | "brightness" | "contrast" | "highlights" | "shadows" | "whites" | "blacks" | "saturation" | "vibrance" | "hue" | "temperature" | "tint" | "gamma" | "lift" | "gain">;
 const GROUPS: { title: string; items: [Num, string, number][] }[] = [
-  { title: tr("Light"), items: [["exposure", "Exposure", 0.05], ["brightness", "Brightness", 0.01], ["contrast", "Contrast", 0.01], ["highlights", "Highlights", 0.01], ["shadows", "Shadows", 0.01], ["whites", "Whites", 0.01], ["blacks", "Blacks", 0.01]] },
-  { title: tr("Colour"), items: [["temperature", "Temperature", 0.01], ["tint", "Tint", 0.01], ["saturation", "Saturation", 0.01], ["vibrance", "Vibrance", 0.01], ["hue", "Hue", 1]] },
-  { title: tr("Balance"), items: [["lift", "Lift", 0.01], ["gamma", "Gamma", 0.01], ["gain", "Gain", 0.01]] },
+  { title: tr("Light"), items: [["exposure", "Exposure", 0.05], ["brightness", tr("Brightness"), 0.01], ["contrast", tr("Contrast"), 0.01], ["highlights", tr("Highlights"), 0.01], ["shadows", tr("Shadows"), 0.01], ["whites", tr("Whites"), 0.01], ["blacks", tr("Blacks"), 0.01]] },
+  { title: tr("Colour"), items: [["temperature", tr("Temperature"), 0.01], ["tint", tr("Tint"), 0.01], ["saturation", tr("Saturation"), 0.01], ["vibrance", tr("Vibrance"), 0.01], ["hue", tr("Hue"), 1]] },
+  { title: tr("Balance"), items: [["lift", tr("Lift"), 0.01], ["gamma", tr("Gamma"), 0.01], ["gain", tr("Gain"), 0.01]] },
 ];
-const RGB: [keyof Pick<Grade, "lift_rgb" | "gamma_rgb" | "gain_rgb">, string][] = [["lift_rgb", "Lift"], ["gamma_rgb", "Gamma"], ["gain_rgb", "Gain"]];
-const SPACE_NAME: Record<string, string> = { rec709: "Rec.709", srgb: "sRGB", log: "Log", hdr_pq: "HDR (PQ)", hdr_hlg: "HDR (HLG)", dci_p3: "DCI-P3", other: "Other" };
+const RGB: [keyof Pick<Grade, "lift_rgb" | "gamma_rgb" | "gain_rgb">, string][] = [["lift_rgb", tr("Lift")], ["gamma_rgb", tr("Gamma")], ["gain_rgb", tr("Gain")]];
+const SPACE_NAME: Record<string, string> = { rec709: "Rec.709", srgb: "sRGB", log: tr("Log"), hdr_pq: "HDR (PQ)", hdr_hlg: "HDR (HLG)", dci_p3: "DCI-P3", other: tr("Other") };
 const same = (a: Grade, b: Grade) => JSON.stringify(a) === JSON.stringify(b);
 
 /** A slider that says its value, goes back to zero on a double click, and can be moved with the arrow keys. */
@@ -136,7 +136,7 @@ export function ColorStudioSheet({ dir, onClose, onChanged }: { dir: string; onC
               <details className="cs-rgb" open={RGB.some(([k]) => draft[k])}><summary>{tr("Red, green and blue separately")}</summary>
                 {RGB.map(([k, label]) => (
                   <fieldset key={k}><legend>{label}</legend>
-                    {["Red", "Green", "Blue"].map((c, i) => <Slider key={c} id={`cs-${k}-${i}`} label={c} value={draft[k]?.[i] ?? 0} min={-1} max={1} step={0.01} onChange={(v) => setRgb(k, i, v)} />)}
+                    {["Red", "Green", "Blue"].map((c, i) => <Slider key={c} id={`cs-${k}-${i}`} label={tr(c)} value={draft[k]?.[i] ?? 0} min={-1} max={1} step={0.01} onChange={(v) => setRgb(k, i, v)} />)}
                   </fieldset>))}
               </details>
             </div>

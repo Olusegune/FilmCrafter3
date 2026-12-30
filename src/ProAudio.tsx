@@ -5,7 +5,7 @@ import { api, errorText, type ProAudioPlan, type ProAudioResult, type ProAudioSp
 
 export const STEM_LABEL: Record<string, string> = { dialogue: "Dialogue", foley: "Foley", sfx: "Effects", ambience: "Ambience", music: "Music" };
 const STEMS = Object.keys(STEM_LABEL);
-const TARGETS: [string, string][] = [["", "Leave as it is"], ["-23", "Broadcast (-23 LUFS)"], ["-24", "US broadcast (-24 LUFS)"], ["-16", "Online video (-16 LUFS)"], ["-14", "Streaming (-14 LUFS)"]];
+const TARGETS: [string, string][] = [["", "Leave as it is"], ["-23", "Broadcast (-23 LUFS)"], ["-24", "US broadcast (-24 LUFS)"], ["-16", "Online video (-16 LUFS)"], ["-14", t("Streaming (-14 LUFS)")]];
 
 export const DEFAULT_SPEC: ProAudioSpec = { rate: 48000, bits: 24, bwf: true, stems: [...STEMS], mixes: ["final", "me"], target_lufs: null, peak_db: -1, start_tc: "00:00:00:00", media: true };
 

@@ -101,7 +101,7 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
           <button className="kf-hero-img" onClick={() => setLightbox(true)} title={tr("Open full size")} style={{ aspectRatio: aspect }}>
             <img src={api.mediaUrl(`${dir}/${shownJob!.output}`)} alt={tr("Keyframe for {id}", { id: shot.id })}
                  onError={(e) => { const el = e.currentTarget; el.replaceWith(Object.assign(document.createElement("span"),
-                   { className: "img-missing", textContent: "Image file missing from the project folder" })); }} />
+                   { className: "img-missing", textContent: tr("Image file missing from the project folder") })); }} />
             {inUse && <span className="kf-badge inuse"><I.Check size={12} />{" "}{tr("In use")}</span>}
             <CheckBadge job={shownJob!} />
           </button>}

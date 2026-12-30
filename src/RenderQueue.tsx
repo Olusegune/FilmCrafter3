@@ -73,7 +73,7 @@ function Row({ row, name, dir, onShow, onChanged, onError }: { row: QueueRow; na
         <span className="q-state">{row.phase === "done" ? <I.Check size={13} /> : row.phase === "failed" || row.phase === "check" ? <I.Alert size={13} /> : null} {row.label}</span>
         <span className="q-time dim num">
           {row.elapsed != null && tr("{n} so far", { n: fmtDuration(row.elapsed) })}{row.etaS != null && row.etaS > 0 && tr(" · about {n} left", { n: fmtDuration(row.etaS) })}
-          {row.phase === "done" && j.cost != null && j.cost > 0 && `${j.cost_unit === "credits" ? j.cost + " credits" : "$" + j.cost.toFixed(2)}`}
+          {row.phase === "done" && j.cost != null && j.cost > 0 && `${j.cost_unit === "credits" ? j.cost + tr(" credits") : "$" + j.cost.toFixed(2)}`}
         </span>
       </div>
       <Bar row={row} />
@@ -98,14 +98,14 @@ export function RenderQueueSheet({ dir, jobs, shots, onJob, onShow, onReview, on
   const q = useQueue(jobs);
   const [err, setErr] = useState("");
   const name = (id: string) => (shots.some((s) => s.id === id) ? `shot ${id}` : "it");
-  const groups: [string, QueueRow[]][] = [["Failed or needs a check", q.failed], ["Rendering and waiting", q.rows], ["Finished in the last 15 minutes", q.done]];
+  const groups: [string, QueueRow[]][] = [[tr("Failed or needs a check"), q.failed], [tr("Rendering and waiting"), q.rows], [tr("Finished in the last 15 minutes"), q.done]];
   const empty = !q.rows.length && !q.done.length && !q.failed.length;
   return (
     <Sheet label={tr("Render queue")} className="queue-sheet" onDismiss={onClose}>
         <div className="rv-head">
           <div>
             <h2>{tr("Render queue")}</h2>
-            <p className="sub" role="status">{q.active ? queueSentence(q) + (q.estUsd != null ? ` · about $${q.estUsd.toFixed(2)} in flight` : "") : tr("Nothing is rendering right now.")}</p>
+            <p className="sub" role="status">{q.active ? queueSentence(q) + (q.estUsd != null ? tr(" · about ${usd} in flight", { usd: q.estUsd.toFixed(2) }) : "") : tr("Nothing is rendering right now.")}</p>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close /></button>
         </div>

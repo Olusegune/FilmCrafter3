@@ -50,7 +50,7 @@ export function AdvisorSheet({ dir, onClose, onGo }: { dir: string; onClose: () 
         <li className="pc-item plain note"><div className="pc-main"><b>{t("Production agreement:")}</b> {st.agreement.signed ? t("signed, ${n} left of ${n2}", { n: st.agreement.room_usd ?? "?", n2: st.agreement.cap_usd ?? "?" }) : t("not signed. Supervised batches cannot start; the normal price sheet still works.")}
           {st.agreement.uncertain > 0 && <p className="why">{t("{uncertain} reservation(s) waiting for you to say whether anything was sent.", { uncertain: st.agreement.uncertain })}</p>}</div></li>
         <li className="pc-item plain note"><div className="pc-main"><b>{t("Budget:")}</b> {st.budget_usd ? `$${st.budget_usd}` : t("none set")}</div></li>
-        <li className="pc-item plain note"><div className="pc-main"><b>{t("Picture-model lock:")}</b> {locked ? `on${st.picture_lock.baseline ? `, pictures are made with ${st.picture_lock.baseline}` : ", the first picture will set the model"}` : t("off")}
+        <li className="pc-item plain note"><div className="pc-main"><b>{t("Picture-model lock:")}</b> {locked ? (st.picture_lock.baseline ? t("on, pictures are made with {model}", { model: st.picture_lock.baseline }) : t("on, the first picture will set the model")) : t("off")}
           <div className="cv-actions" role="radiogroup" aria-label={t("Picture-model lock")}>
             {POLICIES.map((p) => <button key={p.id} className={(locked ? "locked" : "adaptive") === p.id ? "btn primary sm" : "btn sm"} role="radio" aria-checked={(locked ? "locked" : "adaptive") === p.id} title={p.blurb} onClick={() => void setPolicy(p.id)}>{p.label}</button>)}
           </div>

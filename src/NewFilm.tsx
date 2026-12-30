@@ -69,7 +69,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, look: startLo
         <div className="vs-head"><h2>{t("New film")}</h2><div style={{ flex: 1 }} />
           <button className="icon-btn" onClick={onClose} aria-label={t("Close")}><I.Close size={18} /></button></div>
 
-        {preset && <p className="nf-preset" role="status"><b>{preset.name}</b>{" "}{tr("is waiting for this film")}{stackedNames(preset).length ? tr(", with {n}", { n: stackedNames(preset).join(", ") }) : ""}{tr(". Once the film has its shots, open Presets to see exactly what it would change before anything does. Nothing is made or charged.")}</p>}
+        {preset && <p className="nf-preset" role="status"><b>{t(preset.name)}</b>{" "}{tr("is waiting for this film")}{stackedNames(preset).length ? tr(", with {n}", { n: stackedNames(preset).join(", ") }) : ""}{tr(". Once the film has its shots, open Presets to see exactly what it would change before anything does. Nothing is made or charged.")}</p>}
         {stage === "pick" ? <>
           <p className="sub">{t("How does your story begin? Pick the closest; you can change it. Whatever you bring is kept exactly as it is.")}</p>
           <div className="nf-kinds" role="radiogroup" aria-label={t("How your story begins")}>
@@ -105,7 +105,7 @@ export function NewFilm({ file, kind: startKind, preset: presetId, look: startLo
                 <label key={l.key} className="field"><span>{t(l.label)}</span>
                   <select className="text-input" value={layers[l.key] ?? ""} onChange={(e) => setLayers((x) => ({ ...x, [l.key]: e.target.value || undefined }))}>
                     <option value="">{t("As the preset")}</option>
-                    {layerChoices(l.type).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>))}
+                    {layerChoices(l.type).map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}</select></label>))}
             </details>
           </fieldset>}
           <label className="field"><span>{fileName ? t("Your story (from {file})", { file: fileName }) : t("Your story")}</span>

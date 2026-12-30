@@ -11,8 +11,8 @@ type CScene = { number: number; heading: string; enabled?: boolean; blocking?: R
 export type CIssue = { shot: string; kind: string; detail: string; fix: string; severity: "warning" | "info"; source: "rules" | "ai" };
 type CData = { scenes: CScene[]; review: { issues?: CIssue[]; ai_at?: number } };
 
-const SIDE_LABEL = { left: "Screen left", center: "Middle", right: "Screen right" };
-const FACE_LABEL = { left: "Facing left", right: "Facing right", camera: "Facing camera", away: "Facing away" };
+const SIDE_LABEL = { left: t("Screen left"), center: t("Middle"), right: t("Screen right") };
+const FACE_LABEL = { left: t("Facing left"), right: t("Facing right"), camera: t("Facing camera"), away: t("Facing away") };
 
 /** Continuity Director: per-scene blocking (180° line, eyelines), wardrobe and light; cross-shot review. */
 export function ContinuitySheet({ dir, onClose, onSelectShot }: { dir: string; onClose: () => void; onSelectShot: (id: string) => void }) {

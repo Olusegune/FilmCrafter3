@@ -161,11 +161,11 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
   };
 
   const exportCustom = async (id: string, name: string) => {
-    const dest = await saveFile({ defaultPath: `${name.replace(/[^\w -]+/g, "").trim() || "look"}.json`, filters: [{ name: "Rendering & Shading look", extensions: ["json"] }] }).catch(() => null);
+    const dest = await saveFile({ defaultPath: `${name.replace(/[^\w -]+/g, "").trim() || "look"}.json`, filters: [{ name: tr("Rendering & Shading look"), extensions: ["json"] }] }).catch(() => null);
     if (dest) await act("export_file", { id, dest }, "Exported. It opens in FilmCrafter and in PulseFrame.");
   };
   const importCustom = async () => {
-    const src = await openFile({ multiple: false, filters: [{ name: "Rendering & Shading look", extensions: ["json"] }] }).catch(() => null);
+    const src = await openFile({ multiple: false, filters: [{ name: tr("Rendering & Shading look"), extensions: ["json"] }] }).catch(() => null);
     if (typeof src === "string") await act("import_file", { src }, "Imported. Choose it below.");
   };
 
@@ -259,7 +259,7 @@ export function RenderingShading({ dir, at: start, onClose }: { dir: string; at?
       <div className="rs-row"><button className="link" onClick={importCustom}>{tr("Import a treatment…")}</button><div style={{ flex: 1 }} /><button className="btn primary" onClick={onClose}>{tr("Done")}</button></div>
       {info && <p className="dim" role="status">{info}</p>}
       {err && <p className="error-text" role="alert">{err}</p>}
-      {large && <Sheet label={`${large.name}, larger`} className="rs-large" onDismiss={() => setLarge(null)}>
+      {large && <Sheet label={tr("{name}, larger", { name: large.name })} className="rs-large" onDismiss={() => setLarge(null)}>
         <img src={largeUrl(large)} alt={tr("{name}: an example of this treatment", { name: large.name })} />
         <h3>{large.name}</h3><p>{large.description}</p><p className="dim">{tr("An example picture only: your own subjects stay your own.")}</p>
         <div className="rs-row"><div style={{ flex: 1 }} /><button className="btn ghost" onClick={() => setLarge(null)}>{tr("Close")}</button>

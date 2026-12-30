@@ -123,7 +123,7 @@ export function ArcView({ data, drafts, dirty, busy, err, onEdit, onSave, onWrit
         const set = (i: number, patch: Partial<ArcPoint>) => onEdit(name, pts.map((p, k) => (k === i ? { ...p, ...patch } : p)));
         return (
           <details key={name} className="arc-char" open={pts.length > 0 || undefined}>
-            <summary><b>{name}</b> <span className="dim">{pts.length ? `${pts.length} point${pts.length === 1 ? "" : "s"}${data.arcs[name]?.source === "director" ? " · written by the Director" : ""}` : t("no arc")}</span>
+            <summary><b>{name}</b> <span className="dim">{pts.length ? `${t(pts.length === 1 ? "{n} point" : "{n} points", { n: pts.length })}${data.arcs[name]?.source === "director" ? t(" · written by the Director") : ""}` : t("no arc")}</span>
               <ArcStrip sections={data.sections} points={pts} /></summary>
             <ul className="arc-points">
               {pts.map((p, i) => (

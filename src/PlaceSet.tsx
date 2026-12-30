@@ -4,7 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type PlaceSetStatus } from "./api";
 import { WorkspaceArtwork } from "./WorkspaceArtwork";
 
-const MODE_LABEL = { pictures: "From pictures", model: "From a 3D model", blender: "Made in Blender", reconstructed: "Draft from a picture (AI)" } as const;
+const MODE_LABEL = { pictures: "From pictures", model: "From a 3D model", blender: t("Made in Blender"), reconstructed: t("Draft from a picture (AI)") } as const;
 
 /**
  * The set for one place, on the place's own page (Cast, Places). The golden path: a place is described, given pictures, and then (optionally) given a set the camera can move around in. Two ways in, both
@@ -22,7 +22,7 @@ export function PlaceSet({ dir, place, name, pictures, onOpenSet, onPlan, onChec
     try { const r = await f(); if (r && typeof r === "object" && "place" in r) { setSt(r as PlaceSetStatus); setLook(null); } } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }
   };
   const choose = async (kind: "model" | "blend") => {
-    const f = await open({ multiple: false, filters: kind === "model" ? [{ name: "3D models", extensions: ["glb", "gltf"] }] : [{ name: "Blender files", extensions: ["blend"] }] });
+    const f = await open({ multiple: false, filters: kind === "model" ? [{ name: "3D models", extensions: ["glb", "gltf"] }] : [{ name: t("Blender files"), extensions: ["blend"] }] });
     if (typeof f === "string") await run(kind === "model" ? "model" : "blend", () => api.placeSet(kind === "model" ? "from_model" : "from_blend", dir, { place, path: f }));
   };
   const s = st?.set ?? null;

@@ -4,7 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AudioQaReport, type QaFinding } from "./api";
 
 const ORDER: QaFinding["severity"][] = ["fix", "look", "note"];
-const LABEL: Record<QaFinding["severity"], string> = { fix: "To fix", look: "Worth a listen", note: t("For information") };
+const LABEL: Record<QaFinding["severity"], string> = { fix: t("To fix"), look: t("Worth a listen"), note: t("For information") };
 
 /** Every finding of a report, most serious first, each with where it is. */
 export const allFindings = (r: AudioQaReport): QaFinding[] => [...r.items.flatMap((i) => i.findings), ...r.consistency].sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity));
@@ -27,7 +27,7 @@ export function AudioCheck({ dir }: { dir: string }) {
     try { setR(await api.audioQa<AudioQaReport>("film", dir, f ? { file: f } : {})); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
   const choose = async () => {
-    const pick = await open({ multiple: false, filters: [{ name: "Finished film or sound", extensions: ["mp4", "mov", "mkv", "webm", "wav", "mp3", "m4a", "flac"] }] });
+    const pick = await open({ multiple: false, filters: [{ name: t("Finished film or sound"), extensions: ["mp4", "mov", "mkv", "webm", "wav", "mp3", "m4a", "flac"] }] });
     const f = Array.isArray(pick) ? pick[0] : pick;
     if (f) { setFile(f); void run(f); }
   };

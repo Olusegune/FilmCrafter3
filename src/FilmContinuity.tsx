@@ -2,7 +2,7 @@ import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type ContinuityFinding, type ContinuityView } from "./api";
 
-const WORD = { note: t("Note"), look: "Worth a look", likely: "Likely to show" } as const;
+const WORD = { note: t("Note"), look: "Worth a look", likely: t("Likely to show") } as const;
 
 /**
  * The Continuity Director: where something may have changed between shots. Advice only: every finding says "may" and why. Set one aside when the change is meant;

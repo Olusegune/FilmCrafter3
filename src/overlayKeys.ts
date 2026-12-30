@@ -1,3 +1,4 @@
+import { t as tx } from "./i18n";
 /** Keyframes on a layer, drawn on the player with the same formulas the export uses (see overlays.eval_keys in the engine; src/__tests__/overlayKeys.test.ts and
  *  analysis/tests/test_keyframes.py check the same cases). A key is a moment (seconds after the layer appears) and any of x, y (where the centre is, as fractions of
  *  the frame), scale and opacity (multiply the layer's own) and rotation (degrees added to its own). Between two keys a property goes from one value to the next with
@@ -7,7 +8,7 @@ export type Ease = "linear" | "ease_in" | "ease_out" | "ease_in_out" | "hold";
 export type Key = { t: number; ease?: Ease } & Partial<Record<KeyProp, number>>;
 
 export const KEY_PROPS: KeyProp[] = ["x", "y", "scale", "rotation", "opacity"];
-export const EASES: [Ease, string][] = [["ease_in_out", "Smooth"], ["linear", "Steady"], ["ease_in", "Speeds up"], ["ease_out", "Slows down"], ["hold", "Jump at the next key"]];
+export const EASES: [Ease, string][] = [["ease_in_out", tx("Smooth")], ["linear", tx("Steady")], ["ease_in", tx("Speeds up")], ["ease_out", tx("Slows down")], ["hold", tx("Jump at the next key")]];
 export const MAX_KEYS = 12;
 
 const ease = (name: Ease, u: number) => {

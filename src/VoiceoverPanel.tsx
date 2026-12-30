@@ -149,7 +149,7 @@ export function VoiceoverPanel({ dir, only, onChanged, initialRows }: { dir: str
                 : <div className="vo-rec"><span className="vo-none">{t("No recording")}</span>
                     <button className="btn sm" disabled={busy} onClick={() => attachOne(s.id, p.name)}>{t("Attach…")}</button>
                     <button className="btn sm" disabled={busy} onClick={() => setRecord({ shot: s.id, who: p.name })}><I.Mic size={12} />{" "}{t("Record")}</button>
-                    {cast?.people[p.key] && p.lines.length > 0 && <button className="btn sm" disabled={busy} onClick={() => void speak(s.id, p.name)} title={"Have the written line spoken in " + p.name + "'s ElevenLabs voice (the price is shown first)"}><I.Sparkle size={12} />{" "}{t("Speak it")}</button>}</div>}
+                    {cast?.people[p.key] && p.lines.length > 0 && <button className="btn sm" disabled={busy} onClick={() => void speak(s.id, p.name)} title={t("Have the written line spoken in {name}’s ElevenLabs voice (the price is shown first)", { name: p.name })}><I.Sparkle size={12} />{" "}{t("Speak it")}</button>}</div>}
             </div>))}
           {(s.others ?? []).length > 0 && <p className="dim vo-others">{t("Also in the shot, with nothing to say:")}{" "}{(s.others ?? []).join(", ")}.</p>}
         </article>))}

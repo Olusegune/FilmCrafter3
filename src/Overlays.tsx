@@ -33,7 +33,7 @@ export function OverlaysPanel({ dir, onCount }: { dir: string; onCount?: (n: num
     catch (e) { setErr(errorText(e)); }
   };
   const addImage = async () => {
-    const f = await open({ filters: [{ name: "Picture or text sign", extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
+    const f = await open({ filters: [{ name: t("Picture or text sign"), extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
     if (typeof f === "string") await call("add", { image: f, y: 0.86, width: 0.5, start: 0, end: 4 });
   };
 

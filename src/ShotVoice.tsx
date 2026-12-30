@@ -7,7 +7,7 @@ import * as I from "./icons";
 /** "2 of 3 voices" for a shot, in words (used by the Shot tab's pointer to the Video tab). */
 export const voiceSummary = (people: { recording: unknown }[]): string => {
   const n = people.length, r = people.filter((p) => p.recording).length;
-  return n === 0 ? "" : r === n ? (n === 1 ? "Voice recorded" : `All ${n} voices recorded`) : r === 0 ? (n === 1 ? "No voice yet" : `${n} voices to add`) : `${r} of ${n} voices recorded`;
+  return n === 0 ? "" : r === n ? (n === 1 ? t("Voice recorded") : t("All {n} voices recorded", { n })) : r === 0 ? (n === 1 ? t("No voice yet") : t("{n} voices to add", { n })) : t("{r} of {n} voices recorded", { r, n });
 };
 
 /**
@@ -37,7 +37,7 @@ export function ShotVoice({ dir, shotId }: { dir: string; shotId: string }) {
             <button className="sv-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen && !only ? "" : p.name)}>
               <span className={`sv-dot ${rec ? "on" : ""}`} aria-hidden="true" />
               <span className="sv-who"><b>{p.name}</b>
-                <span className="sv-sub">{rec ? `${rec.seconds.toFixed(1)}s · ${rec.source === "elevenlabs" ? "spoken" : "your voice"}` : t("no voice yet")}</span></span>
+                <span className="sv-sub">{rec ? `${rec.seconds.toFixed(1)}s · ${rec.source === "elevenlabs" ? t("spoken") : t("your voice")}` : t("no voice yet")}</span></span>
               <span className="sv-voice">{voice ? voice.voice_name || t("voice chosen") : cast?.key ? t("choose a voice") : ""}</span>
               <I.Chevron size={14} />
             </button>

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type AutoPoint, type Crossfaded, type Cue, type MixSettings } from "./api";
 
 export const LANES: [string, string][] = [["master", "Whole film"], ["dialogue", "Voices"], ["foley", "Foley"], ["sfx", "Effects"], ["ambience", "Ambience"], ["music", "Music"]];
-export const SHAPES: [AutoPoint["curve"], string][] = [["linear", "Straight"], ["smooth", "Eased"], ["hold", "Step"]];
+export const SHAPES: [AutoPoint["curve"], string][] = [["linear", tr("Straight")], ["smooth", tr("Eased")], ["hold", "Step"]];
 export const DB_MIN = -60, DB_MAX = 12;
 
 /** The level in words, e.g. "-6 dB" or "unchanged". */
@@ -96,7 +96,7 @@ export function MixerAutomation({ dir, cues, onChanged }: { dir: string; cues: C
       <h4>{tr("Markers")}{" "}<span className="dim">{tr("named points on the film's timeline; they go into the cue sheet and the timeline file")}</span></h4>
       <ul className="ss-cues">{markers.map((m, i) => <li key={`${m.t}-${i}`} className="sm-row"><b>{m.name}</b> <span className="dim">{m.t.toFixed(2)} s</span>
         <button className="btn sm ghost" disabled={!!busy} onClick={() => void save("marker_remove", { index: i }, "marker")} aria-label={tr("Remove marker {name}", { name: m.name })}>{tr("Remove")}</button></li>)}</ul>
-      <div className="sm-row"><input className="text-input" type="number" step={0.04} min={0} value={mt} onChange={(e) => setMt(e.target.value)} placeholder="seconds" aria-label={tr("Marker time in seconds")} style={{ width: 90 }} />
+      <div className="sm-row"><input className="text-input" type="number" step={0.04} min={0} value={mt} onChange={(e) => setMt(e.target.value)} placeholder={tr("seconds")} aria-label={tr("Marker time in seconds")} style={{ width: 90 }} />
         <input className="text-input" value={mname} onChange={(e) => setMname(e.target.value)} placeholder={tr("Name, e.g. Door slam")} aria-label={tr("Marker name")} maxLength={60} />
         <button className="btn sm" disabled={!!busy || mt === "" || !mname.trim()} onClick={() => void save("marker_add", { t: Number(mt), name: mname }, "marker").then((ok) => { if (ok) { setMt(""); setMname(""); } })}>{tr("Add a marker")}</button></div>
 

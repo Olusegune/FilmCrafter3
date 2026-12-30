@@ -61,8 +61,8 @@ export function MakeSound({ dir, kind, onClose, onMade }: { dir: string; kind: "
     if (!est || !p) return;
     setErr(""); setBusy(true); setNote("");
     try {
-      if (!free && !(await ask(confirmWords({ action: `Make ${kind === "sfx" ? "this sound" : "this music"} with ${p.label}?\n\n“${prompt.trim()}”`, provider: p.label.replace(/ sound effects$/, ""),
-        cost: est.cost_known ? `${est.basis}` : `${est.basis}. You accepted that the price is unknown.`, note: `It is saved in your library as "commercial use: not known". It is never retried by itself if the answer is unclear.` }), { ok: kind === "sfx" ? tr("Make the sound") : tr("Make the music") }))) return;
+      if (!free && !(await ask(confirmWords({ action: tr(kind === "sfx" ? "Make this sound with {model}?\n\n“{prompt}”" : "Make this music with {model}?\n\n“{prompt}”", { model: p.label, prompt: prompt.trim() }), provider: p.label.replace(/ sound effects$/, ""),
+        cost: est.cost_known ? `${est.basis}` : tr("{basis}. You accepted that the price is unknown.", { basis: est.basis }), note: tr("It is saved in your library as \"commercial use: not known\". It is never retried by itself if the answer is unclear.") }), { ok: kind === "sfx" ? tr("Make the sound") : tr("Make the music") }))) return;
       const r = await api.audioGen<GenResult>("generate", dir, { ...params(), confirmed: true, rights_ack: free ? false : rights, unknown_cost_accepted: unknown });
       setNote(r.note);
       if (r.pending) void loadPending();

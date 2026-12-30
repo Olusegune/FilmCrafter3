@@ -13,7 +13,7 @@ const MODES: { id: Mode; label: string; hint: string; free: boolean }[] = [
   { id: "picture", label: t("My picture"), hint: t("With a slow camera move"), free: true },
   { id: "clip", label: t("My clip"), hint: t("Cut at the end of the frame, repeats if shorter"), free: true },
 ];
-const MOVES = [["zoom_in", "Zoom in"], ["zoom_out", "Zoom out"], ["pan_left", "Pan left"], ["pan_right", "Pan right"], ["none", "Still"]];
+const MOVES = [["zoom_in", "Zoom in"], ["zoom_out", "Zoom out"], ["pan_left", "Pan left"], ["pan_right", "Pan right"], ["none", t("Still")]];
 const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 
 /**

@@ -137,7 +137,7 @@ export function Home({ onNewFilm, onOpen, onChooseProject, onSettings, onHelp }:
             <h2 id="hm-recent-h">{t("Continue creating")}</h2>
             <div className="hm-links">
               <button className="link" onClick={onChooseProject}><I.Folder size={14} /> {t("Open project…")}</button>
-              {films.length > 0 && <button className="link" onClick={async () => { if (await ask(t("Clear the Recent list? Your projects stay on disk; open them any time with Open project."))) recent("clear"); }}>{t("Clear list")}</button>}
+              {films.length > 0 && <button className="link" onClick={async () => { if (await ask(t("Clear the Recent list? Your projects stay on disk; open them any time with Open project."), { ok: t("Clear"), danger: true })) recent("clear"); }}>{t("Clear list")}</button>}
               {hiddenN > 0 && <button className="link" onClick={() => recent("restore")}>{t("Show {n} hidden", { n: hiddenN })}</button>}
             </div>
           </div>

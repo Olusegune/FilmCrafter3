@@ -11,12 +11,12 @@ export const usd = (n: number): string => `$${n < 0.1 ? n.toFixed(3) : n.toFixed
 
 /** Pure: one option as a line, with what it saves when the failed model's price is known. */
 export function optionLine(o: Pick<RetryOption, "label" | "price_usd" | "saves_usd">): string {
-  return `${o.label} · about ${usd(o.price_usd)}${o.saves_usd != null && o.saves_usd > 0 ? ` (saves ${usd(o.saves_usd)})` : ""}`;
+  return `${t("{label} · about {price}", { label: o.label, price: usd(o.price_usd) })}${o.saves_usd != null && o.saves_usd > 0 ? t(" (saves {saved})", { saved: usd(o.saves_usd) }) : ""}`;
 }
 
 /** Pure: the question asked before a retry is sent. */
 export function confirmText(o: RetryOption, shot: string): string {
-  return `Retry ${shot} on ${o.label}.\n\nAbout ${usd(o.price_usd)}. The failed render stays in the list.${o.warning ? `\n\n${o.warning}` : ""}\n\nSend it?`;
+  return t("Retry {shot} on {label}.\n\nAbout {price}. The failed render stays in the list.{warning}\n\nSend it?", { shot, label: o.label, price: usd(o.price_usd), warning: o.warning ? `\n\n${o.warning}` : "" });
 }
 
 /** On a failed render: the cheaper models FilmCrafter has proved, with prices, and one click to try the shot again on the one you choose. Free until you confirm. */

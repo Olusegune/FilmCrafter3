@@ -39,7 +39,7 @@ export function FilmLookPicker({ value, onChange, disabled }: { value: FilmLookC
           <label className="field"><span>{t("Look")}</span>
             <select className="text-input" value={current?.name ?? ""} onChange={(e) => onChange({ mode: value.mode, look: e.target.value || null })}>
               {value.mode === "live" && <option value="">{t("Decide later")}</option>}
-              {looks.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</select></label>
+              {looks.map((l) => <option key={l.name} value={l.name}>{t(l.name)}</option>)}</select></label>
           {current && <p className="dim">{current.words}.</p>}
         </div>
       </div>}

@@ -6,7 +6,7 @@ import * as I from "./icons";
 
 type Model = { label: string; provider: string; model: string };
 const PAID = ["fal", "kie", "byteplus", "openai", "google"];
-const STATE: Record<Batch["state"], string> = { draft: "Not started", running: "Running", paused: "Paused", blocked: "Blocked", done: "Finished", stopped: "Stopped" };
+const STATE: Record<Batch["state"], string> = { draft: "Not started", running: "Running", paused: "Paused", blocked: tr("Blocked"), done: tr("Finished"), stopped: tr("Stopped") };
 export const STEP_MS = 6000;
 
 /**
@@ -76,7 +76,7 @@ export function Batches({ dir, onClose, onChanged }: { dir: string; onClose: () 
         ) : <p className="dim">{tr("No signed limit yet. Cloud batches cannot start without one. Signing does not spend anything.")}</p>}
         <label>{tr("Total limit ($)")}{" "}<input type="number" min="1" max="500" value={cap} onChange={(e) => setCap(e.target.value)} /></label>{" "}
         <label>{tr("Most at a time ($)")}{" "}<input type="number" min="0.5" value={most} onChange={(e) => setMost(e.target.value)} /></label>{" "}
-        <button type="button" className="btn small" disabled={busy || !paidServices.length || !(Number(cap) >= 1)} onClick={() => void sign()} title={paidServices.length ? "Covers: " + paidServices.join(", ") : tr("No cloud service is set up")}>{tr("Sign limit")}</button>
+        <button type="button" className="btn small" disabled={busy || !paidServices.length || !(Number(cap) >= 1)} onClick={() => void sign()} title={paidServices.length ? tr("Covers: {list}", { list: paidServices.join(", ") }) : tr("No cloud service is set up")}>{tr("Sign limit")}</button>
         {!paidServices.length && <p className="dim" role="note">{tr("No cloud service is set up, so there is nothing to sign a limit for. Add a service key in Settings.")}</p>}
       </section>
 

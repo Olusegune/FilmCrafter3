@@ -22,8 +22,8 @@ import * as I from "./icons";
 
 type Tab = "story" | "acting" | "camera" | "blocking" | "light" | "voice" | "continuity";
 const TABS: { id: Tab; label: string }[] = [{ id: "story", label: tr("Story") }, { id: "acting", label: tr("Acting") }, { id: "camera", label: tr("Camera") }, { id: "blocking", label: tr("Blocking") }, { id: "light", label: tr("Light") }, { id: "voice", label: tr("Voice") }, { id: "continuity", label: tr("Continuity") }];
-const DOF_LABEL: Record<string, string> = { "very shallow": "Very shallow (about f/1.4): only the eyes are sharp", shallow: "Shallow (about f/2.8): the subject sharp, the background soft", medium: "Medium (about f/5.6)", deep: "Deep (about f/11): everything sharp" };
-const BEAT: [keyof ShotBeat, string][] = [["character", "Who"], ["what", "What we see"], ["want", "Wants"], ["need", "Needs"], ["fear", "Fears"], ["hiding", "Hiding"], ["subtext", "Subtext"], ["start", "Starts feeling"], ["turn", "Turns to"], ["end", "Ends feeling"]];
+const DOF_LABEL: Record<string, string> = { "very shallow": tr("Very shallow (about f/1.4): only the eyes are sharp"), shallow: tr("Shallow (about f/2.8): the subject sharp, the background soft"), medium: tr("Medium (about f/5.6)"), deep: tr("Deep (about f/11): everything sharp") };
+const BEAT: [keyof ShotBeat, string][] = [["character", tr("Who")], ["what", tr("What we see")], ["want", "Wants"], ["need", tr("Needs")], ["fear", tr("Fears")], ["hiding", tr("Hiding")], ["subtext", tr("Subtext")], ["start", tr("Starts feeling")], ["turn", tr("Turns to")], ["end", tr("Ends feeling")]];
 const EMPTY_BEAT: ShotBeat = { character: "", what: "", want: "", need: "", fear: "", hiding: "", subtext: "", start: "", turn: "", end: "" };
 
 /** A nested change for the engine from a path like "camera.framing". */

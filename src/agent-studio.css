@@ -40,3 +40,5 @@
 .agent-proposals h2 span { color: var(--gold, #b8934a); font-weight: 400; margin-left: 8px; }
 .agent-proposal { border-top: 1px solid rgba(128, 118, 104, .18); padding: 8px 0; }
 .agent-proposal ul { margin: 4px 0; }
+.agent-connect { margin: 0 0 14px; }
+.agent-connect pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; user-select: text; }

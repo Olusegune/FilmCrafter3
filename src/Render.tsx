@@ -19,9 +19,9 @@ import { TrackRecord } from "./TrackRecord";
 import { saveFrame, sentShape } from "./frame";
 
 const ERROR_LABEL: Record<string, string> = {
-  auth: "Key rejected", credits: "Out of credits", invalid: "Setting not accepted", unavailable: "Model unavailable",
-  rate_limit: "Provider busy", timeout: "Timed out", policy: "Content filter", service: "Provider error",
-  download: "Download failed", missing_input: "Missing input",
+  auth: tr("Key rejected"), credits: tr("Out of credits"), invalid: tr("Setting not accepted"), unavailable: tr("Model unavailable"),
+  rate_limit: tr("Provider busy"), timeout: tr("Timed out"), policy: tr("Content filter"), service: tr("Provider error"),
+  download: tr("Download failed"), missing_input: tr("Missing input"),
 };
 
 export const PROVIDER_NAME: Record<string, string> = { fal: "fal.ai", kie: "Kie.ai", google: "Google", openai: "OpenAI", byteplus: "BytePlus", comfyui: "ComfyUI" };
@@ -308,7 +308,7 @@ function ModelInputs({ dir, manifest, auto, pins, setPins }: {
   for (const f of manifest.inputs) grouped[GROUPS.findIndex(([, t]) => t(f, roleOf[f.name]))][1].push(f);
   return (
     <div className="model-inputs">
-      {grouped.filter(([, list]) => list.length).map(([g, list]) => <div key={g} className="mi-group"><h5>{g}</h5>
+      {grouped.filter(([, list]) => list.length).map(([g, list]) => <div key={g} className="mi-group"><h5>{tr(g)}</h5>
       {list.map((f) => {
         const pinned = f.name in pins;
         const value = pinned ? pins[f.name] : auto[f.name] ?? f.default;
@@ -394,7 +394,7 @@ export function ConfirmRender({ count, seconds, provider, model, onCancel, onCon
   const big = (est?.usd ?? 0) >= 25;
   return (
     <Sheet label={tr("Confirm render")} style={{ width: "min(500px, calc(100vw - 32px))" }} onDismiss={onCancel}>
-        <h2>{kind === "lipsync" ? tr("Lip-sync this take?") : kind === "image" ? tr("Make a keyframe?") : `Render ${count === 1 ? "this shot" : `${count} shots`}?`}</h2>
+        <h2>{kind === "lipsync" ? tr("Lip-sync this take?") : kind === "image" ? tr("Make a keyframe?") : count === 1 ? tr("Render this shot?") : tr("Render {count} shots?", { count })}</h2>
         <p className="sub">
           {PROVIDER_NAME[provider]} · {model}<br />
           {count === 1 && seconds ? tr("{seconds} s of video, trimmed to the beat in the edit.", { seconds: seconds }) : ""}

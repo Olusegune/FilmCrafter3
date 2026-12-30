@@ -20,8 +20,8 @@ export function TransitionPicker({ shot, prev, busy, err, scene, onPick, onLengt
     <div className="tr-pop" role="dialog" aria-label={tr("Transition into {id}", { id: shot.id })} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
       <b>{prev.id} → {shot.id}</b>
       {GROUPS.map((g) => (
-        <div key={g} role="group" aria-label={g}>
-          <div className="dim" style={{ fontSize: 10.5, letterSpacing: ".08em", textTransform: "uppercase", margin: "2px 0 4px" }}>{g}</div>
+        <div key={g} role="group" aria-label={tr(g)}>
+          <div className="dim" style={{ fontSize: 10.5, letterSpacing: ".08em", textTransform: "uppercase", margin: "2px 0 4px" }}>{tr(g)}</div>
           <div className="tr-grid">
             {TRANSITION_LIST.filter((t) => t.group === g).map((t) => (
               <button key={t.id} disabled={busy} aria-pressed={t.id === kind} onClick={() => onPick(t.id)} title={t.label}>

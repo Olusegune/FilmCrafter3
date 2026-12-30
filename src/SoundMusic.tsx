@@ -18,7 +18,7 @@ const AREAS: { id: Area; label: string; hint: string }[] = [
   { id: "scenes", label: t("Scene sound"), hint: t("Plan each scene's soundscape") },
   { id: "style", label: t("Sound style"), hint: t("How the film should sound") },
 ];
-const AUDIO_FILTER = [{ name: "Audio", extensions: ["wav", "mp3", "m4a", "flac", "ogg", "aac"] }];
+const AUDIO_FILTER = [{ name: t("Audio"), extensions: ["wav", "mp3", "m4a", "flac", "ogg", "aac"] }];
 
 /**
  * Sound & Music, the audio half of the Production Bible. Everything here is free and local: organising what the film sounds like, importing and hearing sounds you already have, describing

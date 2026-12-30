@@ -31,7 +31,7 @@ export function PerformanceSheet({ dir, scenes, characters, onClose, onChanged }
   const [arcTick, setArcTick] = useState(0);                       // the arc check reads again after the arc is edited
   const set = async (data: Record<string, unknown>) => { setErr(""); try { await setPerf(data); onChanged(); } catch (e) { setErr(errorText(e)); } };
   const label = (id: string) => perf?.profiles.find((x) => x.id === id)?.label ?? id;
-  const TABS: ["scenes" | "people" | "style", string][] = [["scenes", "Scenes"], ["people", "People"], ["style", "Style & arcs"]];
+  const TABS: ["scenes" | "people" | "style", string][] = [["scenes", "Scenes"], ["people", "People"], ["style", tr("Style & arcs")]];
   return (
     <Sheet label={tr("Acting and Performance Director")} className="perf-sheet" onDismiss={onClose}>
         <div className="vs-head"><h2>{tr("Acting")}{" "}<span className="dim pd-sub">{tr("Performance Director")}</span></h2><div style={{ flex: 1 }} />

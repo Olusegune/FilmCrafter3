@@ -1,3 +1,4 @@
+import { t as tx } from "./i18n";
 import type { Job } from "./api";
 
 /** What the Render queue shows: every job that is waiting, being made, or finished lately, with a plain phase, how long it has been going, and about how long is left. Pure: no clock, no network. */
@@ -8,7 +9,7 @@ export type Phase = "waiting" | "sending" | "rendering" | "done" | "failed" | "c
 export type QueueRow = { job: Job; phase: Phase; elapsed: number | null; fraction: number | null; etaS: number | null; label: string };
 export type QueueSummary = { rows: QueueRow[]; waiting: number; sending: number; rendering: number; active: number; done: QueueRow[]; failed: QueueRow[]; etaS: number | null; estUsd: number | null };
 
-export const KIND_LABEL: Record<string, string> = { video: "Video", image: "Keyframe", lipsync: "Lip-sync", asset: "Reference picture" };
+export const KIND_LABEL: Record<string, string> = { video: "Video", image: "Keyframe", lipsync: "Lip-sync", asset: tx("Reference picture") };
 export const kindLabel = (j: Job) => KIND_LABEL[j.kind ?? "video"] ?? "Render";
 
 /** The usual time a model takes here: the middle one of its finished takes (from sent to ready). Needs at least one finished take; ignores absurd ones. */
@@ -32,7 +33,7 @@ export function phaseOf(j: Job): Phase {
   }
 }
 
-const PHASE_WORDS: Record<Phase, string> = { waiting: "Waiting its turn", sending: "Sending to the provider", rendering: "Rendering", done: "Ready", failed: "Failed", check: "Needs a check" };
+const PHASE_WORDS: Record<Phase, string> = { waiting: tx("Waiting its turn"), sending: tx("Sending to the provider"), rendering: tx("Rendering"), done: "Ready", failed: "Failed", check: tx("Needs a check") };
 
 export function rowFor(j: Job, jobs: Job[], now: number): QueueRow {
   const phase = phaseOf(j);

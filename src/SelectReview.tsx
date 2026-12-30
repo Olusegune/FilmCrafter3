@@ -26,12 +26,8 @@ export const endNote = (e: Estimate | null) => {
   if (!e) return "";
   const sw = (e as Estimate & { end_frame_models?: { shot: string; title: string }[] }).end_frame_models ?? [];
   const no = (e as Estimate & { end_frame_unsupported?: string[] }).end_frame_unsupported ?? [];
-  return (sw.length ? `
-
-Shots with an end frame render on the start + end version: ${sw.map((s) => `${s.shot} → ${s.title}`).join(", ")}.` : "")
-    + (no.length ? `
-
-This model can't use an end frame, so it won't be sent for: ${no.join(", ")}.` : "");
+  return (sw.length ? tr("\n\nShots with an end frame render on the start + end version: {list}.", { list: sw.map((s) => `${s.shot} → ${s.title}`).join(", ") }) : "")
+    + (no.length ? tr("\n\nThis model can't use an end frame, so it won't be sent for: {list}.", { list: no.join(", ") }) : "");
 };
 
 export function sectionGroups(sections: Section[], shots: { start: number; end: number }[]) {
@@ -106,7 +102,7 @@ export function Preview({ items, index, onIndex, onClose }: { items: PreviewItem
   );
 }
 
-const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]] as const;
+const SIZES = [["s", tr("Small")], ["m", tr("Medium")], ["l", tr("Large")]] as const;
 type TileSize = (typeof SIZES)[number][0];
 const SIZE_KEY = "fc-select-size";
 const storedSize = (): TileSize => { try { const v = localStorage.getItem(SIZE_KEY); return v === "s" || v === "l" ? v : "m"; } catch { return "m"; } };
@@ -347,9 +343,7 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
             <div style={{ flex: 1 }} />
             <button className="btn ghost" onClick={() => setStep("review")}>{tr("Back")}</button>
             <button className="btn primary" disabled={!!busy || !chosenN || !r?.provider}
-                    onClick={async () => await ask(`Render ${chosenN} video${chosenN === 1 ? "" : "s"} on ${r?.label ?? r?.model}.${endNote(est)}
-
-Cost: ${money(est, r?.provider)}${r?.provider === "comfyui" ? " (runs on your computer)" : ""}. Start?`)
+                    onClick={async () => await ask(tr("Render {videos} on {model}.{ends}\n\nCost: {cost}{where}. Start?", { videos: tr(chosenN === 1 ? "{n} video" : "{n} videos", { n: chosenN }), model: r?.label ?? r?.model, ends: endNote(est), cost: money(est, r?.provider), where: r?.provider === "comfyui" ? tr(" (runs on your computer)") : "" }))
                       && queue(target, "video", 1).then((ok) => ok && onClose())}>
               {busy === "video" ? tr("Queuing…") : tr("Render {chosenN} video{n}", { chosenN: chosenN, n: chosenN === 1 ? "" : "s" })}</button>
           </div>

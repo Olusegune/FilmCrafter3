@@ -1,13 +1,14 @@
+import { t as tx } from "./i18n";
 import { api } from "./api";
 import type { Manifest } from "./api";
 import { filmDirOfRender, isRenderDir } from "./filmPaths";
 
 export const ASPECTS: [string, string][] = [
-  ["2.39:1", "Cinema scope"], ["21:9", "Ultra-wide"], ["16:9", "Widescreen · YouTube"], ["4:3", "Classic"],
-  ["1:1", "Square"], ["4:5", "Portrait feed"], ["3:4", "Tall portrait"], ["9:16", "Vertical · TikTok, Reels"], ["9:21", "Ultra-tall"],
+  ["2.39:1", tx("Cinema scope")], ["21:9", tx("Ultra-wide")], ["16:9", tx("Widescreen · YouTube")], ["4:3", tx("Classic")],
+  ["1:1", tx("Square")], ["4:5", tx("Portrait feed")], ["3:4", tx("Tall portrait")], ["9:16", tx("Vertical · TikTok, Reels")], ["9:21", tx("Ultra-tall")],
 ];
 export const QUALITY: [string, string][] = [
-  ["draft", "Draft · fastest, cheapest"], ["standard", "Standard · 720p"], ["high", "High · 1080p"], ["max", "Max · best the model offers"],
+  ["draft", tx("Draft · fastest, cheapest")], ["standard", tx("Standard · 720p")], ["high", tx("High · 1080p")], ["max", tx("Max · best the model offers")],
 ];
 
 /** '21:9' or '2.39:1' as a number (16:9 when it can't be read). */

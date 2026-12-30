@@ -61,7 +61,7 @@ export function CleanupSheet({ dir, onClose, onChanged }: { dir: string; onClose
     });
   };
 
-  const groups: [string, string, CleanupItem[]][] = [["video", "Videos", items.filter((i) => i.kind === "video")], ["image", "Pictures", items.filter((i) => i.kind === "image")], ["audio", "Audio", items.filter((i) => i.kind === "audio")]];
+  const groups: [string, string, CleanupItem[]][] = [["video", tr("Videos"), items.filter((i) => i.kind === "video")], ["image", "Pictures", items.filter((i) => i.kind === "image")], ["audio", tr("Audio"), items.filter((i) => i.kind === "audio")]];
   return (
     <Sheet label={tr("Clean up")} className="cleanup" onDismiss={onClose}>
         <div className="vs-head"><h2>{tr("Clean up")}</h2><div style={{ flex: 1 }} />

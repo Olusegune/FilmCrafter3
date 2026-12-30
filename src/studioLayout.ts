@@ -76,8 +76,8 @@ export const LANES = [
   ["scenes", "Scenes"],
   ["soundtrack", "Soundtrack"],
   ["dialogue", "Dialogue"],
-  ["layers", "Layers (text, pictures, shapes)"],
-  ["transitions", "Transitions"],
+  ["layers", tr("Layers (text, pictures, shapes)")],
+  ["transitions", tr("Transitions")],
   ["voices", "Voices"],
   ["sound", "Planned sound"],
 ] as const;
@@ -91,11 +91,11 @@ export const DENSITIES: Record<Exclude<Density, "custom">, readonly LaneId[]> = 
   full: ALL_LANES,
 };
 export const DENSITY_NOTE: Record<Exclude<Density, "custom">, string> = {
-  compact: "Scenes and shots only",
-  standard: "Adds the soundtrack, dialogue, transitions and voices",
-  full: "Every lane, with layers and planned sound",
+  compact: tr("Scenes and shots only"),
+  standard: tr("Adds the soundtrack, dialogue, transitions and voices"),
+  full: tr("Every lane, with layers and planned sound"),
 };
-export const densityLabel = (d: Density) => ({ compact: "Compact", standard: "Standard", full: "Full", custom: "Custom" })[d];
+export const densityLabel = (d: Density) => ({ compact: tr("Compact view"), standard: tr("Standard"), full: tr("Full"), custom: tr("Custom") })[d];
 
 /** Only known lane ids, once each, in the timeline's own order. Anything else is dropped; something that is not a list gives undefined (the caller's default applies). */
 export function cleanLanes(v: unknown): LaneId[] | undefined {

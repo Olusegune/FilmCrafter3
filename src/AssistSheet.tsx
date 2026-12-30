@@ -9,7 +9,7 @@ type Proposal = Record<string, unknown>;
 const LABEL: Record<string, string> = {
   role: "Role in the story", age: "Age", physical: "Physical traits", relationships: "Relationships", arc: "Emotional arc", voice: "Voice", notes: "Notes", description: "What it is",
   entrances: "Entrances", exits: "Exits", doors: "Doors", windows: "Windows", landmarks: "Landmarks", furniture: "Furniture", blocking: "Where actors can stand", camera_zones: "Where the camera can go",
-  lighting: "Lighting", day_night: "Day or night", world: "The world", tone: "Tone", rules: "Rules the film keeps", avoid: "Avoid", visual: "Visual", cinematography: "Cinematography", acting: "Acting",
+  lighting: "Lighting", day_night: "Day or night", world: t("The world"), tone: "Tone", rules: t("Rules the film keeps"), avoid: "Avoid", visual: "Visual", cinematography: t("Cinematography"), acting: "Acting",
   colour: "Colour", continuity: "Continuity", lane: "Visual style", traits: "What defines this look",
 };
 

@@ -249,28 +249,28 @@ function PromptView({ dir, shot }: { dir: string; shot: string }) {
       </div>
       {!res && !err && <p className="dim"><span className="spin sm" />{" "}{tr("Building the request…")}</p>}
       {err && <p className="error-text">{err}</p>}
-      {res && <><pre className="vs-prompt-text">{res.prompt || "(this model takes no text prompt)"}</pre>
+      {res && <><pre className="vs-prompt-text">{res.prompt || tr("(this model takes no text prompt)")}</pre>
         {res.refs.length > 0 && <p className="dim">{tr("With")}{" "}{res.refs.length}{" "}{tr("reference image")}{res.refs.length === 1 ? "" : "s"}: {res.refs.join(", ")}</p>}</>}
     </details>
   );
 }
 
-const stateText = (v: Version) => ({ ready: "Ready", failed: "Failed", uncertain: "Check", queued: "Queued", submitting: "Sending",
+const stateText = (v: Version) => ({ ready: "Ready", failed: "Failed", uncertain: "Check", queued: "Queued", submitting: tr("Sending"),
   submitted: "Generating", dismissed: "Dismissed" } as Record<string, string>)[v.state] ?? v.state;
 const verCls = (v: Version) => v.state === "ready" ? "planned" : v.state === "failed" ? "failed" : v.state === "uncertain" ? "review" : "gen";
 
 // ---------------------------------------------------------------- library
 
 export const KIND_LABEL: Record<RefKind, string> = {
-  character: "Character", set: "Set", prop: "Prop", wardrobe: "Wardrobe", lighting: "Lighting", style: "Style",
-  video: "Motion", audio: "Audio",
+  character: "Character", set: "Set", prop: tr("Prop"), wardrobe: "Wardrobe", lighting: "Lighting", style: tr("Style"),
+  video: "Motion", audio: tr("Audio"),
 };
 const KIND_HINT: Record<RefKind, string> = {
-  character: "Joins every shot the character performs in.", set: "A location. Assign it to the scenes that happen there.",
-  prop: "An object that must look the same every time.", wardrobe: "Outfits and costume details.",
-  lighting: "Mood and lighting to match.", style: "Art direction or colour reference.",
+  character: tr("Joins every shot the character performs in."), set: "A location. Assign it to the scenes that happen there.",
+  prop: tr("An object that must look the same every time."), wardrobe: tr("Outfits and costume details."),
+  lighting: tr("Mood and lighting to match."), style: tr("Art direction or colour reference."),
   video: "A clip whose motion or camera move to follow (models that accept video).",
-  audio: "Sound to follow (models that accept reference audio).",
+  audio: tr("Sound to follow (models that accept reference audio)."),
 };
 const KINDS = Object.keys(KIND_LABEL) as RefKind[];
 const MEDIA_EXT = ["png", "jpg", "jpeg", "webp", "mp4", "mov", "webm", "m4v", "mp3", "wav", "m4a"];
@@ -394,7 +394,7 @@ export function LibrarySheet({ dir, scenes, onClose, onChanged, autoMake, filmDi
                   </div>
                   <div className="lib-actions">
                     <button className="btn ghost small" onClick={() => { setDraft(null); setEditId(it.id); }}>{tr("Edit")}</button>
-                    <button className="btn ghost small" onClick={async () => { if (await ask(tr("Remove “{name}” from the library? The file stays in the project folder.", { name: it.name }))) call("delete", { id: it.id }); }}>{tr("Remove")}</button>
+                    <button className="btn ghost small" onClick={async () => { if (await ask(tr("Remove “{name}” from the library? The file stays in the project folder.", { name: it.name }), { ok: tr("Remove"), danger: true })) call("delete", { id: it.id }); }}>{tr("Remove")}</button>
                   </div>
                 </div>
               );

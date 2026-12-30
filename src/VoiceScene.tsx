@@ -62,8 +62,8 @@ function Voicing({ dir, scene, onRead }: { dir: string; scene: number; onRead: (
   const go = async () => {
     setErr(""); setBusy(true);
     try {
-      const ok = await ask(confirmWords({ action: `Voice scene ${scene}: ${plan.missing} line${plan.missing === 1 ? "" : "s"}, each in its person's voice?`, provider: "ElevenLabs",
-        cost: `about ${credits(plan.estimate.credits)} (${plan.estimate.characters.toLocaleString()} characters); you set a cap of ${credits(capN)}`,
+      const ok = await ask(confirmWords({ action: tr("Voice scene {scene}: {lines}, each in its person's voice?", { scene, lines: tr(plan.missing === 1 ? "{n} line" : "{n} lines", { n: plan.missing }) }), provider: "ElevenLabs",
+        cost: tr("about {credits} ({characters} characters); you set a cap of {cap}", { credits: credits(plan.estimate.credits), characters: plan.estimate.characters.toLocaleString(), cap: credits(capN) }),
         note: tr("Lines you already recorded are not touched. A line that fails does not undo the others, and if a charge is unclear nothing more is sent. Every take is kept.") }), { ok: tr("Voice the scene") });
       if (!ok) return;
       setRes(await api.voiceDirect<SceneResult>("scene_voice", dir, { scene, confirmed: true, cap_credits: capN }));
@@ -80,7 +80,7 @@ function Voicing({ dir, scene, onRead }: { dir: string; scene: number; onRead: (
         <h3>{tr("The lines")}</h3>
         <ul className="vsc-lines">{plan.lines.map((l) => <li key={`${l.shot}-${l.key}`} className={l.state}>
           <span className="vsc-who">{l.speaker} <span className="dim">{l.shot}</span></span><q>{l.text}</q>
-          <span className="dim">{STATE_WORDS[l.state]}{l.state === "missing" && l.credits !== undefined ? ` · ${l.cached ? "already spoken, free" : credits(l.credits)}` : ""}{l.spoken_version ? tr(" · your spoken version") : ""}</span></li>)}</ul>
+          <span className="dim">{STATE_WORDS[l.state]}{l.state === "missing" && l.credits !== undefined ? ` · ${l.cached ? tr("already spoken, free") : credits(l.credits)}` : ""}{l.spoken_version ? tr(" · your spoken version") : ""}</span></li>)}</ul>
       </section>
       {plan.missing > 0 ? <section className="vsc-go">
         <p>{plan.missing}{" "}{tr("line")}{plan.missing === 1 ? "" : "s"}{" "}{tr("to voice:")}{" "}<b>{tr("about")}{" "}{credits(plan.estimate.credits)}</b>{" "}{tr("of your ElevenLabs plan")}{" "}<span className="dim">{tr("({n} characters; billed to your plan, not in dollars here)", { n: plan.estimate.characters.toLocaleString() })}</span>.</p>
@@ -144,7 +144,7 @@ function Read({ dir, scene }: { dir: string; scene: number }) {
       <ul className="vsc-lines">{t.lines.map((l, i) => <li key={`${l.shot}-${l.key}`} className={`${now === i ? "now" : ""} ${l.file ? "" : "missing"}`}>
         <button className="vchip-play" disabled={!l.file} onClick={() => { halt(); play(i); }} aria-label={tr("Play from {speaker}'s line", { speaker: l.speaker })}><I.Play size={11} /></button>
         <span className="vsc-who">{l.speaker} <span className="dim">{l.shot}</span></span><q>{l.text}</q>
-        <span className="dim">{l.file ? `${(l.seconds ?? 0).toFixed(1)} s · ${l.source === "elevenlabs" ? "spoken by ElevenLabs" : "your recording"}` : tr("no voice yet")}</span></li>)}</ul>
+        <span className="dim">{l.file ? `${(l.seconds ?? 0).toFixed(1)} s · ${l.source === "elevenlabs" ? tr("spoken by ElevenLabs") : tr("your recording")}` : tr("no voice yet")}</span></li>)}</ul>
       {err && <p className="error-text" role="alert">{err}</p>}
     </div>
   );

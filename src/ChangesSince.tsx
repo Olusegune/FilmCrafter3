@@ -3,8 +3,8 @@ import type { ChangesSince as Changes } from "./api";
 import "./acting.css";
 
 const LABEL: Record<string, string> = {
-  model: "Model", keyframe: "Keyframe", first_frame: "First frame", audio: "Your recording", references: "Pictures", length: "Length",
-  prompt_added: "Added to the prompt", prompt_removed: "Removed from the prompt", prompt_more: "",
+  model: "Model", keyframe: "Keyframe", first_frame: t("First frame"), audio: "Your recording", references: "Pictures", length: "Length",
+  prompt_added: t("Added to the prompt"), prompt_removed: t("Removed from the prompt"), prompt_more: "",
 };
 
 /** What would be different if this shot were rendered again, in the words of what the model is told and shown. Pure display: the Video tab asks the engine (free). */

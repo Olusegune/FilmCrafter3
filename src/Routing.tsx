@@ -45,8 +45,7 @@ export function ModelUpgrade({ dir, route, onChanged, floating = false }: { dir:
     const p = route[kind], up = p.upgrade!;
     let confirmed = false;
     if (use === "recommended" && (up.price_usd == null || (p.price_usd != null && up.price_usd > p.price_usd))) {
-      if (!(await ask(`Switch ${KIND_WORD[kind]} to ${up.label}?\n\n${up.label} costs ${price(up.price_usd, kind)}; ${p.label} costs ${price(p.price_usd, kind)}.\n\n` +
-        `Only new ${KIND_WORD[kind]} use it. Approved takes and work already waiting stay as they are.`, { ok: t("Switch") }))) return;
+      if (!(await ask(t("Switch {kind} to {label}?\n\n{label} costs {new}; {old} costs {current}.\n\nOnly new {kind} use it. Approved takes and work already waiting stay as they are.", { kind: t(KIND_WORD[kind]), label: up.label, new: price(up.price_usd, kind), old: p.label, current: price(p.price_usd, kind) }), { ok: t("Switch") }))) return;
       confirmed = true;
     }
     setBusy(true); setErr("");
@@ -141,7 +140,7 @@ export function RouteChip({ dir, onOpen, sig }: { dir: string; onOpen: () => voi
 type Fit = "great" | "slow" | "too_big" | "unknown";
 export type Hardware = { summary: string; ram_gb: number | null; disk_free_gb: number | null; model_gb: number; kind: "gpu" | "unified" | "cpu" };
 type TestResult = { ok: boolean; model: string; seconds: number; answer: string; vision: boolean; saw?: boolean; note?: string };
-export const FIT_LABEL: Record<Fit, string> = { great: "Runs fast", slow: "Runs slowly", too_big: "Too big for this computer", unknown: "" };
+export const FIT_LABEL: Record<Fit, string> = { great: "Runs fast", slow: "Runs slowly", too_big: t("Too big for this computer"), unknown: "" };
 type LocalStatus = { hardware?: Hardware; ollama_loaded?: { name: string; gb: number; gpu_gb: number }[]; installed?: { ollama: string | null; lmstudio: string | null; lms: string | null }; ollama: { running: boolean; models: { name: string; size_gb: number; vision: boolean; params?: string; fit?: Fit }[] };
   lmstudio: { running: boolean; models: { name: string; vision: boolean }[] }; comfyui: { connected: boolean; device?: string; workflows: { title: string; kind: string }[] };
   brain: { provider: string; model: string; vision_model: string }; recommended: { name: string; role: string; size_gb: number; why: string; installed: boolean; fit?: Fit; fit_note?: string }[] };
@@ -187,7 +186,7 @@ export function LocalModelsPanel() {
             {role(m.name) && <span className="chip">{role(m.name)}</span>}</span>
             <span className="lm-actions">
               <button className="btn ghost small" disabled={!!busy} onClick={() => act("use", { name: m.name, role: m.vision ? "both" : "planning" }, "Saving…")}>{t("Use")}</button>
-              <button className="btn ghost small" disabled={!!busy} onClick={async () => { if (await ask(t("Remove {name} from this computer (frees {size_gb} GB)? You can download it again later.", { name: m.name, size_gb: m.size_gb }))) act("delete", { name: m.name }, "Removing…"); }}>{t("Remove")}</button>
+              <button className="btn ghost small" disabled={!!busy} onClick={async () => { if (await ask(t("Remove {name} from this computer (frees {size_gb} GB)? You can download it again later.", { name: m.name, size_gb: m.size_gb }), { ok: t("Remove"), danger: true })) act("delete", { name: m.name }, "Removing…"); }}>{t("Remove")}</button>
             </span></div>)}
         </div>
         <div className={`diag ${s.lmstudio.running ? "diag-verified" : "diag-unavailable"}`}><div className="diag-head"><b>{t("LM Studio")}</b>

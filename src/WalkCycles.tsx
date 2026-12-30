@@ -16,7 +16,7 @@ export function WalkCycles({ dir, plan, beat, disabled, show, run }: { dir: stri
   useEffect(() => { void load(); }, [dir]);   // eslint-disable-line react-hooks/exhaustive-deps
   async function add() {
     setErr("");
-    const files = await open({ multiple: true, filters: [{ name: "Drawings", extensions: ["png", "jpg", "jpeg", "webp"] }] });
+    const files = await open({ multiple: true, filters: [{ name: t("Drawings"), extensions: ["png", "jpg", "jpeg", "webp"] }] });
     if (!Array.isArray(files) || !files.length) return;
     const ordered = [...files].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     try { await api.filmWalkCycles("add", dir, { name, kind, files: ordered }); setName(""); await load(); } catch (e) { setErr(errorText(e)); }
@@ -34,7 +34,7 @@ export function WalkCycles({ dir, plan, beat, disabled, show, run }: { dir: stri
       </div>}
       <div className="cv-actions">
         <label>{t("Name")}{" "}<input className="text-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label={t("Cycle name")} /></label>
-        <label>{t("Kind")}{" "}<select className="text-input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t("Cycle kind")}>{(lib?.kinds ?? ["Walk"]).map((k) => <option key={k}>{k}</option>)}</select></label>
+        <label>{t("Kind")}{" "}<select className="text-input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t("Cycle kind")}>{(lib?.kinds ?? ["Walk"]).map((k) => <option key={k} value={k}>{t(k)}</option>)}</select></label>
         <button className="btn sm" disabled={!name.trim()} onClick={() => void add()}>{t("Add a cycle from drawings…")}</button>
         {!name.trim() && <span className="dim">{t("Give the cycle a name first, then choose its drawings in order.")}</span>}
       </div>

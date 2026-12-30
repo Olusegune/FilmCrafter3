@@ -7,8 +7,8 @@ import { ask } from "./ask";
 import * as I from "./icons";
 
 const PROVIDERS = [["kie", "Kie.ai"], ["fal", "fal.ai"], ["google", "Google"], ["openai", "OpenAI"], ["byteplus", "BytePlus"]] as const;
-const KIND: Record<string, string> = { character: "Character", wardrobe: "Outfit", prop: "Prop", set: "Place" };
-const STATE: Record<string, string> = { queued: "Waiting", submitting: "Sending…", submitted: "Making…", ready: "Ready", failed: "Failed", uncertain: "Check provider" };
+const KIND: Record<string, string> = { character: "Character", wardrobe: "Outfit", prop: tr("Prop"), set: "Place" };
+const STATE: Record<string, string> = { queued: "Waiting", submitting: "Sending…", submitted: "Making…", ready: "Ready", failed: "Failed", uncertain: tr("Check provider") };
 const ACTIVE = ["queued", "submitting", "submitted"];
 
 type Est = { count: number; usd: number | null; kie_credits_est?: number; basis: string; title: string; uses?: { model: string; title: string; count: number }[] };
@@ -52,11 +52,11 @@ export function RefGenSheet({ dir, onClose, onChanged }: { dir: string; onClose:
     return () => { alive = false; };
   }, [dir, provider, model, ids.join(",")]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const price = (e: Est) => e.usd != null ? `about $${e.usd.toFixed(2)}${e.kie_credits_est ? ` (${e.kie_credits_est} Kie credits)` : ""}` : "a price this model doesn't publish";
+  const price = (e: Est) => e.usd != null ? `${tr("about ${usd}", { usd: e.usd.toFixed(2) })}${e.kie_credits_est ? tr(" ({credits} Kie credits)", { credits: e.kie_credits_est }) : ""}` : tr("a price this model doesn't publish");
   const make = async () => {
     if (!est) return;
-    const ok = await ask(`Make ${ids.length} picture${ids.length === 1 ? "" : "s"} with ${est.title}?\n\nCost: ${price(est)}.${est.basis ? `\n${est.basis}.` : ""}\n\nNothing is sent until you press Make. `
-      + "You choose which results to use afterwards.", { ok: tr("Make them") });
+    const ok = await ask(tr("Make {pictures} with {model}?\n\nCost: {price}.{basis}\n\nNothing is sent until you press Make. You choose which results to use afterwards.", {
+      pictures: tr(ids.length === 1 ? "{n} picture" : "{n} pictures", { n: ids.length }), model: est.title, price: price(est), basis: est.basis ? `\n${est.basis}.` : "" }), { ok: tr("Make them") });
     if (!ok) return;
     setBusy(true); setErr("");
     try { await api.refgen(dir, "queue", { ids, provider, model, confirmed: true }); await load(); }
@@ -115,7 +115,7 @@ export function RefGenSheet({ dir, onClose, onChanged }: { dir: string; onClose:
                   {j.state === "ready" && j.output ? <img src={api.mediaUrl(`${dir}/${j.output}`)} alt={`${j.asset_name}`} loading="lazy" />
                     : <div className="rg-wait">{ACTIVE.includes(j.state) ? <span className="spin" /> : <I.Alert size={16} />}</div>}
                   <div className="rg-meta"><b>{j.asset_name}</b>
-                    <span className="dim">{j.used ? tr("In use") : STATE[j.state] ?? j.state}{j.cost ? ` · ${j.cost}${j.cost_unit === "credits" ? " credits" : ""}` : ""}</span>
+                    <span className="dim">{j.used ? tr("In use") : STATE[j.state] ?? j.state}{j.cost ? ` · ${j.cost}${j.cost_unit === "credits" ? tr(" credits") : ""}` : ""}</span>
                     {j.error && <span className="error-text">{j.error}</span>}</div>
                   <div className="rg-actions">
                     {j.state === "ready" && !j.used && <button className="btn sm primary" onClick={() => act("use", j.id)}>{tr("Use this")}</button>}

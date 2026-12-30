@@ -218,7 +218,7 @@ export function LineStudio({ dir, shotId, who, onClose }: { dir: string; shotId:
   }, [onClose]);
   return (
     <Sheet label={tr("{who} in {shotId}", { who: who, shotId: shotId })} className="ls" onDismiss={onClose}>
-        <div className="vs-head"><h2><span className="num">{shotId}</span> · {who}</h2><span className="dim">{shot ? `${shot.seconds}s shot` : ""}</span>
+        <div className="vs-head"><h2><span className="num">{shotId}</span> · {who}</h2><span className="dim">{shot ? tr("{seconds}s shot", { seconds: shot.seconds }) : ""}</span>
           <div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close size={18} /></button></div>
         <LineEditor dir={dir} shotId={shotId} who={who} />
     </Sheet>);

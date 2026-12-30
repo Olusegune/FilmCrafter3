@@ -48,7 +48,7 @@ export function DirectionLibrarySheet({ dir, onClose, onApplied }: { dir: string
     setErr(""); setMsg("");
     try {
       const r = await api.directionLibrary<{ name: string; changed: string[] }>("apply", dir, { id: d.id, parts, overwrite });
-      setCurrent(d.id); setMsg(`${r.name} applied: ${r.changed.join(", ") || "nothing new to change (your own settings were kept)"}.`); onApplied();
+      setCurrent(d.id); setMsg(t("{name} applied: {changes}.", { name: r.name, changes: r.changed.join(", ") || t("nothing new to change (your own settings were kept)") })); onApplied();
     } catch (e) { setErr(errorText(e)); }
   };
   return (

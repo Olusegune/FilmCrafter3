@@ -28,7 +28,7 @@ export function FontPicker({ dir, value, onChange, inherit = "Default (Segoe UI 
 
   const add = async () => {
     setErr("");
-    const f = await open({ filters: [{ name: "Font", extensions: ["ttf", "otf"] }] });
+    const f = await open({ filters: [{ name: t("Font"), extensions: ["ttf", "otf"] }] });
     if (typeof f !== "string") return;
     try {
       const r = await api.fonts<{ id: string }>(dir, "add", { file: f });

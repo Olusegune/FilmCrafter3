@@ -92,13 +92,13 @@ function MotionLibrary({ dir, shot, hasVideo, onUsed, busy }: { dir: string; sho
   });
   const saveShot = () => run(async () => { const c = await api.compose<MotionClip>(dir, "library_add", { shot }); setNote(c.already ? tr("Already in the library as “{name}”.", { name: c.name }) : tr("Saved “{name}” to the library.", { name: c.name })); await refresh(); });
   const exportAll = () => run(async () => {
-    const p = await save({ defaultPath: "FilmCrafter motion library.zip", filters: [{ name: "Motion library", extensions: ["zip"] }] });
+    const p = await save({ defaultPath: "FilmCrafter motion library.zip", filters: [{ name: tr("Motion library"), extensions: ["zip"] }] });
     if (typeof p !== "string") return;
     const r = await api.compose<{ count: number }>(dir, "library_export", { path: p });
     setNote(tr("Saved {count} motion{n} to the file.", { count: r.count, n: r.count === 1 ? "" : "s" }));
   });
   const importPack = () => run(async () => {
-    const p = await open({ filters: [{ name: "Motion library", extensions: ["zip"] }] });
+    const p = await open({ filters: [{ name: tr("Motion library"), extensions: ["zip"] }] });
     if (typeof p !== "string") return;
     const r = await api.compose<{ added: number; skipped: number; refused: number; items: MotionClip[] }>(dir, "library_import", { path: p });
     setClips(r.items);
@@ -109,7 +109,7 @@ function MotionLibrary({ dir, shot, hasVideo, onUsed, busy }: { dir: string; sho
   const tags = tagCounts(clips ?? []);
   const use = (id: string) => run(async () => onUsed(await api.compose<ComposeState>(dir, "library_use", { shot, id })));
   const rename = (id: string) => run(async () => { setClips(await api.compose<MotionClip[]>(dir, "library_rename", { id, name })); setEditing(null); });
-  const remove = (c: MotionClip) => run(async () => { if (await ask(tr("Remove “{name}” from the library? Shots that already use it keep their own copy. You can undo this right after.", { name: c.name }))) { setClips(await api.compose<MotionClip[]>(dir, "library_remove", { id: c.id })); setRemoved(c); } });
+  const remove = (c: MotionClip) => run(async () => { if (await ask(tr("Remove “{name}” from the library? Shots that already use it keep their own copy. You can undo this right after.", { name: c.name }), { ok: tr("Remove"), danger: true })) { setClips(await api.compose<MotionClip[]>(dir, "library_remove", { id: c.id })); setRemoved(c); } });
   const restore = () => run(async () => { if (!removed) return; setClips(await api.compose<MotionClip[]>(dir, "library_restore", { id: removed.id })); setNote(tr("Brought back “{name}”.", { name: removed.name })); setRemoved(null); });
   return (
     <details className="cp-lib" open={isOpen} onToggle={(e) => setIsOpen((e.target as HTMLDetailsElement).open)}>
@@ -175,9 +175,10 @@ function MotionMode({ dir, shot, provider, catalog, model, onModel, note, onNote
     if (!chosen) { setErr(tr("No motion model is available. Add a Kie.ai key in Settings, then reopen this tab.")); return; }
     const use = chosen.provider || provider;
     const known = await api.compose<{ credits: number | null }>(dir, "motion_price", { provider: use, model: chosen.model }).catch(() => null);
-    const price = known?.credits != null ? `Takes with this model have cost about ${Math.round(known.credits)} Kie credits; a longer video can cost more.`
-      : "Its price is not known in advance: it is shown on the take afterwards.";
-    const ok = await ask(`Make a motion take for ${shot} on ${chosen.title.split(" · ").slice(-1)[0]}.\n\nThe character in your picture will perform the movement in your ${secs(s.video_seconds)} video, in ${s.quality === "pro" ? "high" : "standard"} quality.\nIt is charged in ${use === "kie" ? "Kie credits" : "provider credits"}. ${price}\n\nStart?`);
+    const price = known?.credits != null ? tr("Takes with this model have cost about {credits} Kie credits; a longer video can cost more.", { credits: Math.round(known.credits) })
+      : tr("Its price is not known in advance: it is shown on the take afterwards.");
+    const ok = await ask(tr("Make a motion take for {shot} on {model}.\n\nThe character in your picture will perform the movement in your {length} video, in {quality} quality.\nIt is charged in {credits}. {price}\n\nStart?", {
+      shot, model: chosen.title.split(" · ").slice(-1)[0], length: secs(s.video_seconds), quality: s.quality === "pro" ? tr("high") : tr("standard"), credits: use === "kie" ? tr("Kie credits") : tr("provider credits"), price }));
     if (!ok) return;
     setBusy(tr("Queuing…")); setErr("");
     try { if (note.trim() !== s.note) await api.compose(dir, "set_motion", { shot, note: note.trim() }); onQueued?.(await api.compose<Job[]>(dir, "queue_motion", { shot, provider: chosen.provider || provider, model: chosen.model })); } catch (e) { setErr(errorText(e)); } finally { setBusy(""); }

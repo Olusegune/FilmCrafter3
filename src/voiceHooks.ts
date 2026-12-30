@@ -1,3 +1,4 @@
+import { t as tx } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { api, type CastStatus, type VoiceMatch, type VoiceShot, type VoiceStatus } from "./api";
@@ -41,7 +42,7 @@ export async function attachToShot(dir: string, shot: string, files: string[]): 
 /** A file dropped on one person's chip: it is theirs, so it is attached to them at once, with no table. */
 export async function attachToPerson(dir: string, shot: string, who: string, files: string[]): Promise<DropResult> {
   const only = audioFiles(files);
-  if (!only.length) return { attached: 0, check: null, error: "Drop an audio file: WAV, MP3, M4A, FLAC, AAC or OGG." };
+  if (!only.length) return { attached: 0, check: null, error: tx("Drop an audio file: WAV, MP3, M4A, FLAC, AAC or OGG.") };
   const had = (await api.voice("status", dir)).shots.find((x) => x.id === shot)?.people.find((p) => p.name === who)?.recording;
   const r = await api.voice<{ attached: unknown[]; failed: { file: string; why: string }[] }>("import", dir, { items: [{ file: only[0], shot, speaker: who }] });
   notifyVoice();

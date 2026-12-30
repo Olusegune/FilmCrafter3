@@ -9,7 +9,7 @@ export function promptOverrides(p: TakePrompt, direction: string): Record<string
   return direction.trim() ? { _note: direction.trim() } : {};
 }
 
-export const LEVEL_LABEL: Record<PromptIssue["level"], string> = { problem: "Fix this", warn: "Check this", tip: tr("Tip") };
+export const LEVEL_LABEL: Record<PromptIssue["level"], string> = { problem: tr("Fix this"), warn: tr("Check this"), tip: tr("Tip") };
 
 /** Counts how much of the model's limit the words use, in words people read. */
 export function counter(chars: number, limit: number): string { return limit ? `${chars} of ${limit} characters` : `${chars} characters`; }

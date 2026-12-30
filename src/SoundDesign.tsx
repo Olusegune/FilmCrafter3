@@ -92,7 +92,7 @@ export function SoundDesign({ dir, scene, assets, onChanged }: { dir: string; sc
           <label>{t("Sound")}{" "}<select value={l.asset_id ?? ""} onChange={(e) => setLayer(i, { asset_id: e.target.value || null })} aria-label={t("Layer {n} sound", { n: i + 1 })}><option value="">{t("none yet")}</option>{assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
           <button className="link" onClick={() => set({ layers: p.layers.filter((_, j) => j !== i) })} aria-label={t("Remove layer {n}", { n: i + 1 })}>{t("Remove")}</button></div>)}
         <div className="ls-btns">
-          <button className="btn sm ghost" disabled={p.layers.length >= 12} onClick={() => set({ layers: [...p.layers, { id: "", name: "New layer", distance: "mid", level_db: -6, asset_id: null, loop: true, description: "", cue_id: null }] })}>{t("Add a layer")}</button>
+          <button className="btn sm ghost" disabled={p.layers.length >= 12} onClick={() => set({ layers: [...p.layers, { id: "", name: t("New layer"), distance: "mid", level_db: -6, asset_id: null, loop: true, description: "", cue_id: null }] })}>{t("Add a layer")}</button>
           <button className="btn sm" disabled={!!busy || !dirty} onClick={() => void saveProfile()}>{t("Save how this place sounds")}</button>
         </div>
       </>}

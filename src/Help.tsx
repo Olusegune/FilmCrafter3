@@ -1,8 +1,10 @@
-import { t as tr } from "./i18n";
+import { language, t as tr } from "./i18n";
 import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "./Sheet";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import guide from "../docs/GETTING_STARTED.md?raw";
+import english from "../docs/GETTING_STARTED.md?raw";
+import korean from "../docs/GETTING_STARTED.ko.md?raw";
+import chinese from "../docs/GETTING_STARTED.zh-CN.md?raw";
 import * as I from "./icons";
 
 // Screenshots live in docs/img and are written in the guide as ![what it shows](img/name.png), which GitHub shows too. The app bundles them (so they work offline).
@@ -16,6 +18,8 @@ function inline(text: string): ReactNode[] {
       : t.startsWith("`") ? <code key={i}>{t.slice(1, -1)}</code>
         : t.startsWith("*") && t.length > 2 ? <em key={i}>{t.slice(1, -1)}</em> : <Fragment key={i}>{t}</Fragment>);
 }
+
+const GUIDES = { en: ["GETTING_STARTED.md", english], ko: ["GETTING_STARTED.ko.md", korean], "zh-CN": ["GETTING_STARTED.zh-CN.md", chinese] } as const;
 
 /** Small renderer for the guide's markdown (headings, paragraphs, lists, tables, rules). */
 export function renderGuide(md: string): ReactNode[] {
@@ -61,13 +65,14 @@ export function renderGuide(md: string): ReactNode[] {
   return out;
 }
 
-const slug = (t: string) => "doc-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const ONLINE = "https://github.com/Olusegune/FilmCrafter/blob/main/docs/GETTING_STARTED.md";
+const slug = (t: string) => "doc-" + t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+const ONLINE = "https://github.com/Olusegune/FilmCrafter3/blob/main/docs/";
 
 /** The user guide, bundled with the app (works offline): contents, search, and a link to the online copy. */
 export function HelpSheet({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const body = useRef<HTMLElement>(null);
+  const [file, guide] = GUIDES[language()];
   const [intro, ...parts] = guide.split(/\r?\n(?=## )/);
   const sections = parts.map((p) => ({ title: p.split(/\r?\n/)[0].slice(3).trim(), md: p }));
   const shown = useMemo(() => {
@@ -80,7 +85,7 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
         <div className="docs-head">
           <h2>{tr("Documentation")}</h2>
           <input className="docs-search" type="search" placeholder={tr("Search the guide")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={tr("Search the guide")} autoFocus />
-          <button className="btn ghost sm" onClick={() => openUrl(ONLINE)} title={tr("The same guide on GitHub")}>{tr("View online")}</button>
+          <button className="btn ghost sm" onClick={() => openUrl(ONLINE + file)} title={tr("The same guide on GitHub")}>{tr("View online")}</button>
           <button className="icon-btn" onClick={onClose} aria-label={tr("Close")}><I.Close /></button>
         </div>
         <div className="docs-body">

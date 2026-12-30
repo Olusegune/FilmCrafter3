@@ -111,15 +111,15 @@ function Clip({ dir, c, left, width, lane, pps, open, onOpen, onSave }: { dir: s
   return (
     <>
       <button className={`vl-clip cl-clip ${c.muted ? "off" : ""} ${bad ? "stale" : ""} ${c.needs_sound ? "gap" : "rec"}`} style={{ left: left + dx, width, ["--vc" as string]: lane }} onPointerDown={down} onPointerMove={move} onPointerUp={up}
-              title={`${c.asset_name ?? c.plan?.description ?? "A sound"}: from ${c.start.toFixed(1)} s, ${c.gain_db} dB${c.muted ? ", left out of the film" : ""}${bad ? `. ${c.fresh[0].why}` : ""}. Drag to move, click to adjust.`}
-              aria-label={`${c.asset_name ?? "Planned sound"}, ${c.kind}${c.muted ? ", muted" : ""}${bad ? ", may need another look" : ""}`}>
+              title={`${t("{name}: from {start} s, {gain} dB", { name: c.asset_name ?? c.plan?.description ?? t("A sound"), start: c.start.toFixed(1), gain: c.gain_db })}${c.muted ? t(", left out of the film") : ""}${bad ? `. ${c.fresh[0].why}` : ""}. ${t("Drag to move, click to adjust.")}`}
+              aria-label={`${c.asset_name ?? t("Planned sound")}, ${c.kind}${c.muted ? t(", muted") : ""}${bad ? t(", may need another look") : ""}`}>
         <span className="vl-text">{c.asset_name ?? c.plan?.description ?? t("needs a sound")}</span>
       </button>
-      {open && <div className="cl-pop glass" style={{ left: left + Math.min(width, 40) }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Adjust ${c.asset_name ?? "this cue"}`}>
+      {open && <div className="cl-pop glass" style={{ left: left + Math.min(width, 40) }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("Adjust {name}", { name: c.asset_name ?? t("this cue") })}>
         <b>{c.asset_name ?? c.plan?.description ?? t("Planned sound")}</b>
         {c.asset_file && <audio controls preload="none" src={api.mediaUrl(`${dir}/${c.asset_file}`)} aria-label={t("Hear it")} />}
         <div className="cl-grid">
-          {(["gain_db", "fade_in", "fade_out", "start"] as const).map((k) => <label key={k}>{{ gain_db: "Level (dB)", fade_in: "Fade in (s)", fade_out: "Fade out (s)", start: "Starts (s into shot)" }[k]}
+          {(["gain_db", "fade_in", "fade_out", "start"] as const).map((k) => <label key={k}>{{ gain_db: t("Level (dB)"), fade_in: t("Fade in (s)"), fade_out: t("Fade out (s)"), start: t("Starts (s into shot)") }[k]}
             <input value={g[k]} inputMode="decimal" onChange={(e) => setG({ ...g, [k]: e.target.value })} onKeyDown={(e) => e.key === "Enter" && onSave({ [k]: g[k] })} onBlur={() => g[k] !== String(k === "start" ? c.start.toFixed(2) : c[k]) && onSave({ [k]: g[k] })} /></label>)}
         </div>
         <div className="cl-row"><button className="btn sm" aria-pressed={!!c.muted} onClick={() => onSave({ muted: !c.muted })}>{c.muted ? t("Put it back in the film") : t("Leave it out of the film")}</button>

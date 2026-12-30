@@ -67,7 +67,7 @@ describe("the screens ask first, and send the engine its flags only after a yes 
     const f = between("const keep", "const pickFiles");
     expect(f.indexOf("await ask(")).toBeLessThan(f.indexOf('castVoice("design_save"'));
     expect(f).toContain("confirmed: true");
-    expect(src).toContain("you use ${plan.slots_used} now");
+    expect(src).toContain("used: plan.slots_used");
   });
   it("cloning sends consent and confirmed as two separate things, after asking", () => {
     const f = between("const makeClone", "return (\n    <div className=\"overlay\"");

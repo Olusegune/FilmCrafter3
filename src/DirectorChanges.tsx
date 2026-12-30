@@ -18,8 +18,7 @@ export function DirectorChanges({ dir, onChanged, picture }: { dir: string; onCh
 
   if (!a) return null;
   const split = async (shot: string) => {
-    if (!await ask(`Split ${shot} back into its separate beats?\n\n${shot} keeps the keyframe or take already made for it (made for the merged action), and the new shot starts without one. `
-      + "No other shot is renumbered, and the old plan is kept as a backup.")) return;
+    if (!await ask(t("Split {shot} back into its separate beats?\n\n{shot} keeps the keyframe or take already made for it (made for the merged action), and the new shot starts without one. No other shot is renumbered, and the old plan is kept as a backup.", { shot }), { ok: t("Split"), danger: true })) return;
     setBusy(shot); setErr(""); setNote("");
     try { const r = await api.directorAudit<{ split: string[]; note: string }>(dir, "split", { shot }); setNote(r.note); await load(); onChanged(); }
     catch (e) { setErr(errorText(e)); } finally { setBusy(""); }

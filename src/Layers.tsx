@@ -193,7 +193,7 @@ export function LayersPanel({ dir, selected, onSelect, onClose, time, onFocus, d
     if (typeof f === "string") await added({ video: f, y: 0.5, x: 0.5, width: 0.4, start: from(), anim: "fade" });
   };
   const addPicture = async () => {
-    const f = await open({ filters: [{ name: "Picture or text sign", extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
+    const f = await open({ filters: [{ name: tr("Picture or text sign"), extensions: ["png", "jpg", "jpeg", "webp", "svg"] }] });
     if (typeof f === "string") await added({ image: f, y: 0.5, width: 0.3, start: from(), end: from() + 4, anim: "zoom_in" });
   };
   const addShape = (shape: string) => { setMenu(false); return added({ kind: "shape", shape, x: 0.5, y: 0.5, width: shape === "line" ? 0.4 : 0.25, height: shape === "line" ? 0.006 : 0.25, color: "#ffd166", start: from(), end: from() + 4, anim: "fade" }); };
@@ -211,8 +211,8 @@ export function LayersPanel({ dir, selected, onSelect, onClose, time, onFocus, d
   return (
     <aside className={`layers ${docked ? "docked" : "glass"}`} aria-label={tr("Layers")}>
       <div className="ly-head"><I.Layers size={16} /> <b>{tr("Layers")}</b><div style={{ flex: 1 }} />
-        <button className="btn small ghost" onClick={() => step("undo")} disabled={!hist.can_undo} title={keyText("Undo the last change to the layers (Ctrl+Z)")} aria-label={tr("Undo")}>{tr("Undo")}</button>
-        <button className="btn small ghost" onClick={() => step("redo")} disabled={!hist.can_redo} title={keyText("Redo it (Ctrl+Shift+Z)")} aria-label={tr("Redo")}>{tr("Redo")}</button>
+        <button className="btn small ghost" onClick={() => step("undo")} disabled={!hist.can_undo} title={keyText(tr("Undo the last change to the layers (Ctrl+Z)"))} aria-label={tr("Undo")}>{tr("Undo")}</button>
+        <button className="btn small ghost" onClick={() => step("redo")} disabled={!hist.can_redo} title={keyText(tr("Redo it (Ctrl+Shift+Z)"))} aria-label={tr("Redo")}>{tr("Redo")}</button>
         <button className="icon-btn" onClick={onClose} aria-label={tr("Close layers")}><I.Close size={16} /></button></div>
       <p className="ly-lead">{tr("Things drawn over the film: titles, pictures, shapes. A new one starts at the")}{" "}<b>{tr("playhead")}</b>{" "}{tr("(now")}{" "}<b className="num" aria-label={tr("Playhead time")}>{clock(time)}</b>{tr(") and lasts 4 seconds. Free: drawn when you export.")}</p>
       {items && items.length > 0 && <div className="ly-add">

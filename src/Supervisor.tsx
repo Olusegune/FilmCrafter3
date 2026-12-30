@@ -26,8 +26,8 @@ type Pending = { item: Item; action: "fix" | "regenerate"; provider: string; mod
 type Batch = { key: string; label: string; ids: string[]; shots: string[]; kind: string; action: "fix" | "regenerate"; provider: string; model: string;
   est: Estimate | null; pricing: boolean };
 
-const ACTION_LABEL = { accept: "Accept", ignore: "Ignore", fix: "Fix", regenerate: "Regenerate", recheck: "Check again (no charge)", title: tr("Add a title card"), card: "Design the intro…" };
-const STATUS_LABEL: Record<string, string> = { recheck: "Checking with the provider…", accept: "Accepted", ignore: "Ignored", working: "Re-rendering…", done: "Re-rendered", failed: "Re-render failed" };
+const ACTION_LABEL = { accept: "Accept", ignore: tr("Ignore"), fix: "Fix", regenerate: tr("Regenerate"), recheck: "Check again (no charge)", title: tr("Add a title card"), card: tr("Design the intro…") };
+const STATUS_LABEL: Record<string, string> = { recheck: tr("Checking with the provider…"), accept: tr("Accepted"), ignore: tr("Ignored"), working: "Re-rendering…", done: "Re-rendered", failed: "Re-render failed" };
 
 /** Production Supervisor: every finding in one queue, with Review / Accept / Fix / Regenerate / Ignore. */
 export function SupervisorSheet({ dir, onClose, onReview, onChanged }: { dir: string; onClose: () => void; onReview: (shot: string) => void; onChanged: () => void }) {

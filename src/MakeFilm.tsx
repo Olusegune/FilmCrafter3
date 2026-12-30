@@ -30,7 +30,7 @@ const TABS: { id: MakeTab; label: string; blurb: string }[] = [
   { id: "deliver", label: tr("Export"), blurb: tr("The soundtrack, then the finished film or a hand-off to an editor.") },
 ];
 const NOUN = { storyboard: "storyboard panel", keyframe: "keyframe", video: "video" } as const;
-const PRESETS: [string, string][] = [...EXPORT_FORMATS.map((f): [string, string] => [f.id, `${f.label} ${f.sub.split(" · ")[0]}`]), ["preview", "Quick preview"]];
+const PRESETS: [string, string][] = [...EXPORT_FORMATS.map((f): [string, string] => [f.id, `${f.label} ${f.sub.split(" · ")[0]}`]), ["preview", tr("Quick preview")]];
 
 type HandCheck = { flagged: { shot: string; state: "fail" | "look"; detail: string }[]; shots: string[]; usd_est: number; can_check: boolean; unavailable: string };
 type CheckRun = { checked: number; passed: number; failed: { shot: string; detail: string }[]; look: { shot: string; detail: string }[]; errors: { shot: string; error: string }[] };
@@ -78,7 +78,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
           if (autoBreakdown && /no shots yet/i.test(errorText(e))) { await api.shots("breakdown", dir); await api.make("sync", dir); } else throw e;
         }
         if (live) void load();
-      } catch (e) { if (live) setErr(errorText(e) + (/no shots yet/i.test(errorText(e)) ? " Open Shots (Pro mode) and break the story down." : "")); }
+      } catch (e) { if (live) setErr(errorText(e) + (/no shots yet/i.test(errorText(e)) ? " " + tr("Open Shots (Pro mode) and break the story down.") : "")); }
     })();
     return () => { live = false; };
   }, [dir, load, autoBreakdown]);
@@ -149,7 +149,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
     if (typeof f === "string") await call("import", () => api.make("import", dir, { shot, stage, file: f }));
   };
   const soundtrack = async () => {
-    const f = await open({ multiple: false, filters: [{ name: "Audio", extensions: ["wav", "mp3", "m4a", "flac", "aac", "ogg"] }] });
+    const f = await open({ multiple: false, filters: [{ name: tr("Audio"), extensions: ["wav", "mp3", "m4a", "flac", "aac", "ogg"] }] });
     if (typeof f === "string") await call("sound", () => api.make("soundtrack", dir, { file: f }));
   };
   const doExport = async () => {
@@ -308,7 +308,7 @@ function Card({ dir, rd, stage, s, busy, flag, onMake, onBring, onChoose, onLock
         <button key={t.job} className={t.approved ? "on" : ""} onClick={() => onChoose(t.job)} title={`${t.model}${t.approved ? " (approved)" : ""}`}>{tr("Take")}{" "}{i + 1}{t.approved ? " ✓" : ""}</button>))}</div>}
       {options.length > 0 && <div className="mk-opts">{options.map((o) => (
         <button key={o.job} className={s[stage as "storyboard" | "keyframe"].chosen === o.image ? "on" : ""} disabled={locked} onClick={() => onChoose(o.job)} title={o.model}>
-          <img src={url(o.image)} alt="option" /></button>))}</div>}
+          <img src={url(o.image)} alt={tr("option")} /></button>))}</div>}
       {s[stage === "video" ? "keyframe" : stage].options.some((o) => o.state === "failed") && <p className="error-text mk-fail">{tr("One failed:")}{" "}{s[stage === "video" ? "keyframe" : stage].options.find((o) => o.state === "failed")?.error ?? tr("try again")}</p>}
       {flag && stage === "keyframe" && flag.detail && <p className={`mk-flagtext ${flag.state}`}>{flag.detail} <span className="dim">{tr("Make more, or fix the hand in the Timeline view.")}</span></p>}
       {gate && <p className="dim mk-gate">{gate}</p>}

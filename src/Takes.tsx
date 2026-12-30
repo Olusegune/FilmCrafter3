@@ -46,7 +46,7 @@ export function Takes({ dir, shotId, takes, approved, onUse, onLipSync }: { dir:
         <div className="tk-strip" role="listbox" aria-label={tr("Takes")}>
           {ordered.map((j, i) => (
             <button key={j.id} role="option" aria-selected={j.id === shown.id} className={`tk-thumb ${j.id === shown.id ? "sel" : ""}`} onClick={() => setSel(j.id)}
-                    title={`${modelName(j)} · take ${ordered.length - i}${j.id === approved ? " (in the video)" : ""}`}>
+                    title={`${modelName(j)} · take ${ordered.length - i}${j.id === approved ? tr(" (in the video)") : ""}`}>
               {j.output && isVideo(j.output) ? <video src={`${src(j)}#t=0.3`} muted preload="metadata" playsInline /> : <img src={src(j)} alt="" />}
               <span className="tk-n">{ordered.length - i}</span>
               {j.id === approved && <i className="tk-dot" />}

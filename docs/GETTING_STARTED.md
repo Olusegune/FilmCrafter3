@@ -62,7 +62,7 @@ When you create the film, nothing in it changes yet. Your choices are remembered
 
 **Anywhere.** Ctrl+K (Cmd+K on a Mac) finds actions on Home and a film's screens.
 
-**Language.** Press the globe at the top of the start screen and choose **English**, **한국어** or **简体中文**. The same choice is in Settings (the gear) → **Language**, which shows the screens in English, Korean (한국어) or Simplified Chinese (简体中文). The screens are translated; preset and look names and descriptions, messages from the engine, the menu bar, some confirmation messages and this guide are still in English. What you write is never translated, and what is sent to the picture and video models stays as it was.
+**Language.** Press the globe at the top of the start screen and choose **English**, **한국어** or **简体中文**. The same choice is in Settings (the gear) → **Language**, which shows the screens in English, Korean (한국어) or Simplified Chinese (简体中文). The screens, preset and look names and this guide are translated; some messages from the engine and the menu bar are still in English. What you write is never translated, and what is sent to the picture and video models stays as it was. The pictures in the guide show the English screens.
 
 ## New film
 
@@ -226,7 +226,7 @@ An AI agent that speaks MCP can be connected to **one film**. It can read the st
 
 **Where you decide:** *Studio → Agent Studio → Agent proposals* (it appears once an agent has suggested something). Each shows what would change and why. **Approve** applies it through the same steps as doing it yourself (a B-roll or marker change can be undone in the Cut bar); **Reject** leaves everything as it was. If what a suggestion was made from has changed since, it is marked out of date and not applied.
 
-To connect one, from a source checkout (the installed app does not yet provide a command for this):
+**To connect one:** open the film, go to *Studio → Agent Studio*, and open **Connect an AI program**. It gives you the settings to paste into Claude Desktop, or one command for Claude Code; any other program that speaks MCP can use the same settings. The server runs on your computer only, is started by that program, and is fixed to that one film. The command it runs is:
 
 ```
 python -m filmcrafter_engine.agenttools serve "<film folder>" --actor agent:name

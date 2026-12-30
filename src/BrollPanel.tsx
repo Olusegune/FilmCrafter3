@@ -53,7 +53,7 @@ export function BrollPanel({ s, time, onClose }: { s: CutState; time: number; on
   const reason = !src ? "Add a picture or a video to the library first." : !tr ? "Add a B-roll track first." : tr.locked ? `Track ${tr.id} is locked: unlock it to place a cutaway there.` : s.busy ? "Working…" : "";
 
   const add = async () => {
-    const f = await open({ multiple: false, filters: [{ name: "Pictures and videos", extensions: ["png", "jpg", "jpeg", "webp", "mp4", "mov", "m4v", "webm"] }] });
+    const f = await open({ multiple: false, filters: [{ name: tx("Pictures and videos"), extensions: ["png", "jpg", "jpeg", "webp", "mp4", "mov", "m4v", "webm"] }] });
     if (typeof f === "string") await s.run("source_add", { path: f });
   };
   const place = () => {
