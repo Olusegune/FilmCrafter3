@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type CoverageProposal, type CoverageState } from "./api";
@@ -41,7 +41,7 @@ export function Coverage({ dir, onClose, onChanged }: { dir: string; onClose: ()
         const mine = st!.proposals.filter((p) => p.scene === sc.scene);
         return (
           <section key={sc.scene} className="cv-scene" aria-label={t("Scene {scene}", { scene: sc.scene })}>
-            <h3>{t("Scene")}{" "}{sc.scene} <span className="dim">{sc.shots}{" "}{t("shot")}{sc.shots === 1 ? "" : "s"} · {sc.seconds} s · {sc.framings.join(", ")}</span></h3>
+            <h3>{t("Scene")}{" "}{sc.scene} <span className="dim">{sc.shots}{" "}{t("shot")}{sc.shots === 1 ? "" : pluralS} · {sc.seconds} s · {sc.framings.join(", ")}</span></h3>
             {mine.length === 0 && <p className="dim">{t("Nothing to suggest.")}</p>}
             {mine.map((p) => (
               <article key={p.id} className="cv-prop">

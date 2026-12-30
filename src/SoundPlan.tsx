@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type SoundPlan as Plan } from "./api";
 import * as I from "./icons";
@@ -37,7 +37,7 @@ export function SoundPlan({ dir, onClose, onGo }: { dir: string; onClose: () => 
       {r && <>
         <p className="sp-lead">
           {r.model_known ? <>{t("The video model is")}{" "}<b>{r.model}</b>{t(", which")}{" "}{r.model_takes_recording ? t("can be given a recording to follow") : t("cannot be given a recording")}{r.model_makes_sound ? t(" and can make its own sound") : ""}.</> : <>{t("The video model is not chosen yet, so the plan assumes recordings are laid over the picture at export.")}</>}
-          {" "}{r.lines_to_speak ? <><b>{r.lines_to_speak}</b>{" "}{t("line")}{r.lines_to_speak === 1 ? "" : "s"}{" "}{t("still need a voice (speaking them with your voices would use")}{" "}{creditsWords(r.tts_credits, r.tts_unpriced)}).</> : t("Every line has its voice.")}
+          {" "}{r.lines_to_speak ? <><b>{r.lines_to_speak}</b>{" "}{t("line")}{r.lines_to_speak === 1 ? "" : pluralS}{" "}{t("still need a voice (speaking them with your voices would use")}{" "}{creditsWords(r.tts_credits, r.tts_unpriced)}).</> : t("Every line has its voice.")}
         </p>
         {videoCostWords(r.video_cost) && <p className="why sp-cost">{videoCostWords(r.video_cost)}</p>}
         <div className="sp-tier" role="group" aria-label={t("How many tries to allow for")}>
@@ -74,7 +74,7 @@ export function SoundPlan({ dir, onClose, onGo }: { dir: string; onClose: () => 
         <p className="why">{r.note}</p>
       </>}
       <div className="cv-actions">
-        {r && toApply > 0 && <button className="btn" disabled={busy} onClick={() => run("apply")} title={t("Marks the voice-over shots as nobody on screen speaks. Shots you set yourself are left alone.")}>{t("Mark")}{" "}{toApply}{" "}{t("voice-over shot")}{toApply === 1 ? "" : "s"}{" "}{t("as silent on screen")}</button>}
+        {r && toApply > 0 && <button className="btn" disabled={busy} onClick={() => run("apply")} title={t("Marks the voice-over shots as nobody on screen speaks. Shots you set yourself are left alone.")}>{t("Mark")}{" "}{toApply}{" "}{t("voice-over shot")}{toApply === 1 ? "" : pluralS}{" "}{t("as silent on screen")}</button>}
         <button className="btn ghost" onClick={onClose}>{t("Close")}</button>
       </div>
     </Sheet>

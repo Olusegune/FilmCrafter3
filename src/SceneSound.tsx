@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { ProAudio } from "./ProAudio";
 import { MixerAutomation } from "./MixerAutomation";
 import { MusicDirector } from "./MusicDirector";
@@ -61,12 +61,12 @@ export function SceneSound({ dir }: { dir: string }) {
   return (
     <div className="ss">
       <div className="ss-scenes" role="tablist" aria-label={tr("Scenes")}>{scenes.map((n) => <button key={n} role="tab" aria-selected={n === scene} className={n === scene ? "on" : ""} onClick={() => { setScene(n); setIdeas(null); }}>{tr("Scene {n}", { n: n })}</button>)}</div>
-      <p className="dim ss-lead">{info.shots.length}{" "}{tr("shot")}{info.shots.length === 1 ? "" : "s"}, {info.seconds.toFixed(1)} s. {dialogue.length ? tr("{n} spoken line{n2} already have a voice and stay as they are.", { n: dialogue.length, n2: dialogue.length === 1 ? "" : "s" }) : tr("No voice recorded in this scene yet.")}{" "}{tr("Plans only: nothing here makes sound or costs anything.")}</p>
+      <p className="dim ss-lead">{info.shots.length}{" "}{tr("shot")}{info.shots.length === 1 ? "" : pluralS}, {info.seconds.toFixed(1)} s. {dialogue.length ? tr("{n} spoken line{n2} already have a voice and stay as they are.", { n: dialogue.length, n2: dialogue.length === 1 ? "" : "s" }) : tr("No voice recorded in this scene yet.")}{" "}{tr("Plans only: nothing here makes sound or costs anything.")}</p>
 
       <OutdatedPanel dir={dir} />
       {rights && !rights.ok && <p className="ss-warn" role="status">{tr("Before you release the film:")}{" "}{rights.blocking.length === 1 ? tr("one sound in the plan has") : tr("{n} sounds in the plan have", { n: rights.blocking.length })}{" "}{tr("rights you have not confirmed (")}{rights.blocking.map((r) => r.name).slice(0, 3).join(", ")}{tr("). Open it in the library and set “commercial use”.")}</p>}
       <section>
-        <h3>{tr("The soundscape")}{" "}<span className="dim">{cues.length}{" "}{tr("cue")}{cues.length === 1 ? "" : "s"}{list.counts.needs_sound ? tr(" · {needs_sound} still need a sound", { needs_sound: list.counts.needs_sound }) : ""}</span></h3>
+        <h3>{tr("The soundscape")}{" "}<span className="dim">{cues.length}{" "}{tr("cue")}{cues.length === 1 ? "" : pluralS}{list.counts.needs_sound ? tr(" · {needs_sound} still need a sound", { needs_sound: list.counts.needs_sound }) : ""}</span></h3>
         {cues.length === 0 && <p className="dim">{tr("Nothing planned for this scene yet. Ask for ideas below, or add a sound you have.")}</p>}
         <ul className="ss-cues">{cues.map((c) => <CueRow key={c.id} dir={dir} c={c} assets={assets} onSave={(d) => act("save", () => api.filmCues("update", dir, { id: c.id, ...d }))}
                                                      onApprove={(s) => act("approve", () => api.filmCues("approve", dir, { id: c.id, state: s }))} onRemove={() => act("remove", () => api.filmCues("remove", dir, { id: c.id }))}
@@ -114,7 +114,7 @@ export function SceneSound({ dir }: { dir: string }) {
             <button key={label} className="btn sm ghost" disabled={!!busy} title={tr("Every scene's voices and approved sound, laid end to end, as the exported film will sound (without the picture and without the loudness target)")}
               onClick={() => void go("hear", async () => setHeard(await api.audioMix<MixPreview>("preview", dir, { scene: "all", solo: k })))}>{label}</button>)}</div>
         {heard && <div className="ss-heard"><audio controls autoPlay src={`${api.mediaUrl(`${dir}/${heard.file}`)}?v=${Date.now()}`} aria-label={heard.whole ? tr("The whole film's mix") : tr("The scene's mix")} />
-          <span className="dim">{heard.whole ? tr("Whole film · ") : ""}{heard.cues}{" "}{tr("cue")}{heard.cues === 1 ? "" : "s"} · {heard.seconds.toFixed(1)} s{heard.ducked ? tr(" · music dips under the voices") : ""}{heard.solo ? tr(" · {solo} only (a preview: the film is not changed)", { solo: heard.solo }) : ""}</span>
+          <span className="dim">{heard.whole ? tr("Whole film · ") : ""}{heard.cues}{" "}{tr("cue")}{heard.cues === 1 ? "" : pluralS} · {heard.seconds.toFixed(1)} s{heard.ducked ? tr(" · music dips under the voices") : ""}{heard.solo ? tr(" · {solo} only (a preview: the film is not changed)", { solo: heard.solo }) : ""}</span>
           {heard.skipped.map((s) => <span key={s.cue} className="ss-warn">{tr("One cue was left out: {why}", { why: s.why })}</span>)}</div>}
         <p className="dim sm-note">{tr("The finished film is mixed when you export it: approved cues only, the voices on top, a limiter so nothing clips. Muting here leaves a lane out of the film; the previews only help you listen.")}</p>
       </section>

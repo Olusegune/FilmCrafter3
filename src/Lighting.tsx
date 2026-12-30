@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, fmtTime, type LightShot, type LightingPlan } from "./api";
@@ -110,7 +110,7 @@ export function LightingSheet({ dir, onClose, onChanged, onSelect }: { dir: stri
           </div>
           <div className="lt-foot">
             <p className="lt-apply" role="status">{applySentence(pick, ticked.size, overwrite)}</p>
-            {plan.user_set > 0 && <label className="lt-over"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />{" "}{tr("Also replace the")}{" "}{plan.user_set}{" "}{tr("light")}{plan.user_set === 1 ? "" : "s"}{" "}{tr("I chose myself")}</label>}
+            {plan.user_set > 0 && <label className="lt-over"><input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />{" "}{tr("Also replace the")}{" "}{plan.user_set}{" "}{tr("light")}{plan.user_set === 1 ? "" : pluralS}{" "}{tr("I chose myself")}</label>}
             <div className="lt-buttons">
               {canUndo && <button className="btn ghost" disabled={busy} onClick={() => run("undo")}>{tr("Undo")}</button>}
               {ticked.size > 0 && <button className="btn ghost" onClick={() => setTicked(new Set())}>{tr("Clear selection")}</button>}

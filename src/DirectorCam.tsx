@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { ShotPackage } from "./ShotPackage";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useCallback, useEffect, useState } from "react";
@@ -94,7 +94,7 @@ export function DirectorCam({ dir, onClose, initialSet }: { dir: string; onClose
 
       {set && b && shots.length > 0 && <section aria-label={t("Shots")}>
         {plan?.set_changed && <p className="ss-warn" role="status">{t("The set has changed since this plan was made (version {set_version} then, {set_version_now} now). Check the previews again.", { set_version: plan.set_version, set_version_now: plan.set_version_now })}</p>}
-        {plan && <p className={plan.advice.counts.warning ? "ss-warn" : "dim"} aria-label={t("Advice summary")}>{plan.advice.counts.warning}{" "}{t("warning")}{plan.advice.counts.warning === 1 ? "" : "s"}, {plan.advice.counts.advice}{" "}{t("advice,")}{" "}{plan.advice.counts.note}{" "}{t("deliberate.")}</p>}
+        {plan && <p className={plan.advice.counts.warning ? "ss-warn" : "dim"} aria-label={t("Advice summary")}>{plan.advice.counts.warning}{" "}{t("warning")}{plan.advice.counts.warning === 1 ? "" : pluralS}, {plan.advice.counts.advice}{" "}{t("advice,")}{" "}{plan.advice.counts.note}{" "}{t("deliberate.")}</p>}
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Plan from above")} style={{ width: "100%", maxWidth: 520, background: "#12161c", borderRadius: 8 }}>
           <rect x="14" y="14" width={W - 28} height={H - 28} fill="none" stroke="#3a4350" strokeDasharray="4 4" />
           {set.assets.filter((a) => a.kind !== "prop" || a.x < 40).map((a) => { const [x1, y1] = planPoint(a.x - a.width / 2, a.z, b, W, H), [x2, y2] = planPoint(a.x + a.width / 2, a.z, b, W, H); return <line key={a.id} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#5d6b7a" strokeWidth={3} />; })}

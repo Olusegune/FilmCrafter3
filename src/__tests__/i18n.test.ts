@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LANGUAGES, language, t } from "../i18n";
-import { WORDS } from "../locales";
+import { TABLES } from "../locales";
 import { STORY_KINDS, STAGES } from "../storyView";
 import { TOOLS } from "../FilmRail";
 import { SETUP_LAYERS, TYPE_LABEL } from "../presetShelf";
@@ -16,15 +16,15 @@ afterEach(() => vi.unstubAllGlobals());
 const chosen = (v: string) => vi.stubGlobal("localStorage", { getItem: () => v, setItem: () => {} });
 
 describe("the screens in other languages", () => {
-  it("has Korean and Chinese for every piece of text the screens ask for", () => {
+  it("has every language for every piece of text the screens ask for", () => {
     expect(used.length).toBeGreaterThan(100);
-    expect([...used, ...listed].filter((s) => !WORDS[s])).toEqual([]);
+    for (const [lang, table] of Object.entries(TABLES)) expect([...new Set([...used, ...listed])].filter((s) => !(s in table)), lang).toEqual([]);
   });
   it("fills only places the English has, and leaves out only English plural endings", () => {
     // "scene{n}" takes an English "s", and "is" or "has" has no counterpart: a translation must not show them
     const endings = (en: string) => new Set([...en.matchAll(/(?<=[A-Za-z]{2})\{\w+\}/g)].map((m) => m[0]));
     const verbs = ["{n} shot{n2} no take yet", "of them still {n} issues", "still being checked.", "Add {kind}{n}"];
-    for (const [en, said] of Object.entries(WORDS)) for (const one of said) {
+    for (const table of Object.values(TABLES)) for (const [en, one] of Object.entries(table)) {
       const asked = places(en).split(",").filter(Boolean), used = places(one).split(",").filter(Boolean);
       expect(used.filter((p) => !asked.includes(p)), en).toEqual([]);
       if (verbs.some((v) => en.includes(v))) continue;
@@ -40,6 +40,7 @@ describe("the screens in other languages", () => {
     expect(t("Settings")).toBe("设置");
     chosen("xx");
     expect(language()).toBe("en");
-    expect(LANGUAGES.map((l) => l.id)).toEqual(["en", "ko", "zh-CN"]);
+    expect(LANGUAGES.map((l) => l.id)).toEqual(["en", "ko", "zh-CN", "es", "ja"]);
+    expect(Object.keys(TABLES).sort()).toEqual(LANGUAGES.map((l) => l.id).filter((i) => i !== "en").sort());
   });
 });

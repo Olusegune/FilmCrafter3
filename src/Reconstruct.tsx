@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { Sheet } from "./Sheet";
@@ -51,7 +51,7 @@ export function Reconstruct({ dir, place, name, onClose, onDone }: { dir: string
       <div className="sm-row">{st?.references.map((r) => <figure key={r.id} style={{ margin: 0 }}><img alt={r.name} src={api.mediaUrl(`${dir}/${r.file}`)} style={{ width: 120, borderRadius: 6 }} />
         <figcaption className="dim"><button className="link" disabled={!!busy || !!st.approved} onClick={() => void run("rm", () => api.reconstruct("remove_reference", dir, { place, id: r.id }))}>{t("remove")}</button></figcaption></figure>)}</div>
       <div className="sm-row"><button className="btn sm" disabled={!!busy || !!st?.approved} onClick={() => void add()}>{t("Add pictures…")}</button>
-        {!!st?.place_pictures && !st.references.length && <button className="btn sm" disabled={!!busy} onClick={() => void run("fromplace", () => api.reconstruct("add_reference", dir, { place, from_place: true }))}>{t("Use this place's")}{" "}{st.place_pictures}{" "}{t("picture")}{st.place_pictures === 1 ? "" : "s"}</button>}</div>
+        {!!st?.place_pictures && !st.references.length && <button className="btn sm" disabled={!!busy} onClick={() => void run("fromplace", () => api.reconstruct("add_reference", dir, { place, from_place: true }))}>{t("Use this place's")}{" "}{st.place_pictures}{" "}{t("picture")}{st.place_pictures === 1 ? "" : pluralS}</button>}</div>
       <p className="dim">{t("One to six pictures. More angles make a better draft; one picture can only show what faces its camera.")}</p>
 
       <h4>{t("2. Ask the AI what it sees")}</h4>
