@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, fmtTime, type BoardShot, type Estimate, type Job, type Section } from "./api";
@@ -232,7 +232,7 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
                 <section key={scene} className={`sr-scene ${closed ? "folded" : ""}`} aria-label={tr("Scene {scene}", { scene: scene })}>
                   <h3><button className="sr-fold" aria-expanded={!closed} aria-controls={`sr-scene-${scene}`} onClick={() => flip(scene)}>
                       <I.Chevron size={13} /><span>{tr("Scene {scene}", { scene: scene })}</span></button>{heading && <em>{heading}</em>}
-                    <span className="dim">{list.length}{" "}{tr("shot")}{list.length === 1 ? "" : "s"}{chosen > 0 && <> · <b className="sr-chosen">{tr("{chosen} selected", { chosen: chosen })}</b></>}</span>
+                    <span className="dim">{list.length}{" "}{tr("shot")}{list.length === 1 ? "" : pluralS}{chosen > 0 && <> · <b className="sr-chosen">{tr("{chosen} selected", { chosen: chosen })}</b></>}</span>
                     {free.length > 0 && <button className="link" onClick={() => setSel((cur) => { const n = new Set(cur); free.forEach((x) => (all ? n.delete(x.id) : n.add(x.id))); return n; })}>{all ? tr("Clear scene") : tr("Select scene")}</button>}</h3>
                   {!closed && <div className="sr2" id={`sr-scene-${scene}`}>
                     {list.map((x) => {
@@ -325,7 +325,7 @@ export function SelectReview({ dir, shots, sections, initial, aspect, onClose, o
         </>}
 
         {step === "video" && <>
-          <p className="sub">{tr("Video is made only for the")}{" "}{chosenN}{" "}{tr("shot")}{chosenN === 1 ? "" : "s"}{" "}{tr("with a chosen keyframe. Takes you already have are kept; compare them in each shot's viewer and choose the one that goes in the video.")}</p>
+          <p className="sub">{tr("Video is made only for the")}{" "}{chosenN}{" "}{tr("shot")}{chosenN === 1 ? "" : pluralS}{" "}{tr("with a chosen keyframe. Takes you already have are kept; compare them in each shot's viewer and choose the one that goes in the video.")}</p>
           <div className="sr-scroll" data-size={size} style={{ ["--ar" as string]: aspectCss(aspect) }}>
             <div className="sr2">
               {ids.filter((id) => opts[id]?.chosen).map((id) => (

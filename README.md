@@ -6,7 +6,7 @@ FilmCrafter is a sibling of PULSEFRAME (music-first AI directing). It started fr
 
 ## Language
 
-The screens are available in English, Korean (한국어) and Simplified Chinese (简体中文): press the globe at the top of the start screen, or use Settings → Language. The in-app guide is translated too. Messages from the engine and the window's menu bar are still in English, and the translations have not been reviewed by a native speaker.
+The screens are available in English, Korean (한국어), Simplified Chinese (简体中文), Spanish (Español) and Japanese (日本語): press the globe at the top of the start screen, or use Settings → Language. The in-app guide is translated too. Messages from the engine and the window's menu bar are still in English, and the translations have not been reviewed by a native speaker.
 
 ## What it does
 

@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, errorText, type Cue, type CueList, type MixSettings } from "./api";
 
@@ -67,7 +67,7 @@ export function CueLanes({ dir, list, mix, shots, pps, top, view, onChanged }: {
 
   return (
     <div className="cl" style={{ top }} aria-label={t("Planned sound on the timeline")}>
-      <div className="vl-head" style={{ left: pin }}><b>{t("Sound")}</b><span className="dim">{count}{" "}{t("cue")}{count === 1 ? "" : "s"}{" "}{t("in the film")}{flagged ? t(" · {flagged} may need another look", { flagged: flagged }) : ""}</span>
+      <div className="vl-head" style={{ left: pin }}><b>{t("Sound")}</b><span className="dim">{count}{" "}{t("cue")}{count === 1 ? "" : pluralS}{" "}{t("in the film")}{flagged ? t(" · {flagged} may need another look", { flagged: flagged }) : ""}</span>
         {err && <span className="error-text" role="alert">{err}</span>}</div>
       {kinds.map((kind) => {
         const lane = LANES.find((l) => l.kind === kind)!;

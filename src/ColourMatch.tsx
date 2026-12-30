@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type ColourMatchState } from "./api";
@@ -29,7 +29,7 @@ export function ColourMatchSheet({ dir, onClose }: { dir: string; onClose: () =>
         <p className="sub">{t("Shots can differ in brightness and colour from one to the next. This looks at the take each shot uses and, when you turn it on, nudges the shots that stand out towards the typical shot when the film is put together. Your takes are never changed. Free: nothing is sent anywhere.")}</p>
         <div className="if-row">
           <button className="btn primary" disabled={!!busy} onClick={() => run("look", "analyze", { strength })}>{busy === "look" ? t("Looking…") : looked ? t("Look again") : t("Look at the shots")}</button>
-          {looked && <label className="ly-check"><input type="checkbox" checked={st!.enabled} disabled={!!busy} onChange={(e) => run("on", "set", { enabled: e.target.checked })} />{" "}{t("Use it when exporting (")}{st!.adjusted}{" "}{t("shot")}{st!.adjusted === 1 ? "" : "s"}{" "}{t("nudged)")}</label>}
+          {looked && <label className="ly-check"><input type="checkbox" checked={st!.enabled} disabled={!!busy} onChange={(e) => run("on", "set", { enabled: e.target.checked })} />{" "}{t("Use it when exporting (")}{st!.adjusted}{" "}{t("shot")}{st!.adjusted === 1 ? "" : pluralS}{" "}{t("nudged)")}</label>}
           {looked && <button className="btn ghost small" disabled={!!busy} onClick={() => run("clear", "clear")}>{t("Clear")}</button>}</div>
         {looked && <div className="if-row">
           <label className="field cm-strength"><span>{t("How much to nudge ({n}%)", { n: Math.round(strength * 100) })}</span>

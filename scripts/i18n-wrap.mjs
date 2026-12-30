@@ -114,7 +114,7 @@ for (const f of files("src")) {
   }
   writeFileSync(f, out);
 }
-const known = readFileSync("src/locales.ts", "utf8");
-const todo = [...found].filter((s) => !known.includes(`  ${JSON.stringify(s)}: [`));
+const known = readFileSync("src/locales/ko.ts", "utf8");
+const todo = [...found].filter((s) => !known.includes(`  ${JSON.stringify(s)}: `));
 writeFileSync(process.env.TEMP + "/i18n-todo.json", JSON.stringify(todo));
 console.log(`${changed} files, ${found.size} pieces of text, ${todo.length} without a translation, ${todo.join("").length} characters`);

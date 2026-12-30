@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText, type PerformPlan, type PerformPlanView, type PlanArc, type PlanEvent, type PlanPause } from "./api";
 
@@ -54,7 +54,7 @@ export function PerformancePlanner({ dir, shotId, who, onChanged }: { dir: strin
     <section className="ls-sec pp" aria-label={tr("Direct the performance")}>
       <h3>{tr("Direct the performance")}</h3>
       {v.stale && <p className="error-text" role="alert">{tr("The words of this line changed after this plan was made. Its positions may no longer fall where you meant. Check them, then save again.")}</p>}
-      {c.stripped_tags > 0 && <p className="dim">{tr("The line has")}{" "}{c.stripped_tags}{" "}{tr("[tag]")}{c.stripped_tags === 1 ? "" : "s"}{" "}{tr("typed into it. The plan works from the plain words and writes its own.")}</p>}
+      {c.stripped_tags > 0 && <p className="dim">{tr("The line has")}{" "}{c.stripped_tags}{" "}{tr("[tag]")}{c.stripped_tags === 1 ? "" : pluralS}{" "}{tr("typed into it. The plan works from the plain words and writes its own.")}</p>}
 
       <div className="pp-words" aria-label={tr("The words. Press a word to stress it.")}>{v.words.map((w, i) =>
         <button key={`${i}-${w}`} className={`ls-chip ${p.emphasis.includes(i) ? "on" : ""}`} aria-pressed={p.emphasis.includes(i)} onClick={() => toggleEmphasis(i)} title={tr("Stress this word")}>{w}</button>)}</div>

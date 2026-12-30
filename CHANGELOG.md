@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.71.0: Spanish and Japanese
+
+- **Spanish (Español) and Japanese (日本語)** for the screens and the in-app guide: press the globe on the start screen. The guide's pictures still show the English screens.
+- Still in English: messages from the engine, the window's menu bar and example prompts. The translations have not been reviewed by a native speaker.
+- A few sentences that were built from pieces are now whole, so they read correctly in every language.
+
 ## 0.70.0: the guide, and much more of the app, in Korean and Chinese
 
 - **Connect Claude** (or any program that speaks MCP) from *Studio → Agent Studio → Connect an AI program*. It can look and suggest; it cannot change the film or spend money.

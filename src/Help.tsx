@@ -5,6 +5,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import english from "../docs/GETTING_STARTED.md?raw";
 import korean from "../docs/GETTING_STARTED.ko.md?raw";
 import chinese from "../docs/GETTING_STARTED.zh-CN.md?raw";
+import spanish from "../docs/GETTING_STARTED.es.md?raw";
+import japanese from "../docs/GETTING_STARTED.ja.md?raw";
 import * as I from "./icons";
 
 // Screenshots live in docs/img and are written in the guide as ![what it shows](img/name.png), which GitHub shows too. The app bundles them (so they work offline).
@@ -19,7 +21,7 @@ function inline(text: string): ReactNode[] {
         : t.startsWith("*") && t.length > 2 ? <em key={i}>{t.slice(1, -1)}</em> : <Fragment key={i}>{t}</Fragment>);
 }
 
-const GUIDES = { en: ["GETTING_STARTED.md", english], ko: ["GETTING_STARTED.ko.md", korean], "zh-CN": ["GETTING_STARTED.zh-CN.md", chinese] } as const;
+const GUIDES = { en: ["GETTING_STARTED.md", english], ko: ["GETTING_STARTED.ko.md", korean], "zh-CN": ["GETTING_STARTED.zh-CN.md", chinese], es: ["GETTING_STARTED.es.md", spanish], ja: ["GETTING_STARTED.ja.md", japanese] } as const;
 
 /** Small renderer for the guide's markdown (headings, paragraphs, lists, tables, rules). */
 export function renderGuide(md: string): ReactNode[] {

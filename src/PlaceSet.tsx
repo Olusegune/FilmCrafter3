@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type PlaceSetStatus } from "./api";
@@ -51,7 +51,7 @@ export function PlaceSet({ dir, place, name, pictures, onOpenSet, onPlan, onChec
             <span className="dim">{blender ? t("Blender {version} found on this computer.", { version: st.blender.version }) : t("Blender is optional and was not found. Models and pictures work without it.")}</span>
           </div>
         </div></> : <>
-        <p><b>{MODE_LABEL[s.mode]}</b> <span className="dim">· {s.mode === "pictures" || s.mode === "reconstructed" && s.models === 0 ? t("{pictures} picture{n}", { pictures: s.pictures, n: s.pictures === 1 ? "" : "s" }) : t("{models} model{n}", { models: s.models, n: s.models === 1 ? "" : "s" })} · {s.cameras}{" "}{t("camera")}{s.cameras === 1 ? "" : "s"}{s.locked ? t(" · locked") : ""}</span></p>
+        <p><b>{MODE_LABEL[s.mode]}</b> <span className="dim">· {s.mode === "pictures" || s.mode === "reconstructed" && s.models === 0 ? t("{pictures} picture{n}", { pictures: s.pictures, n: s.pictures === 1 ? "" : "s" }) : t("{models} model{n}", { models: s.models, n: s.models === 1 ? "" : "s" })} · {s.cameras}{" "}{t("camera")}{s.cameras === 1 ? "" : pluralS}{s.locked ? t(" · locked") : ""}</span></p>
         <p className="dim" role="status">{st.next}</p>
         <div className="sm-row">
           <button className="btn sm" disabled={!!busy} onClick={() => void run("look", async () => { setLook(await api.placeSet<{ file: string; uncovered: number; warnings: string[] }>("preview", dir, { place })); return null; })}>{busy === "look" ? t("Drawing…") : t("Look from the camera")}</button>

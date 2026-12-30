@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type ScCompare, type ScFinding, type ScReport } from "./api";
@@ -31,7 +31,7 @@ export function SetContinuity({ dir, set }: { dir: string; set: string }) {
     <section aria-label={tr("Continuity")}>
       <p className="dim">{tr("Checks what is where in every shot and what a viewer might see go wrong from one shot to the next. It is worked out from this set's own positions, events and cameras, so it says the same thing every time; it reads no pictures. Mark a finding deliberate if you meant it (that works on a locked set too: it changes nothing in the set).")}</p>
       <div className="sm-row"><button className="btn sm" disabled={!!busy} onClick={() => void inspect()}>{busy === "inspect" ? tr("Inspecting…") : tr("Inspect again")}</button>
-        {r && <span role="status" aria-label={tr("Continuity summary")}>{r.counts.warning}{" "}{tr("likely problem")}{r.counts.warning === 1 ? "" : "s"} · {r.counts.advice}{" "}{tr("worth a look ·")}{" "}{r.counts.note}{" "}{tr("for information")}{r.counts.deliberate ? tr(" · {deliberate} marked deliberate", { deliberate: r.counts.deliberate }) : ""}</span>}</div>
+        {r && <span role="status" aria-label={tr("Continuity summary")}>{r.counts.warning}{" "}{tr("likely problem")}{r.counts.warning === 1 ? "" : pluralS} · {r.counts.advice}{" "}{tr("worth a look ·")}{" "}{r.counts.note}{" "}{tr("for information")}{r.counts.deliberate ? tr(" · {deliberate} marked deliberate", { deliberate: r.counts.deliberate }) : ""}</span>}</div>
       {err && <p className="ss-warn" role="alert">{err}</p>}
       {r && r.shots_without_camera.length > 0 && <p className="dim">{tr("{n} of {n2} shots have no camera chosen in this set, so what they show cannot be checked. Choose them in the Over the shots tab.", { n: r.shots_without_camera.length, n2: r.timeline.length })}</p>}
       {r && live.length === 0 && <p className="dim" role="status">{tr("Nothing to flag")}{r.shots_without_camera.length ? tr(" among the shots that have a camera") : ""}.</p>}

@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useState } from "react";
 import { api, errorText, type Forecast } from "./api";
 
@@ -19,7 +19,7 @@ export function CostForecast({ dir }: { dir: string }) {
       </div>
       {err && <p className="error-text" role="alert">{err}</p>}
       {f && <div role="status">
-        <p className="dim">{f.need_keyframes}{" "}{tr("keyframe")}{f.need_keyframes === 1 ? "" : "s"}{" "}{tr("and")}{" "}{f.need_video}{" "}{tr("take")}{f.need_video === 1 ? "" : "s"}{" "}{tr("still to make, of")}{" "}{f.shots}{" "}{tr("shots.")}{f.seconds_per_video ? tr(" Your finished videos have usually taken {n} each.", { n: wait(f.seconds_per_video) }) : ""}</p>
+        <p className="dim">{f.need_keyframes}{" "}{tr("keyframe")}{f.need_keyframes === 1 ? "" : pluralS}{" "}{tr("and")}{" "}{f.need_video}{" "}{tr("take")}{f.need_video === 1 ? "" : pluralS}{" "}{tr("still to make, of")}{" "}{f.shots}{" "}{tr("shots.")}{f.seconds_per_video ? tr(" Your finished videos have usually taken {n} each.", { n: wait(f.seconds_per_video) }) : ""}</p>
         <ul className="fc-tiers">{f.tiers.map((t) => <li key={t.id}>
           <b>{t.name}</b><span className="fc-sum num">{money(t.usd, t.unknown)}</span>
           <span className="dim">{tr("{label} for video, {label2} for pictures", { label: t.video.label, label2: t.pictures.label })}</span>

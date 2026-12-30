@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { EmptyArt } from "./WorkspaceArtwork";
 import { useEffect, useMemo, useState } from "react";
 import { Sheet } from "./Sheet";
@@ -252,7 +252,7 @@ function Issues({ issues }: { issues?: { kind: string; severity: string; detail:
   return (
     <div className="rv-issues-wrap">
       <ul className="rv-issues">{row(first, 0)}</ul>
-      {rest.length > 0 && <details className="rv-more"><summary>{rest.length}{" "}{tr("more detail")}{rest.length === 1 ? "" : "s"}</summary><ul className="rv-issues">{rest.map((i, k) => row(i, k + 1))}</ul></details>}
+      {rest.length > 0 && <details className="rv-more"><summary>{rest.length}{" "}{tr("more detail")}{rest.length === 1 ? "" : pluralS}</summary><ul className="rv-issues">{rest.map((i, k) => row(i, k + 1))}</ul></details>}
     </div>
   );
 }

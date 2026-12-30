@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type SceneResult, type ScenePlan, type TableRead } from "./api";
@@ -74,7 +74,7 @@ function Voicing({ dir, scene, onRead }: { dir: string; scene: number; onRead: (
     <div className="vsc-body">
       <section>
         <h3>{tr("Who speaks")}</h3>
-        <ul className="vsc-people">{plan.speakers.map((s) => <li key={s.key}><b>{s.name}</b> <span className="dim">{s.lines}{" "}{tr("line")}{s.lines === 1 ? "" : "s"} · {s.has_voice ? `voice: ${s.voice || "chosen"}${s.approved ? " (approved)" : ""}` : tr("no voice yet: choose one on the Voiceover screen or in Sound & Music")}</span></li>)}</ul>
+        <ul className="vsc-people">{plan.speakers.map((s) => <li key={s.key}><b>{s.name}</b> <span className="dim">{s.lines}{" "}{tr("line")}{s.lines === 1 ? "" : pluralS} · {s.has_voice ? `voice: ${s.voice || "chosen"}${s.approved ? " (approved)" : ""}` : tr("no voice yet: choose one on the Voiceover screen or in Sound & Music")}</span></li>)}</ul>
       </section>
       <section>
         <h3>{tr("The lines")}</h3>
@@ -83,7 +83,7 @@ function Voicing({ dir, scene, onRead }: { dir: string; scene: number; onRead: (
           <span className="dim">{STATE_WORDS[l.state]}{l.state === "missing" && l.credits !== undefined ? ` · ${l.cached ? tr("already spoken, free") : credits(l.credits)}` : ""}{l.spoken_version ? tr(" · your spoken version") : ""}</span></li>)}</ul>
       </section>
       {plan.missing > 0 ? <section className="vsc-go">
-        <p>{plan.missing}{" "}{tr("line")}{plan.missing === 1 ? "" : "s"}{" "}{tr("to voice:")}{" "}<b>{tr("about")}{" "}{credits(plan.estimate.credits)}</b>{" "}{tr("of your ElevenLabs plan")}{" "}<span className="dim">{tr("({n} characters; billed to your plan, not in dollars here)", { n: plan.estimate.characters.toLocaleString() })}</span>.</p>
+        <p>{plan.missing}{" "}{tr("line")}{plan.missing === 1 ? "" : pluralS}{" "}{tr("to voice:")}{" "}<b>{tr("about")}{" "}{credits(plan.estimate.credits)}</b>{" "}{tr("of your ElevenLabs plan")}{" "}<span className="dim">{tr("({n} characters; billed to your plan, not in dollars here)", { n: plan.estimate.characters.toLocaleString() })}</span>.</p>
         <label className="field vsc-cap"><span>{tr("Spending cap for this scene (credits)")}</span>
           <input type="number" min={1} value={cap} onChange={(e) => setCap(e.target.value)} aria-label={tr("Spending cap in credits")} /></label>
         {tooLow && cap !== "" && <p className="error-text">{tr("The cap is below the price. Nothing is sent unless the cap covers it.")}</p>}

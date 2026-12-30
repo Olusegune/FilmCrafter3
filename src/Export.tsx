@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, pluralS } from "./i18n";
 import { useEffect, useState } from "react";
 import { tellWhenAway } from "./attention";
 import { Sheet } from "./Sheet";
@@ -112,7 +112,7 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
         {sum && !result && <div className={`exp-sum ${sum.major || sum.none || sum.stale ? "warn" : "ok"}`}>
           <div className="exp-counts"><span><b>{sum.video}</b>{" "}{t("video")}</span><span><b>{sum.still}</b>{" "}{t("moving stills")}</span>
             <span><b>{sum.none}</b>{" "}{t("storyboard cards")}</span></div>
-          {(sum.major > 0 || sum.stale > 0) ? <div>{sum.major > 0 && <>{sum.major}{" "}{t("serious finding")}{sum.major === 1 ? "" : "s"}{" "}{t("still open.")}{" "}</>}
+          {(sum.major > 0 || sum.stale > 0) ? <div>{sum.major > 0 && <>{sum.major}{" "}{t("serious finding")}{sum.major === 1 ? "" : pluralS}{" "}{t("still open.")}{" "}</>}
             {sum.stale > 0 && <>{sum.stale}{" "}{t("video")}{sum.stale === 1 ? t(" was") : t("s were")}{" "}{t("made from an older keyframe.")}{" "}</>}
             <button className="link" onClick={() => { onClose(); window.dispatchEvent(new Event("pf-open-supervisor")); }}>{t("Review in the Supervisor")}</button>{" "}{t("or export as it is.")}</div>
             : <div>{t("Nothing serious is open")}{sum.minor ? t(" ({minor} minor notes)", { minor: sum.minor }) : ""}.</div>}
@@ -212,7 +212,7 @@ export function ExportSheet({ dir, projectAspect, shots, rendered, seconds, onCl
               {result.loudness.lufs > -11 ? t(" Louder than most streaming sites play (about -14 LUFS), so they will turn it down.") : result.loudness.lufs < -20 ? t(" Quiet next to most films (streaming sites play at about -14 LUFS).") : t(" Close to what streaming sites play (about -14 LUFS).")}</div>}
             {result.check && <ExportChecked check={result.check} />}
             {!!result.captions && <div className="dim">{t("Captions drawn")}{result.subtitles ? <>{t("; subtitles file written:")}{" "}<span style={{ wordBreak: "break-all" }}>{result.subtitles}</span></> : "."}</div>}
-            {!!result.overlays && <div className="dim">{result.overlays}{" "}{t("on-screen text")}{result.overlays === 1 ? "" : "s"}{" "}{t("drawn.")}</div>}
+            {!!result.overlays && <div className="dim">{result.overlays}{" "}{t("on-screen text")}{result.overlays === 1 ? "" : pluralS}{" "}{t("drawn.")}</div>}
             {result.overlay_error && <div className="error-text">{t("On-screen text wasn't added: {overlay_error} The film itself is fine.", { overlay_error: result.overlay_error })}</div>}
             <div className="editor-send">
               <span className="dim">{t("Edit it further:")}</span>
@@ -259,7 +259,7 @@ function ExportChecked({ check }: { check: NonNullable<ExportResult["check"]> })
   if (check.ok === null) return <div className="dim">{note[0]?.what ?? t("The finished film could not be checked.")}</div>;
   return (
     <div className="export-check" role={fix.length ? "alert" : "status"}>
-      {!fix.length && !look.length ? <div className="status-ok"><I.Check size={14} />{" "}{t("Checked the finished film: the picture")}{check.has_sound ? t(" and sound are") : t(" is")}{" "}{t("the length they should be")}{check.frames ? t(" ({frames} frames)", { frames: check.frames }) : ""}{t(", with nothing black or frozen.")}</div>
+      {!fix.length && !look.length ? <div className="status-ok"><I.Check size={14} />{" "}{check.has_sound ? t("Checked the finished film: the picture and sound are the length they should be") : t("Checked the finished film: the picture is the length it should be")}{check.frames ? t(" ({frames} frames)", { frames: check.frames }) : ""}{t(", with nothing black or frozen.")}</div>
         : <div className={fix.length ? "error-text" : "dim"}><b>{fix.length ? t("The finished film has a fault:") : t("Worth a look in the finished film:")}</b></div>}
       {[...fix, ...look].map((f, i) => <div key={i} className={f.level === "fix" ? "error-text" : "dim"}>{f.what}</div>)}
       {note.map((f, i) => <div key={`n${i}`} className="dim">{f.what}</div>)}

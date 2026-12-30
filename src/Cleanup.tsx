@@ -1,4 +1,4 @@
-import { t as tr } from "./i18n";
+import { t as tr, pluralS } from "./i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Sheet } from "./Sheet";
 import { api, errorText, type CleanupItem, type CleanupScan } from "./api";
@@ -71,7 +71,7 @@ export function CleanupSheet({ dir, onClose, onChanged }: { dir: string; onClose
         <p className="sub">{tr("Videos and pictures that nothing uses any more: older takes and keyframe versions you did not pick. Anything in the film, an approved keyframe, a reference or something made in the last ten minutes is never listed. Removing moves files to a trash folder in this project, so you can restore them.")}</p>
         {!scan && !err && <p className="dim">{tr("Looking…")}</p>}
         {scan?.rendering ? <p className="si-problems">{tr("A render is running. Wait for it to finish before removing anything.")}</p> : null}
-        {scan && !items.length && <p className="dim">{tr("Nothing to clean up.")}{" "}{scan.kept}{" "}{tr("file")}{scan.kept === 1 ? tr(" is") : tr("s are")}{" "}{tr("in use.")}</p>}
+        {scan && !items.length && <p className="dim">{tr(scan.kept === 1 ? "Nothing to clean up. {n} file is in use." : "Nothing to clean up. {n} files are in use.", { n: scan.kept })}</p>}
         {groups.filter(([, , g]) => g.length).map(([k, label, g]) => (
           <section key={k} className="cl-group">
             <div className="cl-head"><b>{label}</b> <span className="dim">{g.length} · {size(g.reduce((n, i) => n + i.size, 0))}</span><div style={{ flex: 1 }} />
@@ -100,7 +100,7 @@ export function CleanupSheet({ dir, onClose, onChanged }: { dir: string; onClose
           <span>{chosen.length}{" "}{tr("chosen ·")}{" "}{size(chosenBytes)}</span><div style={{ flex: 1 }} />
           <button className="btn primary" disabled={!chosen.length || !!busy || !!scan.rendering} onClick={remove}><I.Trash size={14} /> {busy === "remove" ? tr("Moving…") : tr("Move to trash")}</button></div>}
         {scan && scan.trash.files > 0 && <div className="cl-trash">
-          <I.Trash size={15} /> <span><b>{tr("Trash")}</b> {scan.trash.files}{" "}{tr("file")}{scan.trash.files === 1 ? "" : "s"} · {size(scan.trash.bytes)}</span><div style={{ flex: 1 }} />
+          <I.Trash size={15} /> <span><b>{tr("Trash")}</b> {scan.trash.files}{" "}{tr("file")}{scan.trash.files === 1 ? "" : pluralS} · {size(scan.trash.bytes)}</span><div style={{ flex: 1 }} />
           <button className="btn small" disabled={!!busy} onClick={restore}>{tr("Restore all")}</button>
           <button className="btn small ghost danger" disabled={!!busy} onClick={empty}>{tr("Empty trash…")}</button></div>}
     </Sheet>
