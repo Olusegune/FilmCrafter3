@@ -6157,4 +6157,13 @@ export const WORDS: Record<string, [string, string]> = {
   "Standard · 720p": ["표준 · 720p", "标准 · 720p"],
   "High · 1080p": ["고화질 · 1080p", "高 · 1080p"],
   "Max · best the model offers": ["최대 · 모델 최고", "最高 · 模型最佳"],
+  "Copied.": ["복사했습니다.", "已复制。"],
+  "Copy failed; select the text and copy it.": ["복사하지 못했습니다. 글을 선택해 복사하세요.", "复制失败；请选中文字后复制。"],
+  "Connect an AI program (Claude and others)": ["AI 프로그램 연결 (Claude 등)", "连接 AI 程序（Claude 等）"],
+  "A program connected here can read this film's story, shots, cut and spending limits, and suggest changes. It cannot change the film, render or spend money: every suggestion waits here for your Approve.": ["여기에 연결한 프로그램은 이 영화의 스토리, 샷, 컷, 지출 한도를 읽고 변경을 제안할 수 있습니다. 영화를 바꾸거나 렌더링하거나 돈을 쓸 수는 없으며, 모든 제안은 승인을 기다립니다.", "在此连接的程序可读取本片的故事、镜头、剪辑和花费上限，并提出修改建议。它不能更改影片、渲染或花钱：每条建议都在此等待您批准。"],
+  "The engine was not found on this computer, so nothing can be connected yet.": ["이 컴퓨터에서 엔진을 찾지 못해 아직 연결할 수 없습니다.", "在本机未找到引擎，暂时无法连接。"],
+  "Settings → Developer → Edit Config. Add this inside mcpServers (or use the whole block if there is none), save, and restart Claude.": ["Settings → Developer → Edit Config. mcpServers 안에 이것을 추가하고(없으면 전체 블록을 사용), 저장한 뒤 Claude를 다시 시작하세요.", "Settings → Developer → Edit Config。把它加到 mcpServers 内（没有则使用整个区块），保存并重启 Claude。"],
+  "Copy the settings": ["설정 복사", "复制设置"],
+  "Copy the command": ["명령 복사", "复制命令"],
+  "Connect only a program you trust with your script: whatever it reads goes to that program's AI model.": ["대본을 맡길 수 있는 프로그램만 연결하세요. 읽은 내용은 그 프로그램의 AI 모델로 전달됩니다.", "只连接您信任其读取剧本的程序：它读到的内容会发送给该程序的 AI 模型。"],
 };

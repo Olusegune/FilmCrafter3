@@ -2582,6 +2582,19 @@ async fn agent_proposals(app: AppHandle, action: String, target: String, data: V
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "agenttools", &args, &[])).await.map_err(err)?
 }
 
+/// What a person needs to connect an AI program to this film: the engine's Python, the film's folder and ready-made settings. Nothing is changed.
+#[tauri::command]
+fn agent_connect(target: String) -> Result<Value, String> {
+    let film = film_dir(&target)?.to_string_lossy().to_string();
+    let py = engine_python().to_string_lossy().to_string();
+    let code = engine_dir().to_string_lossy().to_string();
+    let server = json!({ "command": py, "args": ["-m", "filmcrafter_engine.agenttools", "serve", film, "--actor", "agent:claude"], "env": { "PYTHONPATH": code } });
+    Ok(json!({
+        "python": py, "engine": code, "film": film, "ready": !py.is_empty() && Path::new(&py).exists(),
+        "desktop_config": serde_json::to_string_pretty(&json!({ "mcpServers": { "filmcrafter": server } })).map_err(err)?,
+    }))
+}
+
 /// Coverage proposals (filmcrafter_engine.coverage): state | accept | dismiss | restore. Free and local: accepting adds one planned shot; nothing is generated, queued or paid for.
 #[tauri::command]
 async fn shot_coverage(app: AppHandle, action: String, target: String, data: Value) -> Result<Value, String> {
@@ -3329,7 +3342,7 @@ pub fn run() {
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
-            save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_pose_ref, film_walk_cycles, film_visual_dna, film_video_director, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
+            save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_pose_ref, film_walk_cycles, film_visual_dna, film_video_director, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, agent_connect, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
             set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())

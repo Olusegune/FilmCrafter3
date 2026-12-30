@@ -5,6 +5,7 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { api, errorText, type AgentImpact, type AgentStudioState, type DirectorStyle, type LoadedProject } from "./api";
 import { DirectorChat } from "./DirectorChat";
 import { AgentProposals } from "./AgentProposals";
+import { AgentConnect } from "./AgentConnect";
 import "./agent-studio.css";
 
 const STATUS: Record<string, string> = { not_started: tr("Not started"), ready: tr("Ready"), working: tr("Working"), needs_approval: tr("Needs approval"), complete: tr("Complete"), failed: tr("Failed"), paused: tr("Paused") };
@@ -83,6 +84,7 @@ export function AgentStudio({ project, onManual, onHome, rail }: { project: Load
       <span className="agent-saved">{tr("● Saved")}</span>
     </header>
     <AgentProposals dir={project.dir} onChanged={load} />
+    <AgentConnect dir={project.dir} />
     {!hasPlan && state.analysis?.status !== "proposed" ? <main className="agent-intake">
       <section>
         <WorkspaceArtwork id="fc-agent" size={104} />

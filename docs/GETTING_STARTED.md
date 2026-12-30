@@ -226,7 +226,7 @@ An AI agent that speaks MCP can be connected to **one film**. It can read the st
 
 **Where you decide:** *Studio → Agent Studio → Agent proposals* (it appears once an agent has suggested something). Each shows what would change and why. **Approve** applies it through the same steps as doing it yourself (a B-roll or marker change can be undone in the Cut bar); **Reject** leaves everything as it was. If what a suggestion was made from has changed since, it is marked out of date and not applied.
 
-To connect one, from a source checkout (the installed app does not yet provide a command for this):
+**To connect one:** open the film, go to *Studio → Agent Studio*, and open **Connect an AI program**. It gives you the settings to paste into Claude Desktop, or one command for Claude Code; any other program that speaks MCP can use the same settings. The server runs on your computer only, is started by that program, and is fixed to that one film. The command it runs is:
 
 ```
 python -m filmcrafter_engine.agenttools serve "<film folder>" --actor agent:name

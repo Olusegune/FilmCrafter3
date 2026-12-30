@@ -2,6 +2,7 @@
 
 ## 0.70.0: the guide, and much more of the app, in Korean and Chinese
 
+- **Connect Claude** (or any program that speaks MCP) from *Studio → Agent Studio → Connect an AI program*. It can look and suggest; it cannot change the film or spend money.
 - **The in-app guide** follows the chosen language: Korean and Simplified Chinese as well as English. Its pictures still show the English screens.
 - **Now translated:** look and preset names and descriptions, confirmation messages, lists and menus (shortcuts, command palette, transitions, camera, colour, sound and status words) and many status messages.
 - Fixed: in Korean or Chinese, "Remove…?" and similar questions showed a plain Continue button instead of a red Remove.

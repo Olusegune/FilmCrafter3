@@ -273,6 +273,8 @@ function noteChange<T>(command: string, action: string, p: Promise<T>): Promise<
   return p;
 }
 
+export type AgentConnect = { python: string; engine: string; film: string; ready: boolean; desktop_config: string };
+
 export const api = {
   directorStyle: <T = { styles: DirectorStyle[]; current: string | null }>(dir: string, action: "list" | "set" | "clear", data: Record<string, unknown> = {}) => invoke<T>("director_style", { dir, action, data }),
   agentStudio: <T = AgentStudioState>(dir: string, action: "state" | "update_brief" | "analyze" | "accept_analysis" | "create_plan" | "approve" | "request_changes" | "impact" | "inbox" | "orchestrate" | "plan_first_scene" | "start_first_scene" | "prepare_first_scene_departments" | "build_first_scene_preview" | "pause" | "resume", data: Record<string, unknown> = {}) =>
@@ -316,6 +318,8 @@ export const api = {
   agreements: <T = unknown>(dir: string, action: "status" | "propose" | "sign" | "resolve", data: Record<string, unknown> = {}) => paidInvoke<T>("agreements", dir, action, data, "target"),
   /** What an agent has proposed (agenttools.py). The agent cannot apply; only this call, from the person's click, does. */
   agentProposals: <T = AgentProposalList>(dir: string, action: "list" | "apply" | "reject", data: Record<string, unknown> = {}) => invoke<T>("agent_proposals", { action, target: dir, data }),
+  /** The settings that connect an AI program (MCP) to this film. Reads only. */
+  agentConnect: (dir: string) => invoke<AgentConnect>("agent_connect", { target: dir }),
   /** Coverage proposals (coverage.py). Free and local; accepting adds one planned shot and makes nothing. */
   coverage: <T = CoverageState>(dir: string, action: "state" | "accept" | "dismiss" | "restore", data: Record<string, unknown> = {}) => invoke<T>("shot_coverage", { action, target: dir, data }),
   /** Incoming Blender shot packages (shotpackage.py). Free and local; nothing here queues a render or changes a take. */
