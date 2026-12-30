@@ -2663,7 +2663,34 @@ async fn agent_studio(app: AppHandle, dir: String, action: String, data: Value) 
 #[tauri::command]
 async fn check_update(app: AppHandle) -> Result<Value, String> {
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.updates".into(), "check".into(), "--current".into(), env!("CARGO_PKG_VERSION").into()];
-    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "updates", &args, &[])).await.map_err(err)?
+    let own = can_self_update(app.config().plugins.0.get("updater"));
+    let mut found = tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "updates", &args, &[])).await.map_err(err)??;
+    if let Some(map) = found.as_object_mut() {
+        map.insert("self_install".into(), json!(own));
+    }
+    Ok(found)
+}
+
+/// A build can install updates itself only when it carries the public half of the update-signing key (scripts/make-update-key.ps1 puts it there).
+fn can_self_update(updater: Option<&Value>) -> bool {
+    updater.and_then(|u| u.get("pubkey")).and_then(Value::as_str).is_some_and(|k| !k.trim().is_empty())
+}
+
+/// Download the newest published release and install it, then reopen. Only ever called from the button that says so. The download is refused unless it was signed
+/// with the key whose public half is built into this copy, so a changed or forged file is never run.
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_updater::UpdaterExt;
+    if !can_self_update(app.config().plugins.0.get("updater")) {
+        return Err("This copy cannot install updates itself. Use the download page.".into());
+    }
+    if !RUNNERS.lock().unwrap().is_empty() {
+        return Err("Renders are still running. Let them finish, then update.".into());
+    }
+    let found = app.updater().map_err(err)?.check().await.map_err(|e| format!("Couldn't read the update: {e}"))?;
+    let Some(update) = found else { return Err("There is nothing newer to install yet. Try the download page.".into()) };
+    update.download_and_install(|_, _| {}, || {}).await.map_err(|e| format!("The update was not installed: {e}"))?;
+    app.restart()
 }
 
 /// Provider diagnostics: free signed-in checks plus real job history. Never sends a render; never returns keys.
@@ -3246,6 +3273,7 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .menu(|app| {
             use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
             let item = |id: &str, text: &str, accel: Option<&str>| {
@@ -3343,7 +3371,7 @@ pub fn run() {
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_pose_ref, film_walk_cycles, film_visual_dna, film_video_director, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, agent_connect, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
-            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
+            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, install_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

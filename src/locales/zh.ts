@@ -6543,5 +6543,12 @@ const words: Record<string, string> = {
   "Nothing to clean up. {n} files are in use.": "没有可清理的内容。{n} 个文件正在使用。",
   "{n} picture is not in this view ({names}).": "{n} 张图片不在此视图中（{names}）。",
   "{n} pictures are not in this view ({names}).": "{n} 张图片不在此视图中（{names}）。",
+  "Install FilmCrafter {latest}": "安装 FilmCrafter {latest}",
+  "Install {latest}": "安装 {latest}",
+  "Install and restart": "安装并重启",
+  "Install FilmCrafter {latest}?": "安装 FilmCrafter {latest} 吗？",
+  "FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.": "FilmCrafter 会下载、关闭、安装并重新打开。您的项目和密钥保持原样。",
+  "Install it": "安装",
+  "Installing…": "安装中…",
 };
 export default words;

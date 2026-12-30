@@ -368,6 +368,7 @@ export const api = {
   grading: <T = GradingState>(dir: string, action: GradingAction, data: Record<string, unknown> = {}) => invoke<T>("grading", { dir, action, data }),
   colourMatch: (dir: string, action: "state" | "analyze" | "set" | "clear", data: Record<string, unknown> = {}) => invoke<ColourMatchState>("colour_match", { dir, action, data }),
   checkUpdate: () => invoke<UpdateInfo>("check_update"),
+  installUpdate: () => invoke<void>("install_update"),
   setOnboarding: (dir: string, value: Onboarding) => invoke<void>("set_onboarding", { dir, value }),
   adoptScript: (dir: string, source: { path?: string; text?: string }) =>
     invoke<{ scenes: number; shots: number; archived: string[] }>("adopt_script", { dir, path: source.path ?? null, text: source.text ?? null }),
@@ -579,7 +580,7 @@ export type ProducerPlanView = { stage: "start" | "assets" | "shots" | "built"; 
   counts: { people: number; props: number; places: number; dancers: number; shots: number }; has_renders: boolean; supplied: string[];
   approved: string[]; moves: Record<string, PlanMoveView[]>;
   script: { name: string; characters: number; scenes: number; logline: string } | null };
-export type UpdateInfo = { status: "update" | "up_to_date" | "offline" | "unavailable" | "disabled"; current: string; latest: string | null; url: string; notes: string; published: string | null; prerelease: boolean };
+export type UpdateInfo = { status: "update" | "up_to_date" | "offline" | "unavailable" | "disabled"; current: string; latest: string | null; url: string; notes: string; published: string | null; prerelease: boolean; self_install?: boolean };
 /** Colour Studio (grading.py): a grade is a few named numbers, each inside a range; one grade per scope (film, scene, shot). */
 export type Grade = Partial<Record<"exposure" | "brightness" | "contrast" | "highlights" | "shadows" | "whites" | "blacks" | "saturation" | "vibrance" | "hue" | "temperature" | "tint" | "gamma" | "lift" | "gain", number>>
   & Partial<Record<"lift_rgb" | "gamma_rgb" | "gain_rgb", number[]>> & { lut?: { id: string; intensity: number }; off?: boolean };
