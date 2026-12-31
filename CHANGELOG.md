@@ -2,6 +2,7 @@
 
 ## Unreleased: Set view holds the camera angle better
 
+- The picture model is told which things in the set are behind the camera or outside the frame, so a description that names them doesn't get them painted in. The keyframe check is told the same, so it no longer asks for them.
 - A place picture made from one angle no longer sets the layout of shots seen from a clearly different angle. Say which camera it shows in the Set view panel (the first camera unless changed).
 
 ## 0.73.0: the set guides the picture, faster export, and no picture made again without asking

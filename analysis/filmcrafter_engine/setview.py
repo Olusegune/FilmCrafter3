@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import itertools
 import json
 import math
 import os
@@ -26,6 +27,7 @@ from PIL import Image
 
 from . import library
 from . import safeio
+from . import world3d as W3
 from . import worldlock as WL
 from . import worldmath as WM
 from .safe import sha1 as _sha1
@@ -111,6 +113,45 @@ def _state(film: str, s: dict, shot: str) -> tuple[list[dict], list[dict]]:
     return WM.state_at(s["assets"], s["characters"], s["events"], WL._order_for(film), shot)
 
 
+def _corners(s: dict, assets: list[dict]) -> list[tuple[str, list[tuple[float, float, float]]]]:
+    """Every named thing in the set as (name, points spread through the space it takes)."""
+    groups = {g["id"]: g for g in s.get("groups") or []}
+    boxes = []
+    for m in s["models"]:
+        if m.get("visible", True) and m.get("summary"):
+            try:
+                lo, hi = W3.world_bbox(m["summary"]["bbox"], W3.world_matrix(m, groups))
+            except SystemExit:
+                continue
+            thin, mid, long = sorted(hi[i] - lo[i] for i in range(3))
+            if thin < 0.4 and mid > 2 and long > 4:     # a wall, floor or ceiling: every picture has those, so it is never one to leave out
+                continue
+            boxes.append((m.get("name", ""), lo, hi))
+    for a in assets:
+        if a.get("present", True) and a.get("width") and a.get("height"):
+            x, y, z, half = a.get("x", 0.0), a.get("y", 0.0), a.get("z", 0.0), a["width"] / 2
+            boxes.append((a.get("name", ""), (x - half, y, z), (x + half, y + a["height"], z)))
+    return [(name, [tuple(float(v) for v in p) for p in itertools.product(*(np.linspace(lo[i], hi[i], 7) for i in range(3)))]) for name, lo, hi in boxes if name]
+
+
+def unseen(s: dict, assets: list[dict], cam: dict, size: tuple[int, int]) -> list[str]:
+    """The names of the set's things that are behind the camera or outside the frame. A shot's description often names them all, and a picture model then paints them in."""
+    focal = WM.focal_px(size[0], cam.get("fov", 50.0))
+    half_w, half_h = size[0] / 2 / focal, size[1] / 2 / focal
+
+    def seen(p):
+        x, y, z = WM.to_camera(p, cam)
+        return z > WM.NEAR and abs(x) <= z * half_w and abs(y) <= z * half_h
+    return [name for name, points in _corners(s, assets) if not any(seen(p) for p in points)]
+
+
+def _unseen_words(names: list[str]) -> str:
+    if not names:
+        return ""
+    return (f"Behind the camera or outside the frame, so do not show them anywhere, even if the description names them: {', '.join(names)}. "
+            "Add no furniture, doors or windows that the set view does not show")[:500]
+
+
 def _words(film: str, s: dict, shot: str) -> str:
     assets, chars = _state(film, s, shot)
     here = {x["id"] for x in assets} | {x["id"] for x in chars}
@@ -138,7 +179,9 @@ def look_up(rd: str, shot: str) -> dict | None:
     mark = _fingerprint(film, s, cam, shot, size)
     rel = f"cache/setviews/{_sha1(shot.encode()).hexdigest()[:8]}-{mark}.png"
     full = os.path.join(rd, rel)
-    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": _words(film, s, shot), "reason": "", "fingerprint": mark,
+    hidden = list(dict.fromkeys(unseen(s, _state(film, s, shot)[0], cam, size)))
+    words = "; ".join(x for x in (_words(film, s, shot), _unseen_words(hidden)) if x)
+    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": words, "unseen": hidden, "reason": "", "fingerprint": mark,
            "other_angle": other_angle(s, cam, picture_camera(film, s))}
     try:
         flat = copy.deepcopy(s)
@@ -159,7 +202,7 @@ def reference(rd: str, shot: str) -> tuple[list[dict], str, dict | None]:
     v = look_up(rd, shot)
     if not v:
         return [], "", None
-    record = {"set": v["set"], "camera": v["camera"], "fingerprint": v["fingerprint"]}
+    record = {"set": v["set"], "camera": v["camera"], "fingerprint": v["fingerprint"], "unseen": v["unseen"][:20]}
     if not v["file"]:
         return [], v["words"], None
     return [{"label": LABEL, "path": os.path.join(rd, v["file"]), "kind": "setview", "media": "image", "sheet": False, "other_angle": v["other_angle"]}], v["words"], record
