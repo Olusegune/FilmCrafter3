@@ -6564,5 +6564,6 @@ const words: Record<string, string> = {
   "The set from this shot's camera": "이 샷의 카메라에서 본 세트",
   "The set has changed since this shot's picture was made.": "이 샷의 이미지를 만든 뒤에 세트가 바뀌었습니다.",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "카메라가 대부분 세트 가장자리 밖을 보고 있어 보기를 보내지 않습니다.",
+  "Make again with this correction…": "이 수정 사항으로 다시 만들기…",
 };
 export default words;

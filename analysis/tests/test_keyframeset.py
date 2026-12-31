@@ -282,13 +282,13 @@ def test_a_picture_file_that_has_gone_is_never_swapped_in(world):
     assert KS.apply_swaps(world["dir"])["applied"] == []
 
 
-def test_an_automatic_remake_of_a_new_keyframe_stays_part_of_the_swap(world, monkeypatch):
+def test_a_new_keyframe_that_fails_its_check_is_not_remade_and_is_not_swapped_in(world, monkeypatch):
     add_jobs(world, job("n1", "S01-02", NANO, "media/new1.png", swap_in="model"))
     monkeypatch.setattr(ST, "check", lambda d, j: ST.settle({"ok": False, "problems": [{"kind": "text", "severity": "major", "detail": "A title."}], "fix": "No text."}, "m"))
     store = R.Store(world["dir"])
     ST.after_still(world["dir"], store, next(j for j in store.jobs if j["id"] == "n1"))
-    assert world["queued"] and world["queued"][0]["fix_notes"] == ["No text.", "One single continuous camera frame; no panels, inset portraits or lettering anywhere."]
-    assert jread(world["dir"], "jobs.json")["jobs"][-1]["swap_in"] == "model"
+    assert not world["queued"]
+    assert KS.apply_swaps(world["dir"])["applied"] == []
 
 
 # ---------------------------------------------------------------- paths from a project file
