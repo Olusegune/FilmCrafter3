@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { Sheet } from "./Sheet";
 import { SetContinuity } from "./SetContinuity";
+import { BoxRoom } from "./BoxRoom";
 import { api, errorText, type WlCamera, type WlCheck, type WlEvent, type BlenderStatus, type WlCollisions, type WlList, type WlMove, type WlSet, type WlView, type WlViews3d } from "./api";
 
 /** Where a world point goes on the floor plan: x across, z up the plan (further into the set is higher). */
@@ -86,6 +87,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
         <select className="text-input" aria-label={tr("Sets")} value={set?.id ?? ""} onChange={(e) => { if (e.target.value) void open(e.target.value); else setSet(null); }}><option value="">{list.sets.length ? tr("Choose a set…") : tr("No sets yet")}</option>{list.sets.map((s) => <option key={s.id} value={s.id}>{s.name}{s.locked ? tr(" (locked)") : ""}</option>)}</select>
         <input className="text-input" placeholder={tr("Name a new set")} aria-label={tr("New set name")} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
         <button className="btn sm" disabled={!!busy || !name.trim()} onClick={() => void go("create", async () => { const r = await api.worldlock<WlSet>("create", dir, { name }); setSet(r); setName(""); void loadList(); })}>{tr("Make a set")}</button></div>
+      <BoxRoom dir={dir} disabled={!!busy} onMade={(r) => { setSet(r); setSel(null); setView(null); setCheck(null); setMove(null); setTab("cameras"); setSaid(tr("The room is made. Pick a camera for each shot under Over the shots.")); void loadList(); }} />
 
       {set && b && <>
         <div className="sm-row" aria-label={tr("Set controls")}><b>{set.name}</b><span className="dim">{tr("version")}{" "}{set.version}{lock ? tr(" · locked") : ""}</span>

@@ -1128,7 +1128,7 @@ def check(d: str, sid: str) -> dict:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["list", "create", "get", "meta_set", "asset_add", "asset_set", "asset_remove", "cut_layer", "character_set", "character_remove", "camera_set", "camera_remove", "light_set", "light_remove", "event_set", "event_remove", "shot_camera", "render", "check", "check_move", "lock", "unlock", "undo", "redo", "version_save", "versions", "version_restore", "set_remove",
-                                        "model_add", "model_set", "model_remove", "group_set", "group_remove", "ground_set", "collisions", "occupancy", "views3d", "sky_set"])
+                                        "model_add", "model_set", "model_remove", "group_set", "group_remove", "ground_set", "collisions", "occupancy", "views3d", "sky_set", "box_room"])
     ap.add_argument("target")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
@@ -1148,6 +1148,7 @@ def main(argv: list[str]) -> int:
             "set_remove": lambda: set_remove(d, sid), "model_add": lambda: model_add(d, sid, x), "model_set": lambda: model_set(d, sid, x), "model_remove": lambda: model_remove(d, sid, x.get("id", "")),
             "group_set": lambda: group_set(d, sid, x), "group_remove": lambda: group_remove(d, sid, x.get("id", "")), "ground_set": lambda: ground_set(d, sid, x), "collisions": lambda: collisions(d, sid),
             "occupancy": lambda: occupancy(d, sid, x), "views3d": lambda: views3d(d, sid, x), "sky_set": lambda: sky_set(d, sid, x),
+            "box_room": lambda: __import__("filmcrafter_engine.boxroom", fromlist=["build"]).build(d, x),
         }
         emit(event="result", data=table[act]())
         return 0

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: box room
+
+- **Make a box room** (in Sets): a 3D room from a few measurements, with a door, a window, simple furniture and five cameras, so a shot can be seen from the sides, the far end and above.
+
 ## 0.74.0: the set view holds the camera angle better
 
 - The picture model is told which things in the set are behind the camera or outside the frame, so a description that names them doesn't get them painted in. The keyframe check is told the same, so it no longer asks for them.
