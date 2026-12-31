@@ -6565,5 +6565,8 @@ const words: Record<string, string> = {
   "The set has changed since this shot's picture was made.": "이 샷의 이미지를 만든 뒤에 세트가 바뀌었습니다.",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "카메라가 대부분 세트 가장자리 밖을 보고 있어 보기를 보내지 않습니다.",
   "Make again with this correction…": "이 수정 사항으로 다시 만들기…",
+  "The place picture shows the view from": "장소 그림이 보여 주는 시점",
+  "Any angle (always use it)": "모든 각도(항상 사용)",
+  "This camera sees the place from another angle, so the place picture does not set the layout here.": "이 카메라는 다른 각도에서 장소를 보므로, 여기서는 장소 그림이 배치를 정하지 않습니다.",
 };
 export default words;

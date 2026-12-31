@@ -2949,7 +2949,8 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
         if kf:  # the approved keyframe already sets the scene; combined sheets carry titles models copy into frames
             ref_files = [r for r in ref_files if not r.get("sheet")]
         had_view = any(r.get("kind") == "setview" for r in ref_files)
-        ref_files, _ = library.fit_to_model(ref_files, ref_limits(man, bool(kf)))
+        from . import setview
+        ref_files, _ = setview.fit(ref_files, ref_limits(man, bool(kf)), resolve_look(project, (scene or {}).get("number"), j["shot_id"])["id"] == "auto")
         if had_view and not any(r.get("kind") == "setview" for r in ref_files):
             emit(event="progress", stage=f"{j['shot_id']}: this model takes too few reference pictures, so the set view was left out")
     refs = [] if j.get("kind") == "lipsync" else _uploaded(d, p, ref_files)
@@ -3888,7 +3889,8 @@ def preview(d: str, shot_id: str, provider: str, model: str | None, overrides: d
         files += _style_anchor_ref(d, plan_name, plan, shot_id, project, files)
     if kf:
         files = [r for r in files if not r.get("sheet")]
-    files, dropped = library.fit_to_model(files, ref_limits(man, bool(kf)))
+    from . import setview
+    files, dropped = setview.fit(files, ref_limits(man, bool(kf)), resolve_look(project, (scene or {}).get("number"), shot_id)["id"] == "auto")
     refs = [{"label": r["label"], "url": f"(upload) {os.path.basename(r['path'])}", "media": r.get("media", "image"),
              "path": os.path.relpath(r["path"], d).replace(os.sep, "/")} for r in files]
     af = kind == "video" and audio_first(d, project, shot, plan, man)

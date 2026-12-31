@@ -6565,5 +6565,8 @@ const words: Record<string, string> = {
   "The set has changed since this shot's picture was made.": "このショットの画像を作ったあとでセットが変わりました。",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "カメラがほとんどセットの外を見ているため、ビューは送りません。",
   "Make again with this correction…": "この修正を加えて作り直す…",
+  "The place picture shows the view from": "場所の画像が写している視点",
+  "Any angle (always use it)": "どの角度でも（常に使う）",
+  "This camera sees the place from another angle, so the place picture does not set the layout here.": "このカメラは別の角度から場所を見るため、ここでは場所の画像で配置を決めません。",
 };
 export default words;

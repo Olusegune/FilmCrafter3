@@ -2316,10 +2316,10 @@ async fn editing(app: AppHandle, dir: String, action: String, data: Value) -> Re
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "editing", &args, &[])).await.map_err(err)?
 }
 
-/// A shot's set as its camera sees it (filmcrafter_engine.setview): status | use | camera. Free and local: it draws the set into the render project's cache.
+/// A shot's set as its camera sees it (filmcrafter_engine.setview): status | use | camera | picture. Free and local: it draws the set into the render project's cache.
 #[tauri::command]
 async fn set_view(app: AppHandle, dir: String, action: String, data: Value) -> Result<Value, String> {
-    if !["status", "use", "camera"].contains(&action.as_str()) {
+    if !["status", "use", "camera", "picture"].contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
     let d = project_dir(&dir)?.to_string_lossy().to_string();
