@@ -130,8 +130,7 @@ export function MakeFilm({ dir, tab, onTab, autoBreakdown, openVoice, onVoiceAsk
       const what = `${ids.length} ${NOUN[stage]}${ids.length === 1 ? "" : "s"}${stage === "video" ? "" : `, ${n} to choose from each`}`;
       const bad = stage === "video" ? ids.filter((id) => flagFor(id)?.state === "fail") : [];
       const warn = bad.length ? `\n\nHeads up: the picture for ${bad.join(", ")} was flagged for hands, body or face. The video will inherit it. Consider a new picture first.` : "";
-      const again = stage !== "video" && pick.provider !== "comfyui" ? "\nIf the picture check is on and finds a serious fault in one, that picture is made once more and billed again." : "";
-      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.${again}${pick.mode === "premium" ? "\nThe plan is Premium: the best and dearest models. Plan & budget, beside Make all, has cheaper ones and a spending limit." : ""}\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: tr("Make") })) return;
+      if (!await ask(`Make ${what} with ${pick.label || pick.model} on ${who}?${warn}\n\nPrice: ${price}.${pick.mode === "premium" ? "\nThe plan is Premium: the best and dearest models. Plan & budget, beside Make all, has cheaper ones and a spending limit." : ""}\n${pick.provider === "comfyui" ? "This runs on your computer." : `This is billed by ${who} and can't be undone.`} Nothing is made until you press Make.`, { ok: tr("Make") })) return;
       setBusy("make");
       const made = await api.queueRender(rd, ids, pick.provider, pick.model, stage === "video" ? {} : { _variants: n }, [], kind);
       if (stage !== "video") {

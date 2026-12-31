@@ -2,8 +2,8 @@
 
 Each finished keyframe is compared (by the vision model of the configured AI brain) with the shot it is for and
 the clean reference images of the people in it. It fails for what breaks a video: collage/panel layouts, visible
-text or banners, the wrong people, framing far from the request, or missing performers. A failed still is re-made
-once, automatically, with the specific correction; nothing is ever re-made twice.
+text or banners, the wrong people, framing far from the request, or missing performers. A failed still is flagged and
+keeps the specific correction. Nothing is re-made by itself: another picture is billed, so only the person asks for one.
 """
 from __future__ import annotations
 
@@ -106,10 +106,10 @@ def can_check() -> bool:
 
 
 def after_still(d: str, store, job: dict) -> None:
-    """Called when a keyframe finishes: check it, and re-make a failed one once with the correction."""
+    """Called when a keyframe finishes: check it and record what was found. It never queues a render: a new picture costs money, so the person asks for it."""
     from .director import openai_error
-    from .render import emit, enqueue
-    if job.get("hand_fix"):   # a fixed part of a keyframe: lay it into the picture first, then check the whole picture (never re-made automatically: that would be a new, paid keyframe)
+    from .render import emit
+    if job.get("hand_fix"):   # a fixed part of a keyframe: lay it into the picture first, then check the whole picture
         from .handfix import finish
         try:
             finish(d, store, job)
@@ -124,18 +124,6 @@ def after_still(d: str, store, job: dict) -> None:
     except Exception as e:  # never break rendering; the still stays usable, marked unchecked
         store.update(job, still_check={"ok": None, "error": openai_error(e)})
         return
+    if not res["ok"] and {x["kind"] for x in res.get("problems") or []} & {"collage", "text"}:
+        res["fix"] = " ".join(x for x in (res.get("fix"), "One single continuous camera frame; no panels, inset portraits or lettering anywhere.") if x)
     store.update(job, still_check=res)
-    if res["ok"] or job.get("remake_of") or job.get("hand_fix"):
-        return
-    kinds = {p["kind"] for p in res["problems"]}
-    notes = [res["fix"]] if res["fix"] else []
-    if kinds & {"collage", "text"}:
-        notes.append("One single continuous camera frame; no panels, inset portraits or lettering anywhere.")
-    try:
-        made = enqueue(d, [job["shot_id"]], job["provider"], job["model"], job.get("overrides") or {}, notes, kind="image")
-    except SystemExit as e:   # the budget or Local First said no: keep the still, just don't re-make it
-        emit(event="progress", stage=f"keyframe {job['shot_id']} not re-made: {e}")
-        return
-    for m in made:   # the runner's store picks the new job up on this save (merge)
-        store.update(m, remake_of=job["id"], **({"swap_in": job["swap_in"]} if job.get("swap_in") else {}))   # a re-made keyframe that was itself a swap stays one
-    emit(event="progress", stage=f"re-making keyframe {job['shot_id']}: {', '.join(sorted(kinds))}")

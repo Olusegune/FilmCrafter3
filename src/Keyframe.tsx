@@ -107,6 +107,8 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
           </button>}
           {shownJob!.still_check && checkNotes(shownJob!.still_check).details.length > 0 && <div className="kf-check-detail"><I.Alert size={13} />
             <span>{checkNotes(shownJob!.still_check).state === "look" ? tr("Worth a look before animating: ") : ""}{checkNotes(shownJob!.still_check).details.join(" ")}</span></div>}
+          {hasKey && !busy && shownJob!.still_check?.ok === false && shownJob!.still_check.fix && <button className="link kf-again"
+            onClick={() => { setFix(shownJob!.still_check!.fix!.slice(0, 400)); setConfirm(true); }}>{tr("Make again with this correction…")}</button>}
           <div className="kf-hero-actions">
             <span className="dim num kf-meta">{shownJob!.model.split("/").slice(-2).join("/")}</span>
             {inUse && approved && <button className="link" onClick={() => setFixHand(true)} title={tr("Redraw only a hand, and leave the rest of the picture alone")}>{tr("Fix a hand…")}</button>}

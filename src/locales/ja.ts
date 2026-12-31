@@ -6564,5 +6564,6 @@ const words: Record<string, string> = {
   "The set from this shot's camera": "このショットのカメラから見たセット",
   "The set has changed since this shot's picture was made.": "このショットの画像を作ったあとでセットが変わりました。",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "カメラがほとんどセットの外を見ているため、ビューは送りません。",
+  "Make again with this correction…": "この修正を加えて作り直す…",
 };
 export default words;

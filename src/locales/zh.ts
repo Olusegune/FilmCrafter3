@@ -6564,5 +6564,6 @@ const words: Record<string, string> = {
   "The set from this shot's camera": "从本镜头摄影机看到的布景",
   "The set has changed since this shot's picture was made.": "本镜头画面生成之后，布景已有改动。",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "摄影机大部分看到的是布景边缘以外，因此不发送该视图。",
+  "Make again with this correction…": "按此修正重新生成…",
 };
 export default words;

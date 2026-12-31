@@ -3,7 +3,7 @@
   prevent   a short instruction goes into the prompt when people are in the shot, a stronger one when hands hold, touch or do something (guard), and models that take a negative
             prompt are told what to avoid (NEGATIVE). This lowers the odds; it can't remove them: no model is reliable on hands.
   flag      the keyframe check (stills.py) and the take review (review.py) look at hands and limbs on purpose, as a problem of their own ("anatomy"), and say what is wrong.
-  fix       a flagged keyframe is re-made once with the correction (ANATOMY_FIX) before any video is paid for; a flagged take is fixed from Review with the same correction.
+  fix       a flagged keyframe can be made again with the correction (ANATOMY_FIX), when the person asks, before any video is paid for; a flagged take is fixed from Review with the same correction.
 
 What this module cannot do is look at a picture itself: that needs a vision model, which the check uses when one is set up (a few cents), and the free path is to look yourself, so the
 guard and the wording of what to look for (LOOK_FOR) are shown in plain words.

@@ -1,4 +1,4 @@
-"""Keyframe check: failed stills are re-made once with the correction; passing or unchecked ones are left alone."""
+"""Keyframe check: failed stills are flagged with their correction and nothing is queued; a new picture is billed, so only the person asks for one."""
 import json
 import os
 
@@ -30,16 +30,14 @@ def _job(d):
     return s, s.jobs[0]
 
 
-def test_failed_still_is_remade_once_with_the_fix(proj, monkeypatch):
+def test_a_failed_still_is_flagged_and_never_remade_by_itself(proj, monkeypatch):
     monkeypatch.setattr(ST, "check", lambda d, j: {"ok": False, "problems": [{"kind": "collage", "detail": "split panels"}], "fix": "One frame only."})
     s, j = _job(proj)
     ST.after_still(proj, s, j)
     jobs = R.Store(proj).jobs
-    assert len(jobs) == 2 and jobs[1]["remake_of"] == "k1" and jobs[1]["state"] == "queued"
-    assert "One frame only." in jobs[1]["fix_notes"] and any("no panels" in n for n in jobs[1]["fix_notes"])
-    s2 = R.Store(proj); remake = s2.jobs[1]
-    ST.after_still(proj, s2, {**remake, "state": "ready", "output": "generations/k.png"})   # the remake fails too: no third try
-    assert len(R.Store(proj).jobs) == 2
+    assert len(jobs) == 1                                                       # no second, billed picture was queued
+    check = jobs[0]["still_check"]
+    assert check["ok"] is False and check["fix"].startswith("One frame only.") and "no panels" in check["fix"]
 
 
 def test_passing_still_is_kept(proj, monkeypatch):
