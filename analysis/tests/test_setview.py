@@ -117,3 +117,49 @@ def test_a_place_picture_never_sets_the_layout_of_a_shot_from_another_angle(film
     with pytest.raises(SystemExit):
         SV.picture(rd, second, sid, "wk-nothing")
 
+
+def test_things_behind_the_camera_or_outside_the_frame_are_named_so_they_are_not_painted_in(film, tmp_path):
+    rd, sid, _, main, first, _ = prepared(film, tmp_path)
+    s = WL.get(film, sid)
+    cam = next(c for c in s["cameras"] if c["id"] == main)
+    assert SV.unseen(s, s["assets"], cam, (1280, 720)) == []
+    back = {**cam, "yaw": 180}
+    assert set(SV.unseen(s, s["assets"], back, (1280, 720))) == {a["name"] for a in s["assets"]}
+    assert "do not show them" not in SV.look_up(rd, first)["words"]
+    away = WL.camera_set(film, sid, {"name": "Back", "x": 0, "y": 1.6, "z": 0, "yaw": 180, "pitch": 0, "fov": 40})["id"]
+    SV.camera(rd, first, sid, away)
+    refs, words, _ = SV.reference(rd, first)
+    assert "Basket" in words and "do not show them" in words
+
+
+def test_walls_are_never_named_as_out_of_view(film, tmp_path):
+    box = lambda name, x, w, h, d: {"name": name, "x": x, "y": 0, "z": -3, "summary": {"bbox": [[-w / 2, 0, -d / 2], [w / 2, h, d / 2]]}}
+    s = {"models": [box("Front wall", 0, 11, 3.2, 0.12), box("Side wall", 5, 0.12, 3.2, 9), box("Door", 1, 1.2, 2.4, 0.08)], "groups": []}
+    cam = {"x": 0, "y": 1.6, "z": 0, "yaw": 0, "pitch": 0, "fov": 50}
+    assert SV.unseen(s, [], cam, (1280, 720)) == ["Door"]
+
+
+def test_the_keyframe_check_is_told_what_the_camera_cannot_see(film, tmp_path, monkeypatch):
+    from filmcrafter_engine import director, llm, stills
+    rd, sid, _, _, first, _ = prepared(film, tmp_path)
+    away = WL.camera_set(film, sid, {"name": "Back", "x": 0, "y": 1.6, "z": 0, "yaw": 180, "pitch": 0, "fov": 40})["id"]
+    SV.camera(rd, first, sid, away)
+    hidden = SV.look_up(rd, first)["unseen"]
+    assert "Basket" in hidden
+    Image.new("RGB", (64, 36)).save(os.path.join(rd, "still.png"))
+    asked = []
+
+    class Brain:
+        class responses:
+            @staticmethod
+            def create(**kw):
+                asked.append(kw["input"])
+                return type("R", (), {"output_text": json.dumps({"ok": True, "problems": [], "fix": ""})})()
+    monkeypatch.setattr(llm, "client", lambda: Brain())
+    monkeypatch.setattr(director, "resolve_model", lambda *a, **k: "m")
+    job = {"shot_id": first, "plan": "production", "output": "still.png"}
+    stills.check(rd, {**job, "set_ref": {"unseen": hidden}})
+    stills.check(rd, job)
+    said = [next(c["text"] for c in q[1]["content"] if c.get("text", "").startswith("The shot: ")) for q in asked]
+    assert json.loads(said[0][10:])["not_in_view"] == hidden and "not_in_view" not in said[1]
+    assert "never ask for one" in " ".join(asked[0][0]["content"].split())

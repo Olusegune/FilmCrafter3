@@ -42,7 +42,9 @@ Fail the still ONLY for problems that would ruin the video:
 Give every problem a severity. "major" fails the still. "minor" is only listed so the filmmaker can see it: use it for hands that are plausible but soft, never for the other kinds
 (collage, text, identity, missing, framing and look are always major). Hands or limbs that are clearly wrong are major.
 Small differences are fine: say ok. Be strict about collages and overlaid text; they always fail.
-A title card the shot itself asks for is not a failure."""
+A title card the shot itself asks for is not a failure.
+The shot may list "not_in_view": things in the location that are behind this camera or outside its frame, even though the description may name them. Their absence is correct: never
+report one as missing and never ask for one in "fix". If the keyframe does show one of them, that is a "framing" problem, and "fix" says to leave it out."""
 
 
 def _read(path, default=None):
@@ -71,12 +73,13 @@ def check(d: str, job: dict) -> dict:
             if os.path.exists(p):
                 content += [{"type": "input_text", "text": f"Reference for {it['name']}:"},
                             {"type": "input_image", "image_url": f"data:image/jpeg;base64,{_image(p, 512)}"}]
+    hidden = (job.get("set_ref") or {}).get("unseen") or []      # setview.py: what this shot's camera cannot see, as the picture model was told
     content += [{"type": "input_text", "text": "The keyframe to check:"},
                 {"type": "input_image", "image_url": f"data:image/jpeg;base64,{_image(os.path.join(d, job['output']), 1024)}"},
                 {"type": "input_text", "text": "The shot: " + json.dumps({
                     "description": shot.get("visual_prompt") or " ".join(shot.get("beats", [])),
                     "performers": shot.get("performers", []), "framing": shot.get("framing"), "lens": shot.get("lens"),
-                    "look": resolve_look(project, (scene or {}).get("number"), job["shot_id"])["prompt"][:300]}, ensure_ascii=False)}]
+                    "look": resolve_look(project, (scene or {}).get("number"), job["shot_id"])["prompt"][:300], **({"not_in_view": hidden} if hidden else {})}, ensure_ascii=False)}]
     c = brain()
     model = resolve_model(c, DEFAULT_MODEL, vision=True)
     r = c.responses.create(model=model, input=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}],
