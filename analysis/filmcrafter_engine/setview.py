@@ -6,20 +6,25 @@ goes into the prompt. Nothing changes for a shot with no set camera, or one the 
 
   <film>/render/cache/setviews/<shot>-<fingerprint>.png   the view; the fingerprint covers only what is drawn for this shot, so changing another shot's camera does not make a picture out of date
   <film>/worldlock/view_off.json                          shots the filmmaker switched off
+  <film>/worldlock/view_picture.json                      for each set, the camera its place picture shows (the first one unless changed; "any": always use it)
 
-  python -m filmcrafter_engine.setview <status|use|camera> <render project> --data '{"shot": ..., "on": ..., "set": ..., "camera": ...}'
+A place picture made from one angle pulls a shot seen from another angle back to it, so for those shots it is not sent (or, when the film copies the look of its pictures, sent for its look only).
+
+  python -m filmcrafter_engine.setview <status|use|camera|picture> <render project> --data '{"shot": ..., "on": ..., "set": ..., "camera": ...}'
 """
 from __future__ import annotations
 
 import argparse
 import copy
 import json
+import math
 import os
 import sys
 
 import numpy as np
 from PIL import Image
 
+from . import library
 from . import safeio
 from . import worldlock as WL
 from . import worldmath as WM
@@ -29,6 +34,9 @@ WIDTH = 1280
 MOSTLY_EMPTY = 0.4     # more of the view than this shows nothing the set has: a model would paint the holes, so the view is not sent
 LABEL = ("set from this shot's camera (a rough layout only: keep the camera angle and where the walls, furniture and props stand; paint it fully in the film's look, "
          "fill plain or black areas naturally, and do not copy its flat surfaces)")
+LOOK_ONLY = " (for how it looks only: this camera sees the place from another angle, so take the angle and arrangement from the set view)"
+ANY = "any"
+TURN, SIDE = 12.0, 1.0      # degrees and metres a camera may differ from the place picture's and still count as the same angle
 
 
 def film_of(rd: str) -> str | None:
@@ -66,6 +74,30 @@ def _off_path(film: str) -> str:
 
 def is_on(film: str, shot: str) -> bool:
     return shot not in (safeio.read_json(_off_path(film), None) or {})
+
+
+def _picture_path(film: str) -> str:
+    return os.path.join(film, "worldlock", "view_picture.json")
+
+
+def picture_camera(film: str, s: dict) -> str:
+    """The camera whose view the set's place picture shows: the one chosen, else the set's first; "any" when the picture is to be used from every angle."""
+    saved = (safeio.read_json(_picture_path(film), None) or {}).get(s["id"])
+    ids = [c["id"] for c in s["cameras"]]
+    return saved if saved == ANY or saved in ids else (ids[0] if ids else ANY)
+
+
+def other_angle(s: dict, cam: dict, picture: str) -> bool:
+    """Whether this camera looks at the set from another angle than the place picture's camera: turned or tilted by more than TURN degrees, or moved sideways more than SIDE metres.
+    Moving closer or further along the same line is the same angle."""
+    ref = next((c for c in s["cameras"] if c["id"] == picture), None)
+    if picture == ANY or not ref:
+        return False
+    turn = abs((cam.get("yaw", 0) - ref.get("yaw", 0) + 180) % 360 - 180)
+    tilt = abs(cam.get("pitch", 0) - ref.get("pitch", 0))
+    heading = math.radians(ref.get("yaw", 0))
+    side = abs((cam.get("x", 0) - ref.get("x", 0)) * math.cos(heading) - (cam.get("z", 0) - ref.get("z", 0)) * math.sin(heading))
+    return turn > TURN or tilt > TURN or side > SIDE
 
 
 def _size(rd: str) -> tuple[int, int]:
@@ -106,7 +138,8 @@ def look_up(rd: str, shot: str) -> dict | None:
     mark = _fingerprint(film, s, cam, shot, size)
     rel = f"cache/setviews/{_sha1(shot.encode()).hexdigest()[:8]}-{mark}.png"
     full = os.path.join(rd, rel)
-    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": _words(film, s, shot), "reason": "", "fingerprint": mark}
+    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": _words(film, s, shot), "reason": "", "fingerprint": mark,
+           "other_angle": other_angle(s, cam, picture_camera(film, s))}
     try:
         flat = copy.deepcopy(s)
         flat["ground"]["colours"] = [flat["ground"]["colours"][0]] * 2       # no measuring grid: a model would paint the squares
@@ -129,7 +162,19 @@ def reference(rd: str, shot: str) -> tuple[list[dict], str, dict | None]:
     record = {"set": v["set"], "camera": v["camera"], "fingerprint": v["fingerprint"]}
     if not v["file"]:
         return [], v["words"], None
-    return [{"label": LABEL, "path": os.path.join(rd, v["file"]), "kind": "setview", "media": "image", "sheet": False}], v["words"], record
+    return [{"label": LABEL, "path": os.path.join(rd, v["file"]), "kind": "setview", "media": "image", "sheet": False, "other_angle": v["other_angle"]}], v["words"], record
+
+
+def fit(files: list[dict], limits: dict, copies_look: bool) -> tuple[list[dict], list[str]]:
+    """library.fit_to_model, after keeping a place picture from pulling a shot back to its own angle. `copies_look`: the film takes its look from its pictures, so the place
+    picture still goes, marked for look only. A model that can't take the set view gets the pictures unchanged."""
+    if any(r.get("kind") == "setview" and r.get("other_angle") for r in files):
+        turned = ([{**r, "label": r["label"] + LOOK_ONLY} if r.get("kind") == "set" else r for r in files] if copies_look
+                  else [r for r in files if r.get("kind") != "set"])
+        kept, dropped = library.fit_to_model(turned, limits)
+        if any(r.get("kind") == "setview" for r in kept):
+            return kept, dropped
+    return library.fit_to_model(files, limits)
 
 
 def _changed(rd: str, shot: str, now: str) -> bool:
@@ -150,7 +195,7 @@ def status(rd: str, shot: str) -> dict:
     on = is_on(film, shot)
     view = look_up(rd, shot) if on else None
     found = _chosen(sets, shot)
-    return {"film": True, "on": on, "view": view, "changed": bool(view and _changed(rd, shot, view["fingerprint"])),
+    return {"film": True, "on": on, "picture_camera": picture_camera(film, found[0]) if found else None, "view": view, "changed": bool(view and _changed(rd, shot, view["fingerprint"])),
             "chosen": {"set": found[0]["id"], "camera": found[1]["id"]} if found else None,
             "sets": [{"id": s["id"], "name": s.get("name", ""), "locked": bool(s.get("locked")), "cameras": [{"id": c["id"], "name": c.get("name", "")} for c in s["cameras"]]} for s in sets]}
 
@@ -184,6 +229,18 @@ def camera(rd: str, shot: str, sid: str, cam: str) -> dict:
     return status(rd, shot)
 
 
+def picture(rd: str, shot: str, sid: str, cam: str) -> dict:
+    """Say which camera's view the set's place picture shows ("any": use it from every angle)."""
+    film = film_of(rd)
+    if not film:
+        raise SystemExit("This shot is not part of a film.")
+    s = next((x for x in _sets(film) if x["id"] == sid), None)
+    if not s or (cam != ANY and cam not in [c["id"] for c in s["cameras"]]):
+        raise SystemExit("Choose a camera from the set.")
+    safeio.update_json(_picture_path(film), lambda x: {**x, sid: cam}, {})
+    return status(rd, shot)
+
+
 def run(rd: str, action: str, x: dict) -> dict:
     shot = x.get("shot")
     if not isinstance(shot, str) or not 0 < len(shot) <= 40:
@@ -194,12 +251,14 @@ def run(rd: str, action: str, x: dict) -> dict:
         return use(rd, shot, bool(x.get("on")))
     if action == "camera":
         return camera(rd, shot, str(x.get("set") or ""), str(x.get("camera") or ""))
+    if action == "picture":
+        return picture(rd, shot, str(x.get("set") or ""), str(x.get("camera") or ""))
     raise SystemExit("Unknown action.")
 
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="filmcrafter-setview")
-    ap.add_argument("action", choices=["status", "use", "camera"])
+    ap.add_argument("action", choices=["status", "use", "camera", "picture"])
     ap.add_argument("project")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)

@@ -6565,5 +6565,8 @@ const words: Record<string, string> = {
   "The set has changed since this shot's picture was made.": "El decorado ha cambiado desde que se hizo la imagen de este plano.",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "La cámara ve sobre todo más allá de los bordes del decorado, así que la vista no se envía.",
   "Make again with this correction…": "Volver a hacerla con esta corrección…",
+  "The place picture shows the view from": "La imagen del lugar muestra la vista desde",
+  "Any angle (always use it)": "Cualquier ángulo (usarla siempre)",
+  "This camera sees the place from another angle, so the place picture does not set the layout here.": "Esta cámara ve el lugar desde otro ángulo, así que aquí la imagen del lugar no decide la distribución.",
 };
 export default words;

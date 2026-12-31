@@ -361,7 +361,7 @@ export const api = {
   acting: <T = unknown>(dir: string, action: "get" | "beats_get" | "beats_set" | "beats_clear" | "beats_estimate" | "beats_write" | "arc_set" | "arc_clear" | "arc_estimate" | "arc_write" | "business_set",
                         data: Record<string, unknown> = {}) => invoke<T>("acting", { dir, action, data }),
   shotLevels: (dir: string, shot: string) => invoke<ShotLevels>("shot_sound", { dir, action: "levels", data: { shot } }),
-  setView: (dir: string, action: "status" | "use" | "camera", data: Record<string, unknown>) => invoke<SetViewStatus>("set_view", { dir, action, data }),
+  setView: (dir: string, action: "status" | "use" | "camera" | "picture", data: Record<string, unknown>) => invoke<SetViewStatus>("set_view", { dir, action, data }),
   proxies: (dir: string, action: "status" | "build" | "clear", data: Record<string, unknown> = {}) => invoke<ProxyStatus>("proxies", { dir, action, data }),
   smartEditor: <T = unknown>(dir: string, action: "recipes" | "suggest" | "ask" | "accept" | "reject" | "reset_rejected" | "preview", data: Record<string, unknown> = {}) => invoke<T>("smart_editor", { dir, action, data }),
   presets: <T = PresetCatalog>(dir: string, action: PresetAction, data: Record<string, unknown> = {}) => invoke<T>("presets", { dir, action, data }),
@@ -602,8 +602,8 @@ export type Cut = { stored: boolean; sources?: CutSource[]; notes?: string[]; un
   sequence: { fps: number[]; frame_ticks: number; ticks_per_second: number; length: number; length_s: number; tracks: CutTrack[]; markers: { id: string; at: number; at_s: number; name: string }[];
     ranges: { id: string; start: number; end: number; start_s: number; end_s: number; name: string }[] } };
 export type CutOp = "split" | "trim" | "delete" | "move" | "roll" | "close_gap" | "place" | "marker_set" | "marker_remove" | "range_set" | "range_remove" | "track_set";
-export type SetViewStatus = { film: boolean; on: boolean; changed: boolean; chosen?: { set: string; camera: string } | null;
-  view: { set: string; set_name: string; camera: string; camera_name: string; file: string | null; words: string; reason: string } | null;
+export type SetViewStatus = { film: boolean; on: boolean; changed: boolean; chosen?: { set: string; camera: string } | null; picture_camera?: string | null;
+  view: { set: string; set_name: string; camera: string; camera_name: string; file: string | null; words: string; reason: string; other_angle?: boolean } | null;
   sets: { id: string; name: string; locked: boolean; cameras: { id: string; name: string }[] }[] };
 export type ProxyStatus = { rows: { shot: string; take: string; output: string; big: boolean; proxy: string | null }[]; big: number; ready: number; bytes: number; made?: number; removed?: number };
 /** The Smart Editor (smart_editor.py): a suggestion says what, why, which clips, and carries the edits it would make. */

@@ -23,6 +23,14 @@ describe("SetViewPanel", () => {
     await waitFor(() => expect(call).toHaveBeenLastCalledWith("/f/render", "camera", { shot: "S01-01", set: "ws-1", camera: "wc-2" }));
   });
 
+  it("says which camera the place picture shows", async () => {
+    const call = mock({ ...base, picture_camera: "wc-1", view: { ...base.view!, other_angle: true } });
+    render(<SetViewPanel dir="/f/render" shot="S01-01" />);
+    fireEvent.change(await screen.findByLabelText("The place picture shows the view from"), { target: { value: "any" } });
+    expect(screen.getByText(/does not set the layout here/)).toBeTruthy();
+    await waitFor(() => expect(call).toHaveBeenLastCalledWith("/f/render", "picture", { shot: "S01-01", set: "ws-1", camera: "any" }));
+  });
+
   it("switches the set off for the shot and says when a picture is out of date", async () => {
     const call = mock({ ...base, changed: true });
     render(<SetViewPanel dir="/f/render" shot="S01-01" />);

@@ -6565,5 +6565,8 @@ const words: Record<string, string> = {
   "The set has changed since this shot's picture was made.": "本镜头画面生成之后，布景已有改动。",
   "The camera sees mostly past the edges of the set, so the view is not sent.": "摄影机大部分看到的是布景边缘以外，因此不发送该视图。",
   "Make again with this correction…": "按此修正重新生成…",
+  "The place picture shows the view from": "场景图片呈现的视角来自",
+  "Any angle (always use it)": "任意角度（始终使用）",
+  "This camera sees the place from another angle, so the place picture does not set the layout here.": "此摄像机从另一角度观看该场景，因此这里不以场景图片决定布局。",
 };
 export default words;

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: Set view holds the camera angle better
+
+- A place picture made from one angle no longer sets the layout of shots seen from a clearly different angle. Say which camera it shows in the Set view panel (the first camera unless changed).
+
 ## 0.73.0: the set guides the picture, faster export, and no picture made again without asking
 
 - A picture that fails its check is now only flagged. Before, FilmCrafter made a second one by itself, and it was billed. **Make again with this correction** on the Keyframe tab shows the price first.

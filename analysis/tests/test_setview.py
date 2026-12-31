@@ -4,6 +4,7 @@ import json
 import os
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from filmcrafter_engine import make, setview as SV
@@ -91,3 +92,28 @@ def test_a_picture_made_from_a_set_that_has_changed_is_marked(film, tmp_path):
     assert SV.status(rd, first)["changed"] is False
     WL.asset_set(film, sid, {"id": ids["near"], "x": 2.0})
     assert SV.status(rd, first)["changed"] is True
+
+
+def test_a_place_picture_never_sets_the_layout_of_a_shot_from_another_angle(film, tmp_path):
+    rd, sid, _, main, first, second = prepared(film, tmp_path)
+    side = WL.camera_set(film, sid, {"name": "Side", "x": 1.5, "y": 1.6, "z": 0, "yaw": -12, "pitch": 0, "fov": 50})["id"]
+    SV.camera(rd, second, sid, side)
+    place = {"label": "set / location reference: Market", "kind": "set", "path": "p.png", "media": "image"}
+    person = {"label": "reference for Maya", "kind": "character", "path": "m.png", "media": "image"}
+    sent = lambda shot, limit=4, copies=False: SV.fit([person, place, *SV.reference(rd, shot)[0]], {"image": limit}, copies)[0]
+    kinds = lambda refs: [r["kind"] for r in refs]
+    near = WL.camera_set(film, sid, {"name": "Wide", "x": 0.2, "y": 1.5, "z": 1.5, "yaw": 4, "pitch": -3, "fov": 58})["id"]
+    SV.camera(rd, first, sid, near)                                               # closer and barely turned: still the same angle
+    assert SV.status(rd, second)["picture_camera"] == main                       # the first camera unless said otherwise
+    assert kinds(sent(first)) == ["character", "set", "setview"]                  # the picture's own angle: it goes as before
+    assert kinds(sent(second)) == ["character", "setview"]                        # another angle: left out
+    looks = sent(second, copies=True)                                             # the film copies its pictures' look: still sent, for look only
+    assert kinds(looks) == ["character", "set", "setview"] and looks[1]["label"].endswith(SV.LOOK_ONLY)
+    assert kinds(sent(second, limit=1)) == ["character"]                          # no room for the view: nothing is taken away for it
+    SV.picture(rd, second, sid, side)
+    assert kinds(sent(second)) == ["character", "set", "setview"] and kinds(sent(first)) == ["character", "setview"]
+    SV.picture(rd, second, sid, "any")
+    assert kinds(sent(first)) == kinds(sent(second)) == ["character", "set", "setview"]
+    with pytest.raises(SystemExit):
+        SV.picture(rd, second, sid, "wk-nothing")
+
