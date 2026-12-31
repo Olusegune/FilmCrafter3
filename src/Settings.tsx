@@ -1,3 +1,4 @@
+import { lightChoice, lightOn, setLightChoice, type LightChoice } from "./lightmode";
 import { t as tr } from "./i18n";
 import { LANGUAGES, language, setLanguage, t } from "./i18n";
 import { onMac } from "./platform";
@@ -50,6 +51,7 @@ export function Settings({ onClose, onHelp }: { onClose: () => void; onHelp?: ()
                    onRemove={async (id) => { await api.deleteKey(id); await refresh(); }} />
         <InterfaceSize />
         <Language />
+        <LightMode />
         <Contrast />
         <BrainPanel openaiKey={status.openai} anthropicKey={!!status.anthropic} openrouterKey={!!status.openrouter} googleKey={!!status.google} />
         <ComfyPanel />
@@ -404,6 +406,22 @@ export function planningDefault(current: string, models: string[], vision: strin
 }
 
 /** The language of the screens. Choosing one reloads the app, so every screen is drawn again in it. */
+/** Calmer screens for modest computers (lightmode.ts). */
+function LightMode() {
+  const [choice, setChoice] = useState<LightChoice>(lightChoice);
+  const pick = (c: LightChoice) => { setLightChoice(c); setChoice(c); };
+  const names: [LightChoice, string][] = [["auto", tr("Automatic")], ["on", tr("On")], ["off", tr("Off")]];
+  return (
+    <div className="field">
+      <label>{tr("Light mode")} <span className="dim">{lightOn() ? tr("Light mode is on.") : tr("Light mode is off.")}</span></label>
+      <p className="dim">{tr("Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.")}</p>
+      <div role="group" aria-label={tr("Light mode")} style={{ display: "flex", gap: 8 }}>
+        {names.map(([id, name]) => <button key={id} className={choice === id ? "btn primary" : "btn ghost"} aria-pressed={choice === id} onClick={() => pick(id)}>{name}</button>)}
+      </div>
+    </div>
+  );
+}
+
 function Language() {
   return (
     <div className="field">

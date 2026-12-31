@@ -6550,5 +6550,9 @@ const words: Record<string, string> = {
   "FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.": "FilmCrafter lo descarga, se cierra, instala y vuelve a abrirse. Tus proyectos y claves quedan como están.",
   "Install it": "Instalar",
   "Installing…": "Instalando…",
+  "Light mode": "Modo ligero",
+  "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "Pantallas más ligeras para portátiles y equipos antiguos. Automático lo activa cuando el equipo tiene poca memoria o pocos núcleos.",
+  "Light mode is on.": "El modo ligero está activado.",
+  "Light mode is off.": "El modo ligero está desactivado.",
 };
 export default words;

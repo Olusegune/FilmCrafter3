@@ -6550,5 +6550,9 @@ const words: Record<string, string> = {
   "FilmCrafter downloads it, closes, installs and opens again. Your projects and keys stay as they are.": "FilmCrafter 会下载、关闭、安装并重新打开。您的项目和密钥保持原样。",
   "Install it": "安装",
   "Installing…": "安装中…",
+  "Light mode": "轻量模式",
+  "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "适合笔记本和较旧电脑的简洁界面。“自动”会在电脑内存较小或处理器核心较少时开启。",
+  "Light mode is on.": "轻量模式已开启。",
+  "Light mode is off.": "轻量模式已关闭。",
 };
 export default words;

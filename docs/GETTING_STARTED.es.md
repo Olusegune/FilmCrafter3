@@ -1017,3 +1017,7 @@ En la pantalla **Nueva película** (o en **Historia** para una película existen
 ## Actualizaciones
 
 FilmCrafter pregunta a GitHub una vez al día si hay una versión más nueva (puedes desactivarlo en **Ajustes → Actualizaciones**; GitHub solo sabe que este equipo preguntó). Nada se instala solo. Cuando haya una versión nueva, pulsa **Instalar**: FilmCrafter guarda una copia del estado de tus películas recientes, descarga la versión, se cierra, la instala y vuelve a abrirse. Tus películas y claves no cambian. Se rechaza cualquier descarga que no esté firmada con la clave de actualización de FilmCrafter. No empieza mientras haya renders en curso. Las copias anteriores a la 0.72.0 hay que instalarlas a mano una vez.
+
+## Modo ligero
+
+En **Ajustes → Modo ligero** puedes quitar desenfoques y movimiento para que funcione con más soltura en portátiles y equipos antiguos. **Automático** (por defecto) lo activa si el equipo tiene menos de 12 GB de memoria o cuatro hilos de procesador o menos. Los indicadores de progreso siguen moviéndose. Solo cambia el aspecto de las pantallas, no tu vídeo.
