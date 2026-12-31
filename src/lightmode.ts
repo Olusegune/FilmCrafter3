@@ -22,7 +22,18 @@ export const lightOn = (): boolean => {
   return !!m && isModest(m);
 };
 
-export const applyLightMode = () => { document.documentElement.dataset.light = lightOn() ? "on" : "off"; };
+const HW = "pf-hw-export";
+export const hwChoice = (): LightChoice => { const v = get(HW); return v === "on" || v === "off" ? v : "auto"; };
+export const setHwChoice = (c: LightChoice) => put(HW, c);
+/** Export with the computer's video chip: by choice, and automatically whenever Light mode is on. The engine still checks that the chip works. */
+export const hwExportOn = (): boolean => { const c = hwChoice(); return c === "auto" ? lightOn() : c === "on"; };
+
+export const applyLightMode = () => {
+  const on = lightOn();
+  document.documentElement.dataset.light = on ? "on" : "off";
+  // the engine also takes lighter settings (transcription); outside the app there is nobody to tell
+  try { void Promise.resolve(invoke("set_light_mode", { on })).catch(() => {}); } catch { /* a browser */ }
+};
 
 export function setLightChoice(c: LightChoice): void { put(CHOICE, c); applyLightMode(); }
 

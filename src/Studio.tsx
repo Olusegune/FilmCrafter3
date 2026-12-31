@@ -1,3 +1,4 @@
+import { lightOn } from "./lightmode";
 import { t as tr } from "./i18n";
 import { VideoFit } from "./VideoFit";
 import { GenerationLedger } from "./GenerationLedger";
@@ -126,6 +127,12 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
   const timeRef = useRef(0);
   const [time, setTime] = useState(0);
   timeRef.current = time;
+  // Light mode: small copies of big clips for the player, made quietly when the project opens. The export never reads them.
+  useEffect(() => {
+    if (!lightOn()) return;
+    void api.proxies(project.dir, "build").then((r) => { if (r?.made) window.dispatchEvent(new Event("pf-media-changed")); }).catch(() => { /* the player uses the clips themselves */ });
+  }, [project.dir]);
+
   const cutState = useCut(project.dir, !!(project.project as { film?: boolean }).film && !!plan, time);         // the film's own cut: where each shot really sits once it has been edited
   const shots = useMemo(() => applyCut(planShots, cutState.cut), [planShots, cutState.cut]);                       // a film that was never edited reads as the plan, exactly as before
   const [playing, setPlaying] = useState(false);

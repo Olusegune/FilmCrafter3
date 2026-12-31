@@ -6554,5 +6554,7 @@ const words: Record<string, string> = {
   "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "노트북과 오래된 컴퓨터를 위한 가벼운 화면입니다. 자동은 메모리가 적거나 프로세서 코어가 적은 컴퓨터에서 켜집니다.",
   "Light mode is on.": "라이트 모드가 켜져 있습니다.",
   "Light mode is off.": "라이트 모드가 꺼져 있습니다.",
+  "Faster export": "빠른 내보내기",
+  "Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.": "빠른 내보내기는 컴퓨터의 비디오 칩을 사용합니다. 파일이 조금 커집니다. 자동은 라이트 모드와 함께 켜집니다.",
 };
 export default words;

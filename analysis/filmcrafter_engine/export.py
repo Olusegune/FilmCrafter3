@@ -339,6 +339,9 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
     vf_fill = fill_for(0.5)
     # every part is labelled the same way (HD colour, studio range): parts labelled differently made players and ffmpeg re-set themselves where one met the next
     enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-an"]
+    from . import hwenc
+    chip = hwenc.pick(ffmpeg(), w, h)     # the video chip, only when the person asked and it really works
+    enc = hwenc.video_args(chip, enc)
     # A one- or two-frame cut has no B-frame reorder delay. Mixing it with
     # delayed segments can push DTS backwards at the next join and lead a
     # constant-rate decoder to duplicate a frame. Keep the whole cut uniform.
@@ -383,7 +386,7 @@ def build(d: str, preset_key: str, window: tuple[float, float] | None = None, cu
             from . import grading
             creative = grading.filter_for(d, sh["id"], sc.get("number") if sc else None)
             grade = ",".join(x for x in (grade, creative) if x)
-        key = _sha1(json.dumps([ENCODING, *(["no-bframes"] if short_cut else []), grade, kind, sh and sh["id"], src, src and os.path.getmtime(src), frames, w, h, tin, tout, tin_s, tout_s, motion, own_clip, drift, parts[-1] if tin not in ("cut", "black", "white") and parts else None,
+        key = _sha1(json.dumps([ENCODING, *([chip] if chip else []), *(["no-bframes"] if short_cut else []), grade, kind, sh and sh["id"], src, src and os.path.getmtime(src), frames, w, h, tin, tout, tin_s, tout_s, motion, own_clip, drift, parts[-1] if tin not in ("cut", "black", "white") and parts else None,
                                        sh and (sh.get("visual_prompt") or sh.get("beats")), *(["trim", src_in] if src_in else []), *(["focus", focus] if focus != 0.5 else []), *(["fit", fit] if fit != "fill" else [])], default=str).encode()).hexdigest()[:12]
         out = os.path.join(work, f"{i:04d}_{key}.mp4")
         if not os.path.exists(out):
@@ -575,7 +578,15 @@ def main(argv: list[str]) -> int:
             prof = deliver.platform(a.platform, preset_for((_read(os.path.join(a.project, "project.json"), {}) or {}).get("aspect_ratio")))
             quality = quality or prof["quality"]
             preset = prof["preset"] if "--preset" not in argv else preset
-        result = build(a.project, "preview" if win and preset == "youtube" else preset, win, fit=a.fit, focus=a.focus, clean=a.clean)
+        try:
+            result = build(a.project, "preview" if win and preset == "youtube" else preset, win, fit=a.fit, focus=a.focus, clean=a.clean)
+        except RuntimeError:
+            from . import hwenc
+            if not hwenc.wanted():
+                raise
+            os.environ["PF_HW_ENCODE"] = "0"       # a chip that fails part-way: make the whole film again on the processor, never a mix of the two
+            emit(event="progress", stage="the video chip stopped, using the processor", progress=0.01)
+            result = build(a.project, "preview" if win and preset == "youtube" else preset, win, fit=a.fit, focus=a.focus, clean=a.clean)
         if (quality or a.audio) and not win and preset not in ("animatic", "preview"):
             emit(event="progress", stage="making the delivery file", progress=0.995)
             try:

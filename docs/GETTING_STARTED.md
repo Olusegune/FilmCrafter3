@@ -1020,3 +1020,9 @@ FilmCrafter asks GitHub once a day whether a newer version exists (switch this o
 ## Light mode
 
 In **Settings → Light mode**, FilmCrafter can drop blur and movement so it runs more smoothly on laptops and older computers. **Automatic** (the default) turns it on when the computer has less than 12 GB of memory or four or fewer processor threads. Progress spinners keep moving. It changes only how the screens look, not your video.
+
+When Light mode is on, FilmCrafter also:
+
+- makes small preview copies of big clips when you open a project, so playback and scrubbing are smoother (the finished film never uses them).
+
+**Faster export** (same place) uses the computer's video chip (NVIDIA, Intel, AMD or Apple) for the main picture. It is much quicker and the file is somewhat larger. **Automatic** turns it on with Light mode; if the chip does not work, the processor is used as before.

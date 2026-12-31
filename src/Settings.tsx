@@ -1,4 +1,4 @@
-import { lightChoice, lightOn, setLightChoice, type LightChoice } from "./lightmode";
+import { lightChoice, lightOn, setLightChoice, hwChoice, setHwChoice, type LightChoice } from "./lightmode";
 import { t as tr } from "./i18n";
 import { LANGUAGES, language, setLanguage, t } from "./i18n";
 import { onMac } from "./platform";
@@ -410,6 +410,8 @@ export function planningDefault(current: string, models: string[], vision: strin
 function LightMode() {
   const [choice, setChoice] = useState<LightChoice>(lightChoice);
   const pick = (c: LightChoice) => { setLightChoice(c); setChoice(c); };
+  const [hw, setHw] = useState<LightChoice>(hwChoice);
+  const pickHw = (c: LightChoice) => { setHwChoice(c); setHw(c); };
   const names: [LightChoice, string][] = [["auto", tr("Automatic")], ["on", tr("On")], ["off", tr("Off")]];
   return (
     <div className="field">
@@ -417,6 +419,11 @@ function LightMode() {
       <p className="dim">{tr("Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.")}</p>
       <div role="group" aria-label={tr("Light mode")} style={{ display: "flex", gap: 8 }}>
         {names.map(([id, name]) => <button key={id} className={choice === id ? "btn primary" : "btn ghost"} aria-pressed={choice === id} onClick={() => pick(id)}>{name}</button>)}
+      </div>
+      <p className="dim" style={{ marginTop: 12 }}>{tr("Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.")}</p>
+      <div role="group" aria-label={tr("Faster export")} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <span>{tr("Faster export")}</span>
+        {names.map(([id, name]) => <button key={id} className={hw === id ? "btn primary" : "btn ghost"} aria-pressed={hw === id} onClick={() => pickHw(id)}>{name}</button>)}
       </div>
     </div>
   );

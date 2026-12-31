@@ -6554,5 +6554,7 @@ const words: Record<string, string> = {
   "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "Pantallas más ligeras para portátiles y equipos antiguos. Automático lo activa cuando el equipo tiene poca memoria o pocos núcleos.",
   "Light mode is on.": "El modo ligero está activado.",
   "Light mode is off.": "El modo ligero está desactivado.",
+  "Faster export": "Exportación rápida",
+  "Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.": "La exportación rápida usa el chip de vídeo del equipo. El archivo ocupa algo más. Automático la activa junto con el modo ligero.",
 };
 export default words;

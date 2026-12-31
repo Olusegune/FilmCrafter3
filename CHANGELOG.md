@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: Light mode, part two
+
+- **Faster export** uses the computer's video chip (Settings, under Light mode; Automatic follows Light mode). Much quicker, a somewhat larger file; the processor is used if the chip does not work.
+- In Light mode, big clips get small preview copies for playback. The finished film never uses them.
+
 ## 0.72.0: updates from inside the app
 
 - A new **Updates** section in the guide, in all five languages.
