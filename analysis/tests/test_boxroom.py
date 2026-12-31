@@ -1,0 +1,52 @@
+"""A box room is a set that holds from every side: the same door, window and furniture seen from the front, the sides, the far end and above. Free and local."""
+import os
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from filmcrafter_engine import boxroom as B
+from filmcrafter_engine import make, setview as SV
+from filmcrafter_engine import worldlock as WL
+from tests.test_worldlock import film, shot_ids          # noqa: F401  (film is a fixture)
+
+ROOM = {"name": "Sitting room", "width": 8, "depth": 7, "height": 3, "door": {"wall": "back", "place": "right", "colour": "#2040c0"}, "window": {"wall": "back", "place": "left"},
+        "pieces": [{"kind": "table", "across": 0.5, "depth": 4.0, "colour": "#e01010"}, {"kind": "armchair", "name": "Green chair", "across": -1.8, "depth": 5.0}]}
+
+
+def test_the_plan_puts_each_thing_where_it_was_asked_and_refuses_bad_input():
+    room = B.plan(ROOM)
+    by = {t["name"]: t for t in room["things"]}
+    assert set(by) == {"Back wall", "Front wall", "Left wall", "Right wall", "Door", "Window", "Table", "Green chair"}
+    assert by["Door"]["x"] > 0 > by["Window"]["x"] and by["Door"]["z"] == pytest.approx(6.96) and by["Table"]["z"] == 4.0
+    assert [c["name"] for c in room["cameras"]] == ["Front", "From the left", "From the right", "Opposite side", "From the top"]
+    far = B.plan({"door": {"wall": "front", "place": "left"}})["things"][-1]
+    assert far["x"] > 0 and far["yaw"] == 180                       # "left" is as seen facing that wall
+    wild = B.plan({"width": 999, "height": "no", "wall_colour": "red", "pieces": [{"kind": "box", "across": 500}]})
+    assert wild["width"] == 30 and wild["height"] == 3 and wild["things"][0]["boxes"][0][0] == "#e7d6b8" and wild["things"][-1]["x"] == pytest.approx(14.7)
+    with pytest.raises(SystemExit):
+        B.plan({"pieces": [{"kind": "dragon"}]})
+    with pytest.raises(SystemExit):
+        B.plan({"pieces": [{"kind": "box"}] * 21})
+
+
+def test_the_built_room_is_seen_from_every_side_with_its_things_in_it(film):
+    s = B.build(film, ROOM)
+    assert s["name"] == "Sitting room" and len(s["models"]) == 8 and len(s["cameras"]) == 5
+    red = lambda a: (a[..., 0] > 0.3) & (a[..., 1] < 0.2) & (a[..., 2] < 0.2)
+    make.sync(film)
+    rd = make.render_dir(film)
+    shot = shot_ids(film)[0]
+    for cam in s["cameras"]:
+        SV.camera(rd, shot, s["id"], cam["id"])
+        v = SV.look_up(rd, shot)
+        assert v["file"], (cam["name"], v["reason"])
+        a = np.asarray(Image.open(os.path.join(rd, v["file"])).convert("RGB"), dtype=np.float32) / 255.0
+        assert red(a).mean() > 0.001, f"the table is not seen from {cam['name']}"
+    SV.camera(rd, shot, s["id"], s["cameras"][3]["id"])             # opposite: the door and window are behind it, and walls are never named
+    assert SV.look_up(rd, shot)["unseen"] == ["Door", "Window"]
+
+
+def test_the_command_line_builds_it(film, capsys):
+    assert WL.main(["box_room", film, "--data", '{"name": "Cell", "width": 3, "depth": 3}']) == 0
+    assert '"Cell"' in capsys.readouterr().out

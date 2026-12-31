@@ -118,7 +118,7 @@ def _corners(s: dict, assets: list[dict]) -> list[tuple[str, list[tuple[float, f
     groups = {g["id"]: g for g in s.get("groups") or []}
     boxes = []
     for m in s["models"]:
-        if m.get("visible", True) and m.get("summary"):
+        if m.get("visible", True) and m.get("summary") and not m.get("wall"):
             try:
                 lo, hi = W3.world_bbox(m["summary"]["bbox"], W3.world_matrix(m, groups))
             except SystemExit:

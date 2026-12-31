@@ -31,7 +31,8 @@ export function nextFocus(at: number, count: number, back: boolean): number {
   return back ? (at === 0 ? count - 1 : at - 1) : (at === count - 1 ? 0 : at + 1);
 }
 
-const visible = (e: HTMLElement) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+// (What is folded away in a closed <details> can still report a size, so it is left out by name: its <summary> is the only thing to reach.)
+const visible = (e: HTMLElement) => !e.closest("details:not([open]) > :not(summary)") && !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
 
 export function Sheet({ onDismiss, label, className, style, overlayClass, role = "dialog", onSubmit, children }: {
   onDismiss?: (() => unknown) | undefined;
