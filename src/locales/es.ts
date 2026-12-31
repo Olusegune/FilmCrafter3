@@ -6556,5 +6556,13 @@ const words: Record<string, string> = {
   "Light mode is off.": "El modo ligero está desactivado.",
   "Faster export": "Exportación rápida",
   "Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.": "La exportación rápida usa el chip de vídeo del equipo. El archivo ocupa algo más. Automático la activa junto con el modo ligero.",
+  "Set view": "Vista del decorado",
+  "The set as this shot's camera sees it. The starting picture is painted from it, so walls, furniture and props stay where you put them.": "El decorado tal como lo ve la cámara de este plano. La imagen inicial se pinta a partir de él, así las paredes, los muebles y los objetos se quedan donde los pusiste.",
+  "Set camera for this shot": "Cámara del decorado para este plano",
+  "Pick a camera": "Elegir una cámara",
+  "Use the set for this shot's picture": "Usar el decorado para la imagen de este plano",
+  "The set from this shot's camera": "El decorado desde la cámara de este plano",
+  "The set has changed since this shot's picture was made.": "El decorado ha cambiado desde que se hizo la imagen de este plano.",
+  "The camera sees mostly past the edges of the set, so the view is not sent.": "La cámara ve sobre todo más allá de los bordes del decorado, así que la vista no se envía.",
 };
 export default words;

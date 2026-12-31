@@ -6556,5 +6556,13 @@ const words: Record<string, string> = {
   "Light mode is off.": "라이트 모드가 꺼져 있습니다.",
   "Faster export": "빠른 내보내기",
   "Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.": "빠른 내보내기는 컴퓨터의 비디오 칩을 사용합니다. 파일이 조금 커집니다. 자동은 라이트 모드와 함께 켜집니다.",
+  "Set view": "세트 보기",
+  "The set as this shot's camera sees it. The starting picture is painted from it, so walls, furniture and props stay where you put them.": "이 샷의 카메라가 보는 세트입니다. 시작 이미지를 이것을 바탕으로 그려서 벽, 가구, 소품이 놓은 자리에 유지됩니다.",
+  "Set camera for this shot": "이 샷의 세트 카메라",
+  "Pick a camera": "카메라 선택",
+  "Use the set for this shot's picture": "이 샷의 이미지에 세트 사용",
+  "The set from this shot's camera": "이 샷의 카메라에서 본 세트",
+  "The set has changed since this shot's picture was made.": "이 샷의 이미지를 만든 뒤에 세트가 바뀌었습니다.",
+  "The camera sees mostly past the edges of the set, so the view is not sent.": "카메라가 대부분 세트 가장자리 밖을 보고 있어 보기를 보내지 않습니다.",
 };
 export default words;

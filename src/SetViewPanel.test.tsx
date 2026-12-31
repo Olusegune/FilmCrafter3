@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api, type SetViewStatus } from "./api";
+import { SetViewPanel } from "./SetViewPanel";
+
+const base: SetViewStatus = {
+  film: true, on: true, changed: false, chosen: { set: "ws-1", camera: "wc-1" },
+  view: { set: "ws-1", set_name: "Market", camera: "wc-1", camera_name: "Wide", file: "cache/setviews/a.png", words: "Basket: on the floor", reason: "" },
+  sets: [{ id: "ws-1", name: "Market", locked: false, cameras: [{ id: "wc-1", name: "Wide" }, { id: "wc-2", name: "Close" }] }],
+};
+const mock = (s: SetViewStatus) => { vi.spyOn(api, "mediaUrl").mockImplementation((p) => p); return vi.spyOn(api, "setView").mockResolvedValue(s); };
+
+describe("SetViewPanel", () => {
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+  it("shows the view, the props' state and picks another camera", async () => {
+    const call = mock(base);
+    render(<SetViewPanel dir="/f/render" shot="S01-01" />);
+    expect((await screen.findByAltText("The set from this shot's camera")).getAttribute("src")).toBe("/f/render/cache/setviews/a.png");
+    expect(screen.getByText("Basket: on the floor")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Set camera for this shot"), { target: { value: "ws-1/wc-2" } });
+    await waitFor(() => expect(call).toHaveBeenLastCalledWith("/f/render", "camera", { shot: "S01-01", set: "ws-1", camera: "wc-2" }));
+  });
+
+  it("switches the set off for the shot and says when a picture is out of date", async () => {
+    const call = mock({ ...base, changed: true });
+    render(<SetViewPanel dir="/f/render" shot="S01-01" />);
+    expect((await screen.findByRole("status")).textContent).toContain("changed");
+    fireEvent.click(screen.getByRole("checkbox"));
+    await waitFor(() => expect(call).toHaveBeenLastCalledWith("/f/render", "use", { shot: "S01-01", on: false }));
+  });
+
+  it("stays out of the way when the film has no sets", async () => {
+    const call = mock({ ...base, sets: [] });
+    const { container } = render(<SetViewPanel dir="/f/render" shot="S01-01" />);
+    await waitFor(() => expect(call).toHaveBeenCalled());
+    expect(container.textContent).toBe("");
+  });
+});

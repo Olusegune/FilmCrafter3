@@ -6556,5 +6556,13 @@ const words: Record<string, string> = {
   "Light mode is off.": "轻量模式已关闭。",
   "Faster export": "快速导出",
   "Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.": "快速导出使用电脑的视频芯片，文件会稍大一些。“自动”会随轻量模式一起开启。",
+  "Set view": "布景视图",
+  "The set as this shot's camera sees it. The starting picture is painted from it, so walls, furniture and props stay where you put them.": "本镜头摄影机看到的布景。起始画面依此绘制，墙面、家具和道具就会保持在你摆放的位置。",
+  "Set camera for this shot": "本镜头的布景摄影机",
+  "Pick a camera": "选择摄影机",
+  "Use the set for this shot's picture": "本镜头画面使用布景",
+  "The set from this shot's camera": "从本镜头摄影机看到的布景",
+  "The set has changed since this shot's picture was made.": "本镜头画面生成之后，布景已有改动。",
+  "The camera sees mostly past the edges of the set, so the view is not sent.": "摄影机大部分看到的是布景边缘以外，因此不发送该视图。",
 };
 export default words;
