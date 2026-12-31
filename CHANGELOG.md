@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: box room
+## 0.75.0: make a box room
 
 - **Make a box room** (in Sets): a 3D room from a few measurements, with a door, a window, simple furniture and five cameras, so a shot can be seen from the sides, the far end and above.
 
