@@ -6556,5 +6556,13 @@ const words: Record<string, string> = {
   "Light mode is off.": "ライトモードはオフです。",
   "Faster export": "高速書き出し",
   "Faster export uses this computer's video chip. The file is a little larger. Automatic turns it on with Light mode.": "高速書き出しはこのパソコンのビデオチップを使います。ファイルは少し大きくなります。自動はライトモードと一緒にオンになります。",
+  "Set view": "セットビュー",
+  "The set as this shot's camera sees it. The starting picture is painted from it, so walls, furniture and props stay where you put them.": "このショットのカメラから見たセットです。開始画像はこれをもとに描くので、壁や家具、小道具が置いた場所に保たれます。",
+  "Set camera for this shot": "このショットのセットカメラ",
+  "Pick a camera": "カメラを選ぶ",
+  "Use the set for this shot's picture": "このショットの画像にセットを使う",
+  "The set from this shot's camera": "このショットのカメラから見たセット",
+  "The set has changed since this shot's picture was made.": "このショットの画像を作ったあとでセットが変わりました。",
+  "The camera sees mostly past the edges of the set, so the view is not sent.": "カメラがほとんどセットの外を見ているため、ビューは送りません。",
 };
 export default words;

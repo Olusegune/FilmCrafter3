@@ -33,6 +33,7 @@ import { ContinuitySheet, ShotContinuity } from "./Continuity";
 import { PerformanceSheet, ShotPerformance } from "./Performance";
 import { ModelUpgrade, RouteChip, RoutingSheet, useRouting } from "./Routing";
 import { ShotRefs } from "./ShotRefs";
+import { SetViewPanel } from "./SetViewPanel";
 import { SupervisorSheet } from "./Supervisor";
 import { CleanupSheet } from "./Cleanup";
 import { InsertFrameSheet } from "./InsertFrame";
@@ -777,7 +778,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                          media: boardShot.get(s.id)?.versions.some((v) => v.provider === "own") ? "ok" : "",
                        },
                        shot: <>
-                         {board && <ShotRefs dir={project.dir} shot={boardShot.get(s.id)} library={board.library} thumbs={thumbs} want={want} onChanged={reloadBoard} />}
+                         {board && <ShotRefs dir={project.dir} shot={boardShot.get(s.id)} library={board.library} thumbs={thumbs} want={want} onChanged={reloadBoard} />}<SetViewPanel dir={project.dir} shot={s.id} />
                          <ShotCamera dir={project.dir} shotId={s.id} sceneShotIds={shots.filter((x) => x.scene === s.scene).map((x) => x.id)} onChanged={mediaChanged} />
                          <ShotPerformance dir={project.dir} shotId={s.id} onChanged={reloadBoard} />
                          <ShotContinuity dir={project.dir} shotId={s.id} onChanged={mediaChanged} />
@@ -788,7 +789,7 @@ export function Studio({ project, onHome, onFilm, onSettings, onReload, startShe
                                       onNext={() => go("video")}
                                       onApproved={(ref) => { setKeyframes((k) => ({ ...k, [planName]: { ...(k[planName] ?? {}), [s.id]: ref ?? "" } })); reloadBoard(); }} /></>,
                        frames: (go) => <ComposeTab dir={project.dir} shot={s.id} keys={keys} onOpenKeyframe={() => go("keyframe")}
-                                      refsPanel={board ? <ShotRefs dir={project.dir} shot={boardShot.get(s.id)} library={board.library} thumbs={thumbs} want={want} onChanged={reloadBoard} /> : null}
+                                      refsPanel={board ? <><ShotRefs dir={project.dir} shot={boardShot.get(s.id)} library={board.library} thumbs={thumbs} want={want} onChanged={reloadBoard} /><SetViewPanel dir={project.dir} shot={s.id} /></> : null}
                                       onChanged={() => { reloadBoard(); api.loadProject(project.dir).then((p) => { if (p.keyframes) setKeyframes(p.keyframes); }).catch(() => {}); }}
                                       onQueued={(j) => { mergeJobs(j); go("video"); }} />,
                        video: (go) => <>

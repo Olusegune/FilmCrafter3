@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: the set guides the picture
+
+- **Set view:** give a shot a camera in one of your sets, and its starting picture is painted from that view, with the props as they are by that shot.
+
 ## Unreleased: Light mode, part two
 
 - **Faster export** uses the computer's video chip (Settings, under Light mode; Automatic follows Light mode). Much quicker, a somewhat larger file; the processor is used if the chip does not work.

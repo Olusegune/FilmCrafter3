@@ -1451,6 +1451,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
             blocks.append((weight, f"{label}: {v.rstrip('.')}."))
     if style:
         blocks.append((3, f"Mood and colour: {style}"))
+    if shot.get("_set_state"):
+        blocks.append((8, f"In this shot: {shot['_set_state']}."))
 
     motion_refs = [r for r in refs if r.get("media") == "video"]
     audio_refs = [r for r in refs if r.get("media") == "audio"]
@@ -1462,7 +1464,7 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
         ordinal = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
         def _what(r: dict) -> str:
             label = _ref_label(r["label"], shot.get("locked_design"))
-            if not full or r.get("endframe"):
+            if not full or r.get("endframe") or r.get("kind") == "setview":
                 return label
             if r.get("kind") == "continuity":     # the shot before is in this look already when it was played in it: then it is the best reference there is
                 return label if r.get("look") == look["id"] else label + " (use only its set layout and light; redraw everything in the new look)"
@@ -2912,6 +2914,7 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
         shot = {**shot, "continues": True}
     else:
         start_ref = approved_keyframe(d, j["plan"], j["shot_id"]) if j.get("kind", "video") == "video" and not j.get("refs_only") else None
+    set_record = None
     if isinstance(j.get("rendering"), dict) and j.get("kind") == "image" and not hf:
         shot = {**shot, "_rendering": j["rendering"]}
     if j.get("note"):
@@ -2921,6 +2924,11 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
     ref_files = _reference_files(d, project, shot, scene)
     if j.get("kind") == "image":
         ref_files = [r for r in ref_files if not r["label"].startswith("set and props") and r.get("media", "image") == "image"]
+        from . import setview
+        view_ref, set_words, set_record = setview.reference(d, j["shot_id"])      # the set from this shot's camera: where things stand
+        ref_files += view_ref
+        if set_words:
+            shot = {**shot, "_set_state": set_words}
         ref_files += _previous_shot_ref(d, j["plan"], plan, j["shot_id"])
         ref_files += _style_anchor_ref(d, j["plan"], plan, j["shot_id"], project, ref_files)
         if j.get("frame") == "end":
@@ -2940,7 +2948,10 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
         kf = start_ref
         if kf:  # the approved keyframe already sets the scene; combined sheets carry titles models copy into frames
             ref_files = [r for r in ref_files if not r.get("sheet")]
+        had_view = any(r.get("kind") == "setview" for r in ref_files)
         ref_files, _ = library.fit_to_model(ref_files, ref_limits(man, bool(kf)))
+        if had_view and not any(r.get("kind") == "setview" for r in ref_files):
+            emit(event="progress", stage=f"{j['shot_id']}: this model takes too few reference pictures, so the set view was left out")
     refs = [] if j.get("kind") == "lipsync" else _uploaded(d, p, ref_files)
     if hf and not refs:     # a hand fix or a re-render edits a picture: with no picture to send, nothing is sent (never a text-to-image request in its place)
         raise RequestProblem("Not sent (nothing was charged). The picture to edit couldn't be sent to the model.")
@@ -2999,7 +3010,8 @@ def _submit(d: str, store: Store, project: dict, p, j: dict) -> None:
             voice_ref = _vo.clip_record(d, j["shot_id"])                         # which voice the mouth was made to follow, so a later change to it is noticed
         except (OSError, SystemExit):
             voice_ref = None
-    store.update(j, state="submitting", payload=payload, attempts=j["attempts"] + 1, estimate_usd=est.get("usd"), keyframe_ref=kf_used, voice_ref=voice_ref)
+    store.update(j, state="submitting", payload=payload, attempts=j["attempts"] + 1, estimate_usd=est.get("usd"), keyframe_ref=kf_used, voice_ref=voice_ref,
+                 set_ref=set_record if any(r.get("kind") == "setview" for r in refs) else None)
     emit(event="progress", stage=f"sending {j['shot_id']} to {j['provider']}")
     sub = p.submit(j["model"], payload)
     store.update(j, state="submitted", provider_job_id=sub.pop("id"), provider_meta=sub, submitted=int(time.time()))
@@ -3867,6 +3879,11 @@ def preview(d: str, shot_id: str, provider: str, model: str | None, overrides: d
     files = [r for r in _reference_files(d, project, shot, scene)
              if kind != "image" or (not r["label"].startswith("set and props") and r.get("media", "image") == "image")]
     if kind == "image":
+        from . import setview
+        view_ref, set_words, _ = setview.reference(d, shot_id)
+        files += view_ref
+        if set_words:
+            shot = {**shot, "_set_state": set_words}
         files += _previous_shot_ref(d, plan_name, plan, shot_id)
         files += _style_anchor_ref(d, plan_name, plan, shot_id, project, files)
     if kf:
