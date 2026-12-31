@@ -1,15 +1,9 @@
 # Changelog
 
-## Unreleased: no picture is made again without asking
+## 0.73.0: the set guides the picture, faster export, and no picture made again without asking
 
 - A picture that fails its check is now only flagged. Before, FilmCrafter made a second one by itself, and it was billed. **Make again with this correction** on the Keyframe tab shows the price first.
-
-## Unreleased: the set guides the picture
-
 - **Set view:** give a shot a camera in one of your sets, and its starting picture is painted from that view, with the props as they are by that shot.
-
-## Unreleased: Light mode, part two
-
 - **Faster export** uses the computer's video chip (Settings, under Light mode; Automatic follows Light mode). Much quicker, a somewhat larger file; the processor is used if the chip does not work.
 - In Light mode, big clips get small preview copies for playback. The finished film never uses them.
 
