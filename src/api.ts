@@ -1,4 +1,5 @@
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
+import { hwExportOn } from "./lightmode";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
 export type Section = { start: number; end: number; label: string; group: string; energy: number; mood: string };
@@ -508,9 +509,9 @@ export const api = {
   reviewPackage: (dir: string) => invoke<ReviewPackage>("review_package", { dir }),
   costForecast: (dir: string) => invoke<Forecast>("cost_forecast", { target: dir }),
   exportProject: (dir: string, preset: string, opts: ExportOptions = {}) =>
-    invoke<ExportResult>("export_project", { dir, preset, window: null, quality: opts.quality ?? null, audio: opts.audio ?? null, fit: opts.fit ?? null, focus: opts.focus ?? null, clean: opts.clean ?? false }),
+    invoke<ExportResult>("export_project", { dir, preset, window: null, quality: opts.quality ?? null, audio: opts.audio ?? null, fit: opts.fit ?? null, focus: opts.focus ?? null, clean: opts.clean ?? false, hardware: hwExportOn() }),
   exportLatest: (dir: string) => invoke<LatestFilm | null>("export_latest", { dir }),
-  exportPreview: (dir: string, start: number, end: number) => invoke<ExportResult>("export_project", { dir, preset: "preview", window: [start, end] }),
+  exportPreview: (dir: string, start: number, end: number) => invoke<ExportResult>("export_project", { dir, preset: "preview", window: [start, end], hardware: hwExportOn() }),
   onEngine: (fn: (e: EngineEvent) => void): Promise<UnlistenFn> => listen<EngineEvent>("engine-progress", (e) => fn(e.payload)),
   mediaUrl: (path: string) => ((typeof window !== "undefined" && (window as unknown as { __PF_MOCK__?: boolean }).__PF_MOCK__) ? path : convertFileSrc(path)),
 };

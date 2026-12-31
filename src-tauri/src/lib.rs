@@ -341,6 +341,7 @@ fn run_engine_result(app: &AppHandle, job: &str, args: &[String], envs: &[(&str,
         .current_dir(engine_dir())
         .env("PYTHONPATH", engine_dir())
         .env("PYTHONIOENCODING", "utf-8")
+        .env("PF_LIGHT", if LIGHT.load(std::sync::atomic::Ordering::Relaxed) { "1" } else { "0" })
         .env("FILMCRAFTER_APP_VERSION", env!("CARGO_PKG_VERSION"))   // the engine refuses model recommendations meant for a newer app
         .env("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
         .stdout(Stdio::piped())
@@ -3200,10 +3201,15 @@ async fn cost_forecast(app: AppHandle, target: String) -> Result<Value, String> 
 
 // ---------- export ----------
 
+/// Asks the engine to export with the video chip; it still checks that the chip works.
+fn hardware_env(on: Option<bool>) -> Vec<(&'static str, String)> {
+    if on == Some(true) { vec![("PF_HW_ENCODE", "1".to_string())] } else { Vec::new() }
+}
+
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]   // the command's arguments are the frontend's call signature
 async fn export_project(app: AppHandle, dir: String, preset: String, window: Option<Vec<f64>>,
-                        quality: Option<String>, audio: Option<String>, fit: Option<String>, focus: Option<f64>, clean: Option<bool>) -> Result<Value, String> {
+                        quality: Option<String>, audio: Option<String>, fit: Option<String>, focus: Option<f64>, clean: Option<bool>, hardware: Option<bool>) -> Result<Value, String> {
     let dir = project_dir(&dir)?.to_string_lossy().to_string();
     let delivery = delivery_args(quality.as_deref(), audio.as_deref(), fit.as_deref(), focus)?;
     tauri::async_runtime::spawn_blocking(move || {
@@ -3216,7 +3222,7 @@ async fn export_project(app: AppHandle, dir: String, preset: String, window: Opt
             args.push("--window".into());
             args.push(format!("{},{}", w[0], w[1]));
         }
-        run_engine_result(&app, "export", &args, &[])
+        run_engine_result(&app, "export", &args, &hardware_env(hardware))
     }).await.map_err(err)?
 }
 
@@ -3367,7 +3373,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            machine_info,
+            machine_info, set_light_mode,
             key_status, set_key, delete_key, splash_close, list_projects, load_project,
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
@@ -3386,6 +3392,14 @@ fn load_project_data(d: &Path) -> Option<Value> {
         "production": read_json(&d.join("production.json")),
         "song_path": d.join("song.wav").to_string_lossy(),
     }))
+}
+
+/// Whether the screens are in Light mode; engine jobs are then given lighter settings.
+static LIGHT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[tauri::command]
+fn set_light_mode(on: bool) {
+    LIGHT.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// What this computer has, so the screens can suggest Light mode. Nothing leaves the computer.
