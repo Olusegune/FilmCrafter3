@@ -1,6 +1,6 @@
 # Updating FilmCrafter itself: evaluation, what is built, what is waiting
 
-**Status (0.75.0): Update checks are on, and a newer release can be installed from inside the app.** The check runs once a day unless switched off. **Install and restart** takes the film snapshot, downloads the release and refuses it unless it was signed with the update key (public half in `plugins.updater.pubkey`; private half on the owner's computer at `~/.tauri/filmcrafter-update.key`, never committed; if it is lost, installed copies can no longer update themselves). A release must be published as a normal release, not a draft or pre-release, with `latest.json` attached. Windows code-signing is still not set up. The table and decisions below were written before this and before releases were public.
+**Status (0.76.0): Update checks are on, and a newer release can be installed from inside the app.** The check runs once a day unless switched off. **Install and restart** takes the film snapshot, downloads the release and refuses it unless it was signed with the update key (public half in `plugins.updater.pubkey`; private half on the owner's computer at `~/.tauri/filmcrafter-update.key`, never committed; if it is lost, installed copies can no longer update themselves). A release must be published as a normal release, not a draft or pre-release, with `latest.json` attached. Windows code-signing is still not set up. The table and decisions below were written before this and before releases were public.
 
 ## Requirements (from the expansion brief) and where each stands
 
