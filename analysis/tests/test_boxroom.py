@@ -50,3 +50,13 @@ def test_the_built_room_is_seen_from_every_side_with_its_things_in_it(film):
 def test_the_command_line_builds_it(film, capsys):
     assert WL.main(["box_room", film, "--data", '{"name": "Cell", "width": 3, "depth": 3}']) == 0
     assert '"Cell"' in capsys.readouterr().out
+
+
+def test_the_open_ceiling_is_not_a_gap_from_any_camera_and_a_box_room_never_gets_the_flat_picture_warning(film):
+    s = B.build(film, ROOM)
+    for cam in s["cameras"]:
+        r = WL.render(film, s["id"], {"camera": cam["id"], "size": [480, 270]})
+        assert not [w for w in r["warnings"] if "nothing the set has" in w or "flat pictures" in w], (cam["name"], r["warnings"])
+    WL.sky_set(film, s["id"], {"top": None, "horizon": None})                       # with no ceiling or sky colour the same hole is a gap again
+    r = WL.render(film, s["id"], {"camera": s["cameras"][0]["id"], "size": [480, 270]})
+    assert r["uncovered"] > 0.02 and "nothing the set has" in r["warnings"][0] and "flat pictures" not in r["warnings"][0]

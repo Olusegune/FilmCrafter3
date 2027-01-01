@@ -142,3 +142,17 @@ def test_side_of_the_axis_between_two_people():
     a, b = (0.0, 4.0), (2.0, 4.0)                                                                            # two people side by side, facing the camera line
     assert WM.side_of_axis(a, b, (1.0, 0.0)) != WM.side_of_axis(a, b, (1.0, 8.0))
     assert WM.side_of_axis(a, b, (1.0, 4.0)) == 0
+
+
+def test_flat_pictures_look_right_from_the_front_only():
+    how = lambda yaw, pitch=0: WM.flat_angle({"yaw": yaw, "pitch": pitch})
+    assert [how(y) for y in (0, 30, -45, 360, 320)] == [None] * 5 and how(0, -40) is None
+    assert [how(y) for y in (60, -90, 270, 130)] == ["side"] * 4 and how(180) == how(-170) == "behind"
+    assert how(0, -85) == "above" and how(0, 60) == "below" and how(40, -40) == "side"
+
+
+def test_a_picture_seen_exactly_edge_on_is_left_out_and_does_not_stop_the_drawing():
+    picture = np.ones((20, 20, 4), np.float32)
+    layer = {"x": 0.0, "y": 0.0, "z": 5.0, "width": 2.0, "height": 2.0}
+    assert WM.draw_layer(picture, layer, {"x": 0, "y": 9, "z": 5, "yaw": 0, "pitch": -80, "fov": 60}, SIZE) is None
+    assert WM.draw_layer(picture, layer, {"x": -6, "y": 1, "z": 5, "yaw": 90, "pitch": 0, "fov": 60}, SIZE) is None

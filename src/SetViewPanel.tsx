@@ -53,6 +53,7 @@ export function SetViewPanel({ dir, shot }: { dir: string; shot: string | undefi
       </label>}
       {view?.file && view.other_angle && <p className="dim">{tr("This camera sees the place from another angle, so the place picture does not set the layout here.")}</p>}
       {view?.file && <img src={api.mediaUrl(`${dir}/${view.file}`)} alt={tr("The set from this shot's camera")} style={{ width: "100%", borderRadius: 6, marginTop: 8 }} />}
+      {view?.file && view.warning && <p className="ss-warn" role="status">{tr(view.warning)} {tr("Or switch the set off for this shot's picture.")}</p>}
       {view?.words && <p className="dim">{view.words}</p>}
       {view?.reason && <p className="dim">{tr(view.reason)}</p>}
       {state.changed && <p className="error-text" role="status">{tr("The set has changed since this shot's picture was made.")}</p>}

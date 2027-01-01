@@ -50,6 +50,10 @@ MAX_SETS, MAX_ASSETS, MAX_CAMERAS, MAX_CHARS, MAX_EVENTS, MAX_LIGHTS, MAX_HISTOR
 SPAN = 1000.0
 MAX_VIEW = (2560, 1440)
 GAP_WARN = 0.02
+FLAT_WARN = {"side": "This camera sees the set's flat pictures from the side, so they look squashed or vanish. Turn it toward the front of the set, or make a box room, which holds from every side.",
+             "above": "This camera looks down on the set's flat pictures, so they look squashed or vanish. Tilt it up, or make a box room, which holds from every side.",
+             "below": "This camera looks up at the set's flat pictures, so they look squashed or vanish. Tilt it down, or make a box room, which holds from every side.",
+             "behind": "This camera sees the set's flat pictures from behind, so they are mirrored or missing. Turn it toward the front of the set, or make a box room, which holds from every side."}
 SKY = (0.10, 0.11, 0.14)
 
 
@@ -979,18 +983,19 @@ def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, o
     out = np.zeros((H, W, 3), np.float32)
     out[...] = SKY
     sky = s["sky"]
-    fogc = None
+    fogc = up = None
     if sky.get("top") and sky.get("horizon"):                                       # a sky: a gradient from the horizon colour up to the top colour, by the direction each pixel looks
         top, hor = (np.array([int(c[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]) for c in (sky["top"], sky["horizon"]))
         f_ = WM.focal_px(W, cam.get("fov", 50.0))
         gx, gy = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
         ray = np.stack([(gx - W / 2) / f_, -(gy - H / 2) / f_, np.ones_like(gx)], axis=-1) @ W3._cam_to_world_dirs(cam)
         el = ray[..., 1] / np.linalg.norm(ray, axis=-1)
+        up = el > 0
         t = np.clip(el * 2.2, 0.0, 1.0)[..., None]
         out = (K.to_srgb(K.to_linear(hor) * (1 - t) + K.to_linear(top) * t)).astype(np.float32)
         fogc = K.to_linear(hor)
     alphas, drawn, skipped = [], [], []
-    depth3 = None
+    depth3, something = None, False
     if s["ground"]["visible"] or any(m.get("visible", True) for m in s["models"]):
         color, depth3, hit3 = W3.new_buffers(size)
         lights, ambient = _lights_for(s)
@@ -999,7 +1004,9 @@ def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, o
             W3.render_ground(cam, size, float(s["ground"]["y"]), cols, float(s["ground"]["extent"]), lights, ambient, depth3, color, hit3)
         insts, bad = _instances(d, s)
         skipped += bad
-        n = W3.render_meshes(insts, cam, size, lights, ambient, depth3, color, hit3)
+        floor = depth3.copy()
+        W3.render_meshes(insts, cam, size, lights, ambient, depth3, color, hit3)
+        something = bool((depth3 != floor).any())
         if fogc is not None and float(sky.get("fog", 0.0)) > 0:                        # distance fog toward the horizon colour: far things fade into the sky
             k = (1.0 - np.exp(-float(sky["fog"]) * np.where(np.isfinite(depth3), depth3, 0.0)))[..., None]
             color = color * (1 - k) + fogc * k
@@ -1022,8 +1029,21 @@ def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, o
             placed[..., 3] *= (depth3 >= ld).astype(np.float32)
         out = K.over(placed, out)
         alphas.append(placed[..., 3])
+        something = something or bool((placed[..., 3] > 0.02).any())
         drawn.append(a["id"])
+    if up is not None and something:                                                   # looking up past the set's things to its sky (a box room's ceiling) is meant, not a gap; with none of them in view it still is
+        alphas.append(up.astype(np.float32))
     return out, alphas, drawn, skipped
+
+
+def flat_warning(d: str, s: dict, cam: dict, drawn: list[str], shot: str | None) -> str | None:
+    """Which way this camera sees the set's flat pictures wrongly (see `WM.flat_angle`), or None. A set that also has 3D things is only warned about when a flat picture is really in the view."""
+    how = WM.flat_angle(cam)
+    if not how:
+        return None
+    flat = {a["id"] for a in _layers_for(d, s, shot)[0]}
+    solid = any(m.get("visible", True) for m in WM.models_at(s["models"], s["events"], _order_for(d), shot))
+    return how if flat and (not solid or flat & set(drawn)) else None
 
 
 def render(d: str, sid: str, data: dict) -> dict:
@@ -1041,7 +1061,11 @@ def render(d: str, sid: str, data: dict) -> dict:
     gap = WM.uncovered(alphas, (W, H), 0.02)
     warnings = []
     if gap > GAP_WARN:
-        warnings.append(f"{gap:.0%} of this view shows nothing the set has. The set is made of flat pictures: from here the camera sees past their edges. Move the camera back, or add a picture that covers it.")
+        warnings.append(f"{gap:.0%} of this view shows nothing the set has. " + ("The set is made of flat pictures: from here the camera sees past their edges. Move the camera back, or add a picture that covers it."
+                                                                             if s["assets"] else "Turn the camera, or add something that covers it."))
+    flat = flat_warning(d, s, cam, drawn, shot)
+    if flat:
+        warnings.append(FLAT_WARN[flat])
     bx, bz = s["world"]["bounds"]["x"], s["world"]["bounds"]["z"]
     if not (bx[0] <= cam["x"] <= bx[1] and bz[0] <= cam["z"] <= bz[1]):
         warnings.append("This camera is outside the set's bounds.")

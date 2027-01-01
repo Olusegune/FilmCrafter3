@@ -6608,5 +6608,12 @@ const words: Record<string, string> = {
   "Furniture name": "家具名称",
   "Off the floor (m)": "离地高度（米）",
   "Across is measured from the middle of the room, depth from the front wall. Give a thing a name so a story event can move it later.": "左右位置从房间中央量起，进深从前墙量起。给物品起个名字，之后剧情变化就能移动它。",
+  "This camera sees the set's flat pictures from the side, so they look squashed or vanish. Turn it toward the front of the set, or make a box room, which holds from every side.": "此摄像机从侧面看布景的平面图片，图片会被压扁或消失。请将它转向布景正面，或创建从各个方向都可用的简易房间。",
+  "This camera looks down on the set's flat pictures, so they look squashed or vanish. Tilt it up, or make a box room, which holds from every side.": "此摄像机俯视布景的平面图片，图片会被压扁或消失。请将它向上倾斜，或创建从各个方向都可用的简易房间。",
+  "This camera looks up at the set's flat pictures, so they look squashed or vanish. Tilt it down, or make a box room, which holds from every side.": "此摄像机仰视布景的平面图片，图片会被压扁或消失。请将它向下倾斜，或创建从各个方向都可用的简易房间。",
+  "This camera sees the set's flat pictures from behind, so they are mirrored or missing. Turn it toward the front of the set, or make a box room, which holds from every side.": "此摄像机从背面看布景的平面图片，图片会左右颠倒或看不到。请将它转向布景正面，或创建从各个方向都可用的简易房间。",
+  "Or switch the set off for this shot's picture.": "或者关闭本镜头画面的布景。",
+  "{n}% of this view shows nothing the set has.": "此画面有 {n}% 看不到布景中的任何东西。",
+  "The set covers this view.": "布景覆盖了整个画面。",
 };
 export default words;

@@ -1016,6 +1016,8 @@
 .sm-side { display: flex; flex-direction: column; gap: var(--sp-3, 12px); min-height: 0; }
 .sm-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sm-row select { max-width: 190px; }
+.box-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px 12px; align-items: end; padding: 8px 0; border-top: 1px solid var(--line); }
+.box-fields > label { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .box-fields .text-input { width: 100%; min-width: 0; } .box-fields > .wide { grid-column: 1 / -1; } .box-fields > button { justify-self: start; }
 .sm-player { width: 100%; max-width: 560px; }
 .sm-facts, .sm-note { margin: 0; font-size: 12px; }
 .sm-voice { margin: 0 0 8px; }
