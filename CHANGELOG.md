@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: after an update the home screen went on offering the version that had just been installed.
+
 ## 0.78.0: truer sets
 
 - Fixed: a shot's set view now has the film's own shape for every shape the app offers. 21:9, 4:5 and 9:21 films were given a 16:9 view.
