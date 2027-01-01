@@ -77,7 +77,7 @@ Rail > More > **Sets**. A **set** lives in the film (`worldlock/<id>/`): a world
 
 ### Limits of slice 3
 
-- **2.5D only.** A picture is flat: no sides, nothing behind it, no 3D mesh. A camera that goes far from where the pictures were made shows their flatness. Moving the camera shows exactly what the pictures cover, no more.
+- **2.5D only.** A picture is flat: no sides, nothing behind it, no 3D mesh. A camera that goes far from where the pictures were made shows their flatness. A view turned more than 45 degrees from the front of the pictures is warned about (`worldmath.flat_angle`), in Sets and in the shot's Set view. Looking up to a set's sky (a box room's ceiling) is not a gap, as long as something of the set is in view. Moving the camera shows exactly what the pictures cover, no more.
 - Lights and environment are stored for the planner and for prompts; they are **not** painted into the views. Characters appear on the plan and are drawn only if given one of the set's pictures.
 - No depth estimation, no segmentation, no reconstruction from a reference image, no 3D import, no Blender: those are later slices. No camera is steered by dragging; positions are typed in metres (the plan is clickable to select).
 - Generated shots are **not** guaranteed to match the set: the set is the ground truth the shots will be checked against (DirectorCam, later).

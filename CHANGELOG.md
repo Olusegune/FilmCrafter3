@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: set warnings you can trust
+
+- A set made of flat pictures now warns when a camera sees them from the side, above, below or behind, in Sets and in the shot's **Set view**, before a picture is paid for.
+- Fixed: a box room no longer says part of the view "shows nothing the set has" when that part is only its ceiling. The same goes for the sky of any set.
+- Fixed: a camera exactly level with a flat picture (seeing it edge-on) stopped the set from being drawn.
+- The box room form is laid out in even columns.
+
 ## 0.76.0: things that move
 
 - Story events (Sets, **Over the shots**) can now move, turn, remove or bring in 3D things, so a basket can go from the table to the floor and stay there. Box rooms gain a name and a height off the floor for each piece, and a **Small thing**.

@@ -609,7 +609,7 @@ export type Cut = { stored: boolean; sources?: CutSource[]; notes?: string[]; un
     ranges: { id: string; start: number; end: number; start_s: number; end_s: number; name: string }[] } };
 export type CutOp = "split" | "trim" | "delete" | "move" | "roll" | "close_gap" | "place" | "marker_set" | "marker_remove" | "range_set" | "range_remove" | "track_set";
 export type SetViewStatus = { film: boolean; on: boolean; changed: boolean; chosen?: { set: string; camera: string } | null; picture_camera?: string | null;
-  view: { set: string; set_name: string; camera: string; camera_name: string; file: string | null; words: string; reason: string; other_angle?: boolean } | null;
+  view: { set: string; set_name: string; camera: string; camera_name: string; file: string | null; words: string; reason: string; warning?: string; other_angle?: boolean } | null;
   sets: { id: string; name: string; locked: boolean; cameras: { id: string; name: string }[] }[] };
 export type ProxyStatus = { rows: { shot: string; take: string; output: string; big: boolean; proxy: string | null }[]; big: number; ready: number; bytes: number; made?: number; removed?: number };
 /** The Smart Editor (smart_editor.py): a suggestion says what, why, which clips, and carries the edits it would make. */

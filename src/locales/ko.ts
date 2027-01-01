@@ -6608,5 +6608,12 @@ const words: Record<string, string> = {
   "Furniture name": "가구 이름",
   "Off the floor (m)": "바닥에서 높이 (m)",
   "Across is measured from the middle of the room, depth from the front wall. Give a thing a name so a story event can move it later.": "가로 위치는 방 가운데에서, 깊이는 앞벽에서 잽니다. 물건에 이름을 붙이면 나중에 이야기의 변화로 옮길 수 있습니다.",
+  "This camera sees the set's flat pictures from the side, so they look squashed or vanish. Turn it toward the front of the set, or make a box room, which holds from every side.": "이 카메라는 세트의 평면 그림을 옆에서 보므로 눌려 보이거나 사라집니다. 세트 정면으로 돌리거나, 어느 쪽에서든 쓸 수 있는 상자 방을 만드세요.",
+  "This camera looks down on the set's flat pictures, so they look squashed or vanish. Tilt it up, or make a box room, which holds from every side.": "이 카메라는 세트의 평면 그림을 내려다보므로 눌려 보이거나 사라집니다. 위로 기울이거나, 어느 쪽에서든 쓸 수 있는 상자 방을 만드세요.",
+  "This camera looks up at the set's flat pictures, so they look squashed or vanish. Tilt it down, or make a box room, which holds from every side.": "이 카메라는 세트의 평면 그림을 올려다보므로 눌려 보이거나 사라집니다. 아래로 기울이거나, 어느 쪽에서든 쓸 수 있는 상자 방을 만드세요.",
+  "This camera sees the set's flat pictures from behind, so they are mirrored or missing. Turn it toward the front of the set, or make a box room, which holds from every side.": "이 카메라는 세트의 평면 그림을 뒤에서 보므로 좌우가 뒤집히거나 보이지 않습니다. 세트 정면으로 돌리거나, 어느 쪽에서든 쓸 수 있는 상자 방을 만드세요.",
+  "Or switch the set off for this shot's picture.": "또는 이 샷의 이미지에 세트를 쓰지 않도록 끄세요.",
+  "{n}% of this view shows nothing the set has.": "이 화면의 {n}%에는 세트의 것이 아무것도 보이지 않습니다.",
+  "The set covers this view.": "세트가 이 화면을 모두 덮습니다.",
 };
 export default words;

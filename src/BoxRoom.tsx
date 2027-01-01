@@ -24,10 +24,10 @@ export function BoxRoom({ dir, disabled, onMade }: { dir: string; disabled?: boo
   const [err, setErr] = useState("");
 
   const num = (label: string, value: number, step: number, on: (v: number) => void) => (
-    <label className="dim">{label}{" "}<input className="text-input" type="number" step={step} aria-label={label} value={value} style={{ width: 80 }} onChange={(e) => on(Number(e.target.value))} /></label>);
-  const colour = (label: string, value: string, on: (v: string) => void) => <label className="dim">{label}{" "}<input type="color" aria-label={label} value={value} onChange={(e) => on(e.target.value)} /></label>;
+    <label className="dim">{label}<input className="text-input" type="number" step={step} aria-label={label} value={value} onChange={(e) => on(Number(e.target.value))} /></label>);
+  const colour = (label: string, value: string, on: (v: string) => void) => <label className="dim">{label}<input type="color" aria-label={label} value={value} onChange={(e) => on(e.target.value)} /></label>;
   const pick = <T extends string>(label: string, value: T, options: [T, string][], on: (v: T) => void) => (
-    <label className="dim">{label}{" "}<select className="text-input" aria-label={label} value={value} onChange={(e) => on(e.target.value as T)}>{options.map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}</select></label>);
+    <label className="dim">{label}<select className="text-input" aria-label={label} value={value} onChange={(e) => on(e.target.value as T)}>{options.map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}</select></label>);
   const change = (id: number, x: Partial<Piece>) => setPieces((p) => p.map((q) => (q.id === id ? { ...q, ...x } : q)));
   const add = (kind: Kind) => setPieces((p) => {
     const n = p.length, id = n ? p[n - 1].id + 1 : 1;
@@ -51,20 +51,20 @@ export function BoxRoom({ dir, disabled, onMade }: { dir: string; disabled?: boo
       <summary>{tr("Make a box room")}</summary>
       <p className="dim">{tr("A plain 3D room from a few measurements, with cameras at the front, on each side, opposite and above. A shot can then be seen from any of them. The shapes only say where things are: the picture model paints them. Free.")}</p>
       {err && <p className="ss-warn" role="alert">{err}</p>}
-      <div className="sm-row"><input className="text-input" placeholder={tr("Name the room")} aria-label={tr("Room name")} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+      <div className="box-fields"><input className="text-input wide" placeholder={tr("Name the room")} aria-label={tr("Room name")} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
         {num(tr("Room width (m)"), size.width, 0.5, (width) => setSize({ ...size, width }))}
         {num(tr("Room depth (m)"), size.depth, 0.5, (depth) => setSize({ ...size, depth }))}
         {num(tr("Room height (m)"), size.height, 0.1, (height) => setSize({ ...size, height }))}
         {colour(tr("Wall colour"), colours.wall_colour, (wall_colour) => setColours({ ...colours, wall_colour }))}
         {colour(tr("Floor colour"), colours.floor_colour, (floor_colour) => setColours({ ...colours, floor_colour }))}</div>
-      <div className="sm-row">{pick(tr("Door on"), door.wall, WALLS, (wall) => setDoor({ ...door, wall }))}
+      <div className="box-fields">{pick(tr("Door on"), door.wall, WALLS, (wall) => setDoor({ ...door, wall }))}
         {pick(tr("Door position"), door.place, PLACES, (place) => setDoor({ ...door, place }))}
         {colour(tr("Door colour"), door.colour, (c) => setDoor({ ...door, colour: c }))}</div>
-      <div className="sm-row">{pick(tr("Window on"), win.wall, WALLS, (wall) => setWin({ ...win, wall }))}
+      <div className="box-fields">{pick(tr("Window on"), win.wall, WALLS, (wall) => setWin({ ...win, wall }))}
         {pick(tr("Window position"), win.place, PLACES, (place) => setWin({ ...win, place }))}</div>
       {pieces.map((p, i) => (
-        <div key={p.id} className="sm-row" role="group" aria-label={tr("Furniture {n}", { n: i + 1 })}><b>{tr(KINDS.find((k) => k[0] === p.kind)![1])}</b>
-          <input className="text-input" placeholder={tr("Name, e.g. Red basket")} aria-label={tr("Furniture name")} value={p.name} maxLength={60} style={{ width: 170 }} onChange={(e) => change(p.id, { name: e.target.value })} />
+        <div key={p.id} className="box-fields" role="group" aria-label={tr("Furniture {n}", { n: i + 1 })}><b className="wide">{tr(KINDS.find((k) => k[0] === p.kind)![1])}</b>
+          <input className="text-input wide" placeholder={tr("Name, e.g. Red basket")} aria-label={tr("Furniture name")} value={p.name} maxLength={60} onChange={(e) => change(p.id, { name: e.target.value })} />
           {num(tr("Across (m)"), p.across, 0.1, (across) => change(p.id, { across }))}
           {num(tr("Depth (m)"), p.depth, 0.1, (depth) => change(p.id, { depth }))}
           {num(tr("Off the floor (m)"), p.lift, 0.1, (lift) => change(p.id, { lift }))}

@@ -20,7 +20,7 @@ export function cameraWedge(c: WlCamera, b: WlSet["world"]["bounds"], w: number,
 }
 
 /** What the gap in a view means, in a sentence. */
-export const gapWords = (v: WlView): string => (v.uncovered > 0.02 ? `${Math.round(v.uncovered * 100)}% of this view shows nothing the set has.` : "The set covers this view.");
+export const gapWords = (v: WlView): string => (v.uncovered > 0.02 ? tr("{n}% of this view shows nothing the set has.", { n: Math.round(v.uncovered * 100) }) : tr("The set covers this view."));
 
 const N = ({ label, value, step = 0.1, onChange, w = 70 }: { label: string; value: number; step?: number; onChange: (v: number) => void; w?: number }) => (
   <label>{label} <input className="text-input" type="number" step={step} aria-label={label} defaultValue={value} key={`${label}-${value}`} style={{ width: w }} onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v !== value) onChange(v); }} /></label>);
@@ -167,7 +167,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
             <button className="btn sm" disabled={!!busy} aria-label={tr("See from {name}", { name: c.name })} onClick={() => void go("view", async () => setView(await api.worldlock<WlView>("render", dir, { set: set.id, camera: c.id, size: [960, 540], ...(vshot ? { shot: vshot } : {}) })))}>{tr("See from here")}</button></li>)}</ul>
           {view && <div aria-label={tr("View")}><img alt={tr("The view from the camera")} src={`${api.mediaUrl(`${dir}/${view.file}`)}?v=${view.file}`} style={{ maxWidth: "100%", borderRadius: 6 }} />
             <p className={view.uncovered > 0.02 ? "ss-warn" : "dim"} role="status">{gapWords(view)} {view.shot ? tr("As at shot {shot}.", { shot: view.shot }) : ""}</p>
-            {view.warnings.filter((w) => !w.includes("shows nothing the set has")).map((w) => <p key={w} className="ss-warn">{w}</p>)}
+            {view.warnings.filter((w) => !w.includes("shows nothing the set has")).map((w) => <p key={w} className="ss-warn">{tr(w)}</p>)}
             {view.skipped.length > 0 && <p className="dim">{tr(view.skipped.length === 1 ? "{n} picture is not in this view ({names})." : "{n} pictures are not in this view ({names}).", { n: view.skipped.length, names: view.skipped.map((s) => asset(s.id)?.name ?? s.id).join(", ") })}</p>}</div>}
           {set.cameras.length > 1 && <div className="sm-row"><span className="dim">{tr("Does a move stay inside the set?")}</span>
             <select className="text-input" aria-label={tr("Move from")} value={mfrom} onChange={(e) => setMfrom(e.target.value)}><option value="">{tr("From…")}</option>{set.cameras.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>

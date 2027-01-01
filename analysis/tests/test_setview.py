@@ -163,3 +163,24 @@ def test_the_keyframe_check_is_told_what_the_camera_cannot_see(film, tmp_path, m
     said = [next(c["text"] for c in q[1]["content"] if c.get("text", "").startswith("The shot: ")) for q in asked]
     assert json.loads(said[0][10:])["not_in_view"] == hidden and "not_in_view" not in said[1]
     assert "never ask for one" in " ".join(asked[0][0]["content"].split())
+
+
+def test_flat_pictures_seen_from_a_wrong_side_are_warned_about_before_a_picture_is_made(film, tmp_path):
+    rd, sid, _, _, first, _ = prepared(film, tmp_path)
+    assert SV.look_up(rd, first)["warning"] == ""
+    WL.ground_set(film, sid, {"visible": True})
+    WL.sky_set(film, sid, {"top": "#88aaff", "horizon": "#ddeeff"})
+    for name, pose, word in (("Side", {"x": -6, "z": 6, "yaw": 80}, "from the side"), ("Top", {"y": 9, "z": 5, "pitch": -80}, "looks down"), ("Back", {"z": 12, "yaw": 180}, "from behind")):
+        cam = WL.camera_set(film, sid, {"name": name, "fov": 60, **pose})["id"]
+        SV.camera(rd, first, sid, cam)
+        v = SV.look_up(rd, first)
+        assert v["file"] and word in v["warning"], name
+        assert v["warning"] in WL.render(film, sid, {"camera": cam, "size": [320, 180]})["warnings"]
+
+
+def test_a_set_with_a_sky_still_reports_a_view_with_none_of_its_things(film, tmp_path):
+    sid, _ = market(film, tmp_path)
+    WL.sky_set(film, sid, {"top": "#88aaff", "horizon": "#ddeeff"})
+    WL.ground_set(film, sid, {"visible": False})
+    r = WL.render(film, sid, {"view": {"x": 0, "y": 1.6, "z": 0, "yaw": 180, "pitch": 0, "fov": 40}, "size": [320, 180]})
+    assert r["uncovered"] == 1.0 and "nothing the set has" in r["warnings"][0]

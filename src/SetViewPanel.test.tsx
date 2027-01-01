@@ -39,6 +39,12 @@ describe("SetViewPanel", () => {
     await waitFor(() => expect(call).toHaveBeenLastCalledWith("/f/render", "use", { shot: "S01-01", on: false }));
   });
 
+  it("warns when the camera sees flat pictures from a wrong side", async () => {
+    mock({ ...base, view: { ...base.view!, warning: "This camera looks down on the set's flat pictures." } });
+    render(<SetViewPanel dir="/f/render" shot="S01-01" />);
+    expect((await screen.findByRole("status")).textContent).toMatch(/looks down.*switch the set off/);
+  });
+
   it("stays out of the way when the film has no sets", async () => {
     const call = mock({ ...base, sets: [] });
     const { container } = render(<SetViewPanel dir="/f/render" shot="S01-01" />);

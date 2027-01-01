@@ -6608,5 +6608,12 @@ const words: Record<string, string> = {
   "Furniture name": "Nombre del mueble",
   "Off the floor (m)": "Sobre el suelo (m)",
   "Across is measured from the middle of the room, depth from the front wall. Give a thing a name so a story event can move it later.": "El ancho se mide desde el centro de la habitación; el fondo, desde la pared delantera. Pon nombre a un objeto para que un cambio de la historia pueda moverlo después.",
+  "This camera sees the set's flat pictures from the side, so they look squashed or vanish. Turn it toward the front of the set, or make a box room, which holds from every side.": "Esta cámara ve de lado las imágenes planas del decorado, así que se ven aplastadas o desaparecen. Gírala hacia el frente del decorado o crea una habitación simple, que funciona desde todos los lados.",
+  "This camera looks down on the set's flat pictures, so they look squashed or vanish. Tilt it up, or make a box room, which holds from every side.": "Esta cámara mira desde arriba las imágenes planas del decorado, así que se ven aplastadas o desaparecen. Inclínala hacia arriba o crea una habitación simple, que funciona desde todos los lados.",
+  "This camera looks up at the set's flat pictures, so they look squashed or vanish. Tilt it down, or make a box room, which holds from every side.": "Esta cámara mira desde abajo las imágenes planas del decorado, así que se ven aplastadas o desaparecen. Inclínala hacia abajo o crea una habitación simple, que funciona desde todos los lados.",
+  "This camera sees the set's flat pictures from behind, so they are mirrored or missing. Turn it toward the front of the set, or make a box room, which holds from every side.": "Esta cámara ve por detrás las imágenes planas del decorado, así que salen invertidas o faltan. Gírala hacia el frente del decorado o crea una habitación simple, que funciona desde todos los lados.",
+  "Or switch the set off for this shot's picture.": "O desactiva el decorado para la imagen de este plano.",
+  "{n}% of this view shows nothing the set has.": "El {n}% de esta vista no muestra nada del decorado.",
+  "The set covers this view.": "El decorado cubre esta vista.",
 };
 export default words;

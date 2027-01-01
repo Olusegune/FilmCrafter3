@@ -186,12 +186,13 @@ def look_up(rd: str, shot: str) -> dict | None:
     full = os.path.join(rd, rel)
     hidden = list(dict.fromkeys(unseen({**s, "models": _models(film, s, shot)}, _state(film, s, shot)[0], cam, size)))
     words = "; ".join(x for x in (_words(film, s, shot), _unseen_words(hidden)) if x)
-    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": words, "unseen": hidden, "reason": "", "fingerprint": mark,
+    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": words, "unseen": hidden, "reason": "", "warning": "", "fingerprint": mark,
            "other_angle": other_angle(s, cam, picture_camera(film, s))}
     try:
         flat = copy.deepcopy(s)
         flat["ground"]["colours"] = [flat["ground"]["colours"][0]] * 2       # no measuring grid: a model would paint the squares
-        picture, alphas, _, _ = WL._draw(film, flat, cam, size, shot)
+        picture, alphas, drawn, _ = WL._draw(film, flat, cam, size, shot)
+        out["warning"] = WL.FLAT_WARN.get(WL.flat_warning(film, flat, cam, drawn, shot) or "", "")
         sky = s["sky"].get("top") and s["sky"].get("horizon")
         if not sky and WM.uncovered(alphas, size, 0.02) > MOSTLY_EMPTY:
             return {**out, "file": None, "reason": "The camera sees mostly past the edges of the set, so the view is not sent."}

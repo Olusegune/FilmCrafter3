@@ -81,7 +81,7 @@ def homography(src: list[tuple[float, float]], dst: list[tuple[float, float]]) -
 
 def draw_layer(rgba: np.ndarray, a: dict, cam: dict, size: tuple[int, int]) -> np.ndarray | None:
     """One layer as the camera sees it: a straight-alpha RGBA picture the size of the view (premultiplied while it is resampled, so edges have no halo), or None when any corner is behind the
-    camera's near plane or the layer is wholly outside the view."""
+    camera's near plane, the layer is seen exactly edge-on, or it is wholly outside the view."""
     W, H = size
     pts = [project(c, cam, size) for c in layer_corners(a)]
     if any(p is None for p in pts):
@@ -89,6 +89,8 @@ def draw_layer(rgba: np.ndarray, a: dict, cam: dict, size: tuple[int, int]) -> n
     dst = [(p[0], p[1]) for p in pts]
     xs, ys = [p[0] for p in dst], [p[1] for p in dst]
     if max(xs) < 0 or min(xs) > W or max(ys) < 0 or min(ys) > H or (max(xs) - min(xs)) > 20 * W or (max(ys) - min(ys)) > 20 * H:
+        return None
+    if abs(sum(xs[i] * ys[(i + 1) % 4] - xs[(i + 1) % 4] * ys[i] for i in range(4))) < 1.0:       # seen exactly edge-on (the camera stands in the picture's plane): a line with no width
         return None
     h, w = rgba.shape[:2]
     src = [(0, 0), (w, 0), (w, h), (0, h)]
@@ -123,6 +125,17 @@ def uncovered(alpha_layers: list[np.ndarray], size: tuple[int, int], threshold: 
     for a in alpha_layers:
         left *= 1.0 - a
     return float((left > 1.0 - threshold).mean())
+
+
+def flat_angle(cam: dict, limit: float = 45.0) -> str | None:
+    """How a camera sees flat pictures when it is turned too far from their front: "side", "above", "below" or "behind"; None when they still look right. Pictures all stand facing the front of the
+    set (-z), so only the camera's direction counts: one that looks straight ahead sees them undistorted however far to the side they stand."""
+    yaw, pitch = (float(cam.get("yaw", 0)) + 180) % 360 - 180, float(cam.get("pitch", 0))
+    if math.cos(math.radians(yaw)) * math.cos(math.radians(pitch)) >= math.cos(math.radians(limit)) - 1e-9:
+        return None
+    if abs(pitch) > limit:
+        return "above" if pitch < 0 else "below"
+    return "behind" if abs(yaw) > 180 - limit else "side"
 
 
 # ---------------------------------------------------------------- the state of the set over time

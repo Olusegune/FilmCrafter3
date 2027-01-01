@@ -6608,5 +6608,12 @@ const words: Record<string, string> = {
   "Furniture name": "家具の名前",
   "Off the floor (m)": "床からの高さ (m)",
   "Across is measured from the middle of the room, depth from the front wall. Give a thing a name so a story event can move it later.": "左右は部屋の中央から、奥行きは手前の壁から測ります。物に名前を付けると、あとで物語の変化で動かせます。",
+  "This camera sees the set's flat pictures from the side, so they look squashed or vanish. Turn it toward the front of the set, or make a box room, which holds from every side.": "このカメラはセットの平面画像を横から見ているため、つぶれて見えるか消えます。セットの正面へ向けるか、どの方向からも使えるボックスルームを作ってください。",
+  "This camera looks down on the set's flat pictures, so they look squashed or vanish. Tilt it up, or make a box room, which holds from every side.": "このカメラはセットの平面画像を見下ろしているため、つぶれて見えるか消えます。上へ傾けるか、どの方向からも使えるボックスルームを作ってください。",
+  "This camera looks up at the set's flat pictures, so they look squashed or vanish. Tilt it down, or make a box room, which holds from every side.": "このカメラはセットの平面画像を見上げているため、つぶれて見えるか消えます。下へ傾けるか、どの方向からも使えるボックスルームを作ってください。",
+  "This camera sees the set's flat pictures from behind, so they are mirrored or missing. Turn it toward the front of the set, or make a box room, which holds from every side.": "このカメラはセットの平面画像を裏から見ているため、左右が逆になるか映りません。セットの正面へ向けるか、どの方向からも使えるボックスルームを作ってください。",
+  "Or switch the set off for this shot's picture.": "または、このショットの画像でセットを使わないようにします。",
+  "{n}% of this view shows nothing the set has.": "このビューの{n}%にはセットのものが何も映っていません。",
+  "The set covers this view.": "セットはこのビュー全体を覆っています。",
 };
 export default words;
