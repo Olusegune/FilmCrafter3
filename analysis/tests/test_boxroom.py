@@ -60,3 +60,11 @@ def test_the_open_ceiling_is_not_a_gap_from_any_camera_and_a_box_room_never_gets
     WL.sky_set(film, s["id"], {"top": None, "horizon": None})                       # with no ceiling or sky colour the same hole is a gap again
     r = WL.render(film, s["id"], {"camera": s["cameras"][0]["id"], "size": [480, 270]})
     assert r["uncovered"] > 0.02 and "nothing the set has" in r["warnings"][0] and "flat pictures" not in r["warnings"][0]
+
+
+def test_a_wall_is_drawn_in_the_colour_that_was_chosen(film):
+    """The colour went from sRGB to linear twice, so a tan wall came out dark brown."""
+    s = B.build(film, {"width": 6, "depth": 5, "wall_colour": "#a98a68"})
+    v = WL.render(film, s["id"], {"camera": s["cameras"][0]["id"]})
+    got = Image.open(os.path.join(film, v["file"])).convert("RGB").getpixel((480, 200))
+    assert all(abs(g - w) <= 25 for g, w in zip(got, (0xa9, 0x8a, 0x68))), got

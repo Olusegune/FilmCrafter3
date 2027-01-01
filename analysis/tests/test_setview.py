@@ -98,7 +98,8 @@ def test_a_place_picture_never_sets_the_layout_of_a_shot_from_another_angle(film
     rd, sid, _, main, first, second = prepared(film, tmp_path)
     side = WL.camera_set(film, sid, {"name": "Side", "x": 1.5, "y": 1.6, "z": 0, "yaw": -12, "pitch": 0, "fov": 50})["id"]
     SV.camera(rd, second, sid, side)
-    place = {"label": "set / location reference: Market", "kind": "set", "path": "p.png", "media": "image"}
+    Image.new("RGB", (70, 50), "tan").save(tmp_path / "p.png")
+    place = {"label": "set / location reference: Market", "kind": "set", "path": str(tmp_path / "p.png"), "media": "image"}
     person = {"label": "reference for Maya", "kind": "character", "path": "m.png", "media": "image"}
     sent = lambda shot, limit=4, copies=False: SV.fit([person, place, *SV.reference(rd, shot)[0]], {"image": limit}, copies)[0]
     kinds = lambda refs: [r["kind"] for r in refs]
@@ -107,8 +108,8 @@ def test_a_place_picture_never_sets_the_layout_of_a_shot_from_another_angle(film
     assert SV.status(rd, second)["picture_camera"] == main                       # the first camera unless said otherwise
     assert kinds(sent(first)) == ["character", "set", "setview"]                  # the picture's own angle: it goes as before
     assert kinds(sent(second)) == ["character", "setview"]                        # another angle: left out
-    looks = sent(second, copies=True)                                             # the film copies its pictures' look: still sent, for look only
-    assert kinds(looks) == ["character", "set", "setview"] and looks[1]["label"].endswith(SV.LOOK_ONLY)
+    looks = sent(second, copies=True)                                             # the film copies its pictures' look: close-ups go, never the whole picture
+    assert kinds(looks) == ["character", "setview", "closeups"] and looks[2]["label"] == SV.CLOSEUP_LABEL
     assert kinds(sent(second, limit=1)) == ["character"]                          # no room for the view: nothing is taken away for it
     SV.picture(rd, second, sid, side)
     assert kinds(sent(second)) == ["character", "set", "setview"] and kinds(sent(first)) == ["character", "setview"]

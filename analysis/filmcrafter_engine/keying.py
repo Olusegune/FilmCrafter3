@@ -24,7 +24,8 @@ import math
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-MAX_PIXELS = 40_000_000
+from .setkit.pictures import MAX_PIXELS, load_rgba, over, to_linear, to_srgb      # noqa: F401  (also used by others as keying.…)
+
 SCREENS = ("green", "blue")
 
 
@@ -38,16 +39,6 @@ def _num(x, lo: float, hi: float, default: float) -> float:
     if v != v or v in (float("inf"), float("-inf")):
         return default
     return min(hi, max(lo, v))
-
-
-def to_linear(c: np.ndarray) -> np.ndarray:
-    c = np.clip(c, 0.0, 1.0)
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-
-
-def to_srgb(c: np.ndarray) -> np.ndarray:
-    c = np.clip(c, 0.0, 1.0)
-    return np.where(c <= 0.0031308, c * 12.92, 1.055 * (c ** (1 / 2.4)) - 0.055)
 
 
 def chroma(rgb: np.ndarray) -> np.ndarray:
@@ -269,13 +260,6 @@ def save_rgba(rgba: np.ndarray, path: str) -> None:
     Image.fromarray((np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(path, "PNG")
 
 
-def load_rgba(path: str) -> np.ndarray:
-    im = Image.open(path)
-    if im.width * im.height > MAX_PIXELS:
-        raise SystemExit("That picture is too large to work on.")
-    return np.asarray(im.convert("RGBA"), dtype=np.float32) / 255.0
-
-
 def transform_layer(rgba: np.ndarray, size: tuple[int, int], *, x: float = 0.5, y: float = 0.5, scale: float = 1.0, rotation: float = 0.0, flip: bool = False, anchor: tuple[float, float] = (0.5, 1.0)) -> np.ndarray:
     """Place a layer on a canvas of `size` (width, height). `x` and `y` are where the layer's anchor lands, as a share of the canvas (0..1); `scale` is of the layer's own size; `rotation` is degrees
     clockwise about the anchor; the default anchor is the bottom centre (the feet). Premultiplied before it is resampled, so edges do not get dark or light halos."""
@@ -304,13 +288,6 @@ def transform_layer(rgba: np.ndarray, size: tuple[int, int], *, x: float = 0.5, 
     res[..., :3] = np.where(a[..., None] > 1e-4, res[..., :3] / np.maximum(a[..., None], 1e-4), 0.0)       # back to straight alpha
     res[..., 3] = a
     return np.clip(res, 0, 1)
-
-
-def over(fg: np.ndarray, bg_rgb: np.ndarray, opacity: float = 1.0) -> np.ndarray:
-    """Straight RGBA `fg` over an RGB picture, in linear light with premultiplied alpha. Returns RGB 0..1 (sRGB)."""
-    a = np.clip(fg[..., 3:4], 0, 1) * opacity
-    f, b = to_linear(fg[..., :3]), to_linear(bg_rgb)
-    return to_srgb(f * a + b * (1 - a))
 
 
 def contact_shadow(rgba: np.ndarray, size: tuple[int, int], *, x: float, y: float, scale: float, strength: float = 0.45, blur: float = 8.0, squash: float = 0.25, spread: float = 1.0) -> np.ndarray:

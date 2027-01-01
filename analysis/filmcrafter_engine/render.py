@@ -1308,6 +1308,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     roles, fields = man["roles"], {f["name"]: f for f in man["inputs"]}
     payload: dict = {}
     look = resolve_look(project, (scene or {}).get("number"), shot.get("id"))  # the film's look wording goes into every shot, unless the shot (or its scene) is played in a look of its own
+    from .setkit import setview
+    look = setview.look_words(look, [r["label"] for r in refs])
     # A shot (or scene) played in a look of its own is RESTYLED: the reference pictures show the people in the film's look, and a model follows a picture before words, so without this
     # only the set changes and the characters keep their old rendering. `keep_cast` (look.keep_cast[shot id]) is the person's choice to change only the world.
     _lk = project.get("look") if isinstance(project.get("look"), dict) else {}
@@ -3373,6 +3375,16 @@ def _save_last_frame(d: str, j: dict, url: str) -> str | None:
         return None
 
 
+def _land(part: str, out: str) -> None:
+    """Put a finished download in its place. Two renderers can fetch the same result at once: each has its own part file, and the second to finish leaves the first one's file alone."""
+    try:
+        os.replace(part, out)
+    except OSError:
+        if not os.path.exists(out):
+            raise
+        os.remove(part)
+
+
 def _check(d: str, store: Store, p, j: dict) -> None:
     res = p.poll(j["model"], j["provider_job_id"], j.get("provider_meta"))
     if res["state"] == "running":
@@ -3402,10 +3414,11 @@ def _check(d: str, store: Store, p, j: dict) -> None:
         headers = getattr(p, "h", {}) if res.get("auth") else {}
         with requests.get(url, stream=True, timeout=300, headers=headers) as r:
             r.raise_for_status()
-            with open(out + ".part", "wb") as f:
+            part = f"{out}.{os.getpid()}.part"
+            with open(part, "wb") as f:
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
-        os.replace(out + ".part", out)
+        _land(part, out)
     if j.get("extend_of"):   # the new part is joined to the take it continues; the take itself is untouched
         from . import extend
         base = next((x for x in store.jobs if x["id"] == j["extend_of"]), None)
