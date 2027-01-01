@@ -505,16 +505,17 @@ def _clean_event(d: str):
             if x.get("shot") not in shots:
                 raise SystemExit("Choose a shot in this film.")
             e["shot"] = x["shot"]
-        for key, pool, what in (("asset", s["assets"], "picture"), ("character", s["characters"], "character")):
+        for key, pool, what in (("asset", s["assets"], "picture"), ("character", s["characters"], "character"), ("model", s["models"], "model")):
             if key in x:
                 v = x.get(key) or None
                 if v and not any(p["id"] == v for p in pool):
                     raise SystemExit(f"That {what} isn't in the set.")
                 e[key] = v
-        if not e.get("asset") and not e.get("character"):
-            raise SystemExit("Say which picture or character the event is about.")
-        if e.get("asset") and e.get("character"):
-            raise SystemExit("An event is about one thing: a picture or a character.")
+        named = [k for k in ("asset", "character", "model") if e.get(k)]
+        if not named:
+            raise SystemExit("Say which picture, character or model the event is about.")
+        if len(named) > 1:
+            raise SystemExit("An event is about one thing: a picture, a character or a model.")
         if "kind" in x or "kind" not in e:
             e["kind"] = x.get("kind") if x.get("kind") in EVENT_KINDS else e.get("kind", "move")
         if isinstance(x.get("to"), dict):
@@ -973,6 +974,7 @@ def _layers_for(d: str, s: dict, shot: str | None, overrides: dict | None = None
 
 def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, overrides: dict | None = None) -> tuple[np.ndarray, list[np.ndarray], list[str], list[dict]]:
     layers, _ = _layers_for(d, s, shot, overrides)
+    s = {**s, "models": WM.models_at(s["models"], s["events"], _order_for(d), shot)}       # 3D things stand where the story has put them by this shot
     W, H = size
     out = np.zeros((H, W, 3), np.float32)
     out[...] = SKY
@@ -1095,9 +1097,9 @@ def check(d: str, sid: str) -> dict:
             if abs(a["z"] - c["z"]) < 0.05 and a["x"] - a["width"] / 2 <= c["x"] <= a["x"] + a["width"] / 2 and a["y"] <= c["y"] <= a["y"] + a["height"]:
                 issues.append({"kind": "camera_inside", "id": c["id"], "text": f"Camera '{c['name']}' is inside the picture '{a['name']}'."})
     shots = set(_order_for(d))
-    ids = {x["id"] for x in s["assets"]} | {x["id"] for x in s["characters"]}
+    ids = {x["id"] for x in s["assets"] + s["characters"] + s["models"]}
     for e in s["events"]:
-        who = e.get("asset") or e.get("character")
+        who = e.get("asset") or e.get("character") or e.get("model")
         if who not in ids:
             issues.append({"kind": "event_orphan", "id": e["id"], "text": "An event is about something that is no longer in the set."})
         if e.get("shot") not in shots:

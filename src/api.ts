@@ -276,6 +276,12 @@ function noteChange<T>(command: string, action: string, p: Promise<T>): Promise<
 
 export type AgentConnect = { python: string; engine: string; film: string; ready: boolean; desktop_config: string };
 
+/** Adding something to a set answers with the set, but with the new thing's id in `id`. Keep the set's own id there, and give the new one as `id_`: otherwise the next change is sent to a set that does not exist. */
+function keepSetId<T>(r: T, set: unknown): T {
+  const x = r as { id?: unknown; cameras?: unknown } | null;
+  return typeof set === "string" && x && Array.isArray(x.cameras) && typeof x.id === "string" && x.id !== set ? ({ ...x, id: set, id_: x.id } as T) : r;
+}
+
 export const api = {
   directorStyle: <T = { styles: DirectorStyle[]; current: string | null }>(dir: string, action: "list" | "set" | "clear", data: Record<string, unknown> = {}) => invoke<T>("director_style", { dir, action, data }),
   agentStudio: <T = AgentStudioState>(dir: string, action: "state" | "update_brief" | "analyze" | "accept_analysis" | "create_plan" | "approve" | "request_changes" | "impact" | "inbox" | "orchestrate" | "plan_first_scene" | "start_first_scene" | "prepare_first_scene_departments" | "build_first_scene_preview" | "pause" | "resume", data: Record<string, unknown> = {}) =>
@@ -434,7 +440,7 @@ export const api = {
   /** DirectorCam (filmcrafter_engine.directorcam): shot plans on a set, camera placement and moves, advice, shot packages, provider support. Free and local; nothing is generated or sent. */
   directorCam: <T = DcPlan>(action: "presets" | "place_camera" | "path" | "plan_beat" | "plan_save" | "plans" | "plan_get" | "shot_set" | "shot_remove" | "checks" | "preview" | "package" | "capabilities" | "apply" | "plan_remove" | "clip", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_directorcam", { action, target, data }),
   /** WorldLock (filmcrafter_engine.worldlock): persistent 2.5D sets, saved cameras, events over the shots, views by projection, continuity checks. Free and local; nothing is generated or sent. */
-  worldlock: <T = WlSet>(action: "list" | "create" | "get" | "meta_set" | "asset_add" | "asset_set" | "asset_remove" | "cut_layer" | "character_set" | "character_remove" | "camera_set" | "camera_remove" | "light_set" | "light_remove" | "event_set" | "event_remove" | "shot_camera" | "render" | "check" | "check_move" | "lock" | "unlock" | "undo" | "redo" | "version_save" | "versions" | "version_restore" | "set_remove" | "model_add" | "model_set" | "model_remove" | "group_set" | "group_remove" | "ground_set" | "collisions" | "occupancy" | "views3d" | "sky_set" | "box_room", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_worldlock", { action, target, data }),
+  worldlock: <T = WlSet>(action: "list" | "create" | "get" | "meta_set" | "asset_add" | "asset_set" | "asset_remove" | "cut_layer" | "character_set" | "character_remove" | "camera_set" | "camera_remove" | "light_set" | "light_remove" | "event_set" | "event_remove" | "shot_camera" | "render" | "check" | "check_move" | "lock" | "unlock" | "undo" | "redo" | "version_save" | "versions" | "version_restore" | "set_remove" | "model_add" | "model_set" | "model_remove" | "group_set" | "group_remove" | "ground_set" | "collisions" | "occupancy" | "views3d" | "sky_set" | "box_room", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_worldlock", { action, target, data }).then((r) => keepSetId(r, data.set)),
   /** Virtual production, video (filmcrafter_engine.vpvideo): clips keyed into transparent frames, alpha export, composition over time. Free and local; nothing is sent. */
   vpVideo: <T = VpState>(action: "capabilities" | "import_clip" | "key_clip" | "export_clip" | "render_video" | "cancel", target: string, data: Record<string, unknown> = {}) => invoke<T>("film_vpvideo", { action, target, data }),
   /** Virtual production, the cutout studio (filmcrafter_engine.vpstudio): pictures, green-screen keying into RGBA cutouts, compositions. Free and local; nothing is generated or sent. */
@@ -744,7 +750,7 @@ export type DcPackage = { shot: string; folder: string; relative: string; files:
 export type DcCaps = { model: string; conditioning: DcCondition[] };
 export type DcPlaced = { camera: WlCamera; looking_at: string; framing: string; because: string; frame_height_m?: number; distance_m?: number };
 export type DcPath = { poses: { i: number; x: number; y: number; z: number; yaw: number; pitch: number; fov: number; uncovered: number }[]; worst: { i: number; uncovered: number }; ok: boolean; warning: string };
-export type WlModel = { id: string; name: string; file: string; x: number; y: number; z: number; yaw: number; pitch: number; roll: number; scale: number; parent: string | null; visible: boolean; solid: boolean;
+export type WlModel = { id: string; name: string; file: string; x: number; y: number; z: number; yaw: number; pitch: number; roll: number; scale: number; parent: string | null; visible: boolean; solid: boolean; wall?: boolean;
   summary: { triangles: number; bbox: number[][]; size: number[]; warnings: string[]; materials: number; textures: number } };
 export type WlGroup = { id: string; name: string; x: number; y: number; z: number; yaw: number; pitch: number; roll: number; scale: number; parent: string | null };
 export type Wl3dIssue = { kind: string; ids: string[]; depth_m: number; text: string };
@@ -772,7 +778,7 @@ export type BlenderStatus = { found: boolean; path: string; version: string; not
 export type WlAsset = { id: string; name: string; kind: "layer" | "prop" | "landmark"; x: number; y: number; z: number; width: number; height: number; file: string; pixels: [number, number]; tags: string[]; note: string; cut_from?: string };
 export type WlCamera = { id: string; name: string; x: number; y: number; z: number; yaw: number; pitch: number; fov: number; note: string; focal_mm?: number; sensor_mm?: number; aperture?: number; aspect?: string; focus?: string | null };
 export type WlCharacter = { id: string; name: string; x: number; z: number; facing: number; asset: string | null };
-export type WlEvent = { id: string; shot: string; asset?: string | null; character?: string | null; kind: "move" | "state" | "remove" | "appear"; to: { x?: number; y?: number; z?: number; facing?: number }; state: string; note: string };
+export type WlEvent = { id: string; shot: string; asset?: string | null; character?: string | null; model?: string | null; kind: "move" | "state" | "remove" | "appear"; to: { x?: number; y?: number; z?: number; facing?: number }; state: string; note: string };
 export type WlLight = { id: string; name: string; azimuth: number; elevation: number; colour: string; intensity: number };
 export type WlSet = { models?: WlModel[]; groups?: WlGroup[]; ground?: { visible: boolean; y: number; colours: string[]; extent: number }; sky?: { top: string | null; horizon: string | null; fog: number }; id: string; name: string; version: number; locked: boolean; world: { units: string; up: string; bounds: { x: [number, number]; y: [number, number]; z: [number, number] } }; assets: WlAsset[]; characters: WlCharacter[]; cameras: WlCamera[];
   lights: WlLight[]; events: WlEvent[]; removed: WlAsset[]; shots: { shot: string; camera: string }[]; environment: { time: string; weather: string; atmosphere: string }; axis: string[]; can_undo: boolean; can_redo: boolean;

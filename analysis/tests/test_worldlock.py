@@ -235,7 +235,7 @@ def test_things_can_leave_and_return_and_bad_events_are_refused(film, tmp_path):
     WL.event_set(film, sid, {"shot": order[1], "asset": ids["near"], "kind": "remove"})
     r, _ = view(film, sid, view={"x": 0, "y": 1.6, "z": 0}, shot=order[2])
     assert ids["near"] not in r["drawn"]
-    for data, why in (({"shot": "S99-99", "asset": ids["near"]}, "Choose a shot"), ({"shot": order[0], "asset": "wa-00000000"}, "isn't in the set"), ({"shot": order[0]}, "which picture or character"),
+    for data, why in (({"shot": "S99-99", "asset": ids["near"]}, "Choose a shot"), ({"shot": order[0], "asset": "wa-00000000"}, "isn't in the set"), ({"shot": order[0]}, "which picture, character or model"),
                       ({"shot": order[0], "asset": ids["near"], "character": "wc-1"}, "isn't in the set|one thing"), ({"shot": order[0], "asset": ids["near"], "kind": "move"}, "needs a new place"),
                       ({"id": "we-00000000", "shot": order[0]}, "isn't in the set")):
         with pytest.raises(SystemExit, match=why):

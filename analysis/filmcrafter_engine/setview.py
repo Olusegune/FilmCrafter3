@@ -113,6 +113,10 @@ def _state(film: str, s: dict, shot: str) -> tuple[list[dict], list[dict]]:
     return WM.state_at(s["assets"], s["characters"], s["events"], WL._order_for(film), shot)
 
 
+def _models(film: str, s: dict, shot: str) -> list[dict]:
+    return WM.models_at(s["models"], s["events"], WL._order_for(film), shot)
+
+
 def _corners(s: dict, assets: list[dict]) -> list[tuple[str, list[tuple[float, float, float]]]]:
     """Every named thing in the set as (name, points spread through the space it takes)."""
     groups = {g["id"]: g for g in s.get("groups") or []}
@@ -154,15 +158,16 @@ def _unseen_words(names: list[str]) -> str:
 
 def _words(film: str, s: dict, shot: str) -> str:
     assets, chars = _state(film, s, shot)
-    here = {x["id"] for x in assets} | {x["id"] for x in chars}
-    said = [f"{x.get('name', 'something')}: {x['state']}" for x in [*assets, *chars] if x.get("state")]
-    said += [f"{x.get('name', 'something')} is no longer there" for x in [*s["assets"], *s["characters"]] if x["id"] not in here and x.get("present", True)]
+    models = [m for m in _models(film, s, shot) if m.get("present", True)]
+    here = {x["id"] for x in [*assets, *chars, *models]}
+    said = [f"{x.get('name', 'something')}: {x['state']}" for x in [*assets, *chars, *models] if x.get("state")]
+    said += [f"{x.get('name', 'something')} is no longer there" for x in [*s["assets"], *s["characters"], *s["models"]] if x["id"] not in here and x.get("present", True)]
     return "; ".join(said)[:600]
 
 
 def _fingerprint(film: str, s: dict, cam: dict, shot: str, size: tuple[int, int]) -> str:
     assets, chars = _state(film, s, shot)
-    seen = [assets, chars, {k: cam.get(k) for k in ("x", "y", "z", "yaw", "pitch", "fov")}, s["models"], s.get("groups"), s["ground"], s["sky"], s["lights"], size]
+    seen = [assets, chars, {k: cam.get(k) for k in ("x", "y", "z", "yaw", "pitch", "fov")}, _models(film, s, shot), s.get("groups"), s["ground"], s["sky"], s["lights"], size]
     return _sha1(json.dumps(seen, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
 
@@ -179,7 +184,7 @@ def look_up(rd: str, shot: str) -> dict | None:
     mark = _fingerprint(film, s, cam, shot, size)
     rel = f"cache/setviews/{_sha1(shot.encode()).hexdigest()[:8]}-{mark}.png"
     full = os.path.join(rd, rel)
-    hidden = list(dict.fromkeys(unseen(s, _state(film, s, shot)[0], cam, size)))
+    hidden = list(dict.fromkeys(unseen({**s, "models": _models(film, s, shot)}, _state(film, s, shot)[0], cam, size)))
     words = "; ".join(x for x in (_words(film, s, shot), _unseen_words(hidden)) if x)
     out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": words, "unseen": hidden, "reason": "", "fingerprint": mark,
            "other_angle": other_angle(s, cam, picture_camera(film, s))}

@@ -25,7 +25,7 @@ MAX_PIECES = 20
 THICK = 0.12
 # kind: (name, width, height, depth, colour)
 KINDS = {"table": ("Table", 1.4, 0.8, 0.8, "#82522f"), "chair": ("Chair", 0.7, 1.0, 0.7, "#3a7a56"), "armchair": ("Armchair", 1.1, 1.1, 0.9, "#358056"),
-         "sofa": ("Sofa", 2.0, 0.9, 0.9, "#6b5b95"), "bed": ("Bed", 1.6, 0.9, 2.1, "#b9c4d6"), "box": ("Box", 0.6, 0.6, 0.6, "#a8763e")}
+         "sofa": ("Sofa", 2.0, 0.9, 0.9, "#6b5b95"), "bed": ("Bed", 1.6, 0.9, 2.1, "#b9c4d6"), "box": ("Box", 0.6, 0.6, 0.6, "#a8763e"), "item": ("Small thing", 0.35, 0.25, 0.3, "#c82222")}
 
 
 def _colour(v, default: str) -> str:
@@ -154,7 +154,8 @@ def plan(data: dict) -> dict:
         w, h, d = min(num(p.get("width"), 0.1, 10.0, w), width), min(num(p.get("height"), 0.1, 6.0, h), height), min(num(p.get("depth_size"), 0.1, 10.0, d), depth)
         x = round(num(p.get("across"), -width / 2 + w / 2, width / 2 - w / 2, 0.0), 3)
         z = round(num(p.get("depth"), d / 2, depth - d / 2, depth / 2), 3)
-        things.append({"name": WL._t(p.get("name"), 60) or label, "x": x, "z": z, "yaw": round(num(p.get("turn"), -360.0, 360.0, 0.0), 1),
+        y = round(num(p.get("lift"), 0.0, height - h, 0.0), 3)                      # off the floor: something standing on a table
+        things.append({"name": WL._t(p.get("name"), 60) or label, "x": x, "y": y, "z": z, "yaw": round(num(p.get("turn"), -360.0, 360.0, 0.0), 1),
                        "boxes": _furniture(p["kind"], w, h, d, _colour(p.get("colour"), colour))})
     eye = min(1.6, height - 0.3)
     over = height + max((width / 2 + 0.5) / 0.84, (depth / 2 + 0.5) / 0.47)          # high enough that the whole floor is in an 80 degree view
@@ -178,7 +179,7 @@ def build(d: str, data: dict) -> dict:
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "wb") as f:
                 f.write(raw)
-            s["models"].append({"id": mid, "name": thing["name"], "file": rel, "x": thing["x"], "y": 0.0, "z": thing["z"], "yaw": thing["yaw"], "pitch": 0.0, "roll": 0.0, "scale": 1.0, "parent": None,
+            s["models"].append({"id": mid, "name": thing["name"], "file": rel, "x": thing["x"], "y": thing.get("y", 0.0), "z": thing["z"], "yaw": thing["yaw"], "pitch": 0.0, "roll": 0.0, "scale": 1.0, "parent": None,
                                 "visible": True, "solid": not thing.get("wall"), "summary": W3.summary(W3.load_model(full)), "added": time.time(), **({"wall": True} if thing.get("wall") else {})})
         s["cameras"] = [WL._clean_camera({**c}, {"id": WL._id("wk")}) for c in room["cameras"]]
         s["ground"] = {**s["ground"], "visible": True, "colours": [room["floor"], room["floor"]]}

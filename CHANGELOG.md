@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: things that move
+
+- Story events (Sets, **Over the shots**) can now move, turn, remove or bring in 3D things, so a basket can go from the table to the floor and stay there. Box rooms gain a name and a height off the floor for each piece, and a **Small thing**.
+- Fixed: after adding a person, camera, picture, model, group or change to a set, the next action failed with "That set isn't in the film" until the set was chosen again.
+
 ## 0.75.0: make a box room
 
 - **Make a box room** (in Sets): a 3D room from a few measurements, with a door, a window, simple furniture and five cameras, so a shot can be seen from the sides, the far end and above.
