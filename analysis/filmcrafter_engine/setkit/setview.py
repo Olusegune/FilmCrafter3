@@ -34,7 +34,7 @@ WIDTH = 1280
 MOSTLY_EMPTY = 0.4     # more of the view than this shows nothing the set has: a model would paint the holes, so the view is not sent
 LABEL = ("set from this shot's camera (a rough layout only: keep the camera angle and where the walls, furniture and props stand; paint it fully in the film's look, "
          "fill plain or black areas naturally, and do not copy its flat surfaces)")
-LOOK_ONLY = " (for how it looks only: this camera sees the place from another angle, so take the angle and arrangement from the set view)"
+CLOSEUP_LABEL = ("close-ups of what this place is made of (samples only: take the colours, materials, textures and light from them; they are not a layout, and the picture must not show them as samples)")
 ANY = "any"
 TURN, SIDE = 12.0, 1.0      # degrees and metres a camera may differ from the place picture's and still count as the same angle
 
@@ -220,15 +220,47 @@ def reference(rd: str, shot: str) -> tuple[list[dict], str, dict | None]:
 
 
 def fit(files: list[dict], limits: dict, copies_look: bool) -> tuple[list[dict], list[str]]:
-    """host.fit_to_model, after keeping a place picture from pulling a shot back to its own angle. `copies_look`: the film takes its look from its pictures, so the place
-    picture still goes, marked for look only. A model that can't take the set view gets the pictures unchanged."""
+    """host.fit_to_model, after keeping a place picture from pulling a shot back to its own angle. The whole place picture never goes with another angle: the model
+    gives it back, angle and all, whatever the words or the order (paid tests, 2027-01-01). `copies_look`: the film takes its look from its pictures, so close-ups of it go instead. A model that can't take the set view gets the pictures unchanged."""
     if any(r.get("kind") == "setview" and r.get("other_angle") for r in files):
-        turned = ([{**r, "label": r["label"] + LOOK_ONLY} if r.get("kind") == "set" else r for r in files] if copies_look
-                  else [r for r in files if r.get("kind") != "set"])
+        turned = [r for r in files if r.get("kind") != "set"]
+        place = next((r for r in files if r.get("kind") == "set"), None)
+        if copies_look and place:
+            turned.append({**place, "label": CLOSEUP_LABEL, "path": closeups(place["path"], os.path.dirname(next(r["path"] for r in files if r.get("kind") == "setview"))), "kind": "closeups"})
         kept, dropped = host.fit_to_model(turned, limits)
         if any(r.get("kind") == "setview" for r in kept):
             return kept, dropped
     return host.fit_to_model(files, limits)
+
+
+def closeups(picture: str, folder: str) -> str:
+    """Six small cuts of a place picture that differ most in colour and texture, side by side: what the place is made of, with nothing left of its camera angle."""
+    with open(picture, "rb") as f:
+        out = os.path.join(folder, f"closeups-{C.mark(f.read())[:12]}.png")
+    if os.path.exists(out):
+        return out
+    with Image.open(picture) as im:
+        im = im.convert("RGB")
+    w, h = im.width // 7, im.height // 5
+    cuts = [im.crop((x * w, y * h, (x + 1) * w, (y + 1) * h)) for y in range(5) for x in range(7)]
+    marks = np.array([[*np.asarray(c, dtype=float).mean((0, 1)), *np.asarray(c, dtype=float).std((0, 1))] for c in cuts])
+    chosen = [int(np.argmin(np.linalg.norm(marks - np.median(marks, axis=0), axis=1)))]
+    while len(chosen) < 6:
+        chosen.append(int(np.argmax(np.linalg.norm(marks[:, None] - marks[chosen], axis=2).min(1))))
+    sheet = Image.new("RGB", (3 * 360, 2 * 260), "white")
+    for i, c in enumerate(chosen):
+        sheet.paste(cuts[c].resize((350, 250), Image.LANCZOS), (i % 3 * 360 + 5, i // 3 * 260 + 5))
+    sheet.save(out)
+    return out
+
+
+def look_words(look: dict, labels: list[str]) -> dict:
+    """The look for a picture painted from the set view and close-ups alone: 'match the reference images' would mean copying its flat shapes."""
+    if look["id"] != "auto" or LABEL not in labels or set(labels) - {LABEL, CLOSEUP_LABEL}:      # with people or a place picture there is still a look to match
+        return look
+    close = " in the colours, materials and light of the close-ups" if CLOSEUP_LABEL in labels else ""
+    return {**look, "prompt": f"A finished film picture{close}: full materials, textures, light and shadow, never the plain shapes and flat colours of the set view.",
+            "avoid": "a plain 3D layout, flat untextured surfaces, blocky shapes"}
 
 
 def _changed(rd: str, shot: str, now: str) -> bool:

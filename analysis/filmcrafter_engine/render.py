@@ -1308,6 +1308,8 @@ def compile_request(shot: dict, scene: dict | None, plan: dict, project: dict, m
     roles, fields = man["roles"], {f["name"]: f for f in man["inputs"]}
     payload: dict = {}
     look = resolve_look(project, (scene or {}).get("number"), shot.get("id"))  # the film's look wording goes into every shot, unless the shot (or its scene) is played in a look of its own
+    from .setkit import setview
+    look = setview.look_words(look, [r["label"] for r in refs])
     # A shot (or scene) played in a look of its own is RESTYLED: the reference pictures show the people in the film's look, and a model follows a picture before words, so without this
     # only the set changes and the characters keep their old rendering. `keep_cast` (look.keep_cast[shot id]) is the person's choice to change only the world.
     _lk = project.get("look") if isinstance(project.get("look"), dict) else {}
