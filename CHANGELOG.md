@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed: a shot's set view now has the film's own shape for every shape the app offers. 21:9, 4:5 and 9:21 films were given a 16:9 view.
+- Fixed: plain-coloured walls, furniture and 3D models were drawn much too dark in sets and set views. They now have the colour you chose.
 - Inside: the set code is now one package (`setkit`) shared with PulseFrame. Nothing looks or works differently because of it.
 
 ## 0.77.2: safer with shared projects

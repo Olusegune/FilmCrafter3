@@ -420,7 +420,7 @@ def render_meshes(instances: list[dict], cam: dict, size: tuple[int, int], light
                     lit = np.full((len(zi), 3), ambient)
                     for d, lc in ls:
                         lit += np.maximum(0.0, (n * d).sum(axis=1))[:, None] * lc
-                    col = K.to_linear(np.clip(rgba[:, :3], 0, 1)) if mesh["tex"] is None else np.clip(rgba[:, :3], 0, 1)
+                    col = np.clip(rgba[:, :3], 0, 1)                         # linear already: glTF keeps its colour factors in linear light
                     color[y0:y1, x0:x1][m] = col * lit
                     sub[m] = zi
                     hit[y0:y1, x0:x1][m] = True
