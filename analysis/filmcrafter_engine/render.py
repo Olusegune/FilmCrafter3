@@ -3373,6 +3373,16 @@ def _save_last_frame(d: str, j: dict, url: str) -> str | None:
         return None
 
 
+def _land(part: str, out: str) -> None:
+    """Put a finished download in its place. Two renderers can fetch the same result at once: each has its own part file, and the second to finish leaves the first one's file alone."""
+    try:
+        os.replace(part, out)
+    except OSError:
+        if not os.path.exists(out):
+            raise
+        os.remove(part)
+
+
 def _check(d: str, store: Store, p, j: dict) -> None:
     res = p.poll(j["model"], j["provider_job_id"], j.get("provider_meta"))
     if res["state"] == "running":
@@ -3402,10 +3412,11 @@ def _check(d: str, store: Store, p, j: dict) -> None:
         headers = getattr(p, "h", {}) if res.get("auth") else {}
         with requests.get(url, stream=True, timeout=300, headers=headers) as r:
             r.raise_for_status()
-            with open(out + ".part", "wb") as f:
+            part = f"{out}.{os.getpid()}.part"
+            with open(part, "wb") as f:
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
-        os.replace(out + ".part", out)
+        _land(part, out)
     if j.get("extend_of"):   # the new part is joined to the take it continues; the take itself is untouched
         from . import extend
         base = next((x for x in store.jobs if x["id"] == j["extend_of"]), None)
