@@ -5,4 +5,4 @@ so a change that was not meant for both is noticed. Anything one app does differ
 
 Free and local: no provider, no key, no network.
 """
-FINGERPRINT = "9a0afe165f5bc19a"
+FINGERPRINT = "56ad0313fdee6c3f"

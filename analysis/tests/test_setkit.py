@@ -45,3 +45,22 @@ def test_the_copy_script_copies_and_notices_a_difference(tmp_path):
 
 def test_the_view_takes_any_film_shape():
     assert [round(setview._ratio(x), 3) for x in ("21:9", "2.39:1", "9:16", "4:5", None, "0:0", "auto", "99:1")] == [2.333, 2.39, 0.562, 0.8, 1.778, 1.778, 1.778, 1.778]
+
+
+def test_a_project_cannot_point_the_set_code_outside_itself(tmp_path, monkeypatch):
+    """A network address is refused before the disk is asked about it: asking alone makes Windows sign in to that computer."""
+    from filmcrafter_engine.setkit import common
+    import pytest
+    monkeypatch.setattr(common.os.path, "realpath", lambda p: pytest.fail("the path was looked up"))
+    for bad in ("\\\\host\\share\\a.png", "//host/share/a.png", "C:/Windows/a.png", "C:a.png", "/etc/passwd", "a\0b", None, 3):
+        with pytest.raises(SystemExit, match="not inside"):
+            common.inside(str(tmp_path), bad)
+    monkeypatch.undo()
+    with pytest.raises(SystemExit, match="not inside"):
+        common.inside(str(tmp_path), "../a.png")
+    assert common.inside(str(tmp_path), "worldlock/a.png").endswith("a.png")
+
+
+def test_a_camera_may_have_any_name():
+    from filmcrafter_engine.setkit import common
+    assert [common.file_part(x) for x in ("Close-up: table", "1/2", "../../x", "", "창문 쪽", "CON?")] == ["Close-up-table", "1-2", "x", "view", "창문-쪽", "CON"]

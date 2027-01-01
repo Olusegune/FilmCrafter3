@@ -1062,7 +1062,7 @@ def render(d: str, sid: str, data: dict) -> dict:
     bx, bz = s["world"]["bounds"]["x"], s["world"]["bounds"]["z"]
     if not (bx[0] <= cam["x"] <= bx[1] and bz[0] <= cam["z"] <= bz[1]):
         warnings.append("This camera is outside the set's bounds.")
-    rel = f"worldlock/{sid}/views/{_t(cam.get('name', 'view'), 30).replace(' ', '-')}-{int(time.time() * 1000)}.png"
+    rel = f"worldlock/{sid}/views/{C.file_part(cam.get('name'))}-{int(time.time() * 1000)}.png"
     full = C.inside(d, rel)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(full, "PNG")
