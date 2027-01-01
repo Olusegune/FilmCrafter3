@@ -49,6 +49,8 @@ def inside(project: str, rel: object) -> str | None:
     import os
     if not isinstance(rel, str) or not rel or "\0" in rel:
         return None
+    if rel.replace("/", "\\").startswith("\\\\"):
+        return None                         # a network address: even looking at it would make Windows sign in to that computer
     if os.name != "nt" and len(rel) > 1 and rel[1] == ":" and rel[0].isalpha():
         return None                         # "C:/..." from a Windows computer: off Windows it would pass for a folder called "C:" inside the project
     base = os.path.realpath(project)

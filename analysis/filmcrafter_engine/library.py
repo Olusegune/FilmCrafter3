@@ -376,9 +376,10 @@ def _proxy_of(d: str, take: dict | None) -> str | None:
 
 def chosen_take(d: str, shot_id: str, plan_name: str, jobs: list[dict], state: dict | None = None) -> dict | None:
     """The take the video uses: the approved one; if none approved yet, the latest finished take."""
+    from .safe import inside
     st = (state if state is not None else shot_state(d)).get(shot_id, {})
     takes = [j for j in jobs if j["shot_id"] == shot_id and j["plan"] == plan_name and j["state"] == "ready"
-             and j.get("output") and j.get("kind", "video") != "image" and os.path.exists(os.path.join(d, j["output"]))]
+             and j.get("output") and j.get("kind", "video") != "image" and os.path.exists(inside(d, j["output"]) or "")]
     if st.get("approved"):
         hit = next((j for j in takes if j["id"] == st["approved"]), None)
         if hit:
@@ -497,8 +498,9 @@ def _ffmpeg() -> str:
 
 def thumbnail(d: str, src_rel: str, at: float | None = None, width: int = 480) -> str | None:
     """Cached JPEG for an image or video (frame from the middle of a video). Returns project-relative path."""
-    src = os.path.join(d, src_rel)
-    if not os.path.exists(src):
+    from .safe import inside
+    src = inside(d, src_rel)            # a shared project could name any file on this computer
+    if not src or not os.path.exists(src):
         return None
     st = os.stat(src)
     key = _sha1(f"{src_rel}|{st.st_size}|{int(st.st_mtime)}|{at}|{width}".encode()).hexdigest()[:16]

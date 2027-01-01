@@ -46,8 +46,11 @@ def folder(d: str) -> str:
 
 
 def proxy_name(d: str, rel: str) -> str | None:
-    """The copy's file name for a take (a project-relative path), or None when the take is not there."""
-    p = os.path.join(d, rel)
+    """The copy's file name for a take (a project-relative path), or None when the take is not there (or is not in the project)."""
+    from .safe import inside
+    p = inside(d, rel)
+    if not p:
+        return None
     try:
         st = os.stat(p)
     except OSError:
@@ -66,7 +69,10 @@ def lines_of(path: str) -> int | None:
 
 
 def is_big(d: str, rel: str) -> bool:
-    p = os.path.join(d, rel)
+    from .safe import inside
+    p = inside(d, rel)
+    if not p:
+        return False
     try:
         if os.path.getsize(p) > BIG_BYTES:
             return True

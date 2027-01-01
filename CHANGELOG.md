@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Safer with projects from other people: a take that points to a file outside the project folder is no longer opened for previews and thumbnails. The export already refused it.
+
 ## 0.77.1: small fixes
 
 - Fixed: **What the model is told** (Keyframe tab) kept the old words after another set camera was picked for the shot, until the shot was chosen again. What was sent was always right.
