@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.77.2: safer with shared projects
 
 - Safer with projects from other people: a take that points to a file outside the project folder is no longer opened for previews and thumbnails. The export already refused it.
 
