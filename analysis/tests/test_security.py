@@ -55,7 +55,9 @@ def test_every_action_the_shell_allows_is_one_the_engine_knows():
         mod = re.search(r"filmcrafter_engine\.(\w+)", blk)
         if not (acts and mod):
             continue
-        src = open(os.path.join(ROOT, "analysis", "filmcrafter_engine", mod[1] + ".py"), encoding="utf-8").read()
+        engine = os.path.join(ROOT, "analysis", "filmcrafter_engine")
+        shared = os.path.join(engine, "setkit", mod[1] + ".py")                    # the set code both apps share
+        src = open(shared if os.path.exists(shared) else os.path.join(engine, mod[1] + ".py"), encoding="utf-8").read()
         known = {x for m in re.finditer(r"choices=\[([^\]]+)\]", src) for x in re.findall(r"[\"'](\w+)[\"']", m[1])}
         allowed = set(re.findall(r'"(\w+)"', acts[1]))
         assert allowed <= known, (mod[1], sorted(allowed - known))
