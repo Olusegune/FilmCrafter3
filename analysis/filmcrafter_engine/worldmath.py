@@ -154,6 +154,23 @@ def state_at(assets: list[dict], characters: list[dict], events: list[dict], sho
     return [x for x in a.values() if x.get("present", True)], [x for x in c.values() if x.get("present", True)]
 
 
+def models_at(models: list[dict], events: list[dict], shot_order: list[str], shot: str | None) -> list[dict]:
+    """The 3D models as they stand at the start of `shot`, by the same rules as `state_at`. One that has left is kept, switched off (`visible` False); a facing is the model's turn."""
+    mine = [{**e, "asset": e["model"]} for e in events if e.get("model")]
+    if not mine:
+        return models
+    here = {m["id"]: m for m in state_at(models, [], mine, shot_order, shot)[0]}
+    out = []
+    for m in models:
+        now = here.get(m["id"])
+        if now is None:
+            now = {**m, "visible": False, "present": False}
+        elif "facing" in now:
+            now["yaw"] = now.pop("facing")
+        out.append(now)
+    return out
+
+
 def side_of_axis(a: tuple[float, float], b: tuple[float, float], p: tuple[float, float]) -> int:
     """Which side of the line from A to B the point P is on, in the floor plan (x, z): +1, -1, or 0 on the line."""
     cross = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])

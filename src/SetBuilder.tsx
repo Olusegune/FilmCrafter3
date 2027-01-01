@@ -50,7 +50,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   const [hits, setHits] = useState<WlCollisions | null>(null);
   const [bl, setBl] = useState<BlenderStatus | null>(null);
   const [gname, setGname] = useState("");
-  const [ev, setEv] = useState({ shot: "", thing: "", kind: "move" as WlEvent["kind"], x: "", z: "", state: "" });
+  const [ev, setEv] = useState({ shot: "", thing: "", kind: "move" as WlEvent["kind"], x: "", z: "", y: "", turn: "", state: "" });
 
   const loadList = useCallback(() => api.worldlock<WlList>("list", dir).then(setList).catch((e) => setErr(errorText(e))), [dir]);
   useEffect(() => { void loadList(); api.shots<{ shots: { id: string }[] }>("get", dir).then((r) => setShots(r.shots.map((s) => s.id))).catch(() => {}); }, [loadList, dir]);
@@ -74,7 +74,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   const selAsset = sel?.kind === "asset" ? asset(sel.id) : undefined;
   const selCam = sel?.kind === "camera" ? camera(sel.id) : undefined;
   const selChar = sel?.kind === "character" ? char(sel.id) : undefined;
-  const things = set ? [...set.assets.map((a) => ({ id: a.id, name: a.name })), ...set.characters.map((c) => ({ id: c.id, name: `${c.name} (character)` }))] : [];
+  const things = set ? [...set.assets.map((a) => ({ id: a.id, name: a.name })), ...set.characters.map((c) => ({ id: c.id, name: `${c.name} (character)` })), ...(set.models ?? []).filter((m) => !m.wall).map((m) => ({ id: m.id, name: m.name }))] : [];
   const lock = set?.locked;
 
   return (
@@ -131,8 +131,8 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
           <div className="sm-row"><button className="btn sm" disabled={!!busy || lock} onClick={() => void go("model", async () => {
             const f = await openDialog({ multiple: false, filters: [{ name: "3D models", extensions: ["glb", "gltf"] }] });
             if (typeof f !== "string") return;
-            const r = await api.worldlock<WlSet & { id: string }>("model_add", dir, { set: set.id, path: f, y: 0, z: 6 });
-            setSet(r); setSaid(tr("Added. {n}", { n: r.models?.find((m) => m.id === r.id)?.summary.warnings.join(" ") ?? "" }));
+            const r = await api.worldlock<WlSet>("model_add", dir, { set: set.id, path: f, y: 0, z: 6 });
+            setSet(r); setSaid(tr("Added. {n}", { n: r.models?.find((m) => m.id === r.id_)?.summary.warnings.join(" ") ?? "" }));
           })}>{tr("Stand a 3D model in the set…")}</button>
             <label className="ov-check"><input type="checkbox" checked={!!set.ground?.visible} disabled={lock} onChange={(e) => void call("ground", "ground_set", { visible: e.target.checked })} />{" "}{tr("Show the ground (a metre-checker)")}</label></div>
           <div className="sm-row"><label>{tr("Sky overhead")}{" "}<input type="color" aria-label={tr("Sky overhead")} value={set.sky?.top ?? "#1a2236"} disabled={lock} onChange={(e) => void call("sky", "sky_set", { top: e.target.value })} /></label>
@@ -181,19 +181,21 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
           {shots.length === 0 ? <p className="dim">{tr("This film has no shots yet.")}</p> : <ul className="ss-cues">{shots.map((s) => <li key={s} className="sm-row"><b>{s}</b>
             <select className="text-input" aria-label={tr("Camera for {s}", { s: s })} value={set.shots.find((x) => x.shot === s)?.camera ?? ""} disabled={lock} onChange={(e) => void call("shot", "shot_camera", { shot: s, camera: e.target.value || null })}><option value="">{tr("No camera chosen")}</option>{set.cameras.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></li>)}</ul>}
           <h4>{tr("What changes in the set")}{" "}<span className="dim">{tr("the set as built is never changed: from the shot after the event, the set is seen with it applied")}</span></h4>
-          <ul className="ss-cues">{set.events.map((e) => <li key={e.id} className="sm-row"><b>{e.shot}</b> {things.find((t) => t.id === (e.asset ?? e.character))?.name ?? tr("something removed")} <span className="dim">{e.kind}{e.to.x !== undefined ? tr(" to {x}, {n}", { x: e.to.x, n: e.to.z ?? "·" }) : ""}{e.state ? ` · ${e.state}` : ""}</span>
+          <ul className="ss-cues">{set.events.map((e) => <li key={e.id} className="sm-row"><b>{e.shot}</b> {things.find((t) => t.id === (e.asset ?? e.character ?? e.model))?.name ?? tr("something removed")} <span className="dim">{e.kind}{e.to.x !== undefined ? tr(" to {x}, {n}", { x: e.to.x, n: e.to.z ?? "·" }) : ""}{e.to.y !== undefined ? tr(" height {n}", { n: e.to.y }) : ""}{e.to.facing !== undefined ? tr(" turned to {n}°", { n: e.to.facing }) : ""}{e.state ? ` · ${e.state}` : ""}</span>
             <button className="btn sm ghost" disabled={!!busy || lock} aria-label={tr("Remove the event at {shot}", { shot: e.shot })} onClick={() => void call("event", "event_remove", { id: e.id })}>{tr("Remove")}</button></li>)}</ul>
           <div className="sm-row">
             <select className="text-input" aria-label={tr("Event shot")} value={ev.shot} onChange={(e) => setEv({ ...ev, shot: e.target.value })}><option value="">{tr("At shot…")}</option>{shots.map((s) => <option key={s} value={s}>{s}</option>)}</select>
             <select className="text-input" aria-label={tr("Event thing")} value={ev.thing} onChange={(e) => setEv({ ...ev, thing: e.target.value })}><option value="">{tr("Which…")}</option>{things.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
             <select className="text-input" aria-label={tr("Event kind")} value={ev.kind} onChange={(e) => setEv({ ...ev, kind: e.target.value as WlEvent["kind"] })}><option value="move">{tr("Moves")}</option><option value="state">{tr("Changes state")}</option><option value="remove">{tr("Leaves")}</option><option value="appear">{tr("Appears")}</option></select>
-            <input className="text-input" type="number" step={0.1} placeholder={tr("to across (m)")} aria-label={tr("Event across")} value={ev.x} style={{ width: 100 }} onChange={(e) => setEv({ ...ev, x: e.target.value })} />
-            <input className="text-input" type="number" step={0.1} placeholder={tr("to depth (m)")} aria-label={tr("Event depth")} value={ev.z} style={{ width: 100 }} onChange={(e) => setEv({ ...ev, z: e.target.value })} />
+            <input className="text-input" type="number" step={0.1} placeholder={tr("to across (m)")} aria-label={tr("Event across")} value={ev.x} style={{ width: 150 }} onChange={(e) => setEv({ ...ev, x: e.target.value })} />
+            <input className="text-input" type="number" step={0.1} placeholder={tr("to depth (m)")} aria-label={tr("Event depth")} value={ev.z} style={{ width: 150 }} onChange={(e) => setEv({ ...ev, z: e.target.value })} />
+            <input className="text-input" type="number" step={0.1} placeholder={tr("to height (m)")} aria-label={tr("Event height")} value={ev.y} style={{ width: 150 }} onChange={(e) => setEv({ ...ev, y: e.target.value })} />
+            <input className="text-input" type="number" step={15} placeholder={tr("turn to (°)")} aria-label={tr("Event turn")} value={ev.turn} style={{ width: 150 }} onChange={(e) => setEv({ ...ev, turn: e.target.value })} />
             <input className="text-input" placeholder={tr("State, e.g. on the floor")} aria-label={tr("Event state")} value={ev.state} maxLength={80} onChange={(e) => setEv({ ...ev, state: e.target.value })} />
             <button className="btn sm" disabled={!!busy || lock || !ev.shot || !ev.thing} onClick={() => void go("event", async () => {
               const isAsset = !!asset(ev.thing);
-              const to: Record<string, number> = {}; if (ev.x !== "") to.x = Number(ev.x); if (ev.z !== "") to.z = Number(ev.z);
-              setSet(await api.worldlock<WlSet>("event_set", dir, { set: set.id, shot: ev.shot, [isAsset ? "asset" : "character"]: ev.thing, kind: ev.kind, to, state: ev.state })); setEv({ shot: "", thing: "", kind: "move", x: "", z: "", state: "" });
+              const to: Record<string, number> = {}; if (ev.x !== "") to.x = Number(ev.x); if (ev.z !== "") to.z = Number(ev.z); if (ev.y !== "") to.y = Number(ev.y); if (ev.turn !== "") to.facing = Number(ev.turn);
+              setSet(await api.worldlock<WlSet>("event_set", dir, { set: set.id, shot: ev.shot, [isAsset ? "asset" : set.characters.some((c) => c.id === ev.thing) ? "character" : "model"]: ev.thing, kind: ev.kind, to, state: ev.state })); setEv({ shot: "", thing: "", kind: "move", x: "", z: "", y: "", turn: "", state: "" });
             })}>{tr("Record it")}</button></div>
         </section>}
 

@@ -143,3 +143,27 @@ describe("the 3D tab of the set builder", () => {
     expect(screen.getByText("No 3D models yet.")).toBeInTheDocument();
   });
 });
+
+describe("a story event about a 3D thing", () => {
+  it("offers the models but not the walls, and records where one goes", async () => {
+    invoke.mockImplementation(backend);
+    await show(mk({ models: [model(), model({ id: "wm-w", name: "Back wall", wall: true })] }));
+    fireEvent.click(screen.getByRole("tab", { name: "Over the shots" }));
+    const thing = await screen.findByLabelText("Event thing");
+    expect(within(thing).queryByRole("option", { name: "Back wall" })).toBeNull();
+    invoke.mockImplementation((c: string, a: { action: string; data: Record<string, unknown> }) => (a.action === "get" && !("set" in a.data) ? Promise.resolve({ shots: ["S01-01"] }) : backend(c, a)));
+    expect(within(thing).getByRole("option", { name: "Tomb" })).toBeInTheDocument();
+  });
+});
+
+describe("after adding something to a set", () => {
+  it("keeps talking to the same set, not to the new thing's id", async () => {
+    invoke.mockImplementation((c: string, a: { action: string; data: Record<string, unknown> }) => (a.action === "group_set" ? Promise.resolve({ ...st, id: "wg-9" }) : backend(c, a)));
+    await show();
+    fireEvent.change(screen.getByLabelText("New group name"), { target: { value: "Rocks" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make a group" }));
+    await waitFor(() => expect(sent("group_set")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Check for collisions" }));
+    await waitFor(() => expect(sent("collisions")).toEqual([{ set: "ws-1" }]));
+  });
+});

@@ -20,12 +20,14 @@ describe("make a box room", () => {
     fireEvent.change(screen.getByLabelText("Window on"), { target: { value: "none" } });
     fireEvent.change(screen.getByLabelText("Add furniture"), { target: { value: "table" } });
     fireEvent.change(screen.getByLabelText("Turn (°)"), { target: { value: "90" } });
+    fireEvent.change(screen.getByLabelText("Furniture name"), { target: { value: "Red basket" } });
+    fireEvent.change(screen.getByLabelText("Off the floor (m)"), { target: { value: "0.8" } });
     fireEvent.click(screen.getByText("Make the room"));
     await waitFor(() => expect(made).toHaveBeenCalledWith({ id: "ws-9" }));
     const [cmd, args] = invoke.mock.calls[0];
     expect(cmd).toBe("film_worldlock");
     expect(args.action).toBe("box_room");
-    expect(args.data).toMatchObject({ name: "Kitchen", width: 8, window: null, door: { wall: "back", place: "right" }, pieces: [{ kind: "table", turn: 90 }] });
+    expect(args.data).toMatchObject({ name: "Kitchen", width: 8, window: null, door: { wall: "back", place: "right" }, pieces: [{ kind: "table", name: "Red basket", lift: 0.8, turn: 90 }] });
   });
 
   it("shows what went wrong and can take furniture out again", async () => {

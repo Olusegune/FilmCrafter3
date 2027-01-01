@@ -64,11 +64,13 @@ def _in_frame(p: tuple[float, float, float], cam: dict) -> bool:
 def _centre(item: dict, kind: str) -> tuple[float, float, float]:
     if kind == "asset":
         return (item["x"], item["y"] + item.get("height", 1.0) / 2, item["z"])
+    if kind == "model":
+        return (item["x"], item["y"] + ((item.get("summary") or {}).get("size") or [0, 0.6])[1] * item.get("scale", 1.0) / 2, item["z"])
     return (item["x"], 1.2, item["z"])
 
 
 def names_of(s: dict, who: str) -> str:
-    return next((x["name"] for x in s["assets"] + s["characters"] if x["id"] == who), "Something")
+    return next((x["name"] for x in s["assets"] + s["characters"] + s.get("models", []) if x["id"] == who), "Something")
 
 
 def _moved(a: dict, b: dict) -> bool:
@@ -110,13 +112,15 @@ def inspect(d: str, sid: str) -> dict:
         nxt = order[order.index(sh) + 1] if order.index(sh) + 1 < len(order) else None
         cam = cams.get(by_shot.get(sh, ""))
         things = []
-        for kind, pool in (("asset", assets), ("character", chars)):
+        moving = {e["model"] for e in s["events"] if e.get("model")}                        # only the 3D things the story touches: walls and untouched furniture say nothing here
+        models = [m for m in WM.models_at(s["models"], s["events"], order, sh) if m["id"] in moving and m.get("visible", True)]
+        for kind, pool in (("asset", assets), ("character", chars), ("model", models)):
             for it in pool:
                 inframe = _in_frame(_centre(it, kind), cam) if cam else None
                 things.append({"id": it["id"], "kind": kind, "name": it["name"], "x": it["x"], "y": it.get("y", 0.0), "z": it["z"], "facing": it.get("facing"), "state": it.get("state", ""), "in_frame": inframe})
         evs = [e for e in s["events"] if e.get("shot") == sh]
-        names = {x["id"]: x["name"] for x in s["assets"] + s["characters"]}
-        changes = [f"{names.get(e.get('asset') or e.get('character'), '?')}: " + (e.get("state") or {"remove": "leaves", "appear": "appears", "move": "moves"}.get(e.get("kind"), e.get("kind", ""))) for e in evs]
+        names = {x["id"]: x["name"] for x in s["assets"] + s["characters"] + s["models"]}
+        changes = [f"{names.get(e.get('asset') or e.get('character') or e.get('model'), '?')}: " + (e.get("state") or {"remove": "leaves", "appear": "appears", "move": "moves"}.get(e.get("kind"), e.get("kind", ""))) for e in evs]
         row = {"shot": sh, "camera": ({"id": cam["id"], "name": cam["name"]} if cam else None), "things": things, "events": changes}
         timeline.append(row)
 
@@ -153,7 +157,7 @@ def inspect(d: str, sid: str) -> dict:
     rows = {t["shot"]: i for i, t in enumerate(timeline)}
     for e in s["events"]:
         i = rows.get(e.get("shot"))
-        who = e.get("asset") or e.get("character")
+        who = e.get("asset") or e.get("character") or e.get("model")
         if i is None or not who:
             continue
         here = next((t for t in timeline[i]["things"] if t["id"] == who), None)
@@ -177,7 +181,7 @@ def inspect(d: str, sid: str) -> dict:
     seen: dict = {}
     gone: dict = {}
     for e in sorted(s["events"], key=lambda e: (order.index(e["shot"]) if e.get("shot") in order else 1 << 20, e.get("order", 0))):
-        who = e.get("asset") or e.get("character")
+        who = e.get("asset") or e.get("character") or e.get("model")
         slot = (who, e.get("shot"), e.get("order", 0))
         sig = (e.get("kind"), json.dumps(e.get("to", {}), sort_keys=True), e.get("state", ""))
         if slot in seen and seen[slot] != sig:
