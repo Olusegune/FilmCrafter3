@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.78.0: truer sets
 
 - Fixed: a shot's set view now has the film's own shape for every shape the app offers. 21:9, 4:5 and 9:21 films were given a 16:9 view.
 - Fixed: in a film that matches its reference pictures, a shot from another angle of a set could come back as the place's own picture. Small close-ups of that picture are now sent instead of all of it.
