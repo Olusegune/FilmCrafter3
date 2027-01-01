@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: set warnings you can trust
+## 0.77.0: set warnings you can trust
 
 - A set made of flat pictures now warns when a camera sees them from the side, above, below or behind, in Sets and in the shot's **Set view**, before a picture is paid for.
 - Fixed: a box room no longer says part of the view "shows nothing the set has" when that part is only its ceiling. The same goes for the sky of any set.
