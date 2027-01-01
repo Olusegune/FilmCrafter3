@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, type Job, type Shot } from "./api";
 import { KeyframePanel } from "./Keyframe";
@@ -34,5 +34,16 @@ describe("a picture that failed its check", () => {
     fireEvent.click(screen.getByRole("button", { name: "confirm price" }));
     expect(queue).toHaveBeenCalledTimes(1);
     expect(queue.mock.calls[0][5]).toEqual(["Render it as live action."]);
+  });
+});
+
+describe("what the model is told", () => {
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+  it("is read again when the shot gets another set camera", async () => {
+    show();
+    await waitFor(() => expect(api.renderPreview).toHaveBeenCalledTimes(1));
+    act(() => { window.dispatchEvent(new Event("pf-setview-changed")); });
+    await waitFor(() => expect(api.renderPreview).toHaveBeenCalledTimes(2));
   });
 });

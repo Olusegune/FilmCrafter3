@@ -16,10 +16,13 @@ describe("SetViewPanel", () => {
 
   it("shows the view, the props' state and picks another camera", async () => {
     const call = mock(base);
+    const told = vi.fn(); window.addEventListener("pf-setview-changed", told, { once: true });
     render(<SetViewPanel dir="/f/render" shot="S01-01" />);
     expect((await screen.findByAltText("The set from this shot's camera")).getAttribute("src")).toBe("/f/render/cache/setviews/a.png");
     expect(screen.getByText("Basket: on the floor")).toBeTruthy();
+    expect(told).not.toHaveBeenCalled();                       // reading alone changes nothing
     fireEvent.change(screen.getByLabelText("Set camera for this shot"), { target: { value: "ws-1/wc-2" } });
+    await waitFor(() => expect(told).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(call).toHaveBeenLastCalledWith("/f/render", "camera", { shot: "S01-01", set: "ws-1", camera: "wc-2" }));
   });
 

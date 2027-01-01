@@ -1,7 +1,7 @@
 import { t as tr } from "./i18n";
 import { CompareSlider } from "./CompareSlider";
 import "./compare-slider.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { api, AUTO_IMAGE_MODEL, errorText, type CatalogItem, type Job, type KeyStatus, type Manifest, type RenderingDelta, type Shot } from "./api";
 import { useRouting } from "./Routing";
 import { ModelPicker } from "./ModelPicker";
@@ -67,13 +67,20 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
   // What would be asked of the model (free; nothing is uploaded), so the shape and the choices can be shown beside the button.
   const [settled, setSettled] = useState(pins);
   useEffect(() => { const t = setTimeout(() => setSettled(pins), 400); return () => clearTimeout(t); }, [pins]);
+  // another set camera (Shot tab) or a changed set changes the words and the reference, so the preview is read again
+  const [setRead, bumpSetRead] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const events = ["pf-setview-changed", "pf-media-changed"];
+    events.forEach((e) => window.addEventListener(e, bumpSetRead));
+    return () => events.forEach((e) => window.removeEventListener(e, bumpSetRead));
+  }, []);
   useEffect(() => {
     let live = true;
     api.renderPreview(dir, shot.id, provider, model, settled, "image")
       .then((r) => { if (live) { setManifest(r.manifest); setAuto(r.payload); setTold(String(r.payload[r.manifest.roles.prompt ?? "prompt"] ?? "")); setRefs(r.references ?? []); setShade(r.rendering ?? null); } })
       .catch(() => { if (live) { setManifest(null); setAuto({}); setTold(""); setRefs([]); setShade(null); } });
     return () => { live = false; };
-  }, [dir, shot.id, provider, model, settled, frame, quality]);
+  }, [dir, shot.id, provider, model, settled, frame, quality, setRead]);
   const est = useEstimate(dir, [shot.id], provider, model, "image", [frame, quality]);
 
   const make = async () => {

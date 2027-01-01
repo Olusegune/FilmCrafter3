@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.77.1: small fixes
+
+- Fixed: **What the model is told** (Keyframe tab) kept the old words after another set camera was picked for the shot, until the shot was chosen again. What was sent was always right.
+- Updated a Linux-only building-block package with a known issue (`zbus`, RUSTSEC-2026-0752). The Windows and Mac apps do not use it.
+
 ## 0.77.0: set warnings you can trust
 
 - A set made of flat pictures now warns when a camera sees them from the side, above, below or behind, in Sets and in the shot's **Set view**, before a picture is paid for.

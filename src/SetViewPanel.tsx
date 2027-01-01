@@ -13,15 +13,15 @@ export function SetViewPanel({ dir, shot }: { dir: string; shot: string | undefi
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  const load = useCallback(async (f: () => Promise<SetViewStatus>) => {
+  const load = useCallback(async (f: () => Promise<SetViewStatus>, changes = true) => {
     setBusy(true); setErr("");
-    try { const r = await f(); setState(r ?? null); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
+    try { const r = await f(); setState(r ?? null); if (changes) window.dispatchEvent(new Event("pf-setview-changed")); } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   }, []);
 
   useEffect(() => {
     setState(null);
     if (!shot) return;
-    const read = () => { void load(async () => api.setView(dir, "status", { shot })); };
+    const read = () => { void load(async () => api.setView(dir, "status", { shot }), false); };
     read();
     window.addEventListener("pf-media-changed", read);
     return () => window.removeEventListener("pf-media-changed", read);
