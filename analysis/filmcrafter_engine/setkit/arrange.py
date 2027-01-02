@@ -383,7 +383,7 @@ def preview(d: str, sid: str, data: dict) -> dict:
         cam = data["camera"] if any(c["id"] == data["camera"] for c in s["cameras"]) else s["cameras"][0]["id"]
         new = next((c["id"] for c in found["changes"] if c["kind"] == "camera" and c["did"] != "removed"), None)        # a changed camera is best seen through
         asked = {"camera": new or cam, "people": True, "size": data.get("size") or [960, 540], "shot": data.get("shot")}
-        named = hashlib.sha1(json.dumps([version, steps, asked], sort_keys=True).encode()).hexdigest()[:12]          # the same change looked at again is the same file, not another one
+        named = hashlib.sha1(json.dumps([version, steps, asked], sort_keys=True).encode(), usedforsecurity=False).hexdigest()[:12]          # the same change looked at again is the same file, not another one
         out["view"] = WL.render(d, sid, asked, s, f"worldlock/{sid}/views/preview-{named}.png")
     return out
 
