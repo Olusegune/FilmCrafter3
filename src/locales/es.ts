@@ -5163,7 +5163,7 @@ const words: Record<string, string> = {
   "No renderer is set up.": "No hay ningún renderizador configurado.",
   "Set builder": "Constructor de decorados",
   "a place that stays the same from every camera": "un lugar que se ve igual desde cualquier cámara",
-  "Free and local: nothing is generated or sent. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "Gratis y local: no se genera ni se envía nada. Un decorado son imágenes planas y modelos 3D en posiciones fijas en metros. La vista de cámara se calcula a partir del decorado, así que mover una cámara nunca mueve un objeto, y lo que las imágenes no cubren se ve como un hueco y nunca se rellena.",
+  "Moving things is free and stays on this computer. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "Mover cosas es gratis y se queda en este ordenador. Un decorado son imágenes planas y modelos 3D en posiciones fijas en metros. La vista de cámara se calcula a partir del decorado, así que mover una cámara nunca mueve un objeto, y lo que las imágenes no cubren se ve como un hueco y nunca se rellena.",
   "No sets yet": "Aún no hay decorados",
   " (locked)": " (bloqueado)",
   "Name a new set": "Nombrar un decorado nuevo",

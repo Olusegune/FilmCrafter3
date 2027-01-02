@@ -95,7 +95,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   return (
     <Sheet label={tr("Set builder")} className="wl-sheet" onDismiss={onClose}>
       <div className="vs-head"><h2>{tr("Sets")}{" "}<span className="dim">{tr("a place that stays the same from every camera")}</span></h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}>×</button></div>
-      <p className="dim">{tr("Free and local: nothing is generated or sent. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.")}</p>
+      <p className="dim">{tr("Moving things is free and stays on this computer. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.")}</p>
       {err && <p className="ss-warn" role="alert">{err}</p>}
       {said && <p className="dim" role="status">{said}</p>}
       <div className="sm-row">

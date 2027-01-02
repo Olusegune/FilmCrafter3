@@ -5163,7 +5163,7 @@ const words: Record<string, string> = {
   "No renderer is set up.": "설정된 렌더러가 없습니다.",
   "Set builder": "세트 빌더",
   "a place that stays the same from every camera": "어느 카메라에서든 같은 모습의 장소",
-  "Free and local: nothing is generated or sent. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "무료이며 로컬: 아무것도 생성하거나 보내지 않습니다. 세트는 미터 단위의 고정 위치에 선 평면 그림과 3D 모델입니다. 카메라 화면은 세트에서 계산하므로 카메라를 움직여도 물체는 움직이지 않으며, 그림이 덮지 않는 곳은 빈틈으로 보이고 절대 채우지 않습니다.",
+  "Moving things is free and stays on this computer. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "물건을 옮기는 것은 무료이며 이 컴퓨터 안에서만 이루어집니다. 세트는 미터 단위의 고정 위치에 선 평면 그림과 3D 모델입니다. 카메라 화면은 세트에서 계산하므로 카메라를 움직여도 물체는 움직이지 않으며, 그림이 덮지 않는 곳은 빈틈으로 보이고 절대 채우지 않습니다.",
   "No sets yet": "아직 세트 없음",
   " (locked)": " (잠김)",
   "Name a new set": "새 세트 이름 짓기",

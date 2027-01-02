@@ -5163,7 +5163,7 @@ const words: Record<string, string> = {
   "No renderer is set up.": "レンダラーが設定されていません。",
   "Set builder": "セットビルダー",
   "a place that stays the same from every camera": "どのカメラから見ても同じ場所",
-  "Free and local: nothing is generated or sent. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "無料でローカル処理：何も生成・送信しません。セットは、メートル単位の固定位置に立てた平面画像と3Dモデルです。カメラの見え方はセットから計算するため、カメラを動かしても物は動きません。画像が覆わない部分は空白になり、描き足しません。",
+  "Moving things is free and stays on this computer. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "物を動かすのは無料で、このコンピューター内だけで行われます。セットは、メートル単位の固定位置に立てた平面画像と3Dモデルです。カメラの見え方はセットから計算するため、カメラを動かしても物は動きません。画像が覆わない部分は空白になり、描き足しません。",
   "No sets yet": "セットはまだありません",
   " (locked)": " （ロック中）",
   "Name a new set": "新しいセットに名前を付ける",

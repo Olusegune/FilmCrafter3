@@ -45,7 +45,7 @@ export function SetPlan({ items, ghosts, room, selected, disabled, onSelect, onP
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const [held, setHeld] = useState<(Spot & { id: string; mode: "move" | "turn"; dx: number; dz: number; moved: boolean }) | null>(null);      // what is under the pointer, until the set says where it now is
-  const k = (W - 2 * PAD) / Math.max(room.right - room.left, 0.5), H = Math.min(620, (room.back - room.front) * k + 2 * PAD);
+  const k = (W - 2 * PAD) / Math.max(room.right - room.left, 0.5), H = Math.min(420, (room.back - room.front) * k + 2 * PAD);
   const s = Math.min(k, (H - 2 * PAD) / Math.max(room.back - room.front, 0.5)), off = (W - (room.right - room.left) * s) / 2;
   const px = (x: number) => off + (x - room.left) * s, py = (z: number) => H - PAD - (z - room.front) * s;
   const metres = (e: React.PointerEvent): [number, number] => {

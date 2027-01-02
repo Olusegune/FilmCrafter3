@@ -1,5 +1,5 @@
 /* The set from above (SetPlan.tsx) and the box to say what you want (SetAsk.tsx). The same file in FilmCrafter and PulseFrame. */
-.set-plan svg { display: block; width: 100%; max-width: 620px; border-radius: 8px; background: var(--carbon); border: 1px solid var(--line); touch-action: none; }
+.set-plan svg { display: block; width: 100%; max-width: 520px; border-radius: 8px; background: var(--carbon); border: 1px solid var(--line); touch-action: none; }
 .set-plan > p { margin: 6px 0 0; font-size: 12px; }
 .sp-room { fill: none; stroke: var(--line-strong); stroke-dasharray: 4 4; }
 .sp-room.walls { fill: var(--graphite); stroke: var(--smoke); stroke-width: 4; stroke-dasharray: none; }
@@ -35,4 +35,4 @@
 .sa-look ul { margin: 0; padding-left: 18px; }
 .sa-warn { color: var(--warning); font-size: 13px; }
 .set-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
-.sa-suggested { display: block; flex: 1 1 100%; width: 100%; max-width: 560px; border-radius: 8px; }
+.sa-suggested { display: block; grid-column: 1 / -1; flex: 1 1 100%; width: 100%; max-width: 560px; border-radius: 8px; }

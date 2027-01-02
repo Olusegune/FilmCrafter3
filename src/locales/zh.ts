@@ -5163,7 +5163,7 @@ const words: Record<string, string> = {
   "No renderer is set up.": "尚未配置渲染器。",
   "Set builder": "布景搭建器",
   "a place that stays the same from every camera": "从任何机位看都一致的地点",
-  "Free and local: nothing is generated or sent. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "免费且在本地：不生成、不发送任何内容。布景由按米定位、固定摆放的平面图片和 3D 模型组成。机位画面由布景计算得出，因此移动摄影机不会移动物体；图片未覆盖处显示为空缺，绝不补画。",
+  "Moving things is free and stays on this computer. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.": "移动物品是免费的，只在这台电脑上进行。布景由按米定位、固定摆放的平面图片和 3D 模型组成。机位画面由布景计算得出，因此移动摄影机不会移动物体；图片未覆盖处显示为空缺，绝不补画。",
   "No sets yet": "还没有布景",
   " (locked)": " （已锁定）",
   "Name a new set": "为新布景命名",

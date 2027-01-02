@@ -63,10 +63,10 @@ describe("the floor plan maths", () => {
 });
 
 describe("the set builder", () => {
-  it("lists the sets, says nothing is generated or sent, and opens one", async () => {
+  it("lists the sets, says moving things is free and stays here, and opens one", async () => {
     invoke.mockImplementation(backend);
     await show();
-    expect(screen.getByText(/nothing is generated or sent/i)).toBeInTheDocument();
+    expect(screen.getByText(/Moving things is free and stays on this computer/)).toBeInTheDocument();
     await choose();
     expect(screen.getByText("version 3")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Floor plan" })).toBeInTheDocument();

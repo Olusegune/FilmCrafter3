@@ -206,9 +206,9 @@ describe("the screens with the real engine's answers", () => {
     await screen.findByLabelText("Sets");
     fireEvent.change(screen.getByLabelText("Sets"), { target: { value: (wlGet as unknown as { id: string }).id } });
     await screen.findByLabelText("Set controls");
-    expect(screen.getByRole("img", { name: "Floor plan" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Floor plan" })).toBeInTheDocument();
     const assets = (wlGet as unknown as { assets: { id: string; name: string }[] }).assets;
-    fireEvent.click(screen.getByTestId(`asset-${assets[1].id}`));
+    fireEvent.pointerDown(screen.getByTestId(`plan-${assets[1].id}`));
     expect(await screen.findByLabelText("Selected picture")).toHaveTextContent(assets[1].name);
     fireEvent.click(screen.getByRole("tab", { name: /Cameras/ }));
     fireEvent.click(screen.getAllByRole("button", { name: /^See from / })[0]);
