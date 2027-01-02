@@ -104,3 +104,15 @@ def test_the_command_line_speaks_json(film, capsys):
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert out["event"] == "result" and "items" in out["data"]
     assert R.main(["report", os.path.join(film, "nowhere")]) == 1
+
+
+def test_pictures_already_made_are_chosen_before_more_are_paid_for(film, monkeypatch):
+    make.sync(film)
+    st = make.status(film)
+    first, second = st["shots"][0], st["shots"][1]
+    first["keyframe"] = {"options": [{"ok": True}], "chosen": None, "locked": False}
+    second["keyframe"] = {"options": [{"ok": False}], "chosen": None, "locked": False}          # a failed one is nothing to choose
+    monkeypatch.setattr(make, "status", lambda d: st)
+    rows = [i for i in R.report(film)["items"] if i["step"] == "keyframes"]
+    assert rows[0]["what"] == "1 shot has a picture ready, waiting for you to choose." and rows[0]["shot"] == first["id"] and "free" in rows[0]["why"]
+    assert rows[1]["what"].endswith("no keyframe.") and rows[1]["shot"] == second["id"]

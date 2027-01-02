@@ -16,6 +16,7 @@ followed.
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import hashlib
 import io
@@ -32,6 +33,9 @@ from . import grading as G
 from . import paidops as P
 from . import safeio
 from . import shots as S
+from .setkit import arrange as SA
+from .setkit import common as SC
+from .setkit import worldlock as WL
 
 PROTOCOL = "2025-06-18"
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
@@ -98,6 +102,25 @@ def _t_summary(d: str, a: dict) -> dict:
     m = _film(d)
     v = S.view(d)
     return {"title": m.get("title"), "shots": len(v["shots"]), "seconds": v["seconds"], "scenes": v["scenes"]}
+
+
+# What an agent can do about each open item; everything else is the filmmaker's, in the place the app's own "Next" button opens.
+HELP = {"fix": ["get_shot", "propose_shot_change"], "export": ["get_cut", "get_coverage"]}
+WHERE = {"shots": "Shots", "portraits": "Cast & World", "voice": "Make > Voices", "make": "Make (the price is shown first)", "soundplan": "Shots > Sound plan", "export": "Export"}
+
+
+def _t_next(d: str, a: dict) -> dict:
+    """The same list and the same next step as the line under the film's title, with who does it."""
+    from . import readiness
+    _film(d)
+    r = readiness.report(d)
+
+    def told(i: dict) -> dict:
+        tools = HELP.get(i["step"], [])
+        return {"step": i["step"], "what": i["what"], "why": i["why"], **({"shot": i["shot"]} if i.get("shot") else {}), "who": "agent" if tools else "filmmaker",
+                **({"tools": tools} if tools else {}), "where_in_the_app": WHERE.get(i["go"], i["go"])}
+    return {"ready": r["ready"], "next": told(r["next"]) if r["next"] else None, "also_open": [told(i) for i in r["items"] if i is not r["next"]][:20],
+            "waiting_for_the_filmmaker": [p["summary"] for p in listing(d)["pending"]][:20], "not_read": r["unread"]}
 
 
 def _t_shots(d: str, a: dict) -> dict:
@@ -207,6 +230,48 @@ def _a_marker(d: str, a: dict):
     return "Marker placed. Undo in the Cut bar takes it back."
 
 
+# ---------------------------------------------------------------- 3D sets
+
+def _t_sets(d: str, a: dict) -> dict:
+    return {"sets": [{k: s.get(k) for k in ("id", "name", "version", "locked")} for s in WL.list_sets(d)["sets"]]}
+
+
+def _t_set(d: str, a: dict) -> dict:
+    return SA.describe(d, a["set"])
+
+
+def _t_see(d: str, a: dict) -> dict:
+    s = WL._load(d, a["set"])
+    cam = SA._find(s, a["camera"], ("cameras",))[1]["id"] if a.get("camera") else None
+    v = WL.render(d, a["set"], {"camera": cam, "people": True, "size": [768, 432], "shot": a.get("shot")}, s, "agent/set-view.png")
+    return {"picture": v["file"], "camera": v["camera"], "warnings": v["warnings"]}
+
+
+def _set_basis(d: str, sid: str) -> str:
+    return _hash([sid, WL._load(d, sid).get("version", 1)])
+
+
+def _p_set(d: str, a: dict):
+    p = SA.preview(d, a["set"], {"steps": a["steps"]})                # worked out now, so the agent hears at once what can't be done
+    if not p["changes"]:
+        raise SystemExit("It is already like that, so there is nothing to suggest.")
+    name = WL._load(d, a["set"])["name"]
+    return f"Change the 3D set {name}", [{"field": name, "from": "", "to": SA.in_words(c)} for c in p["changes"]], _set_basis(d, a["set"]), a
+
+
+def _a_set(d: str, a: dict):
+    SA.arrange(d, a["set"], {"steps": a["steps"]})
+    return "The set is changed. Undo in the set builder takes it back."
+
+
+def _picture(d: str, name, out) -> list[dict]:
+    """The picture get_set_picture just drew, for the agent to look at. Only ever that one: the file that tool writes."""
+    if name != "get_set_picture":
+        return []
+    with open(SC.inside(d, out["picture"]), "rb") as f:
+        return [{"type": "image", "data": base64.b64encode(f.read()).decode(), "mimeType": "image/png"}]
+
+
 def _s(n=200):
     return {"type": "string", "maxLength": n}
 
@@ -220,12 +285,20 @@ def _schema(props: dict, required: list[str]) -> dict:
 
 
 TOOLS: dict[str, dict] = {
+    "get_next_step": {"tier": "read", "run": _t_next, "description": "Start here. What is still open on the way to a finished film, the one next step, who does it (you or the filmmaker) and with which tools, and which of your suggestions are still waiting for an answer.", "schema": _schema({}, [])},
     "get_film": {"tier": "read", "run": _t_summary, "description": "The film's title, scenes, number of shots and planned length.", "schema": _schema({}, [])},
     "list_shots": {"tier": "read", "run": _t_shots, "description": "The shot list, optionally for one scene.", "schema": _schema({"scene": {"type": "integer", "minimum": 1, "maximum": 999}}, [])},
     "get_shot": {"tier": "read", "run": _t_shot, "description": "One shot's full contract.", "schema": _schema({"shot": _s(16)}, ["shot"])},
     "get_coverage": {"tier": "read", "run": _t_coverage, "description": "What each scene may be missing, with reasons.", "schema": _schema({}, [])},
     "get_cut": {"tier": "read", "run": _t_cut, "description": "The film's cut: tracks, clips, B-roll sources.", "schema": _schema({}, [])},
     "get_spending": {"tier": "read", "run": _t_spending, "description": "The spending agreement and how much room is left. Read only: you cannot change it.", "schema": _schema({}, [])},
+    "list_sets": {"tier": "read", "run": _t_sets, "description": "The film's 3D sets: places with real positions and cameras that shots can be seen from.", "schema": _schema({}, [])},
+    "get_set": {"tier": "read", "run": _t_set, "description": "One 3D set in words and metres: the room, who and what stands where, the cameras, which shot uses which, and what moves during the story.",
+                "schema": _schema({"set": _s(20)}, ["set"])},
+    "get_set_picture": {"tier": "read", "run": _t_see, "description": "Look at a 3D set through one of its cameras (an id or name): returns a picture of it. People are plain coloured figures. `shot` shows it as it stands then.",
+                "schema": _schema({"set": _s(20), "camera": _s(64), "shot": _s(16)}, ["set"])},
+    "propose_set_change": {"tier": "propose", "make": _p_set, "apply": _a_set, "description": "Suggest a change to what stands in a 3D set, or to its cameras. " + SA.HOW,
+                           "schema": _schema({"set": _s(20), "steps": SA.STEPS, "why": WHY}, ["set", "steps", "why"])},
     "propose_shot_change": {"tier": "propose", "make": _p_shot_fields, "apply": _a_shot_fields, "description": "Suggest changing a shot's title, purpose, action, camera words or planned length.",
                             "schema": _schema({"shot": _s(16), "title": _s(120), "story_purpose": _s(1000), "action": _s(2000), "framing": _s(40), "angle": _s(40), "movement": _s(40), "lens": _s(40),
                                                "duration": {"type": "number", "minimum": 1, "maximum": 30}, "why": WHY}, ["shot", "why"])},
@@ -258,6 +331,9 @@ def check_args(schema: dict, args) -> dict:
             raise SystemExit(f"Missing argument: {k}.")
     for k, v in args.items():
         p = props[k]
+        if p["type"] == "array":                      # the only list: a set's steps, which have a check of their own
+            SA.clean(v)
+            continue
         ok = {"string": isinstance(v, str), "number": isinstance(v, (int, float)) and not isinstance(v, bool), "integer": isinstance(v, int) and not isinstance(v, bool)}[p["type"]]
         if not ok or (p["type"] != "string" and v != v):
             raise SystemExit(f"{k} has to be a {p['type']}.")
@@ -329,6 +405,8 @@ def _current_basis(d: str, p: dict) -> str | None:
     if p["tool"] == "propose_coverage_shot":
         x = next((x for x in C.state(d)["proposals"] if x["id"] == p["args"]["proposal"]), None)
         return x["basis"] if x else None
+    if p["tool"] == "propose_set_change":
+        return _set_basis(d, p["args"]["set"])
     return _cut_basis(d)
 
 
@@ -379,7 +457,7 @@ def handle(d: str, msg, actor: str) -> dict | None:
     if method == "initialize":
         asked = params.get("protocolVersion")
         return ok({"protocolVersion": asked if asked in PROTOCOLS else PROTOCOL, "capabilities": {"tools": {}}, "serverInfo": {"name": "filmcrafter", "version": "1"},
-                   "instructions": "You can read the film and propose changes. You cannot change anything, spend money or approve your own proposals."})
+                   "instructions": "Call get_next_step first. You can read the film and propose changes. You cannot change anything, spend money or approve your own proposals."})
     if method == "ping":
         return ok({})
     if method == "tools/list":
@@ -387,7 +465,7 @@ def handle(d: str, msg, actor: str) -> dict | None:
     if method == "tools/call":
         try:
             out = call(d, str(params.get("name")), params.get("arguments") or {}, actor)
-            return ok({"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False, default=str)}], "isError": False})
+            return ok({"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False, default=str)}, *_picture(d, params.get("name"), out)], "isError": False})
         except SystemExit as e:
             return ok({"content": [{"type": "text", "text": str(e)}], "isError": True})
         except Exception as e:                    # noqa: BLE001

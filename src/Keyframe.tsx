@@ -53,6 +53,11 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
   const [compare, setCompare] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const checkAgain = async (id: string) => {
+    setChecking(true); setError("");
+    try { const c = await api.checkStill(dir, id); onJobs(jobs.map((j) => (j.id === id ? { ...j, still_check: c } : j))); } catch (e) { setError(errorText(e)); } finally { setChecking(false); }
+  };
   useEffect(() => { setCompare(false); setPicked(null); setLightbox(false); setPins({}); setFix(""); }, [shot.id]);
   // show the chosen version; otherwise the approved one; otherwise the newest finished
   const shownJob = stills.find((j) => j.id === picked)
@@ -117,6 +122,7 @@ export function KeyframePanel({ dir, shot, plan, jobs, keys, director, approved,
           {hasKey && !busy && shownJob!.still_check?.ok === false && shownJob!.still_check.fix && <button className="link kf-again"
             onClick={() => { setFix(shownJob!.still_check!.fix!.slice(0, 400)); setConfirm(true); }}>{tr("Make again with this correction…")}</button>}
           <div className="kf-hero-actions">
+            {!busy && <button className="link" disabled={checking} onClick={() => void checkAgain(shownJob!.id)} title={tr("Have the AI brain look at this picture again, and compare it with the shot's 3D set if it has one. No new picture is made")}>{checking ? tr("Checking…") : tr("Check again")}</button>}
             <span className="dim num kf-meta">{shownJob!.model.split("/").slice(-2).join("/")}</span>
             {inUse && approved && <button className="link" onClick={() => setFixHand(true)} title={tr("Redraw only a hand, and leave the rest of the picture alone")}>{tr("Fix a hand…")}</button>}
             {inUse && approved && <button className="link" onClick={() => setRerender(true)} title={tr("The same picture with a Rendering & Shading treatment, made from the picture itself")}>{tr("Re-render…")}</button>}

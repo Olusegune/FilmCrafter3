@@ -89,3 +89,49 @@ def test_budget_fits():
     v = B.fits({"fal": 4.0, "kie": 500}, {"fal": {"known": True, "amount": -2, "unit": "usd"}, "kie": {"known": True, "amount": 400, "unit": "credits"}})
     assert v["fal"]["fits"] is None and "may be refused" in v["fal"]["reason"]   # undocumented figure: warn only
     assert v["kie"] == {"fits": False, "short": 100.0}
+
+
+# ---------------------------------------------------------------- compared with the 3D set
+
+PLACE = {"file": "x", "things": ["Table", "Red basket"], "people": ["Ada"]}
+
+
+def _answer(**kw):
+    good = {"camera": "same", "things": [{"name": n, "seen": "there"} for n in PLACE["things"]], "people": [{"name": "Ada", "size": "same", "place": "same"}]}
+    return {"ok": True, "problems": [], "fix": "", "set_check": {**good, **kw}}
+
+
+@pytest.mark.parametrize("wrong, says", [
+    ({"things": [{"name": "Red basket", "seen": "missing"}]}, "Red basket is in the 3D set"), ({"people": [{"name": "Ada", "size": "bigger", "place": "same"}]}, "Ada is much bigger"),
+    ({"people": [{"name": "Ada", "size": "same", "place": "elsewhere"}]}, "stands somewhere else"), ({"camera": "different"}, "camera is not where")])
+def test_a_picture_that_does_not_match_its_set_fails_and_says_why(wrong, says):
+    from filmcrafter_engine.setkit import setcheck
+    r = ST.settle(setcheck.judge(_answer(**wrong), PLACE))
+    assert r["ok"] is False and says in r["problems"][0]["detail"] and r["fix"] and "set_check" not in r and setcheck.only_set(r["problems"])
+
+
+def test_a_match_a_doubt_or_an_invented_name_passes():
+    from filmcrafter_engine.setkit import setcheck
+    for a in (_answer(), _answer(camera="not_sure", people=[{"name": "Ada", "size": "not_sure", "place": "not_sure"}]), _answer(things=[{"name": "Piano", "seen": "missing"}])):
+        assert ST.settle(setcheck.judge(a, PLACE))["ok"] is True
+    both = setcheck.judge({**_answer(camera="different"), "problems": [{"kind": "collage", "severity": "major", "detail": "panels"}]}, PLACE)
+    assert not setcheck.only_set(both["problems"])
+
+
+def test_a_set_mismatch_never_makes_another_paid_picture_by_itself(proj, monkeypatch):
+    from filmcrafter_engine.setkit import setcheck
+    monkeypatch.setattr(ST, "check", lambda d, j: ST.settle(setcheck.judge(_answer(camera="different"), PLACE)))
+    s, j = _job(proj)
+    ST.after_still(proj, s, j)
+    jobs = R.Store(proj).jobs
+    assert len(jobs) == 1 and jobs[0]["still_check"]["ok"] is False
+
+
+def test_check_again_keeps_the_new_answer_and_makes_nothing(proj, monkeypatch):
+    monkeypatch.setattr(ST, "check", lambda d, j: {"ok": False, "problems": [{"kind": "collage", "detail": "panels"}], "fix": "One frame."})
+    _job(proj)
+    assert ST.check_again(proj, "k1")["ok"] is False
+    jobs = R.Store(proj).jobs
+    assert len(jobs) == 1 and jobs[0]["still_check"]["fix"] == "One frame."
+    with pytest.raises(SystemExit, match="nothing to check"):
+        ST.check_again(proj, "nope")
