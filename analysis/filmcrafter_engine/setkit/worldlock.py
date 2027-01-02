@@ -38,6 +38,7 @@ from PIL import Image
 
 from .. import sethost as host
 from . import common as C
+from . import people
 from . import pictures as K
 from . import world3d as W3
 from . import worldmath as WM
@@ -204,6 +205,8 @@ def _clean_char(x: dict, old: dict | None, assets: set) -> dict:
     for k, lo, hi, dflt in (("x", -SPAN, SPAN, 0.0), ("z", -SPAN, SPAN, 3.0), ("facing", -360, 360, 0.0)):
         if k in x or k not in c:
             c[k] = _pos(x, k, lo, hi, c.get(k, dflt))
+    if "height" in x or "height" not in c:
+        c["height"] = round(_n(x.get("height"), 0.3, 4.0, c.get("height", people.HEIGHT)), 2)
     if "asset" in x or "asset" not in c:
         a = x.get("asset", c.get("asset")) or None
         if a and a not in assets:
@@ -265,7 +268,7 @@ def get(d: str, sid: str) -> dict:
     s = _load(d, sid)
     h = _history(d, sid)
     return {**s, "can_undo": bool(h["undo"]), "can_redo": bool(h["redo"]), "undo_label": h["undo"][-1]["label"] if h["undo"] else "", "redo_label": h["redo"][-1]["label"] if h["redo"] else "",
-            "saved_versions": versions(d, sid)["versions"]}
+            "saved_versions": versions(d, sid)["versions"], "cast": host.cast(d)}
 
 
 def meta_set(d: str, sid: str, data: dict) -> dict:
@@ -969,8 +972,11 @@ def _layers_for(d: str, s: dict, shot: str | None, overrides: dict | None = None
     return layers, chars
 
 
-def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, overrides: dict | None = None) -> tuple[np.ndarray, list[np.ndarray], list[str], list[dict]]:
-    layers, _ = _layers_for(d, s, shot, overrides)
+def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, overrides: dict | None = None, *, who: list[str] | bool = False,
+          seen: dict[str, int] | None = None) -> tuple[np.ndarray, list[np.ndarray], list[str], list[dict]]:
+    """`who`: the people to draw as plain figures (names, or True for all); nobody unless asked. `seen`, if given, is filled with how many pixels of each thing can be seen."""
+    layers, chars = _layers_for(d, s, shot, overrides)
+    figures = people.figures(chars, s["characters"], None if who is True else who) if who else []
     s = {**s, "models": WM.models_at(s["models"], s["events"], _order_for(d), shot)}       # 3D things stand where the story has put them by this shot
     W, H = size
     out = np.zeros((H, W, 3), np.float32)
@@ -989,16 +995,18 @@ def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, o
         fogc = K.to_linear(hor)
     alphas, drawn, skipped = [], [], []
     depth3, something = None, False
-    if s["ground"]["visible"] or any(m.get("visible", True) for m in s["models"]):
+    if s["ground"]["visible"] or any(m.get("visible", True) for m in s["models"]) or figures:
         color, depth3, hit3 = W3.new_buffers(size)
         lights, ambient = _lights_for(s)
         if s["ground"]["visible"]:
             cols = tuple(tuple(int(c[i:i + 2], 16) / 255.0 for i in (1, 3, 5)) for c in s["ground"]["colours"][:2])
             W3.render_ground(cam, size, float(s["ground"]["y"]), cols, float(s["ground"]["extent"]), lights, ambient, depth3, color, hit3)
         insts, bad = _instances(d, s)
+        insts += figures
         skipped += bad
         floor = depth3.copy()
-        W3.render_meshes(insts, cam, size, lights, ambient, depth3, color, hit3)
+        which = np.full((H, W), -1, np.int32)
+        W3.render_meshes(insts, cam, size, lights, ambient, depth3, color, hit3, which)
         something = bool((depth3 != floor).any())
         if fogc is not None and float(sky.get("fog", 0.0)) > 0:                        # distance fog toward the horizon colour: far things fade into the sky
             k = (1.0 - np.exp(-float(sky["fog"]) * np.where(np.isfinite(depth3), depth3, 0.0)))[..., None]
@@ -1020,10 +1028,15 @@ def _draw(d: str, s: dict, cam: dict, size: tuple[int, int], shot: str | None, o
             ld = WM.to_camera((a["x"], a["y"] + a["height"] / 2, a["z"]), cam)[2]
             placed = placed.copy()
             placed[..., 3] *= (depth3 >= ld).astype(np.float32)
+            which[placed[..., 3] > 0.5] = -1
         out = K.over(placed, out)
         alphas.append(placed[..., 3])
         something = something or bool((placed[..., 3] > 0.02).any())
         drawn.append(a["id"])
+        if seen is not None:
+            seen[a["id"]] = int((placed[..., 3] > 0.5).sum())
+    if seen is not None and depth3 is not None:
+        seen.update({inst["id"]: int((which == n).sum()) for n, inst in enumerate(insts)})
     if up is not None and something:                                                   # looking up past the set's things to its sky (a box room's ceiling) is meant, not a gap; with none of them in view it still is
         alphas.append(up.astype(np.float32))
     return out, alphas, drawn, skipped
@@ -1050,7 +1063,7 @@ def render(d: str, sid: str, data: dict) -> dict:
     shot = data.get("shot") or None
     if shot and shot not in _order_for(d):
         raise SystemExit(f"Choose a shot in this {host.WORK}.")
-    out, alphas, drawn, skipped = _draw(d, s, cam, (W, H), shot, data.get("overrides"))
+    out, alphas, drawn, skipped = _draw(d, s, cam, (W, H), shot, data.get("overrides"), who=data.get("people") is True)
     gap = WM.uncovered(alphas, (W, H), 0.02)
     warnings = []
     if gap > GAP_WARN:

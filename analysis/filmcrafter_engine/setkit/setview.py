@@ -26,6 +26,7 @@ from PIL import Image
 
 from .. import sethost as host
 from . import common as C
+from . import people
 from . import world3d as W3
 from . import worldlock as WL
 from . import worldmath as WM
@@ -170,14 +171,29 @@ def _words(film: str, s: dict, shot: str) -> str:
     return "; ".join(said)[:600]
 
 
-def _fingerprint(film: str, s: dict, cam: dict, shot: str, size: tuple[int, int]) -> str:
+def _in_view_words(s: dict, seen: dict[str, int], size: tuple[int, int]) -> str:
+    """What the camera really sees, by name: a model leaves out a small thing nobody mentions, and adds a second chair."""
+    enough = size[0] * size[1] * 0.003      # a sliver at the edge is not worth naming
+    names = [x.get("name", "") for x in [*s["models"], *s["assets"]] if not x.get("wall") and x.get("kind") != "layer" and x.get("name") and seen.get(x["id"], 0) >= enough]
+    told = [f"{n} ({names.count(n)} of them)" if names.count(n) > 1 else n for n in dict.fromkeys(names)]
+    return f"These are in the picture, where the set view shows them and no more than that: {', '.join(told)}"[:500] if told else ""
+
+
+def _people_words(figures: list[dict], seen: dict[str, int], cam: dict) -> str:
+    said = [f"{f['name']} stands exactly where the plain {f['colour']} figure is in the set view, just as tall against the door and furniture, {people.faces(f['facing'], cam)}" for f in figures if seen.get(f["id"], 0) > 20]
+    return "; ".join([*said, "each figure only marks a place: paint the real person instead of it, and never the figure or its colour"])[:900] if said else ""
+
+
+def _fingerprint(film: str, s: dict, cam: dict, shot: str, size: tuple[int, int], drawn: list[dict] = ()) -> str:
     assets, chars = _state(film, s, shot)
     seen = [assets, chars, {k: cam.get(k) for k in ("x", "y", "z", "yaw", "pitch", "fov")}, _models(film, s, shot), s.get("groups"), s["ground"], s["sky"], s["lights"], size]
+    if drawn:
+        seen.append([f["name"] for f in drawn])      # only then, so a picture made before people were drawn is not called out of date
     return C.mark(json.dumps(seen, sort_keys=True, default=str).encode())[:12]
 
 
 def look_up(rd: str, shot: str) -> dict | None:
-    """What the set gives this shot: {set, set_name, camera, camera_name, file (in the render project, or None), words, reason, fingerprint}. None when the shot has no set camera or is switched off."""
+    """What the set gives this shot: {set, set_name, camera, camera_name, file (in the render project, or None), words (for the screen), told (for the picture model: those and who stands where and what is in view), reason, fingerprint}. None when the shot has no set camera or is switched off."""
     film = film_of(rd)
     if not film or not is_on(film, shot):
         return None
@@ -186,23 +202,26 @@ def look_up(rd: str, shot: str) -> dict | None:
         return None
     s, cam = found
     size = _size(rd)
-    mark = _fingerprint(film, s, cam, shot, size)
+    figures = people.figures(_state(film, s, shot)[1], s["characters"], host.people(rd, shot))      # only the people who are in this shot
+    mark = _fingerprint(film, s, cam, shot, size, figures)
     rel = f"cache/setviews/{C.mark(shot.encode())[:8]}-{mark}.png"
     full = os.path.join(rd, rel)
     hidden = list(dict.fromkeys(unseen({**s, "models": _models(film, s, shot)}, _state(film, s, shot)[0], cam, size)))
     words = "; ".join(x for x in (_words(film, s, shot), _unseen_words(hidden)) if x)
-    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": words, "unseen": hidden, "reason": "", "warning": "", "fingerprint": mark,
+    out = {"set": s["id"], "set_name": s.get("name", ""), "camera": cam["id"], "camera_name": cam.get("name", ""), "file": rel, "words": words, "told": words, "unseen": hidden, "people": [f["name"] for f in figures], "reason": "", "warning": "", "fingerprint": mark,
            "other_angle": other_angle(s, cam, picture_camera(film, s))}
     try:
         flat = copy.deepcopy(s)
         flat["ground"]["colours"] = [flat["ground"]["colours"][0]] * 2       # no measuring grid: a model would paint the squares
-        picture, alphas, drawn, _ = WL._draw(film, flat, cam, size, shot)
+        seen: dict[str, int] = {}
+        picture, alphas, drawn, _ = WL._draw(film, flat, cam, size, shot, who=[f["name"] for f in figures], seen=seen)
         out["warning"] = WL.FLAT_WARN.get(WL.flat_warning(film, flat, cam, drawn, shot) or "", "")
         sky = s["sky"].get("top") and s["sky"].get("horizon")
         if not sky and WM.uncovered(alphas, size, 0.02) > MOSTLY_EMPTY:
             return {**out, "file": None, "reason": "The camera sees mostly past the edges of the set, so the view is not sent."}
         os.makedirs(os.path.dirname(full), exist_ok=True)
         Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(full, "PNG")
+        out["told"] = "; ".join(x for x in (_people_words(figures, seen, cam), _in_view_words(s, seen, size), words) if x)
     except (OSError, SystemExit, ValueError, KeyError) as e:
         return {**out, "file": None, "reason": f"The set could not be drawn, so the view is not sent ({type(e).__name__})."}
     return out
@@ -215,8 +234,8 @@ def reference(rd: str, shot: str) -> tuple[list[dict], str, dict | None]:
         return [], "", None
     record = {"set": v["set"], "camera": v["camera"], "fingerprint": v["fingerprint"], "unseen": v["unseen"][:20]}
     if not v["file"]:
-        return [], v["words"], None
-    return [{"label": LABEL, "path": os.path.join(rd, v["file"]), "kind": "setview", "media": "image", "sheet": False, "other_angle": v["other_angle"]}], v["words"], record
+        return [], v["told"], None
+    return [{"label": LABEL, "path": os.path.join(rd, v["file"]), "kind": "setview", "media": "image", "sheet": False, "other_angle": v["other_angle"]}], v["told"], record
 
 
 def fit(files: list[dict], limits: dict, copies_look: bool) -> tuple[list[dict], list[str]]:
@@ -256,8 +275,12 @@ def closeups(picture: str, folder: str) -> str:
 
 def look_words(look: dict, labels: list[str]) -> dict:
     """The look for a picture painted from the set view and close-ups alone: 'match the reference images' would mean copying its flat shapes."""
-    if look["id"] != "auto" or LABEL not in labels or set(labels) - {LABEL, CLOSEUP_LABEL}:      # with people or a place picture there is still a look to match
+    if look["id"] != "auto" or LABEL not in labels:
         return look
+    if set(labels) - {LABEL, CLOSEUP_LABEL}:      # with people or a place picture there is a look to match: theirs, not the set view's blocks (paid test, 2027-01-01)
+        return {**look, "prompt": "Match the visual style of the other reference images exactly, never the set view: the same rendering technique, character design, proportions, colours and level of detail. "
+                                  "Everything in the place is a finished, real thing with full materials, textures, light and shadow.",
+                "avoid": "; ".join(x for x in (look.get("avoid"), "a plain 3D layout, flat untextured surfaces, blocky furniture, a plain mannequin") if x)}
     close = " in the colours, materials and light of the close-ups" if CLOSEUP_LABEL in labels else ""
     return {**look, "prompt": f"A finished film picture{close}: full materials, textures, light and shadow, never the plain shapes and flat colours of the set view.",
             "avoid": "a plain 3D layout, flat untextured surfaces, blocky shapes"}

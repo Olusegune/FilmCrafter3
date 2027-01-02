@@ -39,7 +39,7 @@ def test_the_same_shot_gives_the_same_view_and_a_prop_moved_earlier_is_in_its_ne
     rd, sid, ids, _, first, second = prepared(film, tmp_path)
     WL.event_set(film, sid, {"shot": first, "asset": ids["basket"], "kind": "move", "to": {"x": -1.6}, "state": "on the floor"})
     a, b = SV.look_up(rd, first), SV.look_up(rd, second)
-    assert a["file"] == SV.look_up(rd, first)["file"] and a["words"] == "" and b["words"] == "Basket: on the floor"
+    assert a["file"] == SV.look_up(rd, first)["file"] and a["words"] == "" and b["words"] == "Basket: on the floor" and "Basket" in a["told"]
     red = (230 / 255, 30 / 255, 30 / 255)
     across = lambda v: np.nonzero((np.abs(pixels(rd, v) - np.array(red)) < 0.18).all(axis=-1))[1].mean()       # which column the basket is in
     assert across(b) < across(a) - 100
@@ -80,7 +80,7 @@ def test_the_request_that_would_be_sent_carries_the_view_and_the_words(film, tmp
         R.preview(rd, second, "fal", "any/model", None, "image")
     except SystemExit:
         pass
-    assert seen["state"] == "Basket: tipped over" and SV.LABEL in seen["kinds"]
+    assert seen["state"].endswith("Basket: tipped over") and SV.LABEL in seen["kinds"]
 
 
 def test_a_picture_made_from_a_set_that_has_changed_is_marked(film, tmp_path):
@@ -185,3 +185,16 @@ def test_a_set_with_a_sky_still_reports_a_view_with_none_of_its_things(film, tmp
     WL.ground_set(film, sid, {"visible": False})
     r = WL.render(film, sid, {"view": {"x": 0, "y": 1.6, "z": 0, "yaw": 180, "pitch": 0, "fov": 40}, "size": [320, 180]})
     assert r["uncovered"] == 1.0 and "nothing the set has" in r["warnings"][0]
+
+
+def test_a_person_in_the_shot_is_drawn_and_one_who_is_not_is_left_out(film, tmp_path):
+    rd, sid, _, _, first, _ = prepared(film, tmp_path)
+    plan = json.load(open(os.path.join(rd, "production.json"), encoding="utf-8"))
+    here = next(s for sc in plan["scenes"] for s in sc["shots"] if s["id"] == first)["performers"]
+    assert here and set(here) <= set(WL.get(film, sid)["cast"])
+    empty = pixels(rd, SV.look_up(rd, first))
+    WL.character_set(film, sid, {"name": "Nobody Known", "x": 0, "z": 4})
+    assert np.array_equal(empty, pixels(rd, SV.look_up(rd, first)))
+    WL.character_set(film, sid, {"name": here[0], "x": 0, "z": 4})
+    v = SV.look_up(rd, first)
+    assert v["people"] == [here[0]] and f"{here[0]} stands exactly where" in v["told"] and not np.array_equal(empty, pixels(rd, v))

@@ -29,6 +29,27 @@ def home(rd: str) -> str | None:
     return film if isinstance(project, dict) and project.get("film") and os.path.isfile(os.path.join(film, "film.json")) else None
 
 
+def _plan(rd: str) -> dict:
+    """The film's shot plan as pictures are made from it. None yet, or one that can't be read, is an empty one: a set is still worth drawing."""
+    from .render import _load_plan
+    try:
+        return _load_plan(rd)[1] or {}
+    except (SystemExit, OSError, ValueError, KeyError):
+        return {}
+
+
+def people(rd: str, shot: str) -> list[str]:
+    """The names of the people in a shot."""
+    return next(([str(n) for n in s.get("performers") or []] for sc in _plan(rd).get("scenes") or [] for s in sc.get("shots") or [] if s.get("id") == shot), [])
+
+
+def cast(d: str) -> list[str]:
+    """Everyone in the film by name, for choosing who stands in a set."""
+    plan = _plan(os.path.join(d, "render"))
+    names = [c.get("name") for c in plan.get("characters") or [] if isinstance(c, dict)] + [n for sc in plan.get("scenes") or [] for s in sc.get("shots") or [] for n in s.get("performers") or []]
+    return list(dict.fromkeys(str(n) for n in names if n))[:60]
+
+
 def picture_source(d: str, data: dict) -> tuple[Image.Image, str] | None:
     """A cutout or picture of the film's virtual production named in `data`, or None when it names a file instead."""
     if data.get("cutout"):
