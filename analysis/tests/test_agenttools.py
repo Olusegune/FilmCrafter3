@@ -223,3 +223,56 @@ def test_a_proposal_over_the_protocol_does_not_print_anything_that_would_break_i
     out = io.StringIO()
     T.serve(film, "a", io.StringIO(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "get_cut", "arguments": {}}}) + "\n"), out)
     assert capsys.readouterr().out == "" and len(out.getvalue().splitlines()) == 1
+
+
+# ---------------------------------------------------------------- 3D sets
+
+ROOM = {"name": "Kitchen", "width": 6, "depth": 6, "door": {"wall": "back", "place": "right"}, "pieces": [{"kind": "table", "across": 0, "depth": 3}]}
+
+
+@pytest.fixture
+def kitchen(film):
+    from filmcrafter_engine.setkit import boxroom
+    return boxroom.build(film, ROOM)
+
+
+def test_an_agent_sees_a_set_in_words_and_as_a_picture_and_changes_nothing(film, kitchen):
+    before = tree(film)
+    assert T.call(film, "list_sets", {})["sets"][0]["name"] == "Kitchen"
+    assert T.call(film, "get_set", {"set": kitchen["id"]})["room"]["back"] == 6
+    r = T.handle(film, {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "get_set_picture", "arguments": {"set": kitchen["id"]}}}, "agent")["result"]
+    assert r["content"][1]["type"] == "image" and tree(film) == before
+
+
+def test_a_set_change_waits_for_the_person_and_an_old_one_is_not_applied(film, kitchen):
+    from filmcrafter_engine.setkit import worldlock as WL
+    before = tree(film)
+    steps = [{"do": "add_thing", "kind": "chair", "by": "Table", "side": "right"}]
+    T.call(film, "propose_set_change", {"set": kitchen["id"], "steps": steps, "why": "Somewhere to sit."})
+    p = T.listing(film)["pending"][0]
+    assert p["changes"] == [{"field": "Kitchen", "from": "", "to": "New: Chair"}] and tree(film) == before
+    assert T.decide(film, "P0001", True, True)["outcome"] == "applied" and any(m["name"] == "Chair" for m in WL.get(film, kitchen["id"])["models"])
+    T.call(film, "propose_set_change", {"set": kitchen["id"], "steps": [{"do": "remove", "what": "Chair"}], "why": "No."})
+    WL.undo(film, kitchen["id"])
+    assert T.decide(film, "P0002", True, True)["outcome"] == "stale"
+
+
+@pytest.mark.parametrize("steps", ["x", [], [{"do": "explode"}], [{"do": "remove", "what": "Piano"}], [{"do": "put", "what": "Table", "file": "C:/x"}]])
+def test_a_set_change_that_cannot_be_done_is_refused_at_once(film, kitchen, steps):
+    with pytest.raises(SystemExit):
+        T.call(film, "propose_set_change", {"set": kitchen["id"], "steps": steps, "why": "w"})
+    assert T.listing(film)["pending"] == []
+
+
+# ---------------------------------------------------------------- the golden path
+
+def test_an_agent_is_told_the_same_next_step_as_the_person_and_who_does_it(film):
+    from filmcrafter_engine import readiness
+    before = tree(film)
+    r, app = T.call(film, "get_next_step", {}), readiness.report(film)
+    assert r["next"]["what"] == app["next"]["what"] and r["ready"] == app["ready"] and len(r["also_open"]) == len(app["items"]) - 1
+    assert all(i["who"] == ("agent" if i.get("tools") else "filmmaker") for i in [r["next"], *r["also_open"]])
+    assert all(t in T.TOOLS for tools in T.HELP.values() for t in tools)
+    assert r["waiting_for_the_filmmaker"] == [] and tree(film) == before
+    propose(film)
+    assert len(T.call(film, "get_next_step", {})["waiting_for_the_filmmaker"]) == 1

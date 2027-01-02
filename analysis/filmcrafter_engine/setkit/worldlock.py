@@ -1052,11 +1052,11 @@ def flat_warning(d: str, s: dict, cam: dict, drawn: list[str], shot: str | None)
     return how if flat and (not solid or flat & set(drawn)) else None
 
 
-def render(d: str, sid: str, data: dict) -> dict:
+def render(d: str, sid: str, data: dict, s: dict | None = None, into: str | None = None) -> dict:
     """Draw the set from a camera (a saved one, or a `view` given inline), at the size asked, with the set as it stands at the start of `shot` when one is named. Pictures are placed by the projection
     and nothing else: the same camera gives the same picture. The gap (the share of the view with nothing from the set) is measured and warned about; it is never filled."""
     host.check(d)
-    s = _load(d, sid)
+    s = s or _load(d, sid)                            # given: a set that is not saved, such as a change being looked at first
     cam = _camera_from(s, data)
     sz = data.get("size") if isinstance(data.get("size"), (list, tuple)) and len(data["size"]) == 2 else [960, 540]
     W, H = int(_n(sz[0], 64, MAX_VIEW[0], 960)), int(_n(sz[1], 64, MAX_VIEW[1], 540))
@@ -1075,7 +1075,7 @@ def render(d: str, sid: str, data: dict) -> dict:
     bx, bz = s["world"]["bounds"]["x"], s["world"]["bounds"]["z"]
     if not (bx[0] <= cam["x"] <= bx[1] and bz[0] <= cam["z"] <= bz[1]):
         warnings.append("This camera is outside the set's bounds.")
-    rel = f"worldlock/{sid}/views/{C.file_part(cam.get('name'))}-{int(time.time() * 1000)}.png"
+    rel = into or f"worldlock/{sid}/views/{C.file_part(cam.get('name'))}-{int(time.time() * 1000)}.png"
     full = C.inside(d, rel)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(full, "PNG")
@@ -1162,10 +1162,15 @@ def _box_room(d: str, x: dict) -> dict:
     return boxroom.build(d, x)
 
 
+def _arrange(act: str, d: str, sid: str, x: dict) -> dict:
+    from . import arrange
+    return getattr(arrange, act)(d, sid, x)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["list", "create", "get", "meta_set", "asset_add", "asset_set", "asset_remove", "cut_layer", "character_set", "character_remove", "camera_set", "camera_remove", "light_set", "light_remove", "event_set", "event_remove", "shot_camera", "render", "check", "check_move", "lock", "unlock", "undo", "redo", "version_save", "versions", "version_restore", "set_remove",
-                                        "model_add", "model_set", "model_remove", "group_set", "group_remove", "ground_set", "collisions", "occupancy", "views3d", "sky_set", "box_room"])
+                                        "model_add", "model_set", "model_remove", "group_set", "group_remove", "ground_set", "collisions", "occupancy", "views3d", "sky_set", "box_room", "arrange", "preview", "ask"])
     ap.add_argument("target")
     ap.add_argument("--data", default="{}")
     a = ap.parse_args(argv)
@@ -1185,7 +1190,7 @@ def main(argv: list[str]) -> int:
             "set_remove": lambda: set_remove(d, sid), "model_add": lambda: model_add(d, sid, x), "model_set": lambda: model_set(d, sid, x), "model_remove": lambda: model_remove(d, sid, x.get("id", "")),
             "group_set": lambda: group_set(d, sid, x), "group_remove": lambda: group_remove(d, sid, x.get("id", "")), "ground_set": lambda: ground_set(d, sid, x), "collisions": lambda: collisions(d, sid),
             "occupancy": lambda: occupancy(d, sid, x), "views3d": lambda: views3d(d, sid, x), "sky_set": lambda: sky_set(d, sid, x),
-            "box_room": lambda: _box_room(d, x),
+            "box_room": lambda: _box_room(d, x), "arrange": lambda: _arrange("arrange", d, sid, x), "preview": lambda: _arrange("preview", d, sid, x), "ask": lambda: _arrange("ask", d, sid, x),
         }
         emit(event="result", data=table[act]())
         return 0

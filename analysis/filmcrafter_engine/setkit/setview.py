@@ -171,10 +171,14 @@ def _words(film: str, s: dict, shot: str) -> str:
     return "; ".join(said)[:600]
 
 
-def _in_view_words(s: dict, seen: dict[str, int], size: tuple[int, int]) -> str:
-    """What the camera really sees, by name: a model leaves out a small thing nobody mentions, and adds a second chair."""
+def _in_view(s: dict, seen: dict[str, int], size: tuple[int, int]) -> list[str]:
+    """The names of the things the camera really sees."""
     enough = size[0] * size[1] * 0.003      # a sliver at the edge is not worth naming
-    names = [x.get("name", "") for x in [*s["models"], *s["assets"]] if not x.get("wall") and x.get("kind") != "layer" and x.get("name") and seen.get(x["id"], 0) >= enough]
+    return [x.get("name", "") for x in [*s["models"], *s["assets"]] if not x.get("wall") and x.get("kind") != "layer" and x.get("name") and seen.get(x["id"], 0) >= enough]
+
+
+def _in_view_words(names: list[str]) -> str:
+    """What the camera really sees, by name: a model leaves out a small thing nobody mentions, and adds a second chair."""
     told = [f"{n} ({names.count(n)} of them)" if names.count(n) > 1 else n for n in dict.fromkeys(names)]
     return f"These are in the picture, where the set view shows them and no more than that: {', '.join(told)}"[:500] if told else ""
 
@@ -221,7 +225,9 @@ def look_up(rd: str, shot: str) -> dict | None:
             return {**out, "file": None, "reason": "The camera sees mostly past the edges of the set, so the view is not sent."}
         os.makedirs(os.path.dirname(full), exist_ok=True)
         Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(full, "PNG")
-        out["told"] = "; ".join(x for x in (_people_words(figures, seen, cam), _in_view_words(s, seen, size), words) if x)
+        out["in_view"] = _in_view(s, seen, size)
+        out["placed"] = [f["name"] for f in figures if seen.get(f["id"])]
+        out["told"] = "; ".join(x for x in (_people_words(figures, seen, cam), _in_view_words(out["in_view"]), words) if x)
     except (OSError, SystemExit, ValueError, KeyError) as e:
         return {**out, "file": None, "reason": f"The set could not be drawn, so the view is not sent ({type(e).__name__})."}
     return out

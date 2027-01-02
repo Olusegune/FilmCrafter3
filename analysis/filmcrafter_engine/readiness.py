@@ -107,6 +107,10 @@ def report(d: str) -> dict:
             no_kf = [s for s in st["shots"] if not s["keyframe"]["chosen"]]
             no_vid = [s for s in st["shots"] if not any(t["ok"] for t in s["video"]["takes"])]
             unapproved = [s for s in st["shots"] if any(t["ok"] for t in s["video"]["takes"]) and not s["video"]["approved"]]
+            ready = [s for s in no_kf if any(o["ok"] for o in s["keyframe"]["options"])]                # made and paid for, and nobody has chosen yet: free, so it comes before making more
+            if ready:
+                add("keyframes", "look", f"{_plural(len(ready), 'shot has', 'shots have')} a picture ready, waiting for you to choose.", "Choosing is free. The chosen picture is where the shot's video starts.", "make", ready[0]["id"])
+                no_kf = [s for s in no_kf if s not in ready]
             if no_kf:
                 add("keyframes", "look", f"{_plural(len(no_kf), 'shot has', 'shots have')} no keyframe.", "A keyframe fixes the look of a shot before the video is made, so a poor one is cheap to replace.", "make", no_kf[0]["id"])
             if no_vid:

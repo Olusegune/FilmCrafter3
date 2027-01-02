@@ -63,13 +63,13 @@ describe("the floor plan maths", () => {
 });
 
 describe("the set builder", () => {
-  it("lists the sets, says nothing is generated or sent, and opens one", async () => {
+  it("lists the sets, says moving things is free and stays here, and opens one", async () => {
     invoke.mockImplementation(backend);
     await show();
-    expect(screen.getByText(/nothing is generated or sent/i)).toBeInTheDocument();
+    expect(screen.getByText(/Moving things is free and stays on this computer/)).toBeInTheDocument();
     await choose();
     expect(screen.getByText("version 3")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Floor plan" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Floor plan" })).toBeInTheDocument();
     expect(sent("get").some((d) => (d as { set?: string }).set === "ws-1")).toBe(true);
   });
 
@@ -88,7 +88,7 @@ describe("the set builder", () => {
     invoke.mockImplementation(backend);
     await show();
     await choose();
-    fireEvent.click(screen.getByTestId("asset-wa-1"));
+    fireEvent.pointerDown(screen.getByTestId("plan-wa-1"));
     const box = await screen.findByLabelText("Selected picture");
     const depth = within(box).getByLabelText("Depth (m)");
     fireEvent.change(depth, { target: { value: "12" } });
@@ -186,7 +186,7 @@ describe("the set builder", () => {
     invoke.mockImplementation((c: string, a: { action: string; data: Record<string, unknown> }) => (a.action === "asset_set" ? Promise.reject("This set is locked. Unlock it to change it.") : backend(c, a)));
     await show();
     await choose();
-    fireEvent.click(screen.getByTestId("asset-wa-1"));
+    fireEvent.pointerDown(screen.getByTestId("plan-wa-1"));
     const x = within(await screen.findByLabelText("Selected picture")).getByLabelText("Across (m)");
     fireEvent.change(x, { target: { value: "3" } });
     fireEvent.blur(x);
@@ -209,7 +209,7 @@ describe("people in a set", () => {
   });
   it("says when a placed person is nobody in the film, and lets you choose who they are and how tall", async () => {
     invoke.mockImplementation(backend); await show(mkSet({ cast: ["Ada"], characters: [ada] })); await choose();
-    fireEvent.click(screen.getByTestId("char-wc-1").parentElement!);
+    fireEvent.pointerDown(screen.getByTestId("plan-wc-1"));
     expect(screen.getByText(/no picture will show them/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Who this is"), { target: { value: "Ada" } });
     await waitFor(() => expect(sent("character_set")[0]).toMatchObject({ id: "wc-1", name: "Ada" }));

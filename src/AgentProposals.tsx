@@ -1,6 +1,8 @@
 import { t } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText, type AgentToolProposal, type AgentProposalList } from "./api";
+import { SuggestedSet } from "./SetAsk";
+import "./setplan.css";
 import { filmDirOfRender, isRenderDir } from "./filmPaths";
 
 const show = (v: unknown) => (v === "" || v == null ? "(empty)" : String(v));
@@ -10,8 +12,8 @@ const STATUS: Record<AgentToolProposal["status"], string> = { pending: "Waiting"
  * What an AI agent has suggested for this film. It can only look and suggest: nothing changes until you approve here, and no tool it has can spend money, sign anything or approve itself.
  * Renders nothing when the agent has never suggested anything.
  */
-export function AgentProposals({ dir, onChanged }: { dir: string; onChanged?: () => void }) {
-  const film = isRenderDir(dir) ? filmDirOfRender(dir) : "";
+export function AgentProposals({ dir, film: given, onChanged }: { dir: string; film?: string; onChanged?: () => void }) {
+  const film = given ?? (isRenderDir(dir) ? filmDirOfRender(dir) : "");
   const [list, setList] = useState<AgentProposalList | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
@@ -37,6 +39,7 @@ export function AgentProposals({ dir, onChanged }: { dir: string; onChanged?: ()
         <article key={p.id} className="agent-proposal">
           <b>{p.summary}</b> <span className="dim">{t("from {actor}", { actor: p.actor })}</span>
           <p>{t("Why: {why}", { why: p.why })}</p>
+          {p.tool === "propose_set_change" && <SuggestedSet dir={film} set={String(p.args?.set ?? "")} steps={p.args?.steps ?? []} preview={(data) => api.worldlock<{ view?: { file: string } }>("preview", film, data)} />}
           <ul>{p.changes.map((c, i) => <li key={i}>{c.field}: {c.from === "" ? "" : <><span className="dim">{show(c.from)}</span> → </>}{show(c.to)}</li>)}</ul>
           <div className="rp-actions">
             <button type="button" className="btn small primary" disabled={!!busy} onClick={() => void decide(p, true)}>{t("Approve")}</button>

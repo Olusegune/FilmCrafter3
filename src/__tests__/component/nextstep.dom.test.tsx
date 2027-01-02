@@ -34,6 +34,22 @@ describe("the next-step line", () => {
   });
 });
 
+describe("an agent's suggestion", () => {
+  const p = { id: "P0001", tool: "propose_set_change", actor: "agent:test", why: "Somewhere to sit.", status: "pending", summary: "Change the 3D set Kitchen", changes: [{ field: "Kitchen", from: "", to: "New: Chair" }] };
+  it("is said in the line, opens where it can be answered, and is silent when there is none", async () => {
+    let pending = [p];
+    invoke.mockImplementation(async (cmd: string) => cmd === "agent_proposals" ? { pending, decided: [], note: "" } : report());
+    const { unmount } = render(<NextStep dir="f" refresh="a" onGo={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Agent suggestions: 1" }));
+    expect(await screen.findByText("Change the 3D set Kitchen")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    unmount(); pending = [];
+    render(<NextStep dir="f" refresh="a" onGo={() => {}} />);
+    await screen.findByText(/ready to export/);
+    expect(screen.queryByRole("button", { name: /Agent suggestions/ })).toBeNull();
+  });
+});
+
 describe("the polish walkthrough in the Studio", () => {
   it("goes cut, colour, titles, each closing into the next, and can be stopped", () => {
     const t = readFileSync("src/Studio.tsx", "utf8");

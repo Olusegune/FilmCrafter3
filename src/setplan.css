@@ -1,0 +1,38 @@
+/* The set from above (SetPlan.tsx) and the box to say what you want (SetAsk.tsx). The same file in FilmCrafter and PulseFrame. */
+.set-plan svg { display: block; width: 100%; max-width: 520px; border-radius: 8px; background: var(--carbon); border: 1px solid var(--line); touch-action: none; }
+.set-plan > p { margin: 6px 0 0; font-size: 12px; }
+.sp-room { fill: none; stroke: var(--line-strong); stroke-dasharray: 4 4; }
+.sp-room.walls { fill: var(--graphite); stroke: var(--smoke); stroke-width: 4; stroke-dasharray: none; }
+.sp-side { fill: var(--smoke); font-size: 11px; text-anchor: middle; pointer-events: none; }
+.sp-name { fill: var(--frost); font-size: 12px; font-weight: 600; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--carbon); stroke-width: 3px; }
+.sp-item { cursor: grab; outline: none; }
+.sp-item:active { cursor: grabbing; }
+.sp-item rect { fill: var(--slate); stroke: var(--mist); stroke-width: 1.5; }
+.sp-item.picture rect { fill: var(--success); stroke: none; }
+.sp-front { stroke: var(--frost); stroke-width: 3; }
+.sp-item ellipse { stroke: var(--carbon); stroke-width: 1.5; }
+.sp-head { fill: var(--frost); stroke: var(--carbon); }
+.sp-nose { fill: var(--frost); }
+.sp-wedge { fill: var(--signal-wash); pointer-events: none; }
+.sp-camera { fill: var(--signal-deep); stroke: var(--frost); stroke-width: 1.5; }
+.sp-lens { fill: #fff; }
+.sp-item.on rect, .sp-item.on ellipse, .sp-item.on .sp-camera, .sp-item:focus-visible rect, .sp-item:focus-visible ellipse, .sp-item:focus-visible .sp-camera { stroke: var(--gold); stroke-width: 3; }
+.sp-item.on .sp-wedge { fill: var(--gold-wash); }
+.sp-item.going { opacity: 0.35; }
+.sp-item.ghost { pointer-events: none; }
+.sp-item.ghost rect, .sp-item.ghost ellipse, .sp-item.ghost .sp-camera { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 5 3; }
+.sp-grip { cursor: crosshair; }
+.sp-grip line { stroke: var(--gold); stroke-width: 1.5; pointer-events: none; }
+.sp-grip circle { fill: var(--gold); stroke: var(--carbon); stroke-width: 1.5; }
+.set-ask { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--graphite); }
+.set-ask p { margin: 0; }
+.sa-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sa-row > .text-input { flex: 1 1 260px; min-width: 0; }
+.sa-look { display: grid; grid-template-columns: minmax(200px, 1.4fr) minmax(180px, 1fr); gap: 14px; align-items: start; }
+.sa-look img { width: 100%; border-radius: 8px; }
+.sa-look > div { display: grid; gap: 8px; }
+.sa-look > div:only-child { grid-column: 1 / -1; }
+.sa-look ul { margin: 0; padding-left: 18px; }
+.sa-warn { color: var(--warning); font-size: 13px; }
+.set-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.sa-suggested { display: block; grid-column: 1 / -1; flex: 1 1 100%; width: 100%; max-width: 560px; border-radius: 8px; }

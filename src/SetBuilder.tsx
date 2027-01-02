@@ -1,6 +1,8 @@
 import { t as tr } from "./i18n";
 import { useCallback, useEffect, useState } from "react";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { SetAsk, type SetPreview } from "./SetAsk";
+import { planItems, planRoom, SetPlan, type PlanItem } from "./SetPlan";
 import { Sheet } from "./Sheet";
 import { SetContinuity } from "./SetContinuity";
 import { BoxRoom } from "./BoxRoom";
@@ -33,10 +35,12 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   const [list, setList] = useState<WlList | null>(null);
   const [set, setSet] = useState<WlSet | null>(null);
   const [tab, setTab] = useState<"layout" | "d3" | "cameras" | "shots" | "checks" | "continuity">(openTab ?? "layout");
-  const [sel, setSel] = useState<{ kind: "asset" | "camera" | "character"; id: string } | null>(null);
+  const [sel, setSel] = useState<{ kind: "asset" | "camera" | "character" | "model"; id: string } | null>(null);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [said, setSaid] = useState("");
+  const [look, setLook] = useState<SetPreview<WlSet> | null>(null);      // a change that was asked for, being looked at
+  const [inside, setInside] = useState<{ name: string; other: string }[]>([]);
   const [name, setName] = useState("");
   const [shots, setShots] = useState<string[]>([]);
   const [view, setView] = useState<WlView | null>(null);
@@ -56,8 +60,18 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   useEffect(() => { void loadList(); api.shots<{ shots: { id: string }[] }>("get", dir).then((r) => setShots(r.shots.map((s) => s.id))).catch(() => {}); }, [loadList, dir]);
   const go = async (label: string, f: () => Promise<void>) => { setErr(""); setSaid(""); setBusy(label); try { await f(); } catch (e) { setErr(errorText(e)); } finally { setBusy(""); } };
   const call = (label: string, action: Parameters<typeof api.worldlock>[0], data: Record<string, unknown> = {}) => go(label, async () => { if (!set) return; setSet(await api.worldlock<WlSet>(action, dir, { set: set.id, ...data })); });
-  const open = (id: string) => go("open", async () => { setSet(await api.worldlock<WlSet>("get", dir, { set: id })); setSel(null); setView(null); setCheck(null); setMove(null); });
+  const open = (id: string) => go("open", async () => { setSet(await api.worldlock<WlSet>("get", dir, { set: id })); setSel(null); setView(null); setCheck(null); setMove(null); setLook(null); setInside([]); });
   useEffect(() => { if (openSet) void open(openSet); }, [openSet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const arrange = async (steps: Record<string, unknown>[], version?: number) => {
+    if (!set) return;
+    setErr(""); setSaid(""); setBusy("arrange");
+    try {
+      const next = await api.worldlock<WlSet & { inside?: { name: string; other: string }[] }>("arrange", dir, { set: set.id, steps, ...(version ? { version } : {}) });
+      setSet(next); setInside(next.inside ?? []);
+    } finally { setBusy(""); }
+  };
+  const put = (i: PlanItem, to: { x: number; z: number } | { turn: number }) => arrange([{ do: "put", what: i.id, ...to }]).catch((e) => setErr(errorText(e)));
+  const pick = (i: PlanItem) => setSel({ kind: i.kind === "person" ? "character" : i.kind === "thing" ? "model" : i.kind === "picture" ? "asset" : "camera", id: i.id });
   const bring = () => go("picture", async () => {
     const f = await openDialog({ multiple: false, filters: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"] }] });
     if (typeof f !== "string" || !set) return;
@@ -67,13 +81,13 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
 
   if (!list) return <Sheet label={tr("Set builder")} className="wl-sheet" onDismiss={onClose}><h2>{tr("Sets")}</h2>{err ? <p className="ss-warn" role="alert">{err}</p> : <p className="dim">{tr("Loading…")}</p>}</Sheet>;
   const b = set?.world.bounds;
-  const W = 420, H = 320;
   const asset = (id: string) => set?.assets.find((a) => a.id === id);
   const camera = (id: string) => set?.cameras.find((c) => c.id === id);
   const char = (id: string) => set?.characters.find((c) => c.id === id);
   const selAsset = sel?.kind === "asset" ? asset(sel.id) : undefined;
   const selCam = sel?.kind === "camera" ? camera(sel.id) : undefined;
   const selChar = sel?.kind === "character" ? char(sel.id) : undefined;
+  const selModel = sel?.kind === "model" ? set?.models?.find((m) => m.id === sel.id) : undefined;
   const unplaced = (set?.cast ?? []).filter((n) => !set?.characters.some((c) => c.name === n));
   const things = set ? [...set.assets.map((a) => ({ id: a.id, name: a.name })), ...set.characters.map((c) => ({ id: c.id, name: `${c.name} (character)` })), ...(set.models ?? []).filter((m) => !m.wall).map((m) => ({ id: m.id, name: m.name }))] : [];
   const lock = set?.locked;
@@ -81,7 +95,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   return (
     <Sheet label={tr("Set builder")} className="wl-sheet" onDismiss={onClose}>
       <div className="vs-head"><h2>{tr("Sets")}{" "}<span className="dim">{tr("a place that stays the same from every camera")}</span></h2><div style={{ flex: 1 }} /><button className="icon-btn" onClick={onClose} aria-label={tr("Close")}>×</button></div>
-      <p className="dim">{tr("Free and local: nothing is generated or sent. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.")}</p>
+      <p className="dim">{tr("Moving things is free and stays on this computer. A set is flat pictures and 3D models standing at fixed positions in metres. A camera view is worked out from the set, so moving a camera never moves an object, and anything the pictures do not cover shows as a gap and is never filled in.")}</p>
       {err && <p className="ss-warn" role="alert">{err}</p>}
       {said && <p className="dim" role="status">{said}</p>}
       <div className="sm-row">
@@ -99,14 +113,11 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
         <div className="cw-tabs" role="tablist">{([["layout", tr("Layout")], ["d3", tr("3D")], ["cameras", tr("Cameras")], ["shots", tr("Over the shots")], ["checks", tr("Checks and versions")], ["continuity", tr("Continuity")]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</div>
 
         {tab === "layout" && <section aria-label={tr("Layout")}>
-          <p className="dim">{tr("Seen from above: across is left to right, up the plan is further into the set. Click something to select it.")}</p>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tr("Floor plan")} style={{ width: "100%", maxWidth: 520, background: "#12161c", borderRadius: 8 }}>
-            <rect x="14" y="14" width={W - 28} height={H - 28} fill="none" stroke="#3a4350" strokeDasharray="4 4" />
-            {set.cameras.map((c) => <polygon key={c.id} data-testid={`cam-${c.id}`} points={cameraWedge(c, b, W, H)} fill={sel?.id === c.id ? "rgba(255,181,46,0.35)" : "rgba(100,183,255,0.18)"} stroke="#64b7ff" onClick={() => setSel({ kind: "camera", id: c.id })} />)}
-            {set.assets.map((a) => { const [x1, y1] = planPoint(a.x - a.width / 2, a.z, b, W, H), [x2, y2] = planPoint(a.x + a.width / 2, a.z, b, W, H);
-              return <line key={a.id} data-testid={`asset-${a.id}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={sel?.id === a.id ? "#ffb52e" : a.kind === "prop" ? "#e8845c" : "#9bd37a"} strokeWidth={sel?.id === a.id ? 5 : 3.5} strokeLinecap="round" onClick={() => setSel({ kind: "asset", id: a.id })}><title>{a.name}</title></line>; })}
-            {set.characters.map((c) => { const [x, y] = planPoint(c.x, c.z, b, W, H); return <g key={c.id} onClick={() => setSel({ kind: "character", id: c.id })}><circle data-testid={`char-${c.id}`} cx={x} cy={y} r={6} fill={sel?.id === c.id ? "#ffb52e" : "#f4f7fa"} /><title>{c.name}</title></g>; })}
-          </svg>
+          <SetAsk<WlSet> dir={dir} disabled={!!busy || !!lock} example={set.cast?.length ? tr("e.g. put {name} by the door, facing the camera", { name: set.cast[0] }) : tr("e.g. move the table to the left, and lower the camera")} onLook={setLook}
+                  ask={(words) => api.worldlock<SetPreview<WlSet>>("ask", dir, { set: set.id, words, camera: selCam?.id ?? set.cameras[0]?.id ?? "", selected: sel?.id ?? "" })} onDo={(p) => arrange(p.steps, p.version)} />
+          <p className="dim">{tr("Seen from above: across is left to right, up the plan is further into the set.")}</p>
+          <SetPlan items={planItems(set)} ghosts={look ? planItems(look) : undefined} room={planRoom(set)} selected={sel?.id ?? ""} disabled={!!busy || !!lock || !!look} onSelect={pick} onPut={put} />
+          {inside.map((x) => <p key={`${x.name}-${x.other}`} className="ss-warn" role="status">{tr("{name} and {other} are in the same spot.", { name: x.name, other: x.other })}</p>)}
           <div className="sm-row"><button className="btn sm" disabled={!!busy || lock} onClick={() => void bring()}>{tr("Stand a picture in the set…")}</button>
             <button className="btn sm" disabled={!!busy || lock} onClick={() => void call("character", "character_set", { name: unplaced[0] ?? `Person ${set.characters.length + 1}`, x: 0, z: 4 })}>{tr("Place a person")}</button>
             <button className="btn sm" disabled={!!busy || lock} onClick={() => void call("camera", "camera_set", { name: `Camera ${set.cameras.length + 1}`, x: 0, y: 1.6, z: 0 })}>{tr("Save a camera")}</button></div>
@@ -116,6 +127,10 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
               <N label={tr("Height (m)")} value={selAsset.height} onChange={(v) => void call("move", "asset_set", { id: selAsset.id, height: v })} /></div>
             <div className="sm-row"><select className="text-input" aria-label={tr("What it is")} value={selAsset.kind} disabled={lock} onChange={(e) => void call("kind", "asset_set", { id: selAsset.id, kind: e.target.value })}><option value="layer">{tr("A layer (a backdrop or a wall)")}</option><option value="prop">{tr("A prop")}</option><option value="landmark">{tr("A landmark")}</option></select>
               <button className="btn sm ghost" disabled={!!busy || lock} onClick={() => void call("remove", "asset_remove", { id: selAsset.id }).then(() => setSel(null))}>{tr("Take it out of the set")}</button></div></div>}
+          {selModel && <div className="ss-heard" aria-label={tr("Selected thing")}><b>{selModel.name}</b>
+            <div className="sm-row"><N label={tr("Across (m)")} value={selModel.x} onChange={(v) => void call("move", "model_set", { id: selModel.id, x: v })} /><N label={tr("Depth (m)")} value={selModel.z} onChange={(v) => void call("move", "model_set", { id: selModel.id, z: v })} />
+              <N label={tr("Up (m)")} value={selModel.y} onChange={(v) => void call("move", "model_set", { id: selModel.id, y: v })} /><N label={tr("Turn (°)")} value={selModel.yaw} step={15} onChange={(v) => void call("move", "model_set", { id: selModel.id, yaw: v })} /></div>
+            <button className="btn sm ghost" disabled={!!busy || lock} onClick={() => void call("remove", "model_remove", { id: selModel.id }).then(() => setSel(null))}>{tr("Take it out of the set")}</button></div>}
           {selCam && <div className="ss-heard" aria-label={tr("Selected camera")}><b>{selCam.name}</b>
             <div className="sm-row"><N label={tr("Camera across (m)")} value={selCam.x} onChange={(v) => void call("move", "camera_set", { id: selCam.id, x: v })} /><N label={tr("Camera height (m)")} value={selCam.y} onChange={(v) => void call("move", "camera_set", { id: selCam.id, y: v })} />
               <N label={tr("Camera depth (m)")} value={selCam.z} onChange={(v) => void call("move", "camera_set", { id: selCam.id, z: v })} /><N label={tr("Turn (°)")} value={selCam.yaw} step={5} onChange={(v) => void call("move", "camera_set", { id: selCam.id, yaw: v })} />

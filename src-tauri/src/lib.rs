@@ -1758,17 +1758,18 @@ async fn film_directorcam(app: AppHandle, action: String, target: String, data: 
 }
 
 /// WorldLock (filmcrafter_engine.worldlock): a set that exists on its own (flat pictures standing at world coordinates, characters, saved cameras, lights, events over the shots), seen from cameras
-/// by projection, with undo, saved versions, a lock and continuity checks. Free and local: nothing is sent anywhere, no key is given to the engine, nothing is generated; pictures are copied into the
+/// by projection, with undo, saved versions, a lock and continuity checks. Free and local, except `ask`: that sends one typed sentence and the set in words to the AI brain and gets back changes to look at. Nothing is generated; pictures are copied into the
 /// film's own `worldlock` folder and never altered, and nothing is deleted.
 #[tauri::command]
 async fn film_worldlock(app: AppHandle, action: String, target: String, data: Value) -> Result<Value, String> {
-    const ACTIONS: [&str; 39] = ["box_room", "list", "create", "get", "meta_set", "asset_add", "asset_set", "asset_remove", "cut_layer", "character_set", "character_remove", "camera_set", "camera_remove", "light_set", "light_remove", "event_set", "event_remove", "shot_camera", "render", "check", "check_move", "lock", "unlock", "undo", "redo", "version_save", "versions", "version_restore", "set_remove", "model_add", "model_set", "model_remove", "group_set", "group_remove", "ground_set", "collisions", "occupancy", "views3d", "sky_set"];
+    const ACTIONS: [&str; 42] = ["arrange", "preview", "ask", "box_room", "list", "create", "get", "meta_set", "asset_add", "asset_set", "asset_remove", "cut_layer", "character_set", "character_remove", "camera_set", "camera_remove", "light_set", "light_remove", "event_set", "event_remove", "shot_camera", "render", "check", "check_move", "lock", "unlock", "undo", "redo", "version_save", "versions", "version_restore", "set_remove", "model_add", "model_set", "model_remove", "group_set", "group_remove", "ground_set", "collisions", "occupancy", "views3d", "sky_set"];
     if !ACTIONS.contains(&action.as_str()) {
         return Err("Unknown action.".into());
     }
     let dir = film_dir(&target)?;
+    let env = if action == "ask" { openai_env()? } else { vec![] };      // only a sentence goes to the AI brain; everything else is free and local
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.worldlock".into(), action, dir.to_string_lossy().into(), "--data".into(), data.to_string()];
-    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "worldlock", &args, &[])).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "worldlock", &args, &env)).await.map_err(err)?
 }
 
 /// Virtual production, video (filmcrafter_engine.vpvideo): bring a clip in, key every frame of it into transparent PNGs, export them with alpha (a PNG sequence, ProRes 4444 or VP9, each read back),
@@ -2314,6 +2315,18 @@ async fn editing(app: AppHandle, dir: String, action: String, data: Value) -> Re
     let d = project_dir(&dir)?.to_string_lossy().to_string();
     let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.editing".into(), action, d, "--data".into(), data.to_string()];
     tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "editing", &args, &[])).await.map_err(err)?
+}
+
+/// Look at one finished keyframe again with the AI brain (filmcrafter_engine.stills): what is wrong with it, and whether it matches the shot's 3D set. Sends that picture to the brain; makes no new picture.
+#[tauri::command]
+async fn check_still(app: AppHandle, dir: String, job: String) -> Result<Value, String> {
+    if job.is_empty() || job.len() > 64 || !job.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("Unknown picture.".into());
+    }
+    let d = project_dir(&dir)?.to_string_lossy().to_string();
+    let env = openai_env()?;
+    let args: Vec<String> = vec!["-m".into(), "filmcrafter_engine.stills".into(), d, job];
+    tauri::async_runtime::spawn_blocking(move || run_engine_result(&app, "check_still", &args, &env)).await.map_err(err)?
 }
 
 /// A shot's set as its camera sees it (filmcrafter_engine.setview): status | use | camera | picture. Free and local: it draws the set into the render project's cache.
@@ -3389,7 +3402,7 @@ pub fn run() {
             ensure_renderer, render_catalog, render_preview,
             queue_render, confirm_spend, confirm_action, resolve_job, export_project, export_latest, sample_film, review_package, cost_forecast, list_styles, set_look, app_ready, render_estimate,
             save_project, save_project_as, pack_film, backups, film_backup, recover_film, film_governance, film_pose_ref, film_walk_cycles, film_visual_dna, film_video_director, film_enhance_advice, frames, film, film_bible, char_picture, ref_package, shot_package, shot_coverage, agent_proposals, agent_connect, batches, agreements, film_shots, film_make, film_voice, film_cast_voice, film_revoice, film_voiceid, film_performplan, film_sounddesign, film_music, film_vp, film_vpvideo, film_worldlock, film_worldanim, film_blender, film_placeset, film_setcontinuity, film_reconstruct, film_setpipeline, film_directorcam, film_audioqa, film_adrsync, film_proaudio, film_voice_direct, film_audio, film_cues, film_audiogen, film_mix, film_materials, film_choreography, film_placecare, film_audioplan, film_readiness, film_pacing, film_composition, film_spending, film_outdated, model_registry, prepare_update, save_voice_take, film_check, film_assist, film_interchange, is_film, launch_path, engine_status, setup_engine, engine_setup_size, set_project_settings, import_reference, set_keyframe, director_command, undo_command, library, parse_action, providers,
-            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, install_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, set_view, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
+            set_onboarding, adopt_script, recommendations, lighting, ai_brain, director_chat, budget, rendering, rerender, diagnostics, media, continuity, performance, routing, local_models, supervisor, direction_library, director_style, recents, hidden_count, pack_project, open_pulse, golden, lipsync_check, review_backlog, comfy_setup, comfy_install, compose, overnight, refgen, agent_studio, fidelity, video_finish, overlays, captions, director_audit, fonts, editor_export, camera, check_update, install_update, stylebible, performance_director, title_card, cleanup, custom_frame, layer_kit, colour_match, grading, editing, proxies, set_view, check_still, smart_editor, presets, series, shot_sound, acting, track, upscale, proof, shot_history, retry_cheaper, keyframe_set, hand_fix
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
