@@ -61,9 +61,8 @@ export function SetPlan({ items, ghosts, room, selected, disabled, onSelect, onP
   const grab = (e: React.PointerEvent, i: PlanItem, mode: "move" | "turn") => {
     e.stopPropagation();
     if (e.button > 0) return;
-    onSelect(i);
-    if (disabled) return;
-    const [x, z] = metres(e);
+    if (disabled) { onSelect(i); return; }
+    const [x, z] = metres(e);      // choosing it waits until it is let go: its number boxes make the window grow, which would slide the plan under the pointer
     try { svg.current?.setPointerCapture(e.pointerId); } catch { /* the pointer has already gone */ }
     setHeld({ id: i.id, mode, x: i.x, z: i.z, turn: i.turn, dx: x - i.x, dz: z - i.z, moved: false });
   };
@@ -82,6 +81,7 @@ export function SetPlan({ items, ghosts, room, selected, disabled, onSelect, onP
   const drop = () => {
     if (!held) return;
     const i = items.find((n) => n.id === held.id);
+    if (i) onSelect(i);
     if (!i || !held.moved) { setHeld(null); return; }
     put(i, held.mode === "move" ? { x: held.x, z: held.z } : { turn: held.turn });
   };
@@ -112,12 +112,12 @@ export function SetPlan({ items, ghosts, room, selected, disabled, onSelect, onP
       <rect className={`sp-room ${room.walls ? "walls" : ""}`} x={px(room.left)} y={py(room.back)} width={(room.right - room.left) * s} height={(room.back - room.front) * s} />
       <text className="sp-side" x={W / 2} y={PAD - 10}>{tr("Back")}</text><text className="sp-side" x={W / 2} y={H - 9}>{tr("Front")}</text>
       {items.map((raw) => { const i = at(raw); const dim = ghosts && !ghosts.some((g) => g.id === i.id && g.x === i.x && g.z === i.z && g.turn === i.turn);
-        return <g key={i.id} data-testid={`plan-${i.id}`} className={`sp-item ${i.kind}${i.id === selected ? " on" : ""}${dim ? " going" : ""}`} role="button" tabIndex={0} aria-pressed={i.id === selected}
+        return <g key={i.id} data-testid={`plan-${i.id}`} className={`sp-item ${i.kind}${i.id === (held?.id ?? selected) ? " on" : ""}${dim ? " going" : ""}`} role="button" tabIndex={0} aria-pressed={i.id === selected}
                   aria-label={tr("{name}: {x} m across, {z} m deep", { name: i.name, x: Math.round(i.x * 100) / 100, z: Math.round(i.z * 100) / 100 })} onPointerDown={(e) => grab(e, raw, "move")} onKeyDown={(e) => key(e, raw)}>
           {body(i, people.indexOf(i.id))}<title>{i.name}</title></g>; })}
       {ghosts?.filter((g) => !items.some((i) => i.id === g.id && i.x === g.x && i.z === g.z && i.turn === g.turn)).map((g) => <g key={`g-${g.id}`} className={`sp-item ghost ${g.kind}`} data-testid={`ghost-${g.id}`}>
         {body(g, people.includes(g.id) ? people.indexOf(g.id) : people.length)}<text className="sp-name" x={px(g.x)} y={py(g.z) - 16}>{g.name}</text></g>)}
-      {items.map(at).filter((i) => i.id === selected || i.kind === "person").map((i) => <text key={`n-${i.id}`} className="sp-name" x={px(i.x)} y={py(i.z) - Math.max(14, (i.depth / 2) * s + 6)}>{i.name}</text>)}
+      {items.map(at).filter((i) => i.id === (held?.id ?? selected) || i.kind === "person").map((i) => <text key={`n-${i.id}`} className="sp-name" x={px(i.x)} y={py(i.z) - Math.max(14, (i.depth / 2) * s + 6)}>{i.name}</text>)}
       {grip && !disabled && !ghosts && <g className="sp-grip" data-testid="plan-turn" onPointerDown={(e) => grab(e, chosen!, "turn")}>
         <line x1={px(now!.x)} y1={py(now!.z)} x2={grip[0]} y2={grip[1]} /><circle cx={grip[0]} cy={grip[1]} r={7} /><title>{tr("Drag to turn {name}", { name: now!.name })}</title></g>}
     </svg>

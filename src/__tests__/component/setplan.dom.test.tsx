@@ -40,6 +40,16 @@ describe("the plan of a set", () => {
     await waitFor(() => expect(t.onPut).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "p" }), { x: 2, z: 4 }));
   });
 
+  it("chooses what is dragged only when it is let go, because choosing makes the window grow under the pointer", () => {
+    const t = plan({ selected: "" });
+    fireEvent.pointerDown(screen.getByTestId("plan-p"), { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(t.plan, { clientX: 160, clientY: 100 });
+    expect(t.onSelect).not.toHaveBeenCalled();
+    expect(screen.getByTestId("plan-p")).toHaveClass("on");
+    fireEvent.pointerUp(t.plan);
+    expect(t.onSelect).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "p" }));
+  });
+
   it("only chooses what is pressed without moving, and keeps things in the room", async () => {
     const t = plan();
     pull(screen.getByTestId("plan-t"), t.plan, 1, 0);

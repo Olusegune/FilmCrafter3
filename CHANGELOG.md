@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.79.0: sets you can talk to and drag
 
 - New: **say what you want** in a set. Type "put Ada by the door, facing the camera", see the changed room, then press Do it. One Undo takes it back.
 - New: **drag on the plan**. Move people, things and cameras by dragging, and turn them with the round handle or the keyboard. Every number box is still there.
