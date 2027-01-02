@@ -128,7 +128,7 @@ describe("the set builder", () => {
     tab(/Cameras/);
     fireEvent.change(screen.getByLabelText("As at shot"), { target: { value: "S01-02" } });
     fireEvent.click(screen.getByRole("button", { name: "See from Main camera" }));
-    await waitFor(() => expect(sent("render")).toEqual([{ set: "ws-1", camera: "wk-1", size: [960, 540], shot: "S01-02" }]));
+    await waitFor(() => expect(sent("render")).toEqual([{ set: "ws-1", camera: "wk-1", people: true, size: [960, 540], shot: "S01-02" }]));
     expect(await screen.findByAltText("The view from the camera")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("40% of this view shows nothing the set has. As at shot S01-02.");
     expect(screen.getByText(/1 picture is not in this view \(Fruit stall\)/)).toBeInTheDocument();
@@ -197,5 +197,22 @@ describe("the set builder", () => {
     invoke.mockRejectedValue("No film is open.");
     render(<SetBuilder dir="film" onClose={() => {}} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("No film is open.");
+  });
+});
+
+describe("people in a set", () => {
+  const ada = { id: "wc-1", name: "Person 1", x: 0, z: 4, facing: 0, asset: null };
+  it("places someone from the film's cast first", async () => {
+    invoke.mockImplementation(backend); await show(mkSet({ cast: ["Ada"] })); await choose();
+    fireEvent.click(screen.getByText("Place a person"));
+    await waitFor(() => expect(sent("character_set")[0]).toMatchObject({ name: "Ada" }));
+  });
+  it("says when a placed person is nobody in the film, and lets you choose who they are and how tall", async () => {
+    invoke.mockImplementation(backend); await show(mkSet({ cast: ["Ada"], characters: [ada] })); await choose();
+    fireEvent.click(screen.getByTestId("char-wc-1").parentElement!);
+    expect(screen.getByText(/no picture will show them/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Who this is"), { target: { value: "Ada" } });
+    await waitFor(() => expect(sent("character_set")[0]).toMatchObject({ id: "wc-1", name: "Ada" }));
+    expect(screen.getByLabelText("How tall (m)")).toHaveValue(1.75);
   });
 });

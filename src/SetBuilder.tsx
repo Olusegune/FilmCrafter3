@@ -74,6 +74,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
   const selAsset = sel?.kind === "asset" ? asset(sel.id) : undefined;
   const selCam = sel?.kind === "camera" ? camera(sel.id) : undefined;
   const selChar = sel?.kind === "character" ? char(sel.id) : undefined;
+  const unplaced = (set?.cast ?? []).filter((n) => !set?.characters.some((c) => c.name === n));
   const things = set ? [...set.assets.map((a) => ({ id: a.id, name: a.name })), ...set.characters.map((c) => ({ id: c.id, name: `${c.name} (character)` })), ...(set.models ?? []).filter((m) => !m.wall).map((m) => ({ id: m.id, name: m.name }))] : [];
   const lock = set?.locked;
 
@@ -107,7 +108,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
             {set.characters.map((c) => { const [x, y] = planPoint(c.x, c.z, b, W, H); return <g key={c.id} onClick={() => setSel({ kind: "character", id: c.id })}><circle data-testid={`char-${c.id}`} cx={x} cy={y} r={6} fill={sel?.id === c.id ? "#ffb52e" : "#f4f7fa"} /><title>{c.name}</title></g>; })}
           </svg>
           <div className="sm-row"><button className="btn sm" disabled={!!busy || lock} onClick={() => void bring()}>{tr("Stand a picture in the set…")}</button>
-            <button className="btn sm" disabled={!!busy || lock} onClick={() => void call("character", "character_set", { name: `Person ${set.characters.length + 1}`, x: 0, z: 4 })}>{tr("Place a person")}</button>
+            <button className="btn sm" disabled={!!busy || lock} onClick={() => void call("character", "character_set", { name: unplaced[0] ?? `Person ${set.characters.length + 1}`, x: 0, z: 4 })}>{tr("Place a person")}</button>
             <button className="btn sm" disabled={!!busy || lock} onClick={() => void call("camera", "camera_set", { name: `Camera ${set.cameras.length + 1}`, x: 0, y: 1.6, z: 0 })}>{tr("Save a camera")}</button></div>
           {selAsset && <div className="ss-heard" aria-label={tr("Selected picture")}><b>{selAsset.name}</b> <span className="dim">{selAsset.kind} · {selAsset.pixels[0]} × {selAsset.pixels[1]}{" "}{tr("px")}</span>
             <div className="sm-row"><N label={tr("Across (m)")} value={selAsset.x} onChange={(v) => void call("move", "asset_set", { id: selAsset.id, x: v })} /><N label={tr("Up (m)")} value={selAsset.y} onChange={(v) => void call("move", "asset_set", { id: selAsset.id, y: v })} />
@@ -122,7 +123,11 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
             <button className="btn sm ghost" disabled={!!busy || lock} onClick={() => void call("remove", "camera_remove", { id: selCam.id }).then(() => setSel(null))}>{tr("Remove this camera")}</button></div>}
           {selChar && <div className="ss-heard" aria-label={tr("Selected person")}><b>{selChar.name}</b>
             <div className="sm-row"><N label={tr("Person across (m)")} value={selChar.x} onChange={(v) => void call("move", "character_set", { id: selChar.id, x: v })} /><N label={tr("Person depth (m)")} value={selChar.z} onChange={(v) => void call("move", "character_set", { id: selChar.id, z: v })} />
-              <N label={tr("Facing (°)")} value={selChar.facing} step={15} onChange={(v) => void call("move", "character_set", { id: selChar.id, facing: v })} /></div>
+              <N label={tr("Facing (°)")} value={selChar.facing} step={15} onChange={(v) => void call("move", "character_set", { id: selChar.id, facing: v })} />
+              <N label={tr("How tall (m)")} value={selChar.height ?? 1.75} step={0.05} onChange={(v) => void call("move", "character_set", { id: selChar.id, height: v })} /></div>
+            <label className="dim">{tr("Who this is")}{" "}<select className="text-input" aria-label={tr("Who this is")} value={selChar.name} disabled={!!busy || lock} onChange={(e) => void call("kind", "character_set", { id: selChar.id, name: e.target.value })}>{[...new Set([selChar.name, ...unplaced])].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+            <p className="dim">{tr("Facing 0 looks toward the front of the set. A camera's view shows a plain figure; in a picture they are painted as themselves, and only in the shots they are in.")}</p>
+            {!(set.cast ?? []).includes(selChar.name) && <p className="ss-warn">{tr("Nobody in the film has this name, so no picture will show them. Choose who this is.")}</p>}
             <button className="btn sm ghost" disabled={!!busy || lock} onClick={() => void call("remove", "character_remove", { id: selChar.id }).then(() => setSel(null))}>{tr("Remove this person")}</button></div>}
         </section>}
 
@@ -164,7 +169,7 @@ export function SetBuilder({ dir, onClose, openSet, openTab }: { dir: string; on
         {tab === "cameras" && <section aria-label={tr("Cameras")}>
           <div className="sm-row"><label>{tr("As at shot")}{" "}<select className="text-input" aria-label={tr("As at shot")} value={vshot} onChange={(e) => setVshot(e.target.value)}><option value="">{tr("The set as built")}</option>{shots.map((s) => <option key={s} value={s}>{s}</option>)}</select></label></div>
           <ul className="ss-cues">{set.cameras.map((c) => <li key={c.id} className="sm-row"><b>{c.name}</b> <span className="dim">{tr("{x}, {y}, {z} m · turn {yaw}° · {fov}° wide", { x: c.x, y: c.y, z: c.z, yaw: c.yaw, fov: c.fov })}</span>
-            <button className="btn sm" disabled={!!busy} aria-label={tr("See from {name}", { name: c.name })} onClick={() => void go("view", async () => setView(await api.worldlock<WlView>("render", dir, { set: set.id, camera: c.id, size: [960, 540], ...(vshot ? { shot: vshot } : {}) })))}>{tr("See from here")}</button></li>)}</ul>
+            <button className="btn sm" disabled={!!busy} aria-label={tr("See from {name}", { name: c.name })} onClick={() => void go("view", async () => setView(await api.worldlock<WlView>("render", dir, { set: set.id, camera: c.id, people: true, size: [960, 540], ...(vshot ? { shot: vshot } : {}) })))}>{tr("See from here")}</button></li>)}</ul>
           {view && <div aria-label={tr("View")}><img alt={tr("The view from the camera")} src={`${api.mediaUrl(`${dir}/${view.file}`)}?v=${view.file}`} style={{ maxWidth: "100%", borderRadius: 6 }} />
             <p className={view.uncovered > 0.02 ? "ss-warn" : "dim"} role="status">{gapWords(view)} {view.shot ? tr("As at shot {shot}.", { shot: view.shot }) : ""}</p>
             {view.warnings.filter((w) => !w.includes("shows nothing the set has")).map((w) => <p key={w} className="ss-warn">{tr(w)}</p>)}

@@ -342,13 +342,14 @@ def _sample(tex: np.ndarray, uv: np.ndarray) -> np.ndarray:
     return tex[v, u]
 
 
-def render_meshes(instances: list[dict], cam: dict, size: tuple[int, int], lights: list[dict] | None, ambient: float, depth: np.ndarray, color: np.ndarray, hit: np.ndarray) -> int:
+def render_meshes(instances: list[dict], cam: dict, size: tuple[int, int], lights: list[dict] | None, ambient: float, depth: np.ndarray, color: np.ndarray, hit: np.ndarray,
+                  which: np.ndarray | None = None) -> int:
     """Draw model instances (each {meshes, matrix}) into `color` (linear light), `depth` (camera-space z, inf where nothing) and `hit`. Returns how many triangles were drawn."""
     W, H = size
     f = WM.focal_px(W, cam.get("fov", 50.0))
     ls = light_vectors(lights)
     drawn = 0
-    for inst in instances:
+    for number, inst in enumerate(instances):
         M = inst["matrix"]
         nmat = np.linalg.inv(M[:3, :3]).T
         for mesh in inst["model"]["meshes"]:
@@ -424,6 +425,8 @@ def render_meshes(instances: list[dict], cam: dict, size: tuple[int, int], light
                     color[y0:y1, x0:x1][m] = col * lit
                     sub[m] = zi
                     hit[y0:y1, x0:x1][m] = True
+                    if which is not None:                                    # the number of the instance seen at each pixel
+                        which[y0:y1, x0:x1][m] = number
                     drawn += 1
     return drawn
 

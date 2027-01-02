@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New: **people in a set are drawn**. Someone placed in a set now has a height, and you choose who in the film they are. They appear as a plain figure, and a shot they are in is painted with them at that spot and size. They can move during the story.
+- Fixed: with a person in the shot, furniture could come out looking like the set's plain blocks. The model is now told to take the style from your pictures, not from the set view.
+- The picture model is now told by name which things the camera sees, so a small one is less likely to be left out.
 - Fixed: after an update the home screen went on offering the version that had just been installed.
 
 ## 0.78.0: truer sets
